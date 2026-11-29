@@ -29,7 +29,8 @@ jobs:
       - run: npm --version && test "$(npm --version)" = 10.9.9
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: git diff --exit-code -- package-lock.json
-      - run: npm run test:offline
+      - name: Run backend offline regressions, including cross-process quotas
+        run: npm run test:offline
       - run: npm run check
       - run: npm test
       - run: npm run build
@@ -110,5 +111,5 @@ jobs:
           persist-credentials: false
       - name: Install PostgreSQL client if not available
         run: command -v psql || (sudo apt-get update -qq && sudo apt-get install -y postgresql-client)
-      - name: Test versioned recovery migration, legacy backfill, and replay
+      - name: Test disposable migration histories and fixed and rolling quota concurrency
         run: bash scripts/qualify-recovery-postgres.sh

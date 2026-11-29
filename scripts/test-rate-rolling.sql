@@ -9,6 +9,18 @@ begin
  array_fill(stamp-interval '14 minutes',array[20]),stamp+interval '1 minute');
  result:=public.identity_rate_rolling_hit(repeat('a',64));
  if (result->>'allowed')::boolean or (result->>'remaining')::integer<>0 then raise exception 'rolling quota bypass'; end if;
+ -- One expired hit must free exactly one slot while 19 recent hits remain.
+ update public.identity_rate_rolling set
+ admitted_at=array[stamp-interval '16 minutes'] || array_fill(stamp-interval '14 minutes',array[19])
+ where key_digest=repeat('a',64);
+ result:=public.identity_rate_rolling_hit(repeat('a',64));
+ if (result->>'allowed')::boolean is distinct from true
+ or (result->>'remaining')::integer is distinct from 0
+ or (result->>'reset_epoch')::bigint is distinct from
+    ceil(extract(epoch from stamp+interval '1 minute'))::bigint
+ then raise exception 'one-slot rolling expiry or reset mismatch'; end if;
+ if (public.identity_rate_rolling_hit(repeat('a',64))->>'allowed')::boolean is distinct from false
+ then raise exception 'admission beyond the freed slot'; end if;
  update public.identity_rate_rolling set admitted_at=array_fill(stamp-interval '16 minutes',array[20]),expires_at=stamp-interval '1 minute' where key_digest=repeat('a',64);
  for i in 1..25 loop
   result:=public.identity_rate_rolling_hit(repeat('a',64));
