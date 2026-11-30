@@ -46,3 +46,6 @@ psql -X -v ON_ERROR_STOP=1 -f scripts/test-mfa-recovery-approval.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000004_identity_product_account_mapping.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-product-account-mapping.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000005_identity_signup_domain_policy.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-signup-domain-policy.sql
