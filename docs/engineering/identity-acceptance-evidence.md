@@ -100,3 +100,31 @@ exercises verifying the exact retained artifact bytes against the SHA-256 digest
 in a signed cleanup receipt. Missing or altered artifacts fail verification.
 This demonstrates evidence integrity. Actual product cleanup and retention
 remain to be verified against product-owned records.
+
+## Account HTTP contracts
+
+Requirements 30, 60, 81, and 91 have executable coverage in
+`backend/test/account-http.test.mjs`. The real Identity server rejects absent
+and revoked sessions before profile reads, scopes profile writes to the verified
+account, and exposes the tested security headers. Password updates require
+current-password proof and cleanup of the temporary authentication session.
+The test checks successful update and sign-out, plus the distinct response
+when password update succeeds and session revocation is unconfirmed. It uses
+a local Supabase fixture and does not exercise browser rendering or live
+provider behavior.
+
+Requirement 106 has partial coverage through
+`scripts/test-mfa-recovery-reset.sql`. The owner can force removal of TOTP
+factors and revoke existing sessions for a claimant with an eligible approved
+case. General administrator password resets and independent force logout
+remain open.
+
+Requirements 40 and 128 have partial coverage in
+`backend/test/config-boundaries.test.mjs`. It exercises rejection of insecure
+production URLs and reusing the public key as the privileged key. It also checks
+that local HTTP remains available for development. TLS termination and separate
+deployed environments remain open. For requirement 129, the account HTTP
+contract test exercises error status responses, and
+`web/test/account-lifecycle-concurrency.test.mjs` and
+`flutter/test/account_operation_generation_test.dart` exercise stale-result and
+overlapping-operation guards. This covers the listed flows and guards.
