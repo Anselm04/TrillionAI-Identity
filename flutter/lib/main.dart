@@ -10,7 +10,7 @@ import 'identity_api.dart';
 import 'account_operation_generation.dart';
 import 'mfa_check_generation.dart';
 import 'organisation_invitations.dart';
-import 'validation.dart';
+import 'trillionai_identity.dart';
 import 'mfa_factor_selection.dart';
 
 const redirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
@@ -44,6 +44,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
   final deleteConfirmation = TextEditingController();
   late StreamSubscription<AuthState> changes;
   SupabaseClient get supabase => Supabase.instance.client;
+  AuthState? recoveryEvent;
+  late final IdentityAuth auth = IdentityAuth(
+    supabase: supabase,
+    verificationUrl: redirectUrl.isEmpty ? null : redirectUrl,
+    recoveryUrl: redirectUrl.isEmpty ? null : redirectUrl,
+  );
   IdentityApi get api => IdentityApi(supabase);
   bool busy = false;
   final accountOperations = AccountOperationGeneration();
@@ -85,7 +91,11 @@ class _IdentityScreenState extends State<IdentityScreen> {
         verifiedFactorIds = [];
         accountRole = null;
       }
-      if (state.event == AuthChangeEvent.passwordRecovery) page = 'reset';
+      if (state.event == AuthChangeEvent.passwordRecovery) {
+        recoveryEvent = state;
+        page = 'reset';
+      }
+      if (state.event == AuthChangeEvent.signedOut) recoveryEvent = null;
       if (state.event == AuthChangeEvent.signedOut) {
         page = 'signin'; needsMfa = false; factorId = null; verifiedFactorIds = []; accountRole = null;
         enrollId = null; qr = null; secret = null; subscriptions = null; accountSessions = null; passwordlessEmail=null; passwordlessCode.clear();
@@ -121,11 +131,11 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (started == null) return;
 
     try {
-      final factors = await supabase.auth.mfa.listFactors();
+      final factors = await auth.listFactors();
       if (!current()) return;
       // Read the assurance state only after the asynchronous factor lookup,
       // not from a possibly outdated token before the await.
-      final level = supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      final level = auth.assurance;
       final ids = factors.totp
           .where((factor) => factor.status == FactorStatus.verified)
           .map((factor) => factor.id).toSet().toList();
@@ -184,27 +194,22 @@ class _IdentityScreenState extends State<IdentityScreen> {
   }
 
   Future<void> register() => perform(() async {
-    final error = registrationValidation(email.text, password.text, confirm.text);
-    if (error != null) throw StateError(error);
-    await supabase.auth.signUp(email: email.text.trim(), password: password.text,
-      emailRedirectTo: redirectUrl.isEmpty ? null : redirectUrl);
+    await auth.register(email.text, password.text, confirm.text);
     setState(() => message = 'Check your email and click the confirmation link.');
   });
 
   Future<void> signin() => perform(() async {
-    await supabase.auth.signInWithPassword(email: email.text.trim(),
-      password: password.text);
+    await auth.signIn(email.text, password.text);
     await checkMfa();
   });
 
   Future<void> resend() => perform(() async {
-    await supabase.auth.resend(type: OtpType.signup, email: email.text.trim());
+    await auth.resendVerification(email.text);
     setState(() => message = 'A new confirmation email has been requested.');
   });
 
   Future<void> forgot() => perform(() async {
-    await supabase.auth.resetPasswordForEmail(email.text.trim(),
-      redirectTo: redirectUrl.isEmpty ? null : redirectUrl);
+    await auth.requestRecovery(email.text);
     setState(() => message = 'If the address is registered, a reset email was requested.');
   });
 
@@ -213,8 +218,9 @@ class _IdentityScreenState extends State<IdentityScreen> {
       throw StateError('Passwords must match and contain 12 or more characters.');
     }
     if (page == 'reset') {
-      await supabase.auth.updateUser(UserAttributes(password: password.text));
-      await supabase.auth.signOut(scope: SignOutScope.global);
+      final recovery = recoveryEvent;
+      if (recovery == null) throw StateError('Start password recovery again.');
+      await auth.completeRecovery(recovery, password.text, confirm.text);
     } else {
       if (currentPassword.text.isEmpty) throw StateError('Enter your current password.');
       final changed = await api.request('POST', '/auth/change-password', {
@@ -230,7 +236,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
   Future<void> stepUpOwner() => perform(() async {
     final id = factorId;
     if (id == null || accountRole != 'owner') throw StateError('Owner MFA not configured.');
-    await supabase.auth.mfa.challengeAndVerify(factorId: id, code: code.text.trim());
+    await auth.verifyTotp(id, code.text);
     code.clear();
     final verified = await api.request('GET', '/owner/ping');
     if (verified['ok'] != true) throw StateError('Privileged access not confirmed.');
@@ -238,14 +244,13 @@ class _IdentityScreenState extends State<IdentityScreen> {
   });
 
   Future<void> startMfa() => perform(() async {
-    final level = supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    final level = auth.assurance;
     if (!canEnrollBackupFactor(verifiedFactorIds.isNotEmpty,
         level.currentLevel == AuthenticatorAssuranceLevels.aal2)) {
       throw StateError('Verify an existing authenticator before adding a backup.');
     }
-    final r = await supabase.auth.mfa.enroll(
-      factorType: FactorType.totp,
-      friendlyName: verifiedFactorIds.isEmpty ? 'TrillionAI Identity' : 'TrillionAI backup authenticator');
+    final r = await auth.enrollTotp(
+      verifiedFactorIds.isEmpty ? 'TrillionAI Identity' : 'TrillionAI backup authenticator');
     setState(() {
       enrollId = r.id;
       qr = r.totp?.uri;
@@ -254,7 +259,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
   });
 
   Future<void> verifyMfa(String id) => perform(() async {
-    await supabase.auth.mfa.challengeAndVerify(factorId: id, code: code.text.trim());
+    await auth.verifyTotp(id, code.text);
     code.clear();
     setState(() { enrollId = null; qr = null; secret = null; });
     await checkMfa();

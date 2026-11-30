@@ -1,0 +1,105 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity.ts";
+
+export type PasswordRecovery = {
+  updatePassword(password: string, confirmation: string): Promise<void>;
+  revokeSessions(): Promise<void>;
+};
+
+/** Use the session supplied by the SDK's PASSWORD_RECOVERY event. */
+export function createPasswordRecovery(
+  supabase: SupabaseClient,
+  recoverySession: ClientSessionSnapshot,
+): PasswordRecovery {
+  const { auth } = supabase;
+  let updated = false;
+  let inProgress = false;
+  let completed = false;
+
+  async function requireRecoverySession() {
+    const { data, error } = await auth.getSession();
+    if (error || !sameClientSession(recoverySession, data.session)) {
+      throw Error("The recovery session changed. Start password recovery again.");
+    }
+  }
+
+  return {
+    async updatePassword(password, confirmation) {
+      if (inProgress || updated) throw Error("The password update is already in progress or complete.");
+      if (password.length < 12 || password.length > 128 || password !== confirmation) {
+        throw Error("Passwords must match and contain 12–128 characters.");
+      }
+      inProgress = true;
+      try {
+        await requireRecoverySession();
+        const { error } = await auth.updateUser({ password });
+        if (error) throw error;
+        updated = true;
+      } finally {
+        inProgress = false;
+      }
+    },
+    async revokeSessions() {
+      if (completed) return;
+      if (inProgress || !updated) throw Error("Complete the password update before revoking sessions.");
+      inProgress = true;
+      try {
+        await requireRecoverySession();
+        const { error } = await auth.signOut({ scope: "global" });
+        if (error) throw Error("Password updated. Session revocation could not be confirmed. Retry sign out.");
+        completed = true;
+      } finally {
+        inProgress = false;
+      }
+    },
+  };
+}
+
+type Options = {
+  supabase: SupabaseClient;
+  verificationUrl: string;
+  recoveryUrl: string;
+};
+
+/** Bind the product's existing Auth client to its registered callbacks. */
+export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl }: Options) {
+  const { auth } = supabase;
+  return {
+    signIn: (email: string, password: string) =>
+      auth.signInWithPassword({ email: email.trim(), password }),
+    signUp: (email: string, password: string) =>
+      auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: verificationUrl } }),
+    requestRecovery: (email: string) =>
+      auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl }),
+    resendVerification: (email: string) =>
+      auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: verificationUrl } }),
+    // Choose a callback handler based on the product route and email template.
+    exchangeCallbackCode: (code: string) => {
+      if (!code.trim()) throw Error("Missing authentication callback code.");
+      return auth.exchangeCodeForSession(code);
+    },
+    verifyEmailLink: (tokenHash: string, purpose: "signup" | "recovery") => {
+      if (!tokenHash.trim()) throw Error("Missing email verification token.");
+      if (purpose !== "signup" && purpose !== "recovery") throw Error("Invalid email verification purpose.");
+      return auth.verifyOtp({ token_hash: tokenHash, type: purpose });
+    },
+    async verifyAccessToken(accessToken: string) {
+      if (!accessToken.trim()) throw Error("Missing access token.");
+      const { data, error } = await auth.getUser(accessToken);
+      if (error) throw error;
+      if (!data.user) throw Error("Unable to verify the session user.");
+      return data.user;
+    },
+    mfa: {
+      assurance: () => auth.mfa.getAuthenticatorAssuranceLevel(),
+      listFactors: () => auth.mfa.listFactors(),
+      enrollTotp: (friendlyName: string) => auth.mfa.enroll({ factorType: "totp", friendlyName }),
+      verifyTotp: (factorId: string, code: string) =>
+        auth.mfa.challengeAndVerify({ factorId, code: code.trim() }),
+    },
+    getSession: () => auth.getSession(),
+    onAuthStateChange: (callback: Parameters<typeof auth.onAuthStateChange>[0]) =>
+      auth.onAuthStateChange(callback),
+    signOut: (scope?: "local" | "global" | "others") => scope ? auth.signOut({ scope }) : auth.signOut(),
+  };
+}

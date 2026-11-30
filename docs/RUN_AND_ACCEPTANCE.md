@@ -29,8 +29,10 @@ No Fly.io, Twilio or other paid infrastructure has been activated.
 10. Owner bootstrap **only after the owner personally registers, confirms email, and enrolls authenticator MFA**:
     `cd backend && npm run assign-owner -- YOUR_VERIFIED_UUID YOUR_VERIFIED_EMAIL`.
     This is a privileged local operator operation with the service-role key. Never call it from a public route.
+11. For a product using public-client OAuth, follow the [OAuth SDK setup and registration reconciliation](../sdk/typescript/README.md).
 
 ## Required acceptance tests — all must pass with real configured services
+- From a registered product, begin PKCE sign-in, sign in on Identity, complete MFA when prompted, and allow access. Confirm the product receives and exchanges the code only once. Repeat with Deny and confirm the product receives an access-denied callback without a code. Repeat after prior consent and after resetting the session.
 - New registration, valid confirmation link, expired link, resend and login-before-confirm denial.
 - Wrong-password and unknown-email non-disclosure, rate limiting, logout and refresh.
 - Password recovery opened from genuine email; recovery completion cannot be achieved with arbitrary existing access token.

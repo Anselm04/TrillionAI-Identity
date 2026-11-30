@@ -20,5 +20,16 @@
     "@types/react": "19.1.13",
     "@types/react-dom": "19.1.9",
     "typescript": "5.9.2"
-  }
+  },
+  "exports": {
+    "./auth": "./src/IdentityAuth.tsx",
+    "./client": "./src/identity-auth-client.ts"
+  },
+  "files": [
+    "src/IdentityAuth.tsx",
+    "src/identity-auth-client.ts",
+    "src/validation.ts",
+    "src/session-continuity.ts",
+    "src/vendor/supabase"
+  ]
 }

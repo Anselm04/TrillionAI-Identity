@@ -3,3 +3,7 @@ Source: Supabase upstream project (https://github.com/supabase/supabase), retrie
 SignUpForm: Supabase reference blob e5dd69083bae55a60fbfb7230f492c68fd2e8709, retrieved from Anselm04/Supabase-Source-Code-Reference. Modified for native markup, validation, email callback, shared client and session handling. Apache-2.0; see adjacent LICENSE.
 
 LoginForm: Supabase reference blob 6e0a47a10793ebbee574ac28136e30580da63981. UpdatePasswordForm: blob 2f8624d83768187d3220886373b8b3e7b7a621dd. Both retrieved from Anselm04/Supabase-Source-Code-Reference, Apache-2.0. Modified for shared client, native markup, authorization-gated navigation, password confirmation and global sign-out retry.
+
+RecoveryEmailForm: Supabase ForgotPasswordForm from the same reference revision, `apps/ui-library/registry/default/blocks/password-based-auth-react/components/forgot-password-form.tsx`, blob `dc3bddae1ca375059f9bd64bf3a936b98f308008`. Adapted for an injected client, host callbacks, native markup, and verification resend. Apache-2.0; see adjacent LICENSE.
+
+The headless email callback method follows the Supabase React Router confirmation loader from the same owner reference revision, `apps/ui-library/registry/default/blocks/password-based-auth-react-router/app/routes/auth.confirm.tsx`, blob `2e24cd6e6d519129facc4391c5ee3099c431679d`. Identity retains the provider SDK call and leaves navigation to the host. Apache-2.0.

@@ -1,3 +1,7 @@
+import { createIdentityAuth, createPasswordRecovery, type PasswordRecovery } from "./identity-auth-client";
+import { IdentityAuth, IdentityPasswordRecovery } from "./IdentityAuth";
+import { OAuthConsent } from "./OAuthConsent";
+import { clientSessionId } from "./session-continuity";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
 import { RecoveryReview } from "./RecoveryReview";
 import { chooseVerifiedTotpFactor, mayEnrollBackupTotp, verifiedTotpFactorIds } from "./mfa-factor-selection";
@@ -13,10 +17,11 @@ import { supabase } from "./supabase";
 import { api } from "./api";
 import { RequestGeneration } from "./request-generation";
 import { AccountOperationGate } from "./account-operation-gate";
-import { SignUpForm } from "./vendor/supabase/sign-up-form";
-import { LoginForm } from "./vendor/supabase/login-form";
-import { UpdatePasswordForm } from "./vendor/supabase/update-password-form";
 import { safeNextPath } from "./vendor/supabase/safe-next-path";
+const verificationUrl = new URL("/verified", window.location.origin).href;
+const recoveryUrl = new URL("/reset", window.location.origin).href;
+const embeddedAuth = createIdentityAuth({ supabase, verificationUrl, recoveryUrl });
+
 type Profile = { id:string; email:string; role:string; mfa_enabled:boolean };
 type Subscription = {id:string;plan:string;amountLabel:string;status:string;renewsAt:string|null;accessUntil:string|null;store:string;manageUrl?:string};
 function Field({label,type="text",value,onChange}:{label:string;type?:string;value:string;onChange:(value:string)=>void}) {
@@ -25,14 +30,13 @@ function Field({label,type="text",value,onChange}:{label:string;type?:string;val
 export default function App(){
   const [session,setSession]=useState<Session|null>(null);
   const [ready,setReady]=useState(false);
-  const [page,setPage]=useState<"login"|"signup"|"forgot"|"resend">("login");
-  const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
   const [currentPassword,setCurrentPassword]=useState("");
   const [confirm,setConfirm]=useState("");
   const [code,setCode]=useState("");
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
+  const [recovery,setRecovery]=useState<PasswordRecovery|null>(null);
   const [mode,setMode]=useState<"normal"|"recover">("normal");
   const [profile,setProfile]=useState<Profile|null>(null);
   const [factor,setFactor]=useState<string|null>(null);
@@ -59,7 +63,11 @@ export default function App(){
         setSubscriptions(null);
       }
       setSession(current);
-      if(event==="PASSWORD_RECOVERY")setMode("recover");
+      if(event==="PASSWORD_RECOVERY" && current){
+        setRecovery(createPasswordRecovery(supabase,current));
+        setMode("recover");
+      }
+      if(event==="SIGNED_OUT")setRecovery(null);
       if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setName("");setCode("");setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
     });
     void supabase.auth.getSession().then(({data})=>{if(active){setSession(data.session);setReady(true);}});
@@ -70,8 +78,8 @@ export default function App(){
     setMessage("");
     const [me, aal, factors]=await Promise.all([
       api<Profile|{mfa_required:true;mfa_factor_id:string}>("/me"),
-      supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-      supabase.auth.mfa.listFactors()
+      embeddedAuth.mfa.assurance(),
+      embeddedAuth.mfa.listFactors()
     ]);
     if(!accountReload.current.isCurrent(ticket))return;
     if(!me.ok){setProfile(null);setMessage(me.error);return;}
@@ -103,21 +111,6 @@ export default function App(){
     catch(e){if(current())setMessage(e instanceof Error?e.message:"Request failed");}
     finally{if(accountOperations.current.finish(ticket))setBusy(false);}
   }
-  async function requestEmail(e:FormEvent){e.preventDefault();await submit(async()=>{
-    const address=email.trim();
-    if(page==="forgot"){
-      const {error}=await supabase.auth.resetPasswordForEmail(address,{
-        redirectTo:window.location.origin+"/reset",
-      });
-      if(error && error.status!==404)throw Error(error.message);
-    }else{
-      const {error}=await supabase.auth.resend({
-        email:address,type:"signup",options:{emailRedirectTo:window.location.origin+"/verified"},
-      });
-      if(error && error.status!==404)throw Error(error.message);
-    }
-    setMessage("If this address is eligible, an email has been requested.");
-  });}
   async function signOut(scope:"local"|"global"|"others"="local"){await submit(async()=>{
     const {error}=await supabase.auth.signOut({scope});
     if(error)throw Error(error.message);
@@ -125,13 +118,13 @@ export default function App(){
     setProfile(null);
   });}
   async function verifyMfa(e:FormEvent){e.preventDefault();if(!factor)return;await submit(async()=>{
-    const {error}=await supabase.auth.mfa.challengeAndVerify({factorId:factor,code:code.trim()});
+    const {error}=await embeddedAuth.mfa.verifyTotp(factor, code);
     if(error)throw Error(error.message);
     setCode("");setEnrolling(null);await reload();
   });}
   async function verifyOwnerStepUp(e:FormEvent){e.preventDefault();await submit(async()=>{
     if(!factor)throw Error("Enroll an authenticator before owner access");
-    const {error}=await supabase.auth.mfa.challengeAndVerify({factorId:factor,code:code.trim()});
+    const {error}=await embeddedAuth.mfa.verifyTotp(factor, code);
     if(error)throw Error(error.message);
     setCode("");
     const approved=await api<{ok:boolean}>("/owner/ping");
@@ -142,13 +135,13 @@ export default function App(){
     if(!mayEnrollBackupTotp(factorIds.length > 0, assurance)){
       throw Error("Verify an existing authenticator before enrolling a backup.");
     }
-    const {data,error}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:factorIds.length > 0 ? "TrillionAI backup authenticator" : "TrillionAI authenticator"});
+    const {data,error}=await embeddedAuth.mfa.enrollTotp(factorIds.length > 0 ? "TrillionAI backup authenticator" : "TrillionAI authenticator");
     if(error)throw Error(error.message);
     if(!data.totp?.qr_code || !data.totp.secret)throw Error("Authenticator setup did not return enrollment details");
     setEnrolling({id:data.id,qr:data.totp.qr_code,secret:data.totp.secret});
   });}
   async function confirmMfa(e:FormEvent){e.preventDefault();if(!enrolling)return;await submit(async()=>{
-    const {error}=await supabase.auth.mfa.challengeAndVerify({factorId:enrolling.id,code:code.trim()});
+    const {error}=await embeddedAuth.mfa.verifyTotp(enrolling.id, code);
     if(error)throw Error(error.message);
     setCode("");setEnrolling(null);await reload();
   });}
@@ -213,13 +206,11 @@ export default function App(){
     <h1>TrillionAI Identity</h1>
     <p className="muted">Secure account registration, verification and management</p>
     {message && <p role="status" className={message.includes("confirmed")?"good":"error"}>{message}</p>}
-    {mode==="recover" && session ? <UpdatePasswordForm onComplete={()=>{setMode("normal");setPage("login");setMessage("Password updated. Sign in again with your new password.");}}/>:
-    !session?<><nav className="tabs">{(["login","signup","forgot","resend"] as const).map(k=><button className={page===k?"":"secondary"} key={k} onClick={()=>{setPage(k);setMessage("");}}>{ {login:"Sign in",signup:"Create account",forgot:"Forgot password",resend:"Resend verification"}[k]}</button>)}</nav>
-      {page==="signup"?<SignUpForm onSignIn={()=>{setPage("login");setMessage("");}}/>:page==="login"?<LoginForm onForgot={()=>{setPage("forgot");setMessage("");}} onSignUp={()=>{setPage("signup");setMessage("");}}/>:<form onSubmit={requestEmail}>
-      <Field label="Email" type="email" value={email} onChange={setEmail}/>
-      <button disabled={busy}>{ {login:"Sign in",signup:"Create account",forgot:"Send recovery link",resend:"Resend email"}[page]}</button></form>}
-      {page==="login"&&<PasswordlessSignIn/>}
-    </>:
+    {mode==="recover" && session && recovery ? <IdentityPasswordRecovery recovery={recovery} onComplete={()=>{setMode("normal");setMessage("Password updated. Sign in again with your new password.");}}/>:
+    !session?<IdentityAuth supabase={supabase}
+      verificationUrl={verificationUrl}
+      recoveryUrl={recoveryUrl}
+      passwordless={<PasswordlessSignIn/>}/>:
     mfaPending?<section><h2>Two-step verification required</h2>
       {factorIds.length>1&&<label>Choose authenticator
         <select value={factor ?? ""} onChange={e=>{setFactor(e.target.value);setCode("");}}>
@@ -238,6 +229,8 @@ export default function App(){
       <p className="muted">This records a security review request only. It cannot unlock the account or reset an owner's MFA.</p>
       <button className="secondary" onClick={()=>void signOut()}>Sign out</button></section>:
     !profile?<section><p role="status">Checking verified account access.</p><button onClick={()=>void reload()}>Retry</button><button className="secondary" onClick={()=>void signOut()}>Sign out</button></section>:
+    window.location.pathname==="/oauth/consent" ?
+    <OAuthConsent key={session.user.id + ":" + clientSessionId(session.access_token)} session={session}/> :
     <><p>Signed in as {session.user.email}</p><button className="secondary" onClick={()=>void signOut()}>Sign out</button>
       <section><h2>Session management</h2>
         <SessionInventory key={session.user.id+":"+sessionInventoryRevision}/>

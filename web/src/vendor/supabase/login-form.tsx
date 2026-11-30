@@ -1,9 +1,9 @@
 // Derived from Supabase LoginForm, Apache-2.0. Modified for shared client, native markup and server-gated navigation.
 import { useState } from 'react'
 
-import { supabase } from '../../supabase'
+import type { createIdentityAuth } from '../../identity-auth-client'
 
-export function LoginForm({ onForgot, onSignUp }: { onForgot: () => void; onSignUp: () => void }) {
+export function LoginForm({ auth, onForgot, onSignUp }: { auth: ReturnType<typeof createIdentityAuth>; onForgot: () => void; onSignUp: () => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -16,10 +16,7 @@ export function LoginForm({ onForgot, onSignUp }: { onForgot: () => void; onSign
     setError(null)
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      })
+      const { error } = await auth.signIn(email, password)
       if (error) throw error
       setPassword('')
       // Parent verifies server authorization and MFA before redirecting.
