@@ -5,6 +5,7 @@ import {RequestGeneration} from "./request-generation";
 
 type Readiness={
   ownershipConflicts:{id:string;name:string}[];
+  productCleanupPending:boolean;
   billingConnected:boolean;
   storeAcknowledgementRequired:boolean|null;
   canRequestDeletion:boolean;
@@ -38,6 +39,7 @@ export function DeletionReadiness(){
      if(!generation.current.isCurrent(ticket))return;
      if(!r.ok)throw Error(r.error);
      if(!Array.isArray(r.data.ownershipConflicts)||
+         typeof r.data.productCleanupPending!=="boolean"||
          typeof r.data.billingConnected!=="boolean"||
          typeof r.data.canRequestDeletion!=="boolean")throw Error("Invalid deletion-readiness response");
      setValue(r.data);
@@ -56,6 +58,7 @@ export function DeletionReadiness(){
    {value&&<>
      <p>{value.canRequestDeletion?"You may request deletion. Billing cancellation and password confirmation will still be checked.":"Resolve the following requirements before deleting your account."}</p>
      {value.ownershipConflicts.map(o=><p key={o.id}>Transfer ownership of {o.name} ({o.id}).</p>)}
+     {value.productCleanupPending&&<p>Complete account cleanup in linked products before deleting your shared identity.</p>}
      {!value.billingConnected&&<p>Billing verification is unavailable.</p>}
      {value.storeAcknowledgementRequired&&<p>Cancel recurring subscriptions in the relevant app store.</p>}
    </>}

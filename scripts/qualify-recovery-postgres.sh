@@ -37,3 +37,6 @@ bash scripts/qualify-rate-rolling-concurrency.sh
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261120000003_identity_developer_client_registry.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000001_identity_managed_oauth.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-managed-oauth.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000002_identity_product_erasure_barrier.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-product-erasure-barrier.sql
