@@ -9,10 +9,10 @@ export function refreshedSessionBinding(input: {
   accessToken: string;
   refreshUserId: string | undefined;
   verifiedUserId: string | undefined;
-  verifiedEmailConfirmed: boolean;
+  verifiedContactConfirmed: boolean;
 }): { userId: string; sessionId: string } | null {
   if (!input.refreshUserId || !input.verifiedUserId ||
-      input.refreshUserId !== input.verifiedUserId || !input.verifiedEmailConfirmed ||
+      input.refreshUserId !== input.verifiedUserId || !input.verifiedContactConfirmed ||
       !authenticatedIdentityTokenAudience(input.accessToken, input.verifiedUserId)) return null;
   const sessionId=authenticatedSessionId(input.accessToken,input.verifiedUserId);
   return sessionId ? {userId:input.verifiedUserId,sessionId} : null;

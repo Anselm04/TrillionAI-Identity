@@ -42,6 +42,23 @@ await auth.signIn(email, password);
 
 Initialize the Supabase client once in the product and configure its app links and recovery route. Subscribe to `auth.sessionChanges` for sign-in, sign-out, token rotation, and recovery events. Pass the current password recovery event to `auth.completeRecovery` when saving a new password. Supabase's SDK handles provider session persistence.
 
+### Phone signup and sign-in
+
+Products that use phone-only customer accounts can call `signUpWithPhone`
+and then `verifySmsCode` with the same number and its SMS code. Call
+`signInWithPhone` for password sign-in, or `requestSmsSignIn` followed by
+`verifySmsCode` for an existing account. Pass numbers in international format.
+Supabase owns code delivery, expiry, verification, and session issuance.
+
+In the selected Supabase Auth project, enable Phone Auth, require phone
+confirmation and configure an SMS provider before offering these flows.
+If the product calls the Identity API, its operator must also set
+`IDENTITY_ALLOW_PHONE_ONLY=true`. Email verification still applies to accounts
+with an email address, admins, owners, and email-addressed invitations. The
+existing password-change and deletion routes still require password proof.
+Products using a signup-domain allowlist must keep its email requirement in
+mind before enabling phone-only signup.
+
 ### SMS verification for a signed-in account
 
 On web and Flutter, call `requestPhoneVerification` with the user's phone

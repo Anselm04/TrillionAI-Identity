@@ -1,10 +1,12 @@
+import { config } from "./config.js";
+import { verifiedContact } from "./verified-contact.js";
 import { authenticatedIdentityTokenAudience, authenticatedSessionId, authenticatedSessionAssurance } from "./session-id.js";
 import type { Request, RequestHandler } from "express";
 import { admin, publicAuthClient } from "./supabase.js";
 import { checkAccess, type Role } from "./authz.js";
 import { latestVerifiedTotpTimestamp } from "./mfa.js";
 
-export type Principal = { sessionId: string; uid: string; email: string; role: Role; token: string; aal: string; recentMfaAt?: number; totpFactorId?: string };
+export type Principal = { sessionId: string; uid: string; email: string; contact: { email: string } | { phone: string }; role: Role; token: string; aal: string; recentMfaAt?: number; totpFactorId?: string };
 export type AuthRequest = Request & { principal?: Principal };
 export function guard(required: Role = "customer", allowMfaPending = false): RequestHandler {
   return async (req: AuthRequest, res, next) => {
@@ -22,12 +24,13 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
       const {data: active,error: sessionError} = await admin.rpc("identity_session_active",{p_user:user.id,p_session:sessionId});
       if (sessionError || typeof active !== "boolean") { res.status(503).json({error:"session_validation_unavailable"}); return; }
       if (!active) { res.status(401).json({error:"session_revoked"}); return; }
-      if (!user.email_confirmed_at) { res.status(403).json({ error: "email_verification_required" }); return; }
       const { data: roleRow, error: roleError } = await admin.from("identity_global_roles").select("role").eq("user_id", user.id).maybeSingle();
       if (roleError || (roleRow && !["owner","admin"].includes(roleRow.role))) {
         res.status(503).json({ error: "authorization_unavailable" }); return;
       }
       const role: Role = (roleRow?.role as Role | undefined) ?? "customer";
+      const contact = verifiedContact(user, config.IDENTITY_ALLOW_PHONE_ONLY && role === "customer");
+      if (!contact) { res.status(403).json({ error: "email_verification_required" }); return; }
       // Supabase Auth already verified this bearer with getUser(token), and
       // Identity validated its active session above. Use only that validated
       // token's issuer-signed MFA claims, never untrusted client input.
@@ -46,7 +49,7 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
       } else if (needsMfa) {
         // allow only MFA completion and logout while still at AAL1.
       }
-      req.principal = { sessionId, uid: user.id, email: user.email ?? "", role, token, aal, recentMfaAt: latestTotp, totpFactorId: factor?.id };
+      req.principal = { sessionId, uid: user.id, email: "email" in contact ? contact.email : "", contact, role, token, aal, recentMfaAt: latestTotp, totpFactorId: factor?.id };
       next();
     } catch (error) { next(error); }
   };

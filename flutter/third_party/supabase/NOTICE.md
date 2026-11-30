@@ -11,3 +11,9 @@ Phone verification follows `apps/docs/content/guides/auth/phone-login.mdx`
 from the Supabase owner reference, blob
 `13ea1250d93f3c0a9d65a2ca783fe9f9ccb96162` (Apache-2.0). Identity delegates
 the phone update and verification to the product's Supabase Flutter client.
+
+Phone-only signup, password sign-in and SMS sign-in adapt the Supabase owner
+reference `apps/docs/content/guides/auth/passwords.mdx` (blob
+`e30d48bbdb0b42a7399d051b8c351fc56d3c5c7d`) and `phone-login.mdx`
+(blob `13ea1250d93f3c0a9d65a2ca783fe9f9ccb96162`), Apache-2.0. The embedded
+client delegates passwords and SMS code handling to its pinned Supabase SDK.

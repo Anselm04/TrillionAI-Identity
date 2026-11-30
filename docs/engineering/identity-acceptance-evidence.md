@@ -144,3 +144,15 @@ and `flutter/test/identity_auth_test.dart`. The SDK tests exercise the provider
 phone-change request, the SMS code confirmation contract, and rejection after
 a session change. Real configured SMS delivery and phone-only signup or
 sign-in remain open.
+
+## Phone-only account contracts
+
+Requirements 3 and 19 have scoped coverage in
+`web/test/identity-auth-client.test.mjs` and `flutter/test/identity_auth_test.dart`.
+The tests verify password signup and sign-in request routing, SMS OTP purpose
+and code forwarding, and the existing-account-only flag for SMS sign-in.
+`backend/src/verified-contact.test.ts` and `backend/test/account-http.test.mjs`
+exercise explicit API opt-in, rejection before provider confirmation,
+customer password reauthentication, and the email requirement for elevated
+roles and email-addressed invitations. SMS delivery and live provider account
+creation and session issuance remain open.

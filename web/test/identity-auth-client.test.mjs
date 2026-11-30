@@ -129,3 +129,28 @@ test("phone verification delegates a signed-in phone change to Supabase", async 
     { phone: "+15551234567", token: "012345", type: "phone_change" },
   ]);
 });
+
+test("phone signup and sign-in use the provider's SMS and password flows", async () => {
+  const calls = [];
+  const provider = {};
+  for (const method of ["signUp", "signInWithPassword", "signInWithOtp", "verifyOtp"]) {
+    provider[method] = input => { calls.push([method, input]); return { error: null }; };
+  }
+  const client = createIdentityAuth({
+    supabase: { auth: provider },
+    verificationUrl: "https://product.example/verified",
+    recoveryUrl: "https://product.example/reset",
+  });
+  const phone = "+15551234567";
+  const password = " password remains exact ";
+  await client.signUpWithPhone(" " + phone, password);
+  await client.signInWithPhone(phone, password);
+  await client.requestSmsSignIn(phone);
+  await client.verifySmsCode(phone, " 012345 ");
+  assert.deepEqual(calls, [
+    ["signUp", { phone, password, options: { channel: "sms" } }],
+    ["signInWithPassword", { phone, password }],
+    ["signInWithOtp", { phone, options: { channel: "sms", shouldCreateUser: false } }],
+    ["verifyOtp", { phone, token: "012345", type: "sms" }],
+  ]);
+});

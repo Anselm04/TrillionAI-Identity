@@ -123,6 +123,53 @@ void main() {
     expect(calls, ['/auth/v1/user', '/auth/v1/verify', '/auth/v1/verify']);
   });
 
+  test('routes phone signup and sign-in to the provider', () async {
+    const phone = '+15551234567';
+    const password = ' password remains exact ';
+    final routes = <String>[];
+    final provider = SupabaseClient(
+      'https://identity.example', 'public-key',
+      httpClient: MockClient((request) async {
+        final path = request.url.path;
+        routes.add(path);
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['phone'], phone);
+        switch (path) {
+          case '/auth/v1/signup':
+            expect(body['channel'], 'sms');
+            expect(body['password'], password);
+            break;
+          case '/auth/v1/token':
+            expect(body['password'], password);
+            break;
+          case '/auth/v1/otp':
+            expect(body['create_user'], false);
+            expect(body['channel'], 'sms');
+            break;
+          case '/auth/v1/verify':
+            expect(body['type'], 'sms');
+            expect(body['token'], '012345');
+            break;
+          default:
+            fail('Unexpected request: $path');
+        }
+        return http.Response('{"msg":"fixture denial"}', 400,
+          headers: {'content-type': 'application/json'});
+      }),
+    );
+    addTearDown(provider.dispose);
+    final auth = IdentityAuth(supabase: provider);
+    for (final operation in <Future<dynamic> Function()>[
+      () => auth.signUpWithPhone(' $phone ', password),
+      () => auth.signInWithPhone(phone, password),
+      () => auth.requestSmsSignIn(phone),
+      () => auth.verifySmsCode(phone, ' 012345 '),
+    ]) {
+      await expectLater(operation(), throwsA(isA<AuthException>()));
+    }
+    expect(routes, ['/auth/v1/signup', '/auth/v1/token', '/auth/v1/otp', '/auth/v1/verify']);
+  });
+
   test('requires a current recovery event before changing a password', () async {
     final provider = SupabaseClient(
       'https://identity.example',
