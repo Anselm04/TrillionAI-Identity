@@ -31,3 +31,13 @@ single active approval, time-bounded decision storage, and audit insertion.
 The web and Flutter clients can submit an approval. The API response expressly
 records zero factor or access changes. Provider factor reset, session revocation
 as part of reset, and owner self-recovery governance remain open.
+
+## Product-owned account mapping evidence
+
+Requirements 100, 122, and 123 now include
+`backend/src/product-lifecycle-evidence.test.ts` and `scripts/test-product-account-mapping.sql`.
+The tests exercise Ed25519 evidence integrity and product/issuer matching, expiry,
+unknown-account rejection, atomic import, stable retries and conflict denial.
+A replay of a completed import does not recreate a product link already released
+by an erasure receipt. Verification of real product exports, completeness of
+coverage, and retention decisions remain environment and product responsibilities.
