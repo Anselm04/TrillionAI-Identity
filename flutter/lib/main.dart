@@ -14,6 +14,13 @@ import 'trillionai_identity.dart';
 import 'mfa_factor_selection.dart';
 
 const redirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
+const verificationLink = String.fromEnvironment('AUTH_VERIFICATION_URL');
+const recoveryLink = String.fromEnvironment('AUTH_RECOVERY_URL');
+
+AuthCallbacks? configuredCallbacks() {
+  if (verificationLink.isEmpty && recoveryLink.isEmpty) return null;
+  return AuthCallbacks(verificationUrl: verificationLink, recoveryUrl: recoveryLink);
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,12 +29,14 @@ Future<void> main() async {
   if (url.isEmpty || key.isEmpty) {
     throw StateError('Missing Supabase URL or publishable key');
   }
+  final callbacks = configuredCallbacks();
   await Supabase.initialize(url: url, anonKey: key);
-  runApp(const MaterialApp(home: IdentityScreen()));
+  runApp(MaterialApp(home: IdentityScreen(callbacks: callbacks)));
 }
 
 class IdentityScreen extends StatefulWidget {
-  const IdentityScreen({super.key});
+  const IdentityScreen({super.key, this.callbacks});
+  final AuthCallbacks? callbacks;
   @override
   State<IdentityScreen> createState() => _IdentityScreenState();
 }
@@ -47,8 +56,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
   AuthState? recoveryEvent;
   late final IdentityAuth auth = IdentityAuth(
     supabase: supabase,
-    verificationUrl: redirectUrl.isEmpty ? null : redirectUrl,
-    recoveryUrl: redirectUrl.isEmpty ? null : redirectUrl,
+    verificationUrl: widget.callbacks?.verificationUrl ?? (redirectUrl.isEmpty ? null : redirectUrl),
+    recoveryUrl: widget.callbacks?.recoveryUrl ?? (redirectUrl.isEmpty ? null : redirectUrl),
   );
   IdentityApi get api => IdentityApi(supabase);
   bool busy = false;
@@ -269,7 +278,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     final address = newEmail.text.trim();
     if (!address.contains('@')) throw StateError('Enter a valid new email.');
     await supabase.auth.updateUser(UserAttributes(email: address),
-      emailRedirectTo: redirectUrl.isEmpty ? null : redirectUrl);
+      emailRedirectTo: auth.verificationUrl);
     setState(() => message = 'Confirm the change using your verification emails.');
   });
 
