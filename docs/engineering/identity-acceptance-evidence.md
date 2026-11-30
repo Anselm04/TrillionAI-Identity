@@ -41,3 +41,12 @@ unknown-account rejection, atomic import, stable retries and conflict denial.
 A replay of a completed import does not recreate a product link already released
 by an erasure receipt. Verification of real product exports, completeness of
 coverage, and retention decisions remain environment and product responsibilities.
+
+## Provider signup domain policy
+
+Requirements 20 and 24 are partially covered by `scripts/test-signup-domain-policy.sql`.
+The disposable Auth hook test demonstrates the empty configuration, deny-only
+behavior, exact case-insensitive allow entries, fail-closed allowlist behavior,
+and execution privilege boundaries. It covers the provider's pre-creation hook
+contract. It does not qualify applying the hook in a live project, an automatic
+list of disposable domains, or restrictions on email changes for existing users.

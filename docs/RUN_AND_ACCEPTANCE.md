@@ -97,3 +97,21 @@ An evidence payload is UTF-8 JSON with `version: 1`, `kind`, `product`, `issuer`
 Sign the exact payload bytes as a detached raw Ed25519 signature. Run `npm run import-product-evidence -- trusted-product.json payload.json signature.bin` from the backend operator environment. An imported mapping adds links only. The signed receipt releases a matching link after product cleanup. Keep the authority keys, signed exports and validation evidence in the approved operational record. Apply the Identity migrations only after a separate deployment approval.
 
 Source review: the owner Appwrite deletion reference (BSD-3-Clause, blob `5fd307a9585997330c4ee693c476c25cd2baebb0`) checks project-owned membership dependencies. This importer keeps product identity mapping scoped to provider user UUIDs under the existing Identity erasure barrier and uses Node's Ed25519 implementation.
+
+### Optional provider signup domain restrictions
+
+The managed signup domain migration adapts the owner Supabase project's
+Before User Created hook example (Apache-2.0, blob
+`ea5657f60e386ba8f73d25e4690c305c6de6a4d0`). With no configured domains,
+the function preserves the provider's normal signup behavior. A deny entry
+blocks that exact domain during account creation. Once an allow entry is
+configured, a new account needs an exact allow match. Domains use lowercase
+ASCII with internationalized names in their ASCII DNS form.
+
+During an approved rollout, configure the approved allow and deny rows and
+choose `public.identity_before_user_created` under **Authentication → Hooks →
+Before User Created** in the Supabase project. This function covers new users
+on the routes for which Supabase invokes that hook. Existing users and later
+email changes remain under the existing provider policy. Confirm an allowed
+and denied signup in a disposable or approved test project before enabling it
+for any product account.
