@@ -60,6 +60,34 @@ class IdentityAuth {
     );
   }
 
+  /// Ask Supabase to verify a phone number for the current account.
+  Future<Future<AuthResponse> Function(String)> requestPhoneVerification(
+    String phoneNumber,
+  ) async {
+    final phone = phoneNumber.trim();
+    if (!RegExp(r'^\+[1-9][0-9]{1,14}$').hasMatch(phone)) {
+      throw ArgumentError('Enter a phone number with its country code.');
+    }
+    final started = session;
+    if (started == null) throw StateError('Sign in to verify a phone number.');
+    await _supabase.auth.updateUser(UserAttributes(phone: phone));
+
+    return (String code) {
+      final token = code.trim();
+      if (!RegExp(r'^[0-9]{1,10}$').hasMatch(token)) {
+        throw ArgumentError('Enter the SMS verification code.');
+      }
+      final current = session;
+      if (!sameIdentitySession(started.accessToken, started.user.id,
+          current?.accessToken, current?.user.id)) {
+        throw StateError('The authentication session changed.');
+      }
+      return _supabase.auth.verifyOTP(
+        phone: phone, token: token, type: OtpType.phoneChange,
+      );
+    };
+  }
+
   Future<ResendResponse> resendVerification(String email) {
     return _supabase.auth.resend(
       type: OtpType.signup,

@@ -80,6 +80,25 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl }: O
       auth.signInWithPassword({ email: email.trim(), password }),
     signUp: (email: string, password: string) =>
       auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: verificationUrl } }),
+    async requestPhoneVerification(phoneNumber: string) {
+      const phone = phoneNumber.trim();
+      if (!/^\+[1-9][0-9]{1,14}$/.test(phone)) throw Error("Enter a phone number with its country code.");
+      const { data, error } = await auth.getSession();
+      if (error) throw error;
+      const session = data.session;
+      if (!session) throw Error("Sign in to verify a phone number.");
+      const requested = await auth.updateUser({ phone });
+      if (requested.error) throw requested.error;
+
+      return async (code: string) => {
+        const token = code.trim();
+        if (!/^[0-9]{1,10}$/.test(token)) throw Error("Enter the SMS verification code.");
+        const current = await auth.getSession();
+        if (current.error) throw current.error;
+        if (!sameClientSession(session, current.data.session)) throw Error("The authentication session changed.");
+        return auth.verifyOtp({ phone, token, type: "phone_change" });
+      };
+    },
     requestRecovery: (email: string) =>
       auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl }),
     resendVerification: (email: string) =>

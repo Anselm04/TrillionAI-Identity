@@ -9,3 +9,8 @@ RecoveryEmailForm: Supabase ForgotPasswordForm from the same reference revision,
 The headless email callback method follows the Supabase React Router confirmation loader from the same owner reference revision, `apps/ui-library/registry/default/blocks/password-based-auth-react-router/app/routes/auth.confirm.tsx`, blob `2e24cd6e6d519129facc4391c5ee3099c431679d`. Identity retains the provider SDK call and leaves navigation to the host. Apache-2.0.
 
 Web authenticator removal adapts `mfaUnenroll` from `apps/studio/data/profile/mfa-unenroll-mutation.ts`, blob `81378edc69e01e813b5261d256259ff0014bc098`, in the same owner reference tree (Apache-2.0). The injected provider client preserves the request and error behavior. Identity refreshes the account and assurance through its existing application state instead of Studio's React Query cache.
+
+Phone verification delegates to Supabase's signed-in phone change flow in
+`apps/docs/content/guides/auth/phone-login.mdx`, owner reference blob
+`13ea1250d93f3c0a9d65a2ca783fe9f9ccb96162` (Apache-2.0). Identity uses the
+injected provider client for the update and `phone_change` OTP verification.

@@ -6,3 +6,8 @@ Supabase Flutter MFA example, Apache-2.0, from Anselm04/Supabase-Source-Code-Ref
 The provider calls are reused in `lib/trillionai_identity.dart` with an injected client and product callback URLs. Identity preserves password whitespace and applies its existing signup validation. Products own navigation and session presentation.
 
 The embedded MFA methods follow the example's `examples/auth/flutter-mfa/lib/pages/mfa/enroll_page.dart` (blob `15f129ccd2dd8522217fb32ff5cf6cf074a9b6f9`) and `verify_page.dart` (blob `45b00b2eca558c36d4ffa9a53efd5591f14f375f`). Identity uses the locked SDK's combined challenge-and-verify method and preserves the product's existing assurance checks.
+
+Phone verification follows `apps/docs/content/guides/auth/phone-login.mdx`
+from the Supabase owner reference, blob
+`13ea1250d93f3c0a9d65a2ca783fe9f9ccb96162` (Apache-2.0). Identity delegates
+the phone update and verification to the product's Supabase Flutter client.

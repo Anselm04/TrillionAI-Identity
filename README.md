@@ -42,6 +42,17 @@ await auth.signIn(email, password);
 
 Initialize the Supabase client once in the product and configure its app links and recovery route. Subscribe to `auth.sessionChanges` for sign-in, sign-out, token rotation, and recovery events. Pass the current password recovery event to `auth.completeRecovery` when saving a new password. Supabase's SDK handles provider session persistence.
 
+### SMS verification for a signed-in account
+
+On web and Flutter, call `requestPhoneVerification` with the user's phone
+number in international format. Keep the returned confirmation function for
+the product's SMS code screen, and call it with the entered code while the
+same session remains active. Supabase sends and verifies the code. Check the
+provider response before treating the number as confirmed. With secure phone
+change enabled, Supabase may require another code. The product must enable
+and configure SMS delivery in its Supabase Auth project.
+The existing email-confirmed signup and sign-in flows still apply.
+
 ### Multi-factor authentication
 
 The headless clients expose the provider's TOTP enrollment, factor list, assurance level, and challenge verification. Use the assurance level and verified factors to render the product's MFA prompt. Enforce assurance for protected resources in the product server and database policies.
