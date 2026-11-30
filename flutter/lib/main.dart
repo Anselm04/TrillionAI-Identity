@@ -14,6 +14,7 @@ import 'trillionai_identity.dart';
 import 'mfa_factor_selection.dart';
 import 'session_continuity.dart';
 import 'password_field.dart';
+import 'recovery_approval.dart';
 
 const redirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
 const verificationLink = String.fromEnvironment('AUTH_VERIFICATION_URL');
@@ -587,6 +588,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (accountRole == 'owner' && factorId != null) ...[
       const Divider(),
       const Text('Private owner verification'),
+      RecoveryApproval(key: ValueKey(supabase.auth.currentUser?.id), api: api),
       const Text('A fresh authenticator challenge is required for privileged actions.'),
       field('Owner verification code', code),
       FilledButton(onPressed: busy ? null : stepUpOwner,

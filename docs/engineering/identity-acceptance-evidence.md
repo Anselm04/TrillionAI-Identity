@@ -21,3 +21,13 @@ Baseline `e1c793835432135ded002baa559f60b03807b0da`. The 135 original requiremen
 | 134, 135 | `backend/test/service-credentials.test.mjs`, `backend/test/shared-rate-http.test.mjs`, `backend/test/stripe-billing.test.mjs`, `backend/test/stripe-webhook.test.mjs` | Scoped credential checks, cross-instance quotas and billing contract checks. Live billing entitlement acceptance remains open. |
 
 Requirements absent from this table retain their historical evidence and unresolved classification. Passing the original inventory validator proves list integrity. It does not establish a feature's acceptance.
+
+## Independent recovery approval
+
+Requirements 70 and 101 now have a disposable PostgreSQL test in
+`scripts/test-mfa-recovery-approval.sql` for case-bound approval. The test demonstrates
+denial without two independent reviews, wrong-role and wrong-session denial,
+single active approval, time-bounded decision storage, and audit insertion.
+The web and Flutter clients can submit an approval. The API response expressly
+records zero factor or access changes. Provider factor reset, session revocation
+as part of reset, and owner self-recovery governance remain open.

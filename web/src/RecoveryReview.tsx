@@ -91,6 +91,20 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
       setResult(response.data);
     } finally {setBusy(false);}
   }
+  async function approve(){
+    if(busy||!isOwner||result?.status!=="independent_review_recorded")return;
+    if(!window.confirm("Record approval for this recovery case? Account access and factors will not change."))return;
+    setBusy(true);setStatus("");
+    try {
+      const response=await api<{decision:string;mfaChanged:boolean;unlockAuthorized:boolean}>(
+        "/owner/mfa-recovery/requests/"+encodeURIComponent(caseId)+"/approve","POST",{confirm:"APPROVE"});
+      if(!response.ok){setStatus(response.error);return;}
+      if(response.data.decision!=="approved"||response.data.mfaChanged!==false||response.data.unlockAuthorized!==false){
+        setStatus("Unexpected recovery response. Inspect the recorded decision.");return;
+      }
+      setResult(null);setStatus("Recovery approval recorded. Account access and MFA have not changed.");
+    }finally {setBusy(false);}
+  }
   async function reject(){
     if(busy||!isOwner||result?.status!=="evidence_disputed")return;
     if(!window.confirm("Reject and close this disputed recovery request? Account access and MFA will not change."))return;
@@ -109,6 +123,8 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
   return <div>
     <button className="secondary" disabled={busy} onClick={()=>void check()}>Check independent review status</button>
     {result&&<p role="status">{explanations[result.status]} Verified reviewer count: {result.independentReviewCount}. No account access or MFA reset is authorized.</p>}
+    {isOwner&&result?.status==="independent_review_recorded"&&
+      <button disabled={busy} onClick={()=>void approve()}>Record recovery approval</button>}
     {isOwner&&result?.status==="evidence_disputed"&&
       <button className="danger" disabled={busy} onClick={()=>void reject()}>Reject disputed case (no MFA changes)</button>}
     {status&&<p role="status">{status}</p>}
