@@ -40,3 +40,6 @@ psql -X -v ON_ERROR_STOP=1 -f scripts/test-managed-oauth.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000002_identity_product_erasure_barrier.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-product-erasure-barrier.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000003_identity_recovery_approval.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-mfa-recovery-approval.sql

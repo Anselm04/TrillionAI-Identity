@@ -186,3 +186,10 @@ but it is **not** a live Supabase integration or a production deployment.
 No migrations were applied to production or any live provider environment.
 
 The assessment uses current claimant and reviewer roles in addition to the case's recorded role. This follows the current-policy check in the owner Appwrite MFA challenge reference (BSD-3-Clause, `src/Appwrite/Platform/Modules/Account/Http/Account/MFA/Challenges/Update.php`, blob `1f6e8744717780b4fbacf3b3022798b08307f921`) while preserving Identity's versioned review model and rejection-only resolution.
+
+## Separate approval decision
+
+A fresh AAL2 owner can record an approval for a non-owner case using
+`POST /owner/mfa-recovery/requests/:caseId/approve`. The current owner must have independently attested evidence within the last day, a different current privileged reviewer must have corroborated it within that window, and no reviewer may have recorded insufficient evidence. The database rechecks the claimant's role, active approving session and case state under the case lock. It records the approver, corroborator, expiry and audit event together. No second active decision is recorded. An approval expires after 30 minutes.
+
+This decision does not alter factors or grant access. Owner claimants remain subject to external governance. The owner Appwrite MFA reference (blob `1f6e8744717780b4fbacf3b3022798b08307f921`, BSD-3-Clause) informed rechecking current policy and serializing the state change.

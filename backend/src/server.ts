@@ -798,6 +798,18 @@ app.post("/owner/mfa-recovery/requests/:caseId/reject",limiter,guard("owner"),wr
  if(data!==true){res.status(409).json({error:"recovery_rejection_ineligible"});return;}
  res.json({closed:true,decision:"rejected",authorizationGranted:false,mfaChanged:false});
 }));
+app.post("/owner/mfa-recovery/requests/:caseId/approve",limiter,guard("owner"),wrap(async(req,res)=>{
+ const inputs=z.object({confirm:z.literal("APPROVE")}).strict().safeParse(req.body);
+ const caseId=z.string().uuid().safeParse(req.params.caseId);
+ if(!inputs.success||!caseId.success){res.status(400).json({error:"invalid_recovery_approval"});return;}
+ const p=principal(req);
+ const {data,error}=await admin.rpc("identity_approve_mfa_recovery",{
+   p_actor:p.uid,p_session:p.sessionId,p_case:caseId.data
+ });
+ if(error){res.status(503).json({error:"recovery_approval_unavailable"});return;}
+ if(data!==true){res.status(409).json({error:"recovery_approval_ineligible"});return;}
+ res.status(201).json({decision:"approved",mfaChanged:false,unlockAuthorized:false});
+}));
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));
 app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (_err instanceof AuditUnavailableError) {
