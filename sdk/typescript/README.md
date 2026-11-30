@@ -23,3 +23,14 @@ Never embed confidential client secrets in Flutter/browser apps; use a trusted s
 Requires modern WebCrypto, an HTTPS origin (except development loopback) and a valid Supabase OAuth server configuration. Live provider configuration and tests have not been performed.
 
 Reference: Supabase OAuth 2.1 Flows — https://supabase.com/docs/guides/auth/oauth-server/oauth-flows
+
+### Managed public registrations
+
+Use the backend operator command with server-only credentials after applying the managed OAuth migration to the intended project. Start with a public developer registry entry under the intended organisation. The provider uses the registry callbacks and assigns the OAuth client ID.
+
+- `npm run manage-oauth-client -- provision <organisation-id> <registry-id>` creates and binds the provider registration, then returns the SDK configuration. Repeating a completed provision checks and returns the existing registration.
+- `npm run manage-oauth-client -- configuration <organisation-id> <registry-id>` checks the binding and re-reads the configuration.
+- If provider creation is interrupted, repeat `provision` to find and bind the existing marked client. For explicit recovery, look up the manually registered client whose name ends with `[Identity <registry-id>]`. Run `npm run manage-oauth-client -- recover <organisation-id> <registry-id> <supabase-client-id>`. Recovery validates the marker and exact callback set before binding. If the provider never committed the create, reconcile the pending registry entry with the operator before attempting another create.
+- `npm run manage-oauth-client -- revoke <organisation-id> <registry-id>` deletes the bound client in Supabase before finalizing revocation in the registry. Retry the same command if interrupted. Existing access tokens remain governed by provider expiry.
+
+The organisation-facing registry API continues to manage legacy metadata entries. Managed entries require this privileged command for revocation. Existing manually registered clients can still use the read-only reconciliation command.

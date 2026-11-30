@@ -3,7 +3,7 @@ import { redirectUri } from "./developer-client.js";
 
 const callbackList = z.array(redirectUri).min(1).max(10)
   .refine(values => new Set(values).size === values.length);
-const providerRegistration = z.object({
+export const providerRegistration = z.object({
   client_id: z.string().uuid(),
   client_type: z.literal("public"),
   token_endpoint_auth_method: z.literal("none"),
