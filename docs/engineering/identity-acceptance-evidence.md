@@ -82,3 +82,13 @@ or session, an unknown case, and a closed case. The backend unit test
 rejects malformed or duplicate factor records. The preview leaves the
 approval, factors and access unchanged. Browser and device interaction,
 provider factor mutation and reset-time session revocation remain unqualified.
+
+## Approved TOTP reset and session revocation
+
+For requirements 70 and 101, `scripts/test-mfa-recovery-reset.sql` exercises
+approval, role and session binding, denial for mixed factor types, claimant-only
+TOTP and session removal, challenge and refresh-token cascade, case closure,
+audit rollback and same-session retry in disposable PostgreSQL. The web and
+Flutter panels submit a separate confirmed reset request. Hosted Supabase
+migration permissions, real device re-enrollment, and owner recovery require
+separate acceptance.

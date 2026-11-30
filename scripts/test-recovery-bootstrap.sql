@@ -23,3 +23,15 @@ as $session$ select exists(select 1 from auth.sessions
   where id=p_session and user_id=p_user and (not_after is null or not_after>now())); $session$;
 revoke all on function public.identity_session_active(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.identity_session_active(uuid,uuid) to service_role;
+-- Provider-shaped factor and refresh dependencies for reset rollback tests.
+create table auth.mfa_factors (
+ id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade,
+ factor_type text not null, status text not null
+);
+create table auth.mfa_challenges (
+ id uuid primary key, factor_id uuid not null references auth.mfa_factors(id) on delete cascade
+);
+create table auth.refresh_tokens (
+ id bigint generated always as identity primary key,
+ session_id uuid not null references auth.sessions(id) on delete cascade
+);

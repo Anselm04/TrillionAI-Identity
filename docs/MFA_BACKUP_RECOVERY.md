@@ -210,3 +210,30 @@ factor inventory. The pinned Supabase JavaScript SDK uses
 Supabase Auth's `internal/api/admin.go` (MIT, revision
 `0725a1d90cd9fbbb2a26f3baf18afd400a436f66`). The database policy extends
 Identity's existing approval checks and case-to-claimant binding.
+
+## Execute an approved TOTP reset
+
+In the web queue or Flutter recovery panel, select the case and choose
+**Reset approved TOTP**. The action requires the approving owner's same active
+session, a fresh TOTP challenge, current independent review eligibility, and
+an unexpired approval. This path covers non-owner accounts with verified TOTP
+and no other factor type. The connection performing the migration must have
+the existing Identity session-revocation permissions and permission to delete
+from Supabase Auth's MFA factor table.
+
+The reset revokes the claimant's existing Auth sessions and removes their TOTP
+factors. Case closure, the reset receipt and the audit record commit together.
+If the response is lost, repeat the action from the approving session to
+confirm the original reset without revoking sessions created afterward. The
+claimant signs in normally and enrolls a new authenticator. Privileged
+access still requires provider-verified MFA. Services that validate a JWT
+without checking its session may still accept old tokens until expiry.
+
+Sources: Supabase Auth MIT revision
+`0725a1d90cd9fbbb2a26f3baf18afd400a436f66`,
+`internal/api/admin.go` for scoped factor removal,
+`internal/models/sessions.go` for `Logout`, and
+`migrations/20221003041349_add_mfa_schema.up.sql` for challenge cleanup.
+Identity combines these provider database operations with its existing approval
+check in one transaction. The migration is prepared for a separate approved
+rollout. Disposable SQL tests exercise a provider-shaped schema.

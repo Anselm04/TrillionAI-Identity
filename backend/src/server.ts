@@ -842,6 +842,27 @@ app.get("/owner/mfa-recovery/requests/:caseId/reset-preview", limiter, guard("ow
     res.status(503).json({error: "recovery_reset_preview_unavailable"});
   }
 }));
+app.post("/owner/mfa-recovery/requests/:caseId/reset", limiter, guard("owner"), wrap(async (req, res) => {
+  const caseId = assessmentCaseId.safeParse(req.params.caseId);
+  const input = z.object({ confirm: z.literal("RESET_TOTP") }).strict().safeParse(req.body);
+  if (!caseId.success || !input.success) {
+    res.status(400).json({ error: "invalid_recovery_reset" });
+    return;
+  }
+  const actor = principal(req);
+  const { data, error } = await admin.rpc("identity_execute_mfa_recovery_reset", {
+    p_actor: actor.uid, p_session: actor.sessionId, p_case: caseId.data,
+  });
+  if (error || typeof data !== "boolean") {
+    res.status(503).json({ error: "recovery_reset_unconfirmed" });
+    return;
+  }
+  if (!data) {
+    res.status(409).json({ error: "recovery_reset_ineligible" });
+    return;
+  }
+  res.json({ resetRecorded: true, sessionsRevokedAtReset: true });
+}));
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));
 app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (_err instanceof AuditUnavailableError) {
