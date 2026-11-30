@@ -128,3 +128,11 @@ contract test exercises error status responses, and
 `web/test/account-lifecycle-concurrency.test.mjs` and
 `flutter/test/account_operation_generation_test.dart` exercise stale-result and
 overlapping-operation guards. This covers the listed flows and guards.
+
+## Product mapping inventory verification
+
+For requirements 100 and 122, `backend/src/product-mapping-inventory.test.ts`
+exercises verification of a signed inventory's exact batch set and distinct
+account total. Missing or substituted batches, repeated batch IDs, duplicate
+accounts across batches and wrong totals fail locally. A signed empty
+inventory can be verified. Real exports and registry import remain separate.

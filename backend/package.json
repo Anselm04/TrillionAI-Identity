@@ -11,6 +11,7 @@
     "assign-owner": "tsx scripts/assign-owner.ts",
     "reconcile-oauth-client": "tsx scripts/reconcile-oauth-client.ts",
     "manage-oauth-client": "tsx scripts/manage-oauth-client.ts",
+    "verify-product-mapping": "tsx scripts/verify-product-mapping.ts",
     "import-product-evidence": "tsx scripts/import-product-evidence.ts",
     "start": "node dist/server.js",
     "test:offline": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test test/*.test.mjs"
