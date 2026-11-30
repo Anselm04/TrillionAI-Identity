@@ -58,3 +58,24 @@ No Fly.io, Twilio or other paid infrastructure has been activated.
 For the Flutter integration client, pass both `AUTH_VERIFICATION_URL` and `AUTH_RECOVERY_URL` as exact HTTPS links. Invalid URLs or an incomplete pair fail before client initialization. Existing development checkouts can still use `AUTH_REDIRECT_URL`. The reusable Dart package exports `AuthCallbacks` so product code can validate the pair before creating its `IdentityAuth` client.
 
 Each host product owns its Android application ID and signing certificate, Apple team and bundle ID, and domain. Set Android verified App Links and the domain's `assetlinks.json`; set the iOS Associated Domains entitlement and the domain's `apple-app-site-association`. Use matching paths in the operating-system association configuration and the Supabase redirect allowlist. Verify cold start and warm start separately on each platform using a configured test account and actual verification and recovery emails.
+
+Generate the platform artifacts locally with
+`python3 scripts/generate-native-auth-associations.py product-links.json output-directory`.
+Use a new output directory and supply the actual product settings in `product-links.json`:
+
+```json
+{
+  "verification_url": "https://auth.product.example/verified",
+  "recovery_url": "https://auth.product.example/reset",
+  "android_package": "com.example.product",
+  "android_sha256_fingerprints": [
+    "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00"
+  ],
+  "apple_team_id": "AB123CD456",
+  "apple_bundle_id": "com.example.product"
+}
+```
+
+Replace the illustrative fingerprint with the SHA-256 fingerprint of the certificate that signs the distributed Android app. For Google Play App Signing use the app signing certificate. Merge the generated intent filters into the product's existing callback activity and the generated entitlement into its existing entitlement plist. Preserve any existing host associations when merging the generated `.well-known` documents. The Android association applies to the host, while the manifest limits the app to its exact callback paths. iOS enforces the exact paths in its association document. Serve both association files over HTTPS without redirects. Add the generated redirect URLs to the same Supabase project used by the product.
+
+The offline regression `python3 scripts/test-native-auth-associations.py` checks the generated association, manifest, entitlement, and URL boundaries. For device acceptance, inspect Android's associated links with `adb shell pm get-app-links <package>` and verify that a signed iOS build has the generated Associated Domains entitlement. From a fresh install, open both links once with the app stopped and once with it already open. Confirm that a genuine verification email verifies the intended account, a recovery email enters recovery for that same account, and a link to a different host or path remains outside the app.

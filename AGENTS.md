@@ -211,3 +211,7 @@ Inspected Supabase Auth revision `0725a1d90cd9fbbb2a26f3baf18afd400a436f66`, MIT
 ## Native callback configuration qualification
 
 Inspected the Android manifest and iOS Info.plist in the owner's Supabase Flutter user-management example and the native deep-linking guide, blob `85dfd71886e3203e7a76908c7c5d8ad76c45a4dc`, in reference revision `ef2d9254ebdc7946a9148aecca93e6fec0a09b61` (Apache-2.0). The reusable package validates product-owned HTTPS app links before Supabase initialization and keeps the previously documented development redirect path available. Offline Flutter qualification passed all 22 tests and analysis passed with existing informational deprecations. Product signing identities, hosted association files, and actual device callback delivery remain environment-dependent.
+
+## Native association artifacts
+
+Inspected the owner's Supabase reference revision `ef2d9254ebdc7946a9148aecca93e6fec0a09b61`, Apache-2.0, Flutter user-management Android manifest (blob `bde9a44585d9425fe198f0299deae1301ed80e59`), iOS Info.plist (blob `c38fabf5396de92cb7826a600ed1641aa81c884d`), and native deep-linking guide (blob `85dfd71886e3203e7a76908c7c5d8ad76c45a4dc`). The generator adapts the example callback routing to verified HTTPS with separate Android intent filters and exact iOS association paths. It emits templates for product-owned identifiers without modifying other repositories, domains, or the provider. Three offline command and artifact tests passed locally and are included in Identity CI.
