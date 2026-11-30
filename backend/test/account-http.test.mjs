@@ -1,0 +1,145 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { register } from "tsx/esm/api";
+import test from "node:test";
+
+const uid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const unrelated = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const session = "11111111-1111-4111-8111-111111111111";
+const bearer = "header." + Buffer.from(JSON.stringify({
+  sub: uid, session_id: session, aal: "aal1", amr: [],
+})).toString("base64url") + ".fixture";
+const providerUser = { id: uid, email: "identity@example.test", email_confirmed_at: "2026-01-01T00:00:00Z" };
+
+test("account HTTP routes enforce session scope, security headers and password proof", async t => {
+  Object.assign(process.env, {
+    NODE_ENV: "test",
+    APP_URL: "https://app.invalid",
+    SUPABASE_URL: "https://supabase.invalid",
+    SUPABASE_PUBLISHABLE_KEY: "offline-public-key",
+    SUPABASE_SERVICE_ROLE_KEY: "offline-service-role-key",
+    IDENTITY_RATE_MODE: "local",
+  });
+
+  const loopbackFetch = globalThis.fetch;
+  const calls = [];
+  let active = true;
+  let localLogoutAllowed = true;
+  let globalLogoutAllowed = true;
+  globalThis.fetch = async (input, options) => {
+    const url = new URL(input);
+    assert.equal(url.origin, "https://supabase.invalid");
+    const body = typeof options?.body === "string" ? JSON.parse(options.body) : undefined;
+    const authorization = new Headers(options?.headers).get("authorization");
+    calls.push({ path: url.pathname + url.search, method: options?.method, body, authorization });
+    switch (url.pathname) {
+      case "/auth/v1/user":
+        assert.equal(authorization, "Bearer " + bearer);
+        return Response.json(providerUser);
+      case "/rest/v1/rpc/identity_session_active":
+        assert.deepEqual(body, { p_user: uid, p_session: session });
+        return Response.json(active);
+      case "/rest/v1/identity_global_roles":
+        assert.equal(url.searchParams.get("user_id"), "eq." + uid);
+        return Response.json([]);
+      case "/rest/v1/identity_profiles":
+        if (options.method === "POST") return new Response(null, { status: 201 });
+        assert.equal(url.searchParams.get("user_id"), "eq." + uid);
+        return Response.json([{ display_name: "Existing name" }]);
+      case "/auth/v1/token":
+        assert.equal(url.searchParams.get("grant_type"), "password");
+        assert.equal(body.email, providerUser.email);
+        if (body.password !== "current valid password") {
+          return Response.json({ msg: "Invalid credentials" }, { status: 400 });
+        }
+        return Response.json({
+          access_token: "temporary-reauth-token", refresh_token: "fixture-refresh",
+          expires_in: 300, token_type: "bearer", user: providerUser,
+        });
+      case "/auth/v1/logout":
+        if (url.searchParams.get("scope") === "local") {
+          assert.equal(authorization, "Bearer temporary-reauth-token");
+          return new Response(null, { status: localLogoutAllowed ? 204 : 503 });
+        }
+        assert.equal(url.searchParams.get("scope"), "global");
+        assert.equal(authorization, "Bearer " + bearer);
+        return new Response(null, { status: globalLogoutAllowed ? 204 : 503 });
+      case "/auth/v1/admin/users/" + uid:
+        return Response.json(providerUser);
+      case "/rest/v1/identity_audit_log":
+        assert.deepEqual(body, { user_id: uid, action: "password_changed" });
+        return new Response(null, { status: 201 });
+      default:
+        assert.fail("Unexpected fixture endpoint: " + url.pathname);
+    }
+  };
+  t.after(() => { globalThis.fetch = loopbackFetch; });
+  register();
+  const { app } = await import("../src/server.ts");
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  await once(server, "listening");
+
+  function request(path, { method = "GET", token = bearer, body } = {}) {
+    const headers = new Headers();
+    if (token) headers.set("authorization", "Bearer " + token);
+    if (body) headers.set("content-type", "application/json");
+    return loopbackFetch("http://127.0.0.1:" + server.address().port + path, {
+      method, headers, body: body && JSON.stringify(body),
+    });
+  }
+
+  const missing = await request("/account/profile", { token: null });
+  assert.equal(missing.status, 401);
+  assert.equal(missing.headers.get("cache-control"), "no-store");
+  assert.equal(missing.headers.get("x-content-type-options"), "nosniff");
+  assert.match(missing.headers.get("content-security-policy"), /default-src 'self'/);
+  assert.ok(missing.headers.get("strict-transport-security"));
+  assert.equal(calls.length, 0);
+
+  active = false;
+  const revoked = await request("/account/profile");
+  assert.equal(revoked.status, 401);
+  assert.deepEqual(await revoked.json(), { error: "session_revoked" });
+  assert.equal(calls.some(call => call.path.includes("identity_profiles")), false);
+
+  active = true;
+  const profile = await request("/account/profile");
+  assert.deepEqual(await profile.json(), { display_name: "Existing name" });
+  const saved = await request("/account/profile", {
+    method: "PATCH", body: { display_name: "  New name  ", user_id: unrelated },
+  });
+  assert.equal(saved.status, 200);
+  assert.deepEqual(calls.find(call => call.path === "/rest/v1/identity_profiles" && call.method === "POST")?.body,
+    { user_id: uid, display_name: "New name" });
+
+  const update = current_password => request("/auth/change-password", {
+    method: "POST", body: { current_password, new_password: "replacement password" },
+  });
+  const denied = await update("incorrect password");
+  assert.equal(denied.status, 401);
+  assert.deepEqual(await denied.json(), { error: "current_password_invalid" });
+  localLogoutAllowed = false;
+  const cleanupFailed = await update("current valid password");
+  assert.equal(cleanupFailed.status, 502);
+  assert.deepEqual(await cleanupFailed.json(), { error: "reauthentication_cleanup_failed" });
+  assert.equal(calls.some(call => call.path.startsWith("/auth/v1/admin/users/")), false);
+
+  localLogoutAllowed = true;
+  globalLogoutAllowed = false;
+  const start = calls.length;
+  const unconfirmed = await update("current valid password");
+  assert.equal(unconfirmed.status, 502);
+  assert.deepEqual(await unconfirmed.json(), { error: "password_changed_session_revoke_unconfirmed" });
+  assert.deepEqual(calls.slice(start).map(call => call.path.split("?")[0]).slice(-5), [
+    "/auth/v1/token", "/auth/v1/logout", "/auth/v1/admin/users/" + uid, "/auth/v1/logout",
+    "/rest/v1/identity_audit_log",
+  ]);
+  assert.deepEqual(calls.find(call => call.path === "/auth/v1/admin/users/" + uid)?.body,
+    { password: "replacement password" });
+
+  globalLogoutAllowed = true;
+  const success = await update("current valid password");
+  assert.equal(success.status, 200);
+  assert.deepEqual(await success.json(), { updated: true, signedOut: true });
+});
