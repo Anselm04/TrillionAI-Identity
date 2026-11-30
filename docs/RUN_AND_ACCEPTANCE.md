@@ -52,3 +52,9 @@ No Fly.io, Twilio or other paid infrastructure has been activated.
 - Dependency lockfiles must be generated and committed from a trusted development environment before a release.
 - Do not report production readiness until local and live integration acceptance tests pass.
 - There is no final approval to integrate with AppForge or switch its identity provider.
+
+### Native callback configuration
+
+For the Flutter integration client, pass both `AUTH_VERIFICATION_URL` and `AUTH_RECOVERY_URL` as exact HTTPS links. Invalid URLs or an incomplete pair fail before client initialization. Existing development checkouts can still use `AUTH_REDIRECT_URL`. The reusable Dart package exports `AuthCallbacks` so product code can validate the pair before creating its `IdentityAuth` client.
+
+Each host product owns its Android application ID and signing certificate, Apple team and bundle ID, and domain. Set Android verified App Links and the domain's `assetlinks.json`; set the iOS Associated Domains entitlement and the domain's `apple-app-site-association`. Use matching paths in the operating-system association configuration and the Supabase redirect allowlist. Verify cold start and warm start separately on each platform using a configured test account and actual verification and recovery emails.

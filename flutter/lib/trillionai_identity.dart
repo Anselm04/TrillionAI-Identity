@@ -5,6 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'session_continuity.dart';
 import 'validation.dart';
 
+export 'auth_callbacks.dart';
+
 /// Product-embedded authentication using the product's configured Supabase client.
 class IdentityAuth {
   const IdentityAuth({
