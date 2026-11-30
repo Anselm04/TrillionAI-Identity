@@ -42,6 +42,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000002_identity_produc
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-product-erasure-barrier.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000003_identity_recovery_approval.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000006_identity_recovery_reset_preview.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-mfa-recovery-approval.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000004_identity_product_account_mapping.sql

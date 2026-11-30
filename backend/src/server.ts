@@ -27,6 +27,7 @@ import { recoveryQueueQuery, recoveryQueuePage, type RecoveryQueueCase } from ".
 import { recoveryReviewInput, mayAttestRecoveryReview } from "./mfa-recovery-review.js";
 import { assessmentCaseId, assessRecoveryEvidence } from "./mfa-recovery-assessment.js";
 import { mayRejectRecovery, recoveryRejectionInput, recoveryRejectionCaseId } from "./mfa-recovery-rejection.js";
+import { recoveryFactorPreview } from "./mfa-recovery-reset-preview.js";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -809,6 +810,37 @@ app.post("/owner/mfa-recovery/requests/:caseId/approve",limiter,guard("owner"),w
  if(error){res.status(503).json({error:"recovery_approval_unavailable"});return;}
  if(data!==true){res.status(409).json({error:"recovery_approval_ineligible"});return;}
  res.status(201).json({decision:"approved",mfaChanged:false,unlockAuthorized:false});
+}));
+app.get("/owner/mfa-recovery/requests/:caseId/reset-preview", limiter, guard("owner"), wrap(async (req, res) => {
+  const caseId = assessmentCaseId.safeParse(req.params.caseId);
+  if (!caseId.success) {
+    res.status(400).json({error: "invalid_recovery_case"});
+    return;
+  }
+  const actor = principal(req);
+  const { data: claimant, error } = await admin.rpc("identity_preview_mfa_recovery_reset", {
+    p_actor: actor.uid, p_session: actor.sessionId, p_case: caseId.data,
+  });
+  if (error) {
+    res.status(503).json({error: "recovery_reset_preview_unavailable"});
+    return;
+  }
+  if (claimant === null) {
+    res.status(409).json({error: "recovery_reset_preview_ineligible"});
+    return;
+  }
+  const subject = z.string().uuid().safeParse(claimant);
+  if (!subject.success) {
+    res.status(503).json({error: "recovery_reset_preview_unavailable"});
+    return;
+  }
+  try {
+    const inventory = await admin.auth.admin.mfa.listFactors({ userId: subject.data });
+    if (inventory.error) throw inventory.error;
+    res.json(recoveryFactorPreview(inventory.data.factors));
+  } catch {
+    res.status(503).json({error: "recovery_reset_preview_unavailable"});
+  }
 }));
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));
 app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {

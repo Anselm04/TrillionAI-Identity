@@ -26,6 +26,10 @@ begin
   end if;
   select case_id into strict case_id_to_approve from public.identity_mfa_recovery_cases
     where user_id=claimant and status='pending';
+  if has_function_privilege('authenticated','public.identity_preview_mfa_recovery_reset(uuid,uuid,uuid)','EXECUTE')
+     or public.identity_preview_mfa_recovery_reset(owner_id,owner_session,case_id_to_approve) is not null then
+    raise exception 'reset preview available without approval';
+  end if;
   if public.identity_approve_mfa_recovery(owner_id,owner_session,case_id_to_approve) then
     raise exception 'approval without evidence';
   end if;
@@ -64,6 +68,16 @@ begin
   if not exists(select 1 from public.identity_mfa_recovery_case_approvals
     where case_id=case_id_to_approve and approved_by=owner_id and corroborated_by=admin_id
       and expires_at-approved_at=interval '30 minutes') then raise exception 'approval scope missing'; end if;
+  if public.identity_preview_mfa_recovery_reset(owner_id,owner_session,case_id_to_approve) is distinct from claimant
+     or public.identity_preview_mfa_recovery_reset(owner_id,admin_session,case_id_to_approve) is not null
+     or public.identity_preview_mfa_recovery_reset(admin_id,admin_session,case_id_to_approve) is not null
+     or public.identity_preview_mfa_recovery_reset(owner_id,owner_session,gen_random_uuid()) is not null then
+    raise exception 'reset preview approval binding failed';
+  end if;
+  update public.identity_mfa_recovery_cases set status='closed',closed_at=now() where case_id=case_id_to_approve;
+  if public.identity_preview_mfa_recovery_reset(owner_id,owner_session,case_id_to_approve) is not null then
+    raise exception 'reset preview available on a closed case';
+  end if;
   if not exists(select 1 from public.identity_audit_log where user_id=owner_id and action='mfa_recovery_approved') then
     raise exception 'approval audit not recorded';
   end if;

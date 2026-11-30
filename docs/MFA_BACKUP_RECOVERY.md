@@ -193,3 +193,20 @@ A fresh AAL2 owner can record an approval for a non-owner case using
 `POST /owner/mfa-recovery/requests/:caseId/approve`. The current owner must have independently attested evidence within the last day, a different current privileged reviewer must have corroborated it within that window, and no reviewer may have recorded insufficient evidence. The database rechecks the claimant's role, active approving session and case state under the case lock. It records the approver, corroborator, expiry and audit event together. No second active decision is recorded. An approval expires after 30 minutes.
 
 This decision does not alter factors or grant access. Owner claimants remain subject to external governance. The owner Appwrite MFA reference (blob `1f6e8744717780b4fbacf3b3022798b08307f921`, BSD-3-Clause) informed rechecking current policy and serializing the state change.
+
+## Approved-case factor inventory
+
+The web and Flutter owner views can preview factor counts for a pending case
+with an active approval from the same owner session. The API rechecks the
+approval and review policy, then reads Supabase's Admin MFA factor inventory.
+It returns counts without factor IDs or secrets. The preview neither consumes
+the approval nor authorizes execution.
+
+Source: the Supabase reference's
+`apps/docs/content/guides/auth/auth-mfa.mdx` (Apache-2.0,
+blob `eafe8f996c7fede0574b56d07ace229741787486`) establishes the provider's
+factor inventory. The pinned Supabase JavaScript SDK uses
+`GoTrueAdminApi.ts` (MIT) for the server-side list operation, which calls
+Supabase Auth's `internal/api/admin.go` (MIT, revision
+`0725a1d90cd9fbbb2a26f3baf18afd400a436f66`). The database policy extends
+Identity's existing approval checks and case-to-claimant binding.

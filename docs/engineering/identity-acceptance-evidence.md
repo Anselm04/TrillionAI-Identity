@@ -71,3 +71,14 @@ selected factor ID to Supabase unenrollment and preserves the provider's success
 and error results. The React screen offers this action to verified customers.
 The test does not exercise the browser screen, live provider removal, or
 privileged factor reset after loss of all authenticators.
+
+## Approved recovery factor inventory
+
+Requirements 70 and 101 now include additional disposable PostgreSQL assertions
+in `scripts/test-mfa-recovery-approval.sql`. They exercise claimant resolution
+for the approved pending case and denial for absent approval, the wrong role
+or session, an unknown case, and a closed case. The backend unit test
+`backend/src/mfa-recovery-reset-preview.test.ts` checks count-only results and
+rejects malformed or duplicate factor records. The preview leaves the
+approval, factors and access unchanged. Browser and device interaction,
+provider factor mutation and reset-time session revocation remain unqualified.
