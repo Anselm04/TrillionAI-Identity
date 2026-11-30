@@ -1,3 +1,4 @@
+import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
 import { passwordlessRequestOptions } from "./passwordless.js";
 import { requireAudit, AuditUnavailableError } from "./required-audit.js";
@@ -193,7 +194,7 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   if (!v.success) { res.status(401).json({ error: "session_expired" }); return; }
   const { data, error } = await publicAuthClient().auth.refreshSession({ refresh_token: v.data.refresh_token });
   if (error?.status && error.status >= 500) { res.status(503).json({ error: "authentication_unavailable" }); return; }
-  if (error || !data.session || !data.user?.email_confirmed_at) { res.status(401).json({ error: "session_expired" }); return; }
+  if (error || !data.session || !data.user || !verifiedContact(data.user, config.IDENTITY_ALLOW_PHONE_ONLY)) { res.status(401).json({ error: "session_expired" }); return; }
   // A successful refresh by itself is insufficient: bind the returned JWT to
   // the provider-verified user, then require its session to remain active.
   // Never return freshly rotated credentials while this check is unresolved.
@@ -207,7 +208,7 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   }
   const binding=refreshedSessionBinding({
     accessToken:refreshedToken,refreshUserId:data.user.id,
-    verifiedUserId:verified.user.id,verifiedEmailConfirmed:Boolean(verified.user.email_confirmed_at),
+    verifiedUserId:verified.user.id,verifiedContactConfirmed:Boolean(verifiedContact(verified.user, config.IDENTITY_ALLOW_PHONE_ONLY)),
   });
   if(!binding){res.status(401).json({error:"session_expired"});return;}
   const {data:active,error:inventoryError}=await admin.rpc("identity_session_active",{
@@ -236,7 +237,7 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
   if (!valid.success) { res.status(400).json({ error: "A current password and a new 12+ character password are required" }); return; }
   const p = principal(req);
   const temporary = await publicAuthClient().auth.signInWithPassword({
-    email: p.email, password: valid.data.current_password,
+    ...p.contact, password: valid.data.current_password,
   });
   if (temporary.error || !temporary.data.session?.access_token ||
       temporary.data.user.id !== p.uid) {
@@ -411,7 +412,7 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   const appData = hooks.exportUserData ? await hooks.exportUserData(p.uid) : {};
   await audit("data_exported", p.uid);
   res.setHeader("Content-Disposition", 'attachment; filename="my-data.json"');
-  res.json({ account: { id: p.uid, email: p.email }, profile: data ?? {}, memberships: ownMemberships, app: appData });
+  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: data ?? {}, memberships: ownMemberships, app: appData });
 }));
 app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const p = principal(req);
@@ -422,7 +423,7 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const v = z.object({ password: z.string().min(1).max(128), confirm: z.literal("DELETE"),
     acknowledge_store_subscriptions: z.boolean().default(false) }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Confirmation and password required" }); return; }
-  const { data: reauth, error: passwordError } = await publicAuthClient().auth.signInWithPassword({ email: p.email, password: v.data.password });
+  const { data: reauth, error: passwordError } = await publicAuthClient().auth.signInWithPassword({ ...p.contact, password: v.data.password });
   if (passwordError || !reauth.session?.access_token || reauth.user.id !== p.uid) {
     res.status(401).json({ error: "reauthentication_failed" }); return;
   }
@@ -581,6 +582,7 @@ app.post("/v1/invitations/accept",limiter,guard(),wrap(async(req,res)=>{
   const input=z.object({token:z.string().regex(/^[A-Za-z0-9_-]{43}$/)}).strict().safeParse(req.body);
   if(!input.success){res.status(400).json({error:"invalid_invitation"});return;}
   const p=principal(req);
+  if (!p.email) { res.status(403).json({error:"email_verification_required"});return; }
   const {data,error}=await admin.rpc("identity_accept_invitation",{p_actor:p.uid,p_email:p.email,p_digest:invitationDigest(input.data.token)});
   if(error){res.status(503).json({error:"invitation_unavailable"});return;}
   if(typeof data!=="string"){res.status(404).json({error:"invitation_not_available"});return;}

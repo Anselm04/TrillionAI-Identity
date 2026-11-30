@@ -72,6 +72,18 @@ type Options = {
   recoveryUrl: string;
 };
 
+function internationalPhone(value: string): string {
+  const phone = value.trim();
+  if (!/^\+[1-9][0-9]{1,14}$/.test(phone)) throw Error("Enter a phone number with its country code.");
+  return phone;
+}
+
+function smsCode(value: string): string {
+  const token = value.trim();
+  if (!/^[0-9]{1,10}$/.test(token)) throw Error("Enter the SMS verification code.");
+  return token;
+}
+
 /** Bind the product's existing Auth client to its registered callbacks. */
 export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl }: Options) {
   const { auth } = supabase;
@@ -80,9 +92,16 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl }: O
       auth.signInWithPassword({ email: email.trim(), password }),
     signUp: (email: string, password: string) =>
       auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: verificationUrl } }),
+    signUpWithPhone: (phone: string, password: string) =>
+      auth.signUp({ phone: internationalPhone(phone), password, options: { channel: "sms" } }),
+    signInWithPhone: (phone: string, password: string) =>
+      auth.signInWithPassword({ phone: internationalPhone(phone), password }),
+    requestSmsSignIn: (phone: string) =>
+      auth.signInWithOtp({ phone: internationalPhone(phone), options: { channel: "sms", shouldCreateUser: false } }),
+    verifySmsCode: (phone: string, code: string) =>
+      auth.verifyOtp({ phone: internationalPhone(phone), token: smsCode(code), type: "sms" }),
     async requestPhoneVerification(phoneNumber: string) {
-      const phone = phoneNumber.trim();
-      if (!/^\+[1-9][0-9]{1,14}$/.test(phone)) throw Error("Enter a phone number with its country code.");
+      const phone = internationalPhone(phoneNumber);
       const { data, error } = await auth.getSession();
       if (error) throw error;
       const session = data.session;
@@ -91,8 +110,7 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl }: O
       if (requested.error) throw requested.error;
 
       return async (code: string) => {
-        const token = code.trim();
-        if (!/^[0-9]{1,10}$/.test(token)) throw Error("Enter the SMS verification code.");
+        const token = smsCode(code);
         const current = await auth.getSession();
         if (current.error) throw current.error;
         if (!sameClientSession(session, current.data.session)) throw Error("The authentication session changed.");

@@ -7,6 +7,22 @@ import 'validation.dart';
 
 export 'auth_callbacks.dart';
 
+String _internationalPhone(String value) {
+  final phone = value.trim();
+  if (!RegExp(r'^\+[1-9][0-9]{1,14}$').hasMatch(phone)) {
+    throw ArgumentError('Enter a phone number with its country code.');
+  }
+  return phone;
+}
+
+String _smsCode(String value) {
+  final token = value.trim();
+  if (!RegExp(r'^[0-9]{1,10}$').hasMatch(token)) {
+    throw ArgumentError('Enter the SMS verification code.');
+  }
+  return token;
+}
+
 /// Product-embedded authentication using the product's configured Supabase client.
 class IdentityAuth {
   const IdentityAuth({
@@ -60,23 +76,29 @@ class IdentityAuth {
     );
   }
 
+  Future<AuthResponse> signUpWithPhone(String phone, String password) =>
+      _supabase.auth.signUp(phone: _internationalPhone(phone), password: password);
+
+  Future<AuthResponse> signInWithPhone(String phone, String password) =>
+      _supabase.auth.signInWithPassword(phone: _internationalPhone(phone), password: password);
+
+  Future<void> requestSmsSignIn(String phone) =>
+      _supabase.auth.signInWithOtp(phone: _internationalPhone(phone), shouldCreateUser: false);
+
+  Future<AuthResponse> verifySmsCode(String phone, String code) =>
+      _supabase.auth.verifyOTP(phone: _internationalPhone(phone), token: _smsCode(code), type: OtpType.sms);
+
   /// Ask Supabase to verify a phone number for the current account.
   Future<Future<AuthResponse> Function(String)> requestPhoneVerification(
     String phoneNumber,
   ) async {
-    final phone = phoneNumber.trim();
-    if (!RegExp(r'^\+[1-9][0-9]{1,14}$').hasMatch(phone)) {
-      throw ArgumentError('Enter a phone number with its country code.');
-    }
+    final phone = _internationalPhone(phoneNumber);
     final started = session;
     if (started == null) throw StateError('Sign in to verify a phone number.');
     await _supabase.auth.updateUser(UserAttributes(phone: phone));
 
     return (String code) {
-      final token = code.trim();
-      if (!RegExp(r'^[0-9]{1,10}$').hasMatch(token)) {
-        throw ArgumentError('Enter the SMS verification code.');
-      }
+      final token = _smsCode(code);
       final current = session;
       if (!sameIdentitySession(started.accessToken, started.user.id,
           current?.accessToken, current?.user.id)) {

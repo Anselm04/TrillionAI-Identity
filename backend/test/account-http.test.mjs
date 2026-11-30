@@ -19,10 +19,13 @@ test("account HTTP routes enforce session scope, security headers and password p
     SUPABASE_PUBLISHABLE_KEY: "offline-public-key",
     SUPABASE_SERVICE_ROLE_KEY: "offline-service-role-key",
     IDENTITY_RATE_MODE: "local",
+    IDENTITY_ALLOW_PHONE_ONLY: "true",
   });
 
   const loopbackFetch = globalThis.fetch;
   const calls = [];
+  let user = providerUser;
+  let role;
   let active = true;
   let localLogoutAllowed = true;
   let globalLogoutAllowed = true;
@@ -35,26 +38,27 @@ test("account HTTP routes enforce session scope, security headers and password p
     switch (url.pathname) {
       case "/auth/v1/user":
         assert.equal(authorization, "Bearer " + bearer);
-        return Response.json(providerUser);
+        return Response.json(user);
       case "/rest/v1/rpc/identity_session_active":
         assert.deepEqual(body, { p_user: uid, p_session: session });
         return Response.json(active);
       case "/rest/v1/identity_global_roles":
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
-        return Response.json([]);
+        return Response.json(role ? [{ role }] : []);
       case "/rest/v1/identity_profiles":
         if (options.method === "POST") return new Response(null, { status: 201 });
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         return Response.json([{ display_name: "Existing name" }]);
       case "/auth/v1/token":
         assert.equal(url.searchParams.get("grant_type"), "password");
-        assert.equal(body.email, providerUser.email);
+        assert.equal(body.email, user.email);
+        assert.equal(body.phone, user.phone);
         if (body.password !== "current valid password") {
           return Response.json({ msg: "Invalid credentials" }, { status: 400 });
         }
         return Response.json({
           access_token: "temporary-reauth-token", refresh_token: "fixture-refresh",
-          expires_in: 300, token_type: "bearer", user: providerUser,
+          expires_in: 300, token_type: "bearer", user,
         });
       case "/auth/v1/logout":
         if (url.searchParams.get("scope") === "local") {
@@ -65,7 +69,7 @@ test("account HTTP routes enforce session scope, security headers and password p
         assert.equal(authorization, "Bearer " + bearer);
         return new Response(null, { status: globalLogoutAllowed ? 204 : 503 });
       case "/auth/v1/admin/users/" + uid:
-        return Response.json(providerUser);
+        return Response.json(user);
       case "/rest/v1/identity_audit_log":
         assert.deepEqual(body, { user_id: uid, action: "password_changed" });
         return new Response(null, { status: 201 });
@@ -142,4 +146,15 @@ test("account HTTP routes enforce session scope, security headers and password p
   const success = await update("current valid password");
   assert.equal(success.status, 200);
   assert.deepEqual(await success.json(), { updated: true, signedOut: true });
+
+  user = { id: uid, phone: "+15551234567" };
+  assert.equal((await request("/account/profile")).status, 403);
+  user = { ...user, phone_confirmed_at: "2026-01-01T00:00:00Z" };
+  assert.equal((await request("/account/profile")).status, 200);
+  assert.equal((await update("current valid password")).status, 200);
+  role = "admin";
+  assert.equal((await request("/account/profile")).status, 403);
+  role = undefined;
+  assert.equal((await request("/v1/invitations/accept", { method: "POST", body: { token: "a".repeat(43) } })).status, 403);
+
 });

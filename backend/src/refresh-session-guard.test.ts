@@ -8,7 +8,7 @@ function jwt(claims: Record<string,unknown>){
   return "header."+Buffer.from(JSON.stringify(claims)).toString("base64url")+".signature";
 }
 const good=jwt({sub:user,session_id:session,aud:"authenticated"});
-const valid={accessToken:good,refreshUserId:user,verifiedUserId:user,verifiedEmailConfirmed:true};
+const valid={accessToken:good,refreshUserId:user,verifiedUserId:user,verifiedContactConfirmed:true};
 describe("refreshed bearer session binding",()=>{
   it("binds the independently verified user and actual JWT session",()=>{
     expect(binding(valid)).toEqual({userId:user,sessionId:session});
@@ -16,7 +16,7 @@ describe("refreshed bearer session binding",()=>{
   it("rejects provider refresh/user mismatch and unverified email",()=>{
     expect(binding({...valid,refreshUserId:"cccccccc-cccc-4ccc-8ccc-cccccccccccc"})).toBeNull();
     expect(binding({...valid,verifiedUserId:undefined})).toBeNull();
-    expect(binding({...valid,verifiedEmailConfirmed:false})).toBeNull();
+    expect(binding({...valid,verifiedContactConfirmed:false})).toBeNull();
   });
   it("rejects arbitrary session claims, client-bound JWTs and invalid tokens",()=>{
     expect(binding({...valid,accessToken:jwt({sub:user})})).toBeNull();
