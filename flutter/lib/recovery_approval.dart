@@ -20,7 +20,7 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
     caseSensitive: false,
   );
 
-  Future<void> _approve() async {
+  Future<void> _run({bool preview = false}) async {
     if (_busy) return;
     final id = _case.text.trim();
     final initialSession = widget.api.client.auth.currentSession;
@@ -41,6 +41,20 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
       _status = '';
     });
     try {
+      if (preview) {
+        final inventory = await widget.api.request(
+          'GET', '/owner/mfa-recovery/requests/$id/reset-preview',
+        );
+        if (!current()) return;
+        final totp = inventory['totpCount'];
+        final other = inventory['otherFactorCount'];
+        if (totp is! int || other is! int ||
+            inventory['mfaChanged'] != false || inventory['unlockAuthorized'] != false) {
+          throw StateError('Unexpected factor inventory response.');
+        }
+        setState(() => _status = 'Current inventory: $totp TOTP factor(s), $other other factor(s).');
+        return;
+      }
       final assessment = await widget.api.request(
         'GET', '/admin/mfa-recovery/requests/$id/assessment',
       );
@@ -71,10 +85,13 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
           result['unlockAuthorized'] != false) {
         throw StateError('Unexpected recovery response.');
       }
-      _case.clear();
       setState(() => _status = 'Approval recorded. Account access and MFA are unchanged.');
     } catch (_) {
-      if (mounted) setState(() => _status = 'Unable to record a recovery approval.');
+      if (current()) {
+        setState(() => _status = preview
+            ? 'Unable to load the factor inventory. An active approval from this session is required.'
+            : 'Unable to record a recovery approval.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -94,8 +111,12 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
       decoration: const InputDecoration(labelText: 'Recovery case ID'),
     ),
     OutlinedButton(
-      onPressed: _busy ? null : _approve,
+      onPressed: _busy ? null : () => _run(),
       child: const Text('Review and record recovery approval'),
+    ),
+    OutlinedButton(
+      onPressed: _busy ? null : () => _run(preview: true),
+      child: const Text('Preview factor inventory'),
     ),
     if (_status.isNotEmpty) Text(_status),
   ]);

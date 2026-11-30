@@ -105,6 +105,33 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
       setResult(null);setStatus("Recovery approval recorded. Account access and MFA have not changed.");
     }finally {setBusy(false);}
   }
+  async function previewReset() {
+    if (busy || !isOwner) return;
+    setBusy(true);
+    setStatus("");
+    try {
+      const response = await api<{
+        totpCount: number;
+        otherFactorCount: number;
+        mfaChanged: false;
+        unlockAuthorized: false;
+      }>("/owner/mfa-recovery/requests/" + encodeURIComponent(caseId) + "/reset-preview");
+      if (!response.ok) {
+        setStatus(response.error === "recovery_reset_preview_ineligible"
+          ? "An active approval from this session is required."
+          : "Unable to load the factor inventory.");
+        return;
+      }
+      const preview = response.data;
+      if (preview.mfaChanged !== false || preview.unlockAuthorized !== false) {
+        setStatus("Unexpected factor inventory response.");
+        return;
+      }
+      setStatus(`Current inventory: ${preview.totpCount} TOTP factor(s), ${preview.otherFactorCount} other factor(s).`);
+    } finally {
+      setBusy(false);
+    }
+  }
   async function reject(){
     if(busy||!isOwner||result?.status!=="evidence_disputed")return;
     if(!window.confirm("Reject and close this disputed recovery request? Account access and MFA will not change."))return;
@@ -127,6 +154,7 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
       <button disabled={busy} onClick={()=>void approve()}>Record recovery approval</button>}
     {isOwner&&result?.status==="evidence_disputed"&&
       <button className="danger" disabled={busy} onClick={()=>void reject()}>Reject disputed case (no MFA changes)</button>}
+    {isOwner && <button disabled={busy} onClick={() => void previewReset()}>Preview factor inventory</button>}
     {status&&<p role="status">{status}</p>}
   </div>;
 }
