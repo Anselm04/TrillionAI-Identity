@@ -105,6 +105,12 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl }: O
       assurance: () => auth.mfa.getAuthenticatorAssuranceLevel(),
       listFactors: () => auth.mfa.listFactors(),
       enrollTotp: (friendlyName: string) => auth.mfa.enroll({ factorType: "totp", friendlyName }),
+      // Adapted from Supabase Studio's mfaUnenroll mutation. The host owns UI refresh.
+      async unenrollFactor(factorId: string) {
+        const { error, data } = await auth.mfa.unenroll({ factorId });
+        if (error) throw error;
+        return data;
+      },
       verifyTotp: (factorId: string, code: string) =>
         auth.mfa.challengeAndVerify({ factorId, code: code.trim() }),
     },

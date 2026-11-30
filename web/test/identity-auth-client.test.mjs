@@ -75,3 +75,26 @@ test("password sign-in UI does not expose account-specific provider errors", () 
   assert.match(passwordSignInMessage({ status: 429, message: "private detail" }), /Too many sign-in attempts/);
   assert.match(passwordSignInMessage({ status: 503, message: "private detail" }), /temporarily unavailable/);
 });
+
+test("authenticator removal delegates to Supabase and propagates its error", async () => {
+  const calls = [];
+  const factorId = "121dcb42-78e1-4ce2-b8f4-044935af3271";
+  const denial = Error("AAL2 required");
+  const mfa = {
+    async unenroll(params) {
+      assert.equal(this, mfa);
+      calls.push(params);
+      if (calls.length === 1) return { error: denial, data: null };
+      return { error: null, data: { id: factorId } };
+    },
+  };
+  const client = createIdentityAuth({
+    supabase: { auth: { mfa } },
+    verificationUrl: "https://product.example/verified",
+    recoveryUrl: "https://product.example/reset",
+  });
+
+  await assert.rejects(client.mfa.unenrollFactor(factorId), error => error === denial);
+  assert.deepEqual(await client.mfa.unenrollFactor(factorId), { id: factorId });
+  assert.deepEqual(calls, [{ factorId }, { factorId }]);
+});

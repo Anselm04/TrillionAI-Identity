@@ -62,3 +62,12 @@ error details. These tests do not qualify other provider routes or timing behavi
 Reference: the owner Appwrite email session action (BSD-3-Clause, blob
 `a866597e2a489c74892411006bdadda2dbd2f041`) uses the same invalid-credentials
 failure for missing profiles and incorrect passwords.
+
+## Web authenticator removal
+
+Requirement 69 also has a provider delegation test in
+`web/test/identity-auth-client.test.mjs`. It verifies that the client sends the
+selected factor ID to Supabase unenrollment and preserves the provider's success
+and error results. The React screen offers this action to verified customers.
+The test does not exercise the browser screen, live provider removal, or
+privileged factor reset after loss of all authenticators.
