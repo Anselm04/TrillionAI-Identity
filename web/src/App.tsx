@@ -1,3 +1,4 @@
+import { PasswordField } from "./vendor/supabase/password-field";
 import { createIdentityAuth, createPasswordRecovery, type PasswordRecovery } from "./identity-auth-client";
 import { IdentityAuth, IdentityPasswordRecovery } from "./IdentityAuth";
 import { OAuthConsent } from "./OAuthConsent";
@@ -275,9 +276,9 @@ export default function App(){
           if(error)throw Error(error.message);setMessage("Check verification emails to complete change.");
         })}>Change email</button></section>
       <section><h2>Change password</h2><form onSubmit={updatePassword}>
-        <Field label="Current password" type="password" value={currentPassword} onChange={setCurrentPassword}/>
-        <Field label="New password (12+ characters)" type="password" value={password} onChange={setPassword}/>
-        <Field label="Confirm password" type="password" value={confirm} onChange={setConfirm}/>
+        <PasswordField label="Current password" autoComplete="current-password" required maxLength={128} value={currentPassword} onChange={event=>setCurrentPassword(event.target.value)}/>
+        <PasswordField label="New password (12+ characters)" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={event=>setPassword(event.target.value)}/>
+        <PasswordField label="Confirm password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirm} onChange={event=>setConfirm(event.target.value)}/>
         <button disabled={busy}>Update password</button></form></section>
       <section><h2>Subscription management</h2><BillingCheckout key={"billing:"+session.user.id}/><button disabled={busy} onClick={()=>void loadSubscriptions()}>View subscriptions</button>
         {subscriptions?.length===0&&<p>No subscriptions reported.</p>}
