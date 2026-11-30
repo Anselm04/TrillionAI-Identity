@@ -12,6 +12,7 @@ import 'mfa_check_generation.dart';
 import 'organisation_invitations.dart';
 import 'trillionai_identity.dart';
 import 'mfa_factor_selection.dart';
+import 'session_continuity.dart';
 
 const redirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
 const verificationLink = String.fromEnvironment('AUTH_VERIFICATION_URL');
@@ -283,8 +284,16 @@ class _IdentityScreenState extends State<IdentityScreen> {
   });
 
   Future<void> disableMfa() => perform(() async {
-    if (accountRole == 'owner' || accountRole == 'admin') {
-      throw StateError('Privileged authenticator removal requires a separate security-reviewed process.');
+    final ticket = operationTicket!;
+    final started = supabase.auth.currentSession;
+    bool current() {
+      final latest = supabase.auth.currentSession;
+      return mounted && accountOperations.isCurrent(ticket) && sameIdentitySession(
+        started?.accessToken, started?.user.id, latest?.accessToken, latest?.user.id);
+    }
+    if (accountRole != 'customer' ||
+        auth.assurance.currentLevel != AuthenticatorAssuranceLevels.aal2) {
+      throw StateError('A verified customer session is required to remove an authenticator.');
     }
     final id = factorId;
     if (id == null) return;
@@ -295,10 +304,17 @@ class _IdentityScreenState extends State<IdentityScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep')),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Remove')),
         ]));
-    if (approved != true) return;
+    if (approved != true || !current()) return;
+    final profile = await api.request('GET', '/me');
+    if (!current()) return;
+    if (profile['role'] != 'customer' ||
+        auth.assurance.currentLevel != AuthenticatorAssuranceLevels.aal2) {
+      throw StateError('A verified customer session is required to remove an authenticator.');
+    }
     await supabase.auth.mfa.unenroll(id);
+    if (!current()) return;
     await supabase.auth.refreshSession();
-    await checkMfa();
+    if (current()) await checkMfa();
   });
 
   Future<void> saveProfile() => perform(() async {
