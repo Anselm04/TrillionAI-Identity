@@ -1,7 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
-import { config } from "../src/config.js";
-import { admin } from "../src/supabase.js";
-import { productEvidenceTrust, verifyProductLifecycleEvidence } from "../src/product-lifecycle-evidence.js";
+import { productEvidenceTrust, verifyProductErasureArtifact, verifyProductLifecycleEvidence } from "../src/product-lifecycle-evidence.js";
 
 async function boundedFile(path: string, maximum: number) {
   const details = await stat(path);
@@ -10,16 +8,32 @@ async function boundedFile(path: string, maximum: number) {
 }
 
 async function main() {
-  const [trustPath, payloadPath, signaturePath] = process.argv.slice(2);
-  if (process.argv.length !== 5 || !trustPath || !payloadPath || !signaturePath) {
-    throw Error("Usage: npm run import-product-evidence -- <trusted-product.json> <payload.json> <signature.bin>");
+  const args = process.argv.slice(2);
+  const verifyOnly = args[0] === "--verify-only";
+  const offlineIssuer = verifyOnly ? args[1] : undefined;
+  const files = verifyOnly ? args.slice(2) : args;
+  const [trustPath, payloadPath, signaturePath, artifactPath] = files;
+  if (files.length < 3 || files.length > 4 || (verifyOnly && !offlineIssuer)) {
+    throw Error("Invalid product evidence arguments.");
   }
   const [trust, payload, signature] = await Promise.all([
     boundedFile(trustPath, 4096), boundedFile(payloadPath, 96_000), boundedFile(signaturePath, 64),
   ]);
   const trusted = productEvidenceTrust.parse(JSON.parse(trust.toString("utf8")));
-  const issuer = new URL("/auth/v1", config.SUPABASE_URL).href;
+  const issuer = offlineIssuer ?? new URL("/auth/v1", (await import("../src/config.js")).config.SUPABASE_URL).href;
   const { packet, sha256 } = verifyProductLifecycleEvidence(payload, signature, { ...trusted, issuer });
+  if (packet.kind === "erasure-receipt") {
+    if (!artifactPath) throw Error("An erasure artifact is required.");
+    await verifyProductErasureArtifact(artifactPath, packet.evidenceSha256);
+  } else if (artifactPath) {
+    throw Error("Unexpected erasure artifact for an account mapping.");
+  }
+  if (verifyOnly) {
+    console.info(JSON.stringify({ verified: true, recorded: false, kind: packet.kind, product: packet.product }));
+    return;
+  }
+
+  const { admin } = await import("../src/supabase.js");
   const result = packet.kind === "account-mapping"
     ? await admin.rpc("identity_import_product_account_mapping", {
         p_product: packet.product, p_batch: packet.batchId, p_evidence_sha256: sha256,
