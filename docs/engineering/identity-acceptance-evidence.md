@@ -136,3 +136,11 @@ exercises verification of a signed inventory's exact batch set and distinct
 account total. Missing or substituted batches, repeated batch IDs, duplicate
 accounts across batches and wrong totals fail locally. A signed empty
 inventory can be verified. Real exports and registry import remain separate.
+
+## Signed-in phone verification
+
+Requirement 93 has scoped coverage in `web/test/identity-auth-client.test.mjs`
+and `flutter/test/identity_auth_test.dart`. The SDK tests exercise the provider
+phone-change request, the SMS code confirmation contract, and rejection after
+a session change. Real configured SMS delivery and phone-only signup or
+sign-in remain open.

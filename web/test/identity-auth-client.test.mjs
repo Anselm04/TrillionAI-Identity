@@ -98,3 +98,34 @@ test("authenticator removal delegates to Supabase and propagates its error", asy
   assert.deepEqual(await client.mfa.unenrollFactor(factorId), { id: factorId });
   assert.deepEqual(calls, [{ factorId }, { factorId }]);
 });
+
+test("phone verification delegates a signed-in phone change to Supabase", async () => {
+  const user = { id: "10a93949-13ea-46bf-a422-19df6ce911ef" };
+  const session = id => ({ user, access_token: "header." + Buffer.from(JSON.stringify({ session_id: id })).toString("base64url") + ".signature" });
+  const initial = session("e652e70c-d543-4222-a4fd-c68869ed6150");
+  let current = null;
+  const calls = [];
+  const auth = createIdentityAuth({ supabase: { auth: {
+    getSession: async () => ({ data: { session: current }, error: null }),
+    updateUser: async input => { calls.push(input); return { error: null }; },
+    verifyOtp: async input => { calls.push(input); return { error: null }; },
+  } }, verificationUrl: "https://product.example/verified", recoveryUrl: "https://product.example/reset" });
+
+  await assert.rejects(auth.requestPhoneVerification("5551234567"), /country code/);
+  await assert.rejects(auth.requestPhoneVerification("+15551234567"), /Sign in/);
+  assert.deepEqual(calls, []);
+
+  current = initial;
+  const confirm = await auth.requestPhoneVerification(" +15551234567 ");
+  await assert.rejects(confirm("not a code"), /SMS verification/);
+  current = session("6c511ff5-8c23-4fcc-94a2-0c8f4dc649f0");
+  await assert.rejects(confirm("012345"), /session changed/);
+  assert.deepEqual(calls, [{ phone: "+15551234567" }]);
+
+  current = initial;
+  await confirm(" 012345 ");
+  assert.deepEqual(calls, [
+    { phone: "+15551234567" },
+    { phone: "+15551234567", token: "012345", type: "phone_change" },
+  ]);
+});
