@@ -131,3 +131,24 @@ on the routes for which Supabase invokes that hook. Existing users and later
 email changes remain under the existing provider policy. Confirm an allowed
 and denied signup in a disposable or approved test project before enabling it
 for any product account.
+
+### Verify a complete product mapping export offline
+
+A product can sign a `mapping-inventory` packet with the same `version`,
+`product`, `issuer`, `issuedAt`, and `expiresAt` fields as a mapping batch.
+Set `accountCount` to the number of distinct Identity accounts in the full
+export. List each signed account-mapping batch in `batches` with its `batchId`
+and `evidenceSha256` for the exact payload bytes. A verified empty export uses
+`accountCount: 0` and an empty batch list.
+
+Put the batch payloads and detached signatures in one directory as
+`<batchId>.json` and `<batchId>.sig`, using lowercase UUIDs. From `backend`, run:
+
+```sh
+npm run verify-product-mapping -- https://PROJECT.supabase.co/auth/v1 trusted-product.json inventory.json inventory.sig ./batches
+```
+
+The verifier confirms every batch declared by the product, checks the
+distinct account count, and prints totals only. It does not import the
+mapping. The product authority must generate the export from its real,
+complete records and coordinate new account links during the backfill.

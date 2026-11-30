@@ -22,6 +22,12 @@ const evidence = z.discriminatedUnion("kind", [
       .refine(ids => new Set(ids).size === ids.length),
   }).strict(),
   z.object({
+    ...common, kind: z.literal("mapping-inventory"),
+    accountCount: z.number().int().nonnegative().max(1_000_000),
+    batches: z.array(z.object({ batchId: uuid, evidenceSha256: digest }).strict()).max(1000)
+      .refine(batches => new Set(batches.map(batch => batch.batchId)).size === batches.length),
+  }).strict(),
+  z.object({
     ...common, kind: z.literal("erasure-receipt"),
     dependencyId: uuid,
     evidenceSha256: digest,
@@ -73,6 +79,24 @@ export async function verifyProductErasureArtifact(path: string, expectedSha256:
     if (hash.digest("hex") !== expectedSha256) {
       throw Error("The erasure artifact does not match the signed receipt.");
     }
+  } finally {
+    await file.close();
+  }
+}
+
+export async function readProductEvidenceFile(path: string, limit: number) {
+  const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK);
+  try {
+    const info = await file.stat();
+    if (!info.isFile() || info.size < 1 || info.size > limit) throw Error("Invalid evidence file.");
+    const buffer = Buffer.alloc(limit + 1);
+    let offset = 0;
+    while (offset <= limit) {
+      const { bytesRead } = await file.read(buffer, offset, buffer.length - offset);
+      if (!bytesRead) return buffer.subarray(0, offset);
+      offset += bytesRead;
+    }
+    throw Error("Evidence file exceeds the size limit.");
   } finally {
     await file.close();
   }

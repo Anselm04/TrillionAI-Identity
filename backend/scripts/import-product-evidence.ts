@@ -1,11 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
-import { productEvidenceTrust, verifyProductErasureArtifact, verifyProductLifecycleEvidence } from "../src/product-lifecycle-evidence.js";
-
-async function boundedFile(path: string, maximum: number) {
-  const details = await stat(path);
-  if (!details.isFile() || details.size > maximum) throw Error("Invalid evidence file.");
-  return readFile(path);
-}
+import { productEvidenceTrust, readProductEvidenceFile, verifyProductErasureArtifact, verifyProductLifecycleEvidence } from "../src/product-lifecycle-evidence.js";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -17,11 +10,14 @@ async function main() {
     throw Error("Invalid product evidence arguments.");
   }
   const [trust, payload, signature] = await Promise.all([
-    boundedFile(trustPath, 4096), boundedFile(payloadPath, 96_000), boundedFile(signaturePath, 64),
+    readProductEvidenceFile(trustPath, 4096), readProductEvidenceFile(payloadPath, 96_000), readProductEvidenceFile(signaturePath, 64),
   ]);
   const trusted = productEvidenceTrust.parse(JSON.parse(trust.toString("utf8")));
   const issuer = offlineIssuer ?? new URL("/auth/v1", (await import("../src/config.js")).config.SUPABASE_URL).href;
   const { packet, sha256 } = verifyProductLifecycleEvidence(payload, signature, { ...trusted, issuer });
+  if (packet.kind === "mapping-inventory") {
+    throw Error("Use the mapping inventory verifier.");
+  }
   if (packet.kind === "erasure-receipt") {
     if (!artifactPath) throw Error("An erasure artifact is required.");
     await verifyProductErasureArtifact(artifactPath, packet.evidenceSha256);
