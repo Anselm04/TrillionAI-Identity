@@ -132,6 +132,32 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
       setBusy(false);
     }
   }
+  async function resetTotp() {
+    if (busy || !isOwner) return;
+    if (!window.confirm("Remove all TOTP authenticators and revoke all current sessions for this account?")) return;
+    setBusy(true);
+    setStatus("");
+    try {
+      const response = await api<{ resetRecorded: boolean; sessionsRevokedAtReset: boolean }>(
+        "/owner/mfa-recovery/requests/" + encodeURIComponent(caseId) + "/reset",
+        "POST", { confirm: "RESET_TOTP" },
+      );
+      if (!response.ok) {
+        setStatus(response.error === "recovery_reset_ineligible"
+          ? "This case is not eligible for TOTP reset."
+          : "Reset outcome could not be confirmed. Retry from this session.");
+        return;
+      }
+      if (response.data.resetRecorded !== true || response.data.sessionsRevokedAtReset !== true) {
+        setStatus("Unexpected reset response. Retry from this session.");
+        return;
+      }
+      setResult(null);
+      setStatus("TOTP reset recorded and existing sessions revoked. The claimant can enroll a new authenticator.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function reject(){
     if(busy||!isOwner||result?.status!=="evidence_disputed")return;
     if(!window.confirm("Reject and close this disputed recovery request? Account access and MFA will not change."))return;
@@ -155,6 +181,8 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
     {isOwner&&result?.status==="evidence_disputed"&&
       <button className="danger" disabled={busy} onClick={()=>void reject()}>Reject disputed case (no MFA changes)</button>}
     {isOwner && <button disabled={busy} onClick={() => void previewReset()}>Preview factor inventory</button>}
+    {isOwner && <button className="danger" disabled={busy} onClick={() => void resetTotp()}>Reset approved TOTP</button>}
+
     {status&&<p role="status">{status}</p>}
   </div>;
 }
@@ -180,7 +208,7 @@ export function RecoveryReview({isOwner}:{isOwner:boolean}) {
   }
   return <section>
     <h2>Security: MFA recovery review</h2>
-    <p className="muted">Reviewers can record an independently completed evidence attestation. This is not an account unlock or an MFA reset. A separately authorized recovery resolution process is still required.</p>
+    <p className="muted">Reviewers can record an independently completed evidence attestation. This is not an account unlock or an MFA reset. An owner can execute a TOTP reset after the case has an active approval.</p>
     <button disabled={busy} onClick={()=>void load()}>{loaded?"Refresh pending cases":"View pending cases"}</button>
     {error&&<p role="alert">{error}</p>}
     {loaded&&cases.length===0&&<p>No pending cases in this page.</p>}

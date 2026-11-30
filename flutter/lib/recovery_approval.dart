@@ -20,7 +20,7 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
     caseSensitive: false,
   );
 
-  Future<void> _run({bool preview = false}) async {
+  Future<void> _run({bool preview = false, bool reset = false}) async {
     if (_busy) return;
     final id = _case.text.trim();
     final initialSession = widget.api.client.auth.currentSession;
@@ -41,6 +41,29 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
       _status = '';
     });
     try {
+      if (reset) {
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Reset approved TOTP?'),
+            content: const Text('This removes all TOTP authenticators and revokes all current sessions for this account.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Reset')),
+            ],
+          ),
+        );
+        if (confirm != true || !current()) return;
+        final result = await widget.api.request(
+          'POST', '/owner/mfa-recovery/requests/$id/reset', {'confirm': 'RESET_TOTP'},
+        );
+        if (!current()) return;
+        if (result['resetRecorded'] != true || result['sessionsRevokedAtReset'] != true) {
+          throw StateError('Unexpected reset response.');
+        }
+        setState(() => _status = 'TOTP reset recorded and existing sessions revoked.');
+        return;
+      }
       if (preview) {
         final inventory = await widget.api.request(
           'GET', '/owner/mfa-recovery/requests/$id/reset-preview',
@@ -88,7 +111,9 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
       setState(() => _status = 'Approval recorded. Account access and MFA are unchanged.');
     } catch (_) {
       if (current()) {
-        setState(() => _status = preview
+        setState(() => _status = reset
+            ? 'Reset could not be confirmed. Check approval or retry from this session.'
+            : preview
             ? 'Unable to load the factor inventory. An active approval from this session is required.'
             : 'Unable to record a recovery approval.');
       }
@@ -117,6 +142,10 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
     OutlinedButton(
       onPressed: _busy ? null : () => _run(preview: true),
       child: const Text('Preview factor inventory'),
+    ),
+    OutlinedButton(
+      onPressed: _busy ? null : () => _run(reset: true),
+      child: const Text('Reset approved TOTP'),
     ),
     if (_status.isNotEmpty) Text(_status),
   ]);
