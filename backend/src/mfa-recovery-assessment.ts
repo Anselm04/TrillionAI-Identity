@@ -26,10 +26,11 @@ export function assessRecoveryEvidence(
 ): {status: AssessmentStatus; independentReviewCount: number; unlockAuthorized: false; mfaResetAuthorized: false} {
   const inputCase = uuid.parse(caseUserId);
   if (!["customer", "admin", "owner"].includes(requestedRole)) throw Error("invalid_case_role");
-  if (rawReviews.length > 50 || rawRoles.length > 50) throw Error("unbounded_review_set");
+  if (rawReviews.length > 50 || rawRoles.length > 51) throw Error("unbounded_review_set");
   const reviews = rawReviews.map(row => reviewRow.parse(row));
   const roles = rawRoles.map(row => roleRow.parse(row));
   const activeRoles = new Map(roles.map(row => [row.user_id.toLowerCase(), row.role]));
+  if (activeRoles.size !== roles.length) throw Error("duplicate_recovery_role");
   const uniqueReviewers = new Set<string>();
   let validCount = 0;
   let ownerSighting = false;
@@ -48,7 +49,7 @@ export function assessRecoveryEvidence(
     }
   }
   let status: AssessmentStatus;
-  if (requestedRole === "owner") {
+  if (requestedRole === "owner" || activeRoles.get(inputCase.toLowerCase()) === "owner") {
     // Only one global owner exists. Owner self-review is prohibited. There is
     // intentionally no automatic recovery quorum for a lost-owner account.
     status = "owner_recovery_requires_external_governance";

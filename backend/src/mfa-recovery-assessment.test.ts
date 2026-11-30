@@ -22,6 +22,14 @@ describe("MFA independent case assessment (read-only)",()=>{
  it("never reports ordinary quorum for owner self-recovery",()=>{
   expect(assess(owner,"owner",[row(admin),row(admin2)],roles).status).toBe("owner_recovery_requires_external_governance");
  });
+ it("uses the external governance boundary when the claimant becomes owner after intake",()=>{
+  const promotedRoles=[{user_id:c,role:"owner"},{user_id:admin,role:"admin"},{user_id:admin2,role:"admin"}];
+  expect(assess(c,"customer",[row(admin),row(admin2)],promotedRoles)).toEqual({
+   status:"owner_recovery_requires_external_governance",independentReviewCount:2,
+   unlockAuthorized:false,mfaResetAuthorized:false
+  });
+  expect(assess(c,"customer",[],promotedRoles).status).toBe("owner_recovery_requires_external_governance");
+ });
  it("ignores self-reviews and reviewers who have lost privileged roles",()=>{
   expect(assess(c,"customer",[row(c),row(admin)],roles).independentReviewCount).toBe(1);
   expect(assess(c,"customer",[row(owner),row(admin)],[{user_id:owner,role:"owner"}]).independentReviewCount).toBe(1);
