@@ -94,7 +94,23 @@ The product authority exports the existing Supabase user UUIDs for its linked ac
 
 An evidence payload is UTF-8 JSON with `version: 1`, `kind`, `product`, `issuer`, `issuedAt`, and `expiresAt`. Use UTC timestamps and a maximum lifetime of 24 hours. The issuer is the exact configured Supabase Auth URL ending in `/auth/v1`. An `account-mapping` payload additionally contains a unique `batchId` UUID and `userIds` containing up to 1000 distinct provider account UUIDs. An `erasure-receipt` payload instead contains `dependencyId` and the lowercase hexadecimal `evidenceSha256` for the product's retained evidence.
 
-Sign the exact payload bytes as a detached raw Ed25519 signature. Run `npm run import-product-evidence -- trusted-product.json payload.json signature.bin` from the backend operator environment. An imported mapping adds links only. The signed receipt releases a matching link after product cleanup. Keep the authority keys, signed exports and validation evidence in the approved operational record. Apply the Identity migrations only after a separate deployment approval.
+Sign the exact payload bytes as a detached raw Ed25519 signature. From `backend`, check the signature and issuer offline before an approved import:
+
+```sh
+npm run import-product-evidence -- --verify-only https://PROJECT.supabase.co/auth/v1 trusted-product.json payload.json signature.bin
+```
+
+For an erasure receipt, append the path of the reviewed cleanup artifact to
+the command. The operator tool checks that the file's SHA-256 matches the
+digest signed by the product. Keep the artifact in the approved operational
+record. The tool reads it locally and sends only its signed digest to the
+registry. The check establishes that the reviewed bytes match the receipt.
+The product remains responsible for verifying what its cleanup covered.
+
+During an approved import, omit `--verify-only` and the issuer argument. The
+operator tool then uses the configured Identity issuer. An imported mapping
+adds links only. A receipt can release the matching link after the artifact
+check succeeds. Apply migrations only after separate deployment approval.
 
 Source review: the owner Appwrite deletion reference (BSD-3-Clause, blob `5fd307a9585997330c4ee693c476c25cd2baebb0`) checks project-owned membership dependencies. This importer keeps product identity mapping scoped to provider user UUIDs under the existing Identity erasure barrier and uses Node's Ed25519 implementation.
 

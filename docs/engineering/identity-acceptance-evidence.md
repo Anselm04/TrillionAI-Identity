@@ -92,3 +92,11 @@ audit rollback and same-session retry in disposable PostgreSQL. The web and
 Flutter panels submit a separate confirmed reset request. Hosted Supabase
 migration permissions, real device re-enrollment, and owner recovery require
 separate acceptance.
+
+## Erasure receipt artifact check
+
+For requirements 100 and 122, `backend/src/product-lifecycle-evidence.test.ts`
+exercises verifying the exact retained artifact bytes against the SHA-256 digest
+in a signed cleanup receipt. Missing or altered artifacts fail verification.
+This demonstrates evidence integrity. Actual product cleanup and retention
+remain to be verified against product-owned records.

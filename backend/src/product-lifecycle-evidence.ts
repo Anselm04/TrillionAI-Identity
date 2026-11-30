@@ -1,4 +1,6 @@
 import { createHash, createPublicKey, verify } from "node:crypto";
+import { constants } from "node:fs";
+import { open } from "node:fs/promises";
 import { z } from "zod";
 
 const product = z.string().regex(/^[a-z][a-z0-9_-]{0,62}$/);
@@ -55,4 +57,23 @@ export function verifyProductLifecycleEvidence(
     throw Error("The evidence is expired or outside the permitted time window.");
   }
   return { packet, sha256: createHash("sha256").update(bytes).digest("hex") };
+}
+
+
+/** Bind the signed cleanup receipt to the bytes the operator reviewed. */
+export async function verifyProductErasureArtifact(path: string, expectedSha256: string) {
+  const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK);
+  try {
+    const metadata = await file.stat();
+    if (!metadata.isFile() || metadata.size === 0) {
+      throw Error("A nonempty erasure artifact is required.");
+    }
+    const hash = createHash("sha256");
+    for await (const chunk of file.createReadStream({ autoClose: false })) hash.update(chunk);
+    if (hash.digest("hex") !== expectedSha256) {
+      throw Error("The erasure artifact does not match the signed receipt.");
+    }
+  } finally {
+    await file.close();
+  }
 }
