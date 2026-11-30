@@ -60,7 +60,22 @@ void main() {
       'aud': 'authenticated', 'created_at': '2026-01-01T00:00:00Z',
       'app_metadata': <String, dynamic>{},
     };
+    const initial = 'e652e70c-d543-4222-a4fd-c68869ed6150';
     final calls = <String>[];
+    var verificationRequests = 0;
+
+    Map<String, dynamic> sessionData(String id) {
+      final claims = base64Url.encode(utf8.encode(jsonEncode({
+        'session_id': id,
+        'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
+      }))).replaceAll('=', '');
+      return {
+        'access_token': 'e30.$claims.fixture',
+        'token_type': 'bearer', 'refresh_token': 'test-refresh-token',
+        'user': user,
+      };
+    }
+
     final provider = SupabaseClient(
       'https://identity.example',
       'public-key',
@@ -68,15 +83,17 @@ void main() {
         calls.add(request.url.path);
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         expect(body['phone'], '+15551234567');
+        Object response = user;
         if (request.url.path == '/auth/v1/user') {
           expect(request.method, 'PUT');
         } else {
           expect(request.url.path, '/auth/v1/verify');
           expect(body['type'], 'phone_change');
           expect(body['token'], '012345');
+          response = ++verificationRequests == 1 ? {'message': 'Additional code required'} : sessionData(initial);
         }
         return http.Response(
-          jsonEncode(request.url.path == '/auth/v1/verify' ? {'user': user} : user),
+          jsonEncode(response),
           200, headers: {'content-type': 'application/json'},
         );
       }),
@@ -88,18 +105,9 @@ void main() {
     expect(calls, isEmpty);
 
     Future<void> useSession(String id) async {
-      final claims = base64Url.encode(utf8.encode(jsonEncode({
-        'session_id': id,
-        'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
-      }))).replaceAll('=', '');
-      await provider.auth.recoverSession(jsonEncode({
-        'access_token': 'e30.$claims.fixture',
-        'token_type': 'bearer', 'refresh_token': 'test-refresh-token',
-        'user': user,
-      }));
+      await provider.auth.recoverSession(jsonEncode(sessionData(id)));
     }
 
-    const initial = 'e652e70c-d543-4222-a4fd-c68869ed6150';
     await useSession(initial);
     final confirm = await auth.requestPhoneVerification(' +15551234567 ');
     expect(() => confirm('not a code'), throwsArgumentError);
@@ -108,9 +116,11 @@ void main() {
     expect(calls, ['/auth/v1/user']);
 
     await useSession(initial);
-    final result = await confirm(' 012345 ');
-    expect(result.user?.id, user['id']);
-    expect(calls, ['/auth/v1/user', '/auth/v1/verify']);
+    final pending = await confirm(' 012345 ');
+    expect(pending.session, isNull);
+    final result = await confirm('012345');
+    expect(result.session?.user.id, user['id']);
+    expect(calls, ['/auth/v1/user', '/auth/v1/verify', '/auth/v1/verify']);
   });
 
   test('requires a current recovery event before changing a password', () async {
