@@ -357,8 +357,13 @@ app.get("/account/deletion-readiness",guard(),wrap(async(req,res)=>{
  if(p.role!=="customer"){res.status(403).json({error:"privileged_account"});return;}
  const {data,error}=await admin.rpc("identity_deletion_conflicts",{p_user:p.uid});
  if(error||!Array.isArray(data)){res.status(503).json({error:"ownership_check_unavailable"});return;}
+ const {data: productCleanupPending,error: productError}=await admin.rpc(
+   "identity_has_product_erasure_dependencies",{p_user:p.uid});
+ if(productError||typeof productCleanupPending!=="boolean"){
+   res.status(503).json({error:"product_cleanup_check_unavailable"});return;
+ }
  const subscriptions=hooks.listSubscriptions?await hooks.listSubscriptions(p.uid):null;
- res.json({ownershipConflicts:data,billingConnected:subscriptions!==null,storeAcknowledgementRequired:subscriptions===null?null:storeSubscriptionsRequireAcknowledgement(subscriptions),canRequestDeletion:data.length===0&&subscriptions!==null&&Boolean(hooks.deleteUserData&&hooks.cancelSubscription)});
+ res.json({ownershipConflicts:data,productCleanupPending,billingConnected:subscriptions!==null,storeAcknowledgementRequired:subscriptions===null?null:storeSubscriptionsRequireAcknowledgement(subscriptions),canRequestDeletion:data.length===0&&!productCleanupPending&&subscriptions!==null&&Boolean(hooks.deleteUserData&&hooks.cancelSubscription)});
 }));
 app.get("/account/entitlements",guard(),wrap(async(req,res)=>{
  if(!hooks.listSubscriptions){res.status(503).json({error:"billing_not_connected"});return;}
@@ -431,6 +436,12 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const {data: conflicts,error: conflictError}=await admin.rpc("identity_deletion_conflicts",{p_user:p.uid});
   if(conflictError || !Array.isArray(conflicts)){res.status(503).json({error:"ownership_check_unavailable"});return;}
   if(conflicts.length){res.status(409).json({error:"transfer_organisation_ownership",organisations:conflicts});return;}
+  const {data: productCleanupPending,error: productError}=await admin.rpc(
+    "identity_has_product_erasure_dependencies",{p_user:p.uid});
+  if(productError||typeof productCleanupPending!=="boolean"){
+    res.status(503).json({error:"product_cleanup_check_unavailable"});return;
+  }
+  if(productCleanupPending){res.status(409).json({error:"product_cleanup_pending"});return;}
   const subscriptions = await hooks.listSubscriptions(p.uid);
   if (!v.data.acknowledge_store_subscriptions &&
       storeSubscriptionsRequireAcknowledgement(subscriptions)) {

@@ -32,6 +32,8 @@ run_js() {
   npm run build
   git diff --exit-code HEAD -- package-lock.json
 }
+echo "[Identity] Qualifying native callback artifacts"
+python3 scripts/test-native-auth-associations.py
 echo "[Identity] Qualifying OAuth PKCE SDK"
 node --experimental-strip-types --test "$ROOT/sdk/test/oauth.test.mts"
 run_js backend
