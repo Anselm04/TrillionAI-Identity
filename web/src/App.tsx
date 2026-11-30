@@ -2,7 +2,7 @@ import { PasswordField } from "./vendor/supabase/password-field";
 import { createIdentityAuth, createPasswordRecovery, type PasswordRecovery } from "./identity-auth-client";
 import { IdentityAuth, IdentityPasswordRecovery } from "./IdentityAuth";
 import { OAuthConsent } from "./OAuthConsent";
-import { clientSessionId } from "./session-continuity";
+import { clientSessionId, sameClientSession } from "./session-continuity";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
 import { RecoveryReview } from "./RecoveryReview";
 import { chooseVerifiedTotpFactor, mayEnrollBackupTotp, verifiedTotpFactorIds } from "./mfa-factor-selection";
@@ -146,6 +146,32 @@ export default function App(){
     if(error)throw Error(error.message);
     setCode("");setEnrolling(null);await reload();
   });}
+  async function removeAuthenticator(factorId: string) {
+    const started = session;
+    if (!started || !window.confirm("Remove this authenticator? This reduces your account protection.")) return;
+    await submit(async current => {
+      const me = await api<Profile | { mfa_required: true }>("/me");
+      if (!current()) return;
+      const { data, error } = await supabase.auth.getSession();
+      if (!current() || !sameClientSession(started, data.session)) return;
+      if (error || !me.ok || "mfa_required" in me.data || me.data.role !== "customer" || assurance !== "aal2") {
+        throw Error("A verified customer session is required to remove an authenticator.");
+      }
+      await embeddedAuth.mfa.unenrollFactor(factorId);
+      if (!current()) return;
+      const latest = await supabase.auth.getSession();
+      if (!current() || !sameClientSession(started, latest.data.session)) return;
+      const refreshed = await supabase.auth.refreshSession();
+      if (refreshed.error) {
+        if (current()) {
+          setProfile(null);
+          setAssurance(null);
+        }
+        throw Error("Authenticator removed. Sign in again to refresh account security.");
+      }
+      if (current()) await reload();
+    });
+  }
   async function updatePassword(e:FormEvent){e.preventDefault();await submit(async()=>{
     if(password.length<12||password.length>128||password!==confirm)throw Error("New passwords must match and be at least 12 characters");
     {
@@ -251,6 +277,11 @@ export default function App(){
         {factor&&<><p className="good">{factorIds.length} verified authenticator{factorIds.length===1?"":"s"} enrolled</p>
           {factorIds.length===1&&<p className="muted">Enroll a backup authenticator on a separate device before losing access to this one. Recovery codes are not supported by the configured provider.</p>}
           {factorIds.length>1&&<p className="muted">You can choose either verified authenticator at sign-in. Keep the devices separate and secure.</p>}
+          {profile?.role === "customer" && assurance === "aal2" && factorIds.map((id, index) =>
+            <button key={id} disabled={busy} onClick={() => void removeAuthenticator(id)}>
+              Remove authenticator {index + 1}
+            </button>
+          )}
         </>}
         <p className="muted">Only the server can assign owner permissions.</p></section>
       {(profile?.role==="owner"||profile?.role==="admin")&&<RecoveryReview isOwner={profile.role==="owner"}/>}
