@@ -53,11 +53,16 @@ async function main() {
   const registrationName = `${entry.name} [Identity ${entry.id}]`;
 
   if (action === "provision" && entry.oauth_state !== "active") {
-    if (entry.oauth_state !== "unmanaged" || entry.revoked_at) {
-      throw Error("Registration cannot be started. For an interrupted provision, locate the marked provider client and recover its ID.");
+    let clientId: string;
+    if (entry.oauth_state === "provisioning") {
+      clientId = await provider.findPending(registrationName, entry.redirect_uris);
+    } else {
+      if (entry.oauth_state !== "unmanaged" || entry.revoked_at) {
+        throw Error("Registration cannot be started.");
+      }
+      entry = await advance("provision");
+      clientId = await provider.provision(registrationName, entry.redirect_uris);
     }
-    entry = await advance("provision");
-    const clientId = await provider.provision(registrationName, entry.redirect_uris);
     try {
       entry = await advance("bind", clientId);
     } catch {

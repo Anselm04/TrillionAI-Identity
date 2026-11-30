@@ -48,3 +48,16 @@ it("cannot confirm a missing client unless the admin collection is available", a
   reachable = true;
   await expect(provider.revoke(client)).resolves.toBeUndefined();
 });
+
+it("recovers exactly one interrupted create using the provider marker without issuing a second create", async () => {
+  let duplicates = false;
+  const provider = managedOAuthProvider("https://project.example", "fixture-key", async (url, request) => {
+    expect(request?.method).toBe("GET");
+    if (String(url).endsWith("/" + client)) return Response.json(payload);
+    const entry = { client_id: client, client_name: name };
+    return Response.json({ clients: duplicates ? [entry, entry] : [entry] });
+  });
+  await expect(provider.findPending(name, callbacks)).resolves.toBe(client);
+  duplicates = true;
+  await expect(provider.findPending(name, callbacks)).rejects.toThrow("Multiple matching");
+});

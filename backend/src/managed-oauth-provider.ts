@@ -54,6 +54,26 @@ export function managedOAuthProvider(projectUrl: string, serviceRoleKey: string,
         grant_types: ["authorization_code", "refresh_token"],
       }), name, callbacks);
     },
+    async findPending(name: string, callbacks: string[]) {
+      const response = await send("GET");
+      if (!response.ok) {
+        await response.body?.cancel();
+        throw Error("Unable to look up the pending provider registration.");
+      }
+      const listing = z.object({
+        clients: z.array(z.object({ client_id: id, client_name: z.string().optional() }))
+          .max(5000).default([]),
+      }).parse(await response.json());
+      const matches = listing.clients.filter(client => client.client_name === name);
+      if (matches.length !== 1) {
+        throw Error(matches.length ? "Multiple matching OAuth clients require operator reconciliation."
+          : "Pending provider registration not found. Another create was not attempted.");
+      }
+      const expected = matches[0]!.client_id;
+      const actual = await registration(await send("GET", expected), name, callbacks);
+      if (actual.toLowerCase() !== expected.toLowerCase()) throw Error("Supabase returned a different client ID.");
+      return actual;
+    },
     async verify(clientId: string, name: string, callbacks: string[]) {
       const actual = await registration(await send("GET", clientId), name, callbacks);
       if (actual.toLowerCase() !== clientId.toLowerCase()) throw Error("Supabase returned a different client ID.");
