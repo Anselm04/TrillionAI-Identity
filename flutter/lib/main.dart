@@ -13,6 +13,7 @@ import 'organisation_invitations.dart';
 import 'trillionai_identity.dart';
 import 'mfa_factor_selection.dart';
 import 'session_continuity.dart';
+import 'password_field.dart';
 
 const redirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
 const verificationLink = String.fromEnvironment('AUTH_VERIFICATION_URL');
@@ -396,10 +397,13 @@ class _IdentityScreenState extends State<IdentityScreen> {
   });
 
   Widget field(String label, TextEditingController controller,
-      {bool obscured = false}) => Padding(
+      {bool obscured = false, bool newPassword = false}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    child: TextField(controller: controller, obscureText: obscured,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder())),
+    child: obscured
+      ? PasswordField(key: ValueKey((page, label)), label: label,
+          controller: controller, isNewPassword: newPassword)
+      : TextField(controller: controller,
+          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder())),
   );
 
   Future<void> requestPasswordless() => perform(() async {
@@ -435,8 +439,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
       ? 'Forgot password' : page == 'resend' ? 'Resend verification' : 'Sign in',
       style: Theme.of(context).textTheme.headlineSmall),
     field('Email', email),
-    if (page == 'signin' || page == 'signup') field('Password', password, obscured: true),
-    if (page == 'signup') field('Confirm password', confirm, obscured: true),
+    if (page == 'signin' || page == 'signup') field('Password', password, obscured: true, newPassword: page == 'signup'),
+    if (page == 'signup') field('Confirm password', confirm, obscured: true, newPassword: true),
     FilledButton(onPressed: busy ? null : page == 'signup' ? register :
       page == 'forgot' ? forgot : page == 'resend' ? resend : signin,
       child: Text(page == 'signup' ? 'Create account' : page == 'forgot'
@@ -613,8 +617,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
     const Divider(),
     const Text('Change password'),
     field('Current password', currentPassword, obscured: true),
-    field('New password', password, obscured: true),
-    field('Confirm new password', confirm, obscured: true),
+    field('New password', password, obscured: true, newPassword: true),
+    field('Confirm new password', confirm, obscured: true, newPassword: true),
     FilledButton(onPressed: busy ? null : savePassword, child: const Text('Change password')),
     const Divider(),
     const Text('Delete account (irreversible)'),
@@ -642,8 +646,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
           if (!signedIn) authForm()
           else if (page == 'reset') Column(children: [
             const Text('Set new password'),
-            field('New password', password, obscured: true),
-            field('Confirm password', confirm, obscured: true),
+            field('New password', password, obscured: true, newPassword: true),
+            field('Confirm password', confirm, obscured: true, newPassword: true),
             FilledButton(onPressed: busy ? null : savePassword,
               child: const Text('Save password')),
           ])

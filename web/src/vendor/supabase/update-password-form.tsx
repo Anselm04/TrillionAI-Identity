@@ -1,5 +1,6 @@
 // Derived from Supabase UpdatePasswordForm, Apache-2.0. Modified for validation and global session revocation.
 import { useState } from 'react'
+import { PasswordField } from './password-field'
 
 import type { PasswordRecovery } from '../../identity-auth-client'
 
@@ -40,10 +41,8 @@ export function UpdatePasswordForm({ recovery, onComplete }: { recovery: Passwor
     <form onSubmit={handleForgotPassword}>
       <h2>Reset your password</h2>
       {!updated && <>
-        <label htmlFor="reset-password">New password</label>
-        <input id="reset-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
-        <label htmlFor="reset-confirmation">Confirm password</label>
-        <input id="reset-confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirmation} onChange={e => setConfirmation(e.target.value)} />
+        <PasswordField label="New password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
+        <PasswordField label="Confirm password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirmation} onChange={e => setConfirmation(e.target.value)} />
       </>}
       {error && <p role="alert" className="error">{error}</p>}
       <button type="submit" disabled={isLoading}>{isLoading ? 'Saving...' : updated ? 'Retry sign out' : 'Save new password'}</button>
