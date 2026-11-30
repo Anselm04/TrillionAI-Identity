@@ -1,0 +1,140 @@
+// Sign-in and registration are derived from the Apache-2.0 Supabase Flutter MFA
+// example. See third_party/supabase/NOTICE.md for the exact source.
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'session_continuity.dart';
+import 'validation.dart';
+
+/// Product-embedded authentication using the product's configured Supabase client.
+class IdentityAuth {
+  const IdentityAuth({
+    required SupabaseClient supabase,
+    this.verificationUrl,
+    this.recoveryUrl,
+  }) : _supabase = supabase;
+
+  final SupabaseClient _supabase;
+  final String? verificationUrl;
+  final String? recoveryUrl;
+
+  Session? get session => _supabase.auth.currentSession;
+
+  Stream<AuthState> get sessionChanges => _supabase.auth.onAuthStateChange;
+
+  Future<AuthResponse> signIn(String email, String password) {
+    return _supabase.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    );
+  }
+
+  Future<AuthResponse> register(
+    String email,
+    String password,
+    String confirmation,
+  ) {
+    final error = registrationValidation(email, password, confirmation);
+    if (error != null) throw ArgumentError(error);
+    return _supabase.auth.signUp(
+      email: email.trim(),
+      password: password,
+      emailRedirectTo: verificationUrl,
+    );
+  }
+
+  Future<ResendResponse> resendVerification(String email) {
+    return _supabase.auth.resend(
+      type: OtpType.signup,
+      email: email.trim(),
+      emailRedirectTo: verificationUrl,
+    );
+  }
+
+  Future<void> requestRecovery(String email) {
+    return _supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      redirectTo: recoveryUrl,
+    );
+  }
+
+  Future<AuthSessionUrlResponse> exchangeCallbackCode(String code) {
+    if (code.trim().isEmpty) {
+      throw ArgumentError('Missing authentication callback code.');
+    }
+    return _supabase.auth.exchangeCodeForSession(code);
+  }
+
+  Future<AuthResponse> verifyEmailLink(
+    String tokenHash, {
+    required bool recovery,
+  }) {
+    if (tokenHash.trim().isEmpty) {
+      throw ArgumentError('Missing email verification token.');
+    }
+    return _supabase.auth.verifyOTP(
+      tokenHash: tokenHash,
+      type: recovery ? OtpType.recovery : OtpType.signup,
+    );
+  }
+
+  Future<User> verifyAccessToken(String accessToken) async {
+    if (accessToken.trim().isEmpty) throw ArgumentError('Missing access token.');
+    final result = await _supabase.auth.getUser(accessToken);
+    final user = result.user;
+    if (user == null) throw StateError('Unable to verify the session user.');
+    return user;
+  }
+
+  /// Complete recovery using the event emitted by the product's Auth client.
+  Future<void> completeRecovery(
+    AuthState recovery,
+    String password,
+    String confirmation,
+  ) async {
+    final confirmedSession = recovery.session;
+    bool matchesRecoverySession() {
+      final current = session;
+      return sameIdentitySession(
+        confirmedSession?.accessToken,
+        confirmedSession?.user.id,
+        current?.accessToken,
+        current?.user.id,
+      );
+    }
+
+    if (recovery.event != AuthChangeEvent.passwordRecovery ||
+        !matchesRecoverySession()) {
+      throw StateError('A current password recovery session is required.');
+    }
+    if (password.length < 12 ||
+        password.length > 128 ||
+        password != confirmation) {
+      throw ArgumentError('Passwords must match and contain 12–128 characters.');
+    }
+    await _supabase.auth.updateUser(UserAttributes(password: password));
+    if (!matchesRecoverySession()) {
+      throw StateError('Password updated; session revocation was not confirmed.');
+    }
+    await _supabase.auth.signOut(scope: SignOutScope.global);
+  }
+
+  AuthMFAGetAuthenticatorAssuranceLevelResponse get assurance =>
+      _supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+  Future<AuthMFAListFactorsResponse> listFactors() =>
+      _supabase.auth.mfa.listFactors();
+
+  Future<AuthMFAEnrollResponse> enrollTotp(String friendlyName) =>
+      _supabase.auth.mfa.enroll(
+        factorType: FactorType.totp,
+        friendlyName: friendlyName,
+      );
+
+  Future<AuthMFAVerifyResponse> verifyTotp(String factorId, String code) =>
+      _supabase.auth.mfa.challengeAndVerify(
+        factorId: factorId,
+        code: code.trim(),
+      );
+
+  Future<void> signOut() => _supabase.auth.signOut();
+}

@@ -2,11 +2,17 @@
 
 This client implements OAuth 2.1 authorization-code **PKCE (S256)** for a **public** third-party application using the Supabase Auth OAuth server. It is not an OAuth authorization server, an OIDC ID-token verifier or a confidential-client credentials manager.
 
-The OAuth client must first be registered **with Supabase Auth**, not merely listed in the Identity developer registry. These are distinct resources until the provider provisioning workflow is implemented.
+Supabase Auth issues the OAuth client ID. Identity separately stores the organisation's application metadata. For a manually registered public client, an operator can compare both records from the backend directory:
+
+```sh
+npm run reconcile-oauth-client -- <organisation-id> <registry-id> <supabase-client-id>
+```
+
+The command uses the backend's configured Supabase project and server-only service-role credential. It reads an active public registry entry scoped to the supplied organisation and checks the Supabase client's exact callback set and authorization-code settings. Confirm that the provider client belongs to the intended application before supplying its ID. A match returns the issuer, provider client ID, and allowed callback URLs for trusted application configuration. Run it after registering the client and again after any callback changes. The comparison is read-only and reflects provider metadata at the time of the check. Provisioning and revocation remain operator tasks in Supabase. When retiring a client, revoke it in Supabase as well as in Identity.
 
 ## Supported workflow
 
-1. Register a redirect URI and public client in Supabase OAuth server configuration. Enable the OAuth server and configure its authorization path.
+1. Register a redirect URI and public client in Supabase OAuth server configuration. Enable the OAuth server, set the Supabase Auth Site URL to the Identity web origin, and set the authorization path to `/oauth/consent`. Configure the host to serve the Identity web app at that path. For a new account, finish email verification and restart authorization from the product to obtain a fresh request.
 2. Prefer `beginStoredAuthorization({registration:{issuer:TRUSTED_ISSUER,clientId:TRUSTED_CLIENT_ID,redirectUri:TRUSTED_REDIRECT_URI},storage:sessionStorage,storageKey:"oauth:tab"})` and navigate only after it resolves. This prevents redirects when transaction storage fails and refuses to overwrite a pending flow. Alternatively, call `beginAuthorization({issuer:"https://YOUR-PROJECT.supabase.co/auth/v1",clientId:"...",redirectUri:"https://your-app.example/callback"})`.
 3. If using `beginAuthorization` directly, persist `transaction` under a temporary key scoped to the browser tab (for example, `sessionStorage`, not a shared localStorage key), then navigate to `authorizationUrl`.
 4. On the redirect callback, prefer `exchangeStoredCallback({callbackUrl:location.href,registration:{issuer:TRUSTED_ISSUER,clientId:TRUSTED_CLIENT_ID,redirectUri:TRUSTED_REDIRECT_URI},storage:sessionStorage,storageKey:"oauth:tab"})`, which reads and removes the transaction before parsing or making network requests. Alternatively, **read and delete** the saved transaction yourself before passing it to `exchangeTrustedCallback({callbackUrl:location.href,transaction,registration:TRUSTED_REGISTRATION})`. The `TRUSTED_*` values must come from the application deployment configuration, never from the restored transaction or callback URL. This pins the OAuth token destination, public client and redirect URI against tampered browser storage. Deleting it first prevents application-level replay. Do not use the same transaction in more than one request.

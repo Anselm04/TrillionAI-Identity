@@ -1,0 +1,46 @@
+// Derived from Supabase ForgotPasswordForm (Apache-2.0). See NOTICE.md.
+import { useState, type FormEvent } from 'react'
+import type { createIdentityAuth } from '../../identity-auth-client'
+
+type Props = {
+  auth: ReturnType<typeof createIdentityAuth>
+  mode: 'forgot' | 'resend'
+}
+
+export function RecoveryEmailForm({ auth, mode }: Props) {
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleForgotPassword = async (event: FormEvent) => {
+    event.preventDefault()
+    if (isLoading) return
+    setIsLoading(true)
+    setError(null)
+    setSuccess(false)
+    try {
+      const { error } = mode === 'forgot'
+        ? await auth.requestRecovery(email)
+        : await auth.resendVerification(email)
+      if (error && error.status !== 404) throw error
+      setSuccess(true)
+    } catch {
+      setError('Email delivery is unavailable. Try again later.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleForgotPassword}>
+      <label>Email
+        <input type="email" autoComplete="email" required maxLength={254}
+          value={email} onChange={event => setEmail(event.target.value)}/>
+      </label>
+      <button disabled={isLoading}>{mode === 'forgot' ? 'Send recovery link' : 'Resend verification'}</button>
+      {success && <p role="status">If this address is eligible, an email has been requested.</p>}
+      {error && <p role="alert">{error}</p>}
+    </form>
+  )
+}

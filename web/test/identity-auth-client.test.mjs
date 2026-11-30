@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createIdentityAuth, createPasswordRecovery } from "../src/identity-auth-client.ts";
+
+test("the embeddable client delegates auth to the product client and uses product callbacks", async () => {
+  const calls = [];
+  const provider = {};
+  for (const name of ["signInWithPassword", "signUp", "resetPasswordForEmail", "resend", "getSession", "onAuthStateChange", "signOut"]) {
+    provider[name] = function (...args) {
+      assert.equal(this, provider);
+      calls.push([name, ...args]);
+      return { data: name, error: null };
+    };
+  }
+  const verificationUrl = "https://product.example/verified";
+  const recoveryUrl = "https://product.example/reset";
+  const client = createIdentityAuth({ supabase: { auth: provider }, verificationUrl, recoveryUrl });
+  const email = "user@example.com";
+  const password = " password with spaces ";
+  const onSession = () => {};
+  assert.equal((await client.signIn(" " + email, password)).data, "signInWithPassword");
+  await client.signUp(email, password);
+  await client.requestRecovery(email);
+  await client.resendVerification(email);
+  await client.getSession();
+  client.onAuthStateChange(onSession);
+  await client.signOut();
+  assert.deepEqual(calls, [
+    ["signInWithPassword", { email, password }],
+    ["signUp", { email, password, options: { emailRedirectTo: verificationUrl } }],
+    ["resetPasswordForEmail", email, { redirectTo: recoveryUrl }],
+    ["resend", { type: "signup", email, options: { emailRedirectTo: verificationUrl } }],
+    ["getSession"],
+    ["onAuthStateChange", onSession],
+    ["signOut"],
+  ]);
+});
+
+test("recovery rejects a different session and permits retrying revocation without changing the password twice", async () => {
+  const user = { id: "10a93949-13ea-46bf-a422-19df6ce911ef" };
+  const session = id => ({ user, access_token: "header." + Buffer.from(JSON.stringify({ session_id: id })).toString("base64url") + ".signature" });
+  const initial = session("e652e70c-d543-4222-a4fd-c68869ed6150");
+  let current = session("6c511ff5-8c23-4fcc-94a2-0c8f4dc649f0");
+  let updates = 0;
+  let revocations = 0;
+  const recovery = createPasswordRecovery({ auth: {
+    getSession: async () => ({ data: { session: current }, error: null }),
+    updateUser: async ({ password }) => {
+      assert.equal(password, "a valid recovery password");
+      updates++;
+      return { error: null };
+    },
+    signOut: async ({ scope }) => {
+      assert.equal(scope, "global");
+      revocations++;
+      return { error: revocations === 1 ? Error("provider unavailable") : null };
+    },
+  } }, initial);
+
+  const password = "a valid recovery password";
+  await assert.rejects(recovery.updatePassword(password, password), /session changed/);
+  assert.equal(updates, 0);
+  current = initial;
+  await recovery.updatePassword(password, password);
+  await assert.rejects(recovery.revokeSessions(), /Retry sign out/);
+  await recovery.revokeSessions();
+  assert.equal(updates, 1);
+  assert.equal(revocations, 2);
+});

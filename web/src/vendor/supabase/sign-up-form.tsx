@@ -1,10 +1,10 @@
 // Derived from Supabase SignUpForm, Apache-2.0. Modified for Identity validation, callback, markup and session handling.
 import { useState } from 'react'
 
-import { supabase } from '../../supabase'
+import type { createIdentityAuth } from '../../identity-auth-client'
 import { validateRegistration } from '../../validation'
 
-export function SignUpForm({ onSignIn }: { onSignIn: () => void }) {
+export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createIdentityAuth>; onSignIn: () => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [repeatPassword, setRepeatPassword] = useState('')
@@ -25,14 +25,10 @@ export function SignUpForm({ onSignIn }: { onSignIn: () => void }) {
     setIsLoading(true)
 
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: { emailRedirectTo: window.location.origin + '/verified' },
-      })
+      const { data, error } = await auth.signUp(email, password)
       if (error) throw error
       if (data.session) {
-        const { error: logoutError } = await supabase.auth.signOut({ scope: 'local' })
+        const { error: logoutError } = await auth.signOut('local')
         if (logoutError) throw logoutError
       }
       setPassword('')

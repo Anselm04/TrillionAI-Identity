@@ -1,9 +1,9 @@
 // Derived from Supabase UpdatePasswordForm, Apache-2.0. Modified for validation and global session revocation.
 import { useState } from 'react'
 
-import { supabase } from '../../supabase'
+import type { PasswordRecovery } from '../../identity-auth-client'
 
-export function UpdatePasswordForm({ onComplete }: { onComplete: () => void }) {
+export function UpdatePasswordForm({ recovery, onComplete }: { recovery: PasswordRecovery; onComplete: () => void }) {
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [updated, setUpdated] = useState(false)
@@ -22,14 +22,12 @@ export function UpdatePasswordForm({ onComplete }: { onComplete: () => void }) {
 
     try {
       if (!updated) {
-        const { error } = await supabase.auth.updateUser({ password })
-        if (error) throw error
+        await recovery.updatePassword(password, confirmation)
         setUpdated(true)
         setPassword('')
         setConfirmation('')
       }
-      const { error: logoutError } = await supabase.auth.signOut({ scope: 'global' })
-      if (logoutError) throw Error('Password updated; session revocation not confirmed. Retry sign out.')
+      await recovery.revokeSessions()
       onComplete()
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : 'An error occurred')
