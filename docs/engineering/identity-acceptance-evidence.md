@@ -50,3 +50,15 @@ behavior, exact case-insensitive allow entries, fail-closed allowlist behavior,
 and execution privilege boundaries. It covers the provider's pre-creation hook
 contract. It does not qualify applying the hook in a live project, an automatic
 list of disposable domains, or restrictions on email changes for existing users.
+
+## User-visible password denial
+
+Requirement 27 is covered for the included web password sign-in presentation
+and Flutter client by `web/test/identity-auth-client.test.mjs` and
+`flutter/test/identity_auth_test.dart`. Provider messages for wrong credentials,
+unknown accounts and unverified email are not shown. Rate limiting or temporary
+provider unavailability can still be explained without displaying provider
+error details. These tests do not qualify other provider routes or timing behavior.
+Reference: the owner Appwrite email session action (BSD-3-Clause, blob
+`a866597e2a489c74892411006bdadda2dbd2f041`) uses the same invalid-credentials
+failure for missing profiles and incorrect passwords.

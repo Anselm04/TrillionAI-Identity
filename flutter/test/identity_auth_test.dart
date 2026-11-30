@@ -32,6 +32,28 @@ void main() {
     );
   });
 
+  test('does not disclose account state in password sign-in errors', () async {
+    for (final providerError in [
+      {'status': 400, 'code': 'invalid_credentials', 'msg': 'Unknown user'},
+      {'status': 403, 'code': 'email_not_confirmed', 'msg': 'Email unconfirmed'},
+    ]) {
+      final provider = SupabaseClient(
+        'https://identity.example',
+        'public-key',
+        httpClient: MockClient((_) async => http.Response(
+          jsonEncode(providerError), providerError['status'] as int,
+          headers: {'content-type': 'application/json'},
+        )),
+      );
+      addTearDown(provider.dispose);
+      await expectLater(
+        IdentityAuth(supabase: provider).signIn('person@example.com', 'example'),
+        throwsA(isA<AuthException>().having((error) => error.message, 'message',
+          'Unable to sign in. Check your credentials and email verification.')),
+      );
+    }
+  });
+
   test('requires a current recovery event before changing a password', () async {
     final provider = SupabaseClient(
       'https://identity.example',

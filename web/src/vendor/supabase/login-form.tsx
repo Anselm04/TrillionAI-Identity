@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { PasswordField } from './password-field'
 
-import type { createIdentityAuth } from '../../identity-auth-client'
+import { passwordSignInMessage, type createIdentityAuth } from '../../identity-auth-client'
 
 export function LoginForm({ auth, onForgot, onSignUp }: { auth: ReturnType<typeof createIdentityAuth>; onForgot: () => void; onSignUp: () => void }) {
   const [email, setEmail] = useState('')
@@ -22,7 +22,7 @@ export function LoginForm({ auth, onForgot, onSignUp }: { auth: ReturnType<typeo
       setPassword('')
       // Parent verifies server authorization and MFA before redirecting.
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : 'An error occurred')
+      setError(passwordSignInMessage(error))
     } finally {
       setIsLoading(false)
     }
