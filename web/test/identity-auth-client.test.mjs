@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createIdentityAuth, createPasswordRecovery } from "../src/identity-auth-client.ts";
+import { createIdentityAuth, createPasswordRecovery, passwordSignInMessage } from "../src/identity-auth-client.ts";
 
 test("the embeddable client delegates auth to the product client and uses product callbacks", async () => {
   const calls = [];
@@ -66,4 +66,12 @@ test("recovery rejects a different session and permits retrying revocation witho
   await recovery.revokeSessions();
   assert.equal(updates, 1);
   assert.equal(revocations, 2);
+});
+
+test("password sign-in UI does not expose account-specific provider errors", () => {
+  const unknown = passwordSignInMessage({ status: 400, message: "No such account" });
+  assert.equal(unknown, passwordSignInMessage({ status: 403, message: "Email unconfirmed" }));
+  assert.equal(unknown, passwordSignInMessage({ status: 401, message: "Wrong password" }));
+  assert.match(passwordSignInMessage({ status: 429, message: "private detail" }), /Too many sign-in attempts/);
+  assert.match(passwordSignInMessage({ status: 503, message: "private detail" }), /temporarily unavailable/);
 });

@@ -1,6 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity.ts";
 
+/** Do not display provider errors that identify an account or enrollment state. */
+export function passwordSignInMessage(error: unknown): string {
+  const status = typeof error === "object" && error !== null && "status" in error
+    ? error.status : undefined;
+  if (status === 429) return "Too many sign-in attempts. Try again later.";
+  if (typeof status === "number" && (status === 0 || status >= 500)) {
+    return "Sign-in is temporarily unavailable. Try again later.";
+  }
+  return "Unable to sign in. Check your credentials and email verification.";
+}
+
 export type PasswordRecovery = {
   updatePassword(password: string, confirmation: string): Promise<void>;
   revokeSessions(): Promise<void>;

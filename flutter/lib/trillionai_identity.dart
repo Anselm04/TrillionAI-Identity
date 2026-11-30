@@ -23,11 +23,27 @@ class IdentityAuth {
 
   Stream<AuthState> get sessionChanges => _supabase.auth.onAuthStateChange;
 
-  Future<AuthResponse> signIn(String email, String password) {
-    return _supabase.auth.signInWithPassword(
-      email: email.trim(),
-      password: password,
-    );
+  Future<AuthResponse> signIn(String email, String password) async {
+    try {
+      return await _supabase.auth.signInWithPassword(
+        email: email.trim(),
+        password: password,
+      );
+    } on AuthException catch (error) {
+      final status = int.tryParse(error.statusCode ?? '');
+      if (status == 429) {
+        throw const AuthException('Too many sign-in attempts. Try again later.', statusCode: '429');
+      }
+      if (status == 0 || (status != null && status >= 500)) {
+        throw const AuthException('Sign-in is temporarily unavailable. Try again later.', statusCode: '503');
+      }
+      throw const AuthException(
+        'Unable to sign in. Check your credentials and email verification.',
+        statusCode: '401',
+      );
+    } catch (_) {
+      throw const AuthException('Sign-in is temporarily unavailable. Try again later.', statusCode: '503');
+    }
   }
 
   Future<AuthResponse> register(
