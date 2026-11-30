@@ -112,7 +112,7 @@ The evidence assessment applies these rules:
   longer contributes to the assessment.
 - Any current privileged review saying `insufficient_evidence` results in
   `evidence_disputed`, even if multiple other reviewers sighted evidence.
-- **Owner recovery** always reports
+- **Owner recovery**, including cases where a claimant became owner after opening the case, always reports
   `owner_recovery_requires_external_governance`: with a single global owner,
   ordinary owner quorum cannot work without allowing self-review.
 - Every response sets `unlockAuthorized:false` and
@@ -184,3 +184,5 @@ and preserves historical records. This is a real database transaction check,
 but it is **not** a live Supabase integration or a production deployment.
 
 No migrations were applied to production or any live provider environment.
+
+The assessment uses current claimant and reviewer roles in addition to the case's recorded role. This follows the current-policy check in the owner Appwrite MFA challenge reference (BSD-3-Clause, `src/Appwrite/Platform/Modules/Account/Http/Account/MFA/Challenges/Update.php`, blob `1f6e8744717780b4fbacf3b3022798b08307f921`) while preserving Identity's versioned review model and rejection-only resolution.

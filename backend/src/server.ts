@@ -762,15 +762,11 @@ app.get("/admin/mfa-recovery/requests/:caseId/assessment",guard("admin"),wrap(as
  if(reviewError||!Array.isArray(reviewRows)||reviewRows.length>50){
    res.status(503).json({error:"recovery_reviews_unavailable"});return;
  }
- const reviewerIds=reviewRows.map(row=>row.reviewer_id);
- let reviewerRoles:unknown[]=[];
- if(reviewerIds.length){
-   const {data,error}=await admin.from("identity_global_roles")
-     .select("user_id,role").in("user_id",reviewerIds).limit(51);
-   if(error||!Array.isArray(data)||data.length>50){
-     res.status(503).json({error:"recovery_roles_unavailable"});return;
-   }
-   reviewerRoles=data;
+ const subjectAndReviewerIds=[...new Set([caseRow.user_id,...reviewRows.map(row=>row.reviewer_id)])];
+ const {data:reviewerRoles,error:roleError}=await admin.from("identity_global_roles")
+   .select("user_id,role").in("user_id",subjectAndReviewerIds).limit(52);
+ if(roleError||!Array.isArray(reviewerRoles)||reviewerRoles.length>51){
+   res.status(503).json({error:"recovery_roles_unavailable"});return;
  }
  try {
    const assessment=assessRecoveryEvidence(caseRow.user_id,caseRow.requested_role,reviewRows,reviewerRoles);
