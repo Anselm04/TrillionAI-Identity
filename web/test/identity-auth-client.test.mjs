@@ -154,3 +154,31 @@ test("phone signup and sign-in use the provider's SMS and password flows", async
     ["verifyOtp", { phone, token: "012345", type: "sms" }],
   ]);
 });
+
+test("SAML initiation uses only the configured provider and callback", async () => {
+  const providerId = "10a93949-13ea-46bf-a422-19df6ce911ef";
+  const redirectTo = "https://product.example/sso/callback";
+  const outcome = { data: { url: "https://idp.example/login" }, error: null };
+  const calls = [];
+  const options = {
+    supabase: { auth: { signInWithSSO: async request => {
+      calls.push(request);
+      return outcome;
+    } } },
+    verificationUrl: "https://product.example/verified",
+    recoveryUrl: "https://product.example/reset",
+  };
+
+  await assert.rejects(async () => createIdentityAuth(options).signInWithSaml(), /not configured/);
+  for (const invalid of ["http://product.example/callback", "https://product.example/callback?next=https://other.example", "https://product.example/*", "https://user@product.example/callback", "//product.example/callback"]) {
+    assert.throws(() => createIdentityAuth({ ...options, saml: { providerId, redirectTo: invalid } }), /HTTPS/);
+  }
+  assert.throws(() => createIdentityAuth({ ...options, saml: { providerId: "invalid", redirectTo } }), /provider ID/);
+  assert.deepEqual(calls, []);
+
+  const saml = { providerId, redirectTo };
+  const auth = createIdentityAuth({ ...options, saml });
+  saml.redirectTo = "https://other.example/callback";
+  assert.equal(await auth.signInWithSaml(), outcome);
+  assert.deepEqual(calls, [{ providerId, options: { redirectTo } }]);
+});

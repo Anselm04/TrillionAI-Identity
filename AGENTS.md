@@ -223,3 +223,15 @@ For requirements 100 and 122, inspected the existing account deletion guard, bil
 ## Password visibility
 
 Requirement 53 previously used permanently masked inputs. Inspected the existing adapted Supabase password form source and its upstream owner-reference login, signup, and recovery forms (Apache-2.0 source hashes recorded in the adjacent notices) and the Flutter MFA login example. Added explicit accessible reveal controls while preserving the existing provider calls and validation. Flutter begins masked, preserves the entered value, and supplies the current/new credential autofill hints. A widget test exercises both transitions. Platform password-manager behavior remains a separate acceptance check.
+
+## Embedded web SAML initiation
+
+Inspected `Anselm04/Supabase-Source-Code-Reference` at
+`ef2d9254ebdc7946a9148aecca93e6fec0a09b61`, specifically
+`apps/docs/content/guides/auth/enterprise-sso/auth-sso-saml.mdx` (blob
+`88fa007c5231031625e7d3fd866bf1b4cc471944`) and its Apache-2.0 LICENSE
+(blob `49ea124025275674563eeff03af0f653ca49fdc0`). Commercial evidence
+for Supabase is recorded above. The change delegates SP-initiated sign-in to
+the existing SDK with an explicitly configured provider UUID and exact HTTPS
+callback. Original TypeScript. The fixture exercises configuration validation,
+request routing, and protection against mutation of the original options.

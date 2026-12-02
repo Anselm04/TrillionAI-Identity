@@ -172,3 +172,12 @@ current source and test traceability before Gate 6 can close.
 | 70, 101, 106 | [#66](https://github.com/Anselm04/TrillionAI-Identity/pull/66) covers an eligible approved non-owner TOTP reset with session revocation and an atomic audit record. | Owner recovery governance, general admin password reset and independent force logout, and hosted-provider acceptance. |
 | 100, 121–123 | [#67](https://github.com/Anselm04/TrillionAI-Identity/pull/67) and [#69](https://github.com/Anselm04/TrillionAI-Identity/pull/69) verify signed cleanup evidence and complete mapping inventories offline. | Authoritative product exports, approved registry backfill, and product-owned export, retention, cleanup and billing evidence. |
 | 127, 130 | [#57](https://github.com/Anselm04/TrillionAI-Identity/pull/57) adds offline checks for generated Android and iOS association files. The [#71 offline CI run](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/46400514585) passed backend, web, Flutter, OAuth SDK and disposable PostgreSQL on the PR revision. | Qualify the reviewed release revision, complete per-requirement regression coverage, and verify signed device builds and hosted associations in each participating product. |
+
+### Enterprise SAML web initiation
+
+Requirement 32 has scoped coverage in `web/test/identity-auth-client.test.mjs`
+for initiating SAML with the pinned Supabase SDK. The fixture checks that
+the product's provider UUID and HTTPS callback are bound at client creation,
+invalid settings fail before a request, and the provider result reaches the
+caller. Configured federation, Flutter initiation, and tenant-specific
+provider acceptance require separate evidence.
