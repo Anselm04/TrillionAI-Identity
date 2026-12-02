@@ -152,3 +152,37 @@ The verifier confirms every batch declared by the product, checks the
 distinct account count, and prints totals only. It does not import the
 mapping. The product authority must generate the export from its real,
 complete records and coordinate new account links during the backfill.
+
+### Owner-assisted password recovery
+
+An owner with fresh TOTP can request recovery for a customer with a verified
+email and an existing password by calling
+`POST /owner/customers/<user-id>/password-recovery` with their bearer token
+and an empty JSON object. Supabase sends the reset link to the verified
+address on the account. The API returns a neutral acceptance response.
+The database records the actor and customer before the delivery attempt.
+This audit event records authorization. It does not confirm delivery.
+The customer's existing password and sessions remain active until the
+customer completes recovery or the owner separately requests session revocation.
+
+For an approved rollout, allowlist the exact HTTPS
+`https://identity.example/reset/assisted` URL for the Identity web app,
+serve the web app on that path, and adapt the Password Recovery template.
+Use your real deployment origin in this example:
+
+```html
+{{ if eq .RedirectTo "https://identity.example/reset/assisted" }}
+  <a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}">Reset password</a>
+{{ else }}
+  <a href="{{ .ConfirmationURL }}">Reset password</a>
+{{ end }}
+```
+
+Disable email-provider link rewriting for recovery messages. The assisted
+route receives the token in a URL fragment so it does not reach the web
+server. It removes the fragment from the address bar and waits for the user to
+confirm before redeeming it with Supabase. Enable
+`IDENTITY_OWNER_EMAIL_RECOVERY=true` after configuring the template and
+redirect. In a test project, verify delivered links, scanner-safe viewing,
+single-use redemption, expired links, a clean browser, and existing
+self-service recovery before enabling the production setting.

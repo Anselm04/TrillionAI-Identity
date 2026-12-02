@@ -191,3 +191,13 @@ records the actor and subject in the audit log, and rolls back on audit
 failure. `scripts/test-owner-customer-session-revocation.sql` exercises
 these boundaries in disposable PostgreSQL. General administrator password
 reset and hosted Supabase acceptance remain open.
+
+### Owner-assisted password recovery
+
+Requirement 106 has source and fixture coverage for owner-assisted password
+recovery through verified customer email. The database denies ineligible
+accounts and audit failure. The account HTTP fixture checks that a caller
+cannot override the recipient and a provider failure is surfaced. The web
+callback is restricted to the assisted recovery route and uses Supabase's
+recovery token verification after user confirmation. Hosted delivery, email
+template configuration, and callback redemption require live acceptance.

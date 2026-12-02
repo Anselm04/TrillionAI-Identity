@@ -17,11 +17,17 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { api } from "./api";
 import { RequestGeneration } from "./request-generation";
+import { readRecoveryCallback } from "./recovery-callback";
 import { AccountOperationGate } from "./account-operation-gate";
 import { safeNextPath } from "./vendor/supabase/safe-next-path";
 const verificationUrl = new URL("/verified", window.location.origin).href;
 const recoveryUrl = new URL("/reset", window.location.origin).href;
 const embeddedAuth = createIdentityAuth({ supabase, verificationUrl, recoveryUrl });
+const recoveryCallback = readRecoveryCallback(new URL(window.location.href));
+if (recoveryCallback) {
+  window.history.replaceState(window.history.state, "", recoveryCallback.cleanPath);
+}
+let pendingRecoveryToken = recoveryCallback?.token ?? null;
 
 type Profile = { id:string; email:string; role:string; mfa_enabled:boolean };
 type Subscription = {id:string;plan:string;amountLabel:string;status:string;renewsAt:string|null;accessUntil:string|null;store:string;manageUrl?:string};
@@ -31,6 +37,9 @@ function Field({label,type="text",value,onChange}:{label:string;type?:string;val
 export default function App(){
   const [session,setSession]=useState<Session|null>(null);
   const [ready,setReady]=useState(false);
+  const [showRecoveryLink, setShowRecoveryLink] = useState(Boolean(recoveryCallback));
+  const [openingRecovery, setOpeningRecovery] = useState(false);
+  const [recoveryLinkError, setRecoveryLinkError] = useState(Boolean(recoveryCallback && !recoveryCallback.token));
   const [password,setPassword]=useState("");
   const [currentPassword,setCurrentPassword]=useState("");
   const [confirm,setConfirm]=useState("");
@@ -227,7 +236,34 @@ export default function App(){
       setProfile(null);setMessage("Account deletion confirmed.");
     });
   }
+  async function openRecoveryLink() {
+    const token = pendingRecoveryToken;
+    if (!token) return;
+    pendingRecoveryToken = null;
+    setOpeningRecovery(true);
+    try {
+      const { data, error } = await embeddedAuth.verifyEmailLink(token, "recovery");
+      if (error || !data.session) throw Error("Recovery link unavailable.");
+      setSession(data.session);
+      setRecovery(createPasswordRecovery(supabase, data.session));
+      setMode("recover");
+      setShowRecoveryLink(false);
+    } catch {
+      setRecoveryLinkError(true);
+    } finally {
+      setOpeningRecovery(false);
+    }
+  }
+
   if(!ready)return <main aria-busy="true">Checking session…</main>;
+  if (showRecoveryLink) return <main>
+    <h1>Reset your password</h1>
+    {recoveryLinkError ? <p role="alert">This link could not be used. Request a new password reset link.</p> :
+      <button type="button" disabled={openingRecovery} onClick={openRecoveryLink}>
+        {openingRecovery ? "Checking link…" : "Continue password reset"}
+      </button>}
+    <p><a href="/">Back to sign in</a></p>
+  </main>;
   if(window.location.pathname==="/verified" && !session)return <main><h1>Verify your email</h1><p>Your verification link is being processed. If confirmation succeeds, sign in. Otherwise request a new link.</p><a href="/">Back to sign in</a></main>;
   return <main>
     <h1>TrillionAI Identity</h1>
