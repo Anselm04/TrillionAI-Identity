@@ -398,11 +398,11 @@ class _IdentityScreenState extends State<IdentityScreen> {
   });
 
   Widget field(String label, TextEditingController controller,
-      {bool obscured = false, bool newPassword = false}) => Padding(
+      {bool obscured = false, bool newPassword = false, bool showStrength = false}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
     child: obscured
       ? PasswordField(key: ValueKey((page, label)), label: label,
-          controller: controller, isNewPassword: newPassword)
+          controller: controller, isNewPassword: newPassword, showStrength: showStrength)
       : TextField(controller: controller,
           decoration: InputDecoration(labelText: label, border: const OutlineInputBorder())),
   );
@@ -440,7 +440,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
       ? 'Forgot password' : page == 'resend' ? 'Resend verification' : 'Sign in',
       style: Theme.of(context).textTheme.headlineSmall),
     field('Email', email),
-    if (page == 'signin' || page == 'signup') field('Password', password, obscured: true, newPassword: page == 'signup'),
+    if (page == 'signin' || page == 'signup') field('Password', password, obscured: true, newPassword: page == 'signup', showStrength: page == 'signup'),
     if (page == 'signup') field('Confirm password', confirm, obscured: true, newPassword: true),
     FilledButton(onPressed: busy ? null : page == 'signup' ? register :
       page == 'forgot' ? forgot : page == 'resend' ? resend : signin,
@@ -619,7 +619,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     const Divider(),
     const Text('Change password'),
     field('Current password', currentPassword, obscured: true),
-    field('New password', password, obscured: true, newPassword: true),
+    field('New password', password, obscured: true, newPassword: true, showStrength: true),
     field('Confirm new password', confirm, obscured: true, newPassword: true),
     FilledButton(onPressed: busy ? null : savePassword, child: const Text('Change password')),
     const Divider(),
@@ -648,7 +648,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
           if (!signedIn) authForm()
           else if (page == 'reset') Column(children: [
             const Text('Set new password'),
-            field('New password', password, obscured: true, newPassword: true),
+            field('New password', password, obscured: true, newPassword: true, showStrength: true),
             field('Confirm password', confirm, obscured: true, newPassword: true),
             FilledButton(onPressed: busy ? null : savePassword,
               child: const Text('Save password')),

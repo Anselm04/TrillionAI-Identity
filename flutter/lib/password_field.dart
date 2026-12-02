@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show AutofillHints;
+import 'package:zxcvbnm/languages/en.dart' as english;
+import 'package:zxcvbnm/zxcvbnm.dart';
+
+final _estimateStrength = Zxcvbnm(dictionaries: english.dictionaries);
+const _strengthLabels = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'];
 
 class PasswordField extends StatefulWidget {
   const PasswordField({
@@ -7,11 +12,13 @@ class PasswordField extends StatefulWidget {
     required this.label,
     required this.controller,
     required this.isNewPassword,
+    this.showStrength = false,
   });
 
   final String label;
   final TextEditingController controller;
   final bool isNewPassword;
+  final bool showStrength;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -22,7 +29,7 @@ class _PasswordFieldState extends State<PasswordField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    final input = TextField(
       controller: widget.controller,
       obscureText: !_visible,
       autocorrect: false,
@@ -40,5 +47,26 @@ class _PasswordFieldState extends State<PasswordField> {
         ),
       ),
     );
+    if (!widget.showStrength) return input;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      input,
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: widget.controller,
+        builder: (context, value, child) {
+          final password = value.text;
+          if (password.isEmpty || password.length > 128) return const SizedBox.shrink();
+          final score = _estimateStrength(password).score;
+          final label = _strengthLabels[score];
+          return Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              LinearProgressIndicator(value: score / 4,
+                semanticsLabel: 'Estimated password strength: $label'),
+              Text(label),
+            ]),
+          );
+        },
+      ),
+    ]);
   }
 }

@@ -301,3 +301,10 @@ Inspected the commercially evidenced owner Supabase reference at
 MIT zxcvbn estimator, pinned to 4.4.2, with original native meter markup
 and advisory feedback on new-password fields. Local TypeScript check,
 focused strength test, and production build passed.
+
+Flutter follows the same Studio reference pattern for advisory feedback
+using the MIT Dart rewrite `zxcvbnm` 1.1.2. Inspected its published archive
+and license, SHA-256
+`3fd9c95339aabad4765dc2e8484c07f1f419c482807c9b65adab46a8c3918138`.
+The three added dependency entries were resolved from the public registry
+with Flutter 3.50.1 and Dart 3.14.0 and installed with lock enforcement.
