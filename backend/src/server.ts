@@ -865,6 +865,29 @@ app.post("/owner/mfa-recovery/requests/:caseId/reset", limiter, guard("owner"), 
   }
   res.json({ resetRecorded: true, sessionsRevokedAtReset: true });
 }));
+app.delete("/owner/customers/:id/sessions", limiter, guard("owner"), wrap(async (req, res) => {
+  const subject = z.string().uuid().safeParse(req.params.id);
+  if (!subject.success) {
+    res.status(400).json({ error: "invalid_customer_id" });
+    return;
+  }
+  const actor = principal(req);
+  const { data, error } = await admin.rpc("identity_owner_revoke_customer_sessions", {
+    p_actor: actor.uid,
+    p_session: actor.sessionId,
+    p_subject: subject.data,
+  });
+  if (error || typeof data !== "boolean") {
+    res.status(503).json({ error: "session_revocation_unavailable" });
+    return;
+  }
+  if (!data) {
+    res.status(404).json({ error: "customer_sessions_unavailable" });
+    return;
+  }
+  res.status(204).end();
+}));
+
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));
 app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (_err instanceof AuditUnavailableError) {

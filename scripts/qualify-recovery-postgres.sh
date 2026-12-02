@@ -53,3 +53,5 @@ psql -X -v ON_ERROR_STOP=1 -f scripts/test-signup-domain-policy.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130000007_identity_recovery_reset.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-mfa-recovery-reset.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-customer-session-revocation.sql
