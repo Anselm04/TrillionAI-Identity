@@ -74,6 +74,18 @@ The existing email-confirmed signup and sign-in flows still apply.
 
 The headless clients expose the provider's TOTP enrollment, factor list, assurance level, and challenge verification. Use the assurance level and verified factors to render the product's MFA prompt. Enforce assurance for protected resources in the product server and database policies.
 
+### Social sign-in
+
+Enable the desired Google, Apple, or Facebook connections in the host
+product's Supabase Auth project and register the product's exact HTTPS
+callback. In TypeScript pass `social: { providers, redirectTo }` to
+`createIdentityAuth` and call `signInWithSocial(provider)`. Check the
+provider error before navigating to the returned URL. In Flutter pass
+`SocialSignInConfiguration` to `IdentityAuth` and open the URL returned by
+`signInWithSocial`. Use the host's existing PKCE callback and account
+authorization. Supabase controls signup, identity linking, and session
+issuance for these connections.
+
 ### Enterprise SAML sign-in
 
 For a product with a Supabase SAML connection, pass

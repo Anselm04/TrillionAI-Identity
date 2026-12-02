@@ -40,6 +40,27 @@ class SamlSignInConfiguration {
   final String redirectTo;
 }
 
+/// Social connections supported by the embedded client.
+enum IdentitySocialProvider {
+  google(OAuthProvider.google),
+  apple(OAuthProvider.apple),
+  facebook(OAuthProvider.facebook);
+
+  const IdentitySocialProvider(this.provider);
+  final OAuthProvider provider;
+}
+
+class SocialSignInConfiguration {
+  SocialSignInConfiguration({
+    required Set<IdentitySocialProvider> providers,
+    required String redirectTo,
+  }) : providers = Set.unmodifiable(providers),
+       redirectTo = validateAuthCallbackUrl(redirectTo);
+
+  final Set<IdentitySocialProvider> providers;
+  final String redirectTo;
+}
+
 /// Product-embedded authentication using the product's configured Supabase client.
 class IdentityAuth {
   const IdentityAuth({
@@ -47,12 +68,14 @@ class IdentityAuth {
     this.verificationUrl,
     this.recoveryUrl,
     this.saml,
+    this.social,
   }) : _supabase = supabase;
 
   final SupabaseClient _supabase;
   final String? verificationUrl;
   final String? recoveryUrl;
   final SamlSignInConfiguration? saml;
+  final SocialSignInConfiguration? social;
 
   Session? get session => _supabase.auth.currentSession;
 
@@ -66,6 +89,19 @@ class IdentityAuth {
       providerId: configuration.providerId,
       redirectTo: configuration.redirectTo,
     );
+  }
+
+  /// The host opens the returned Supabase authorization URL in its browser.
+  Future<String> signInWithSocial(IdentitySocialProvider provider) async {
+    final configuration = social;
+    if (configuration == null || !configuration.providers.contains(provider)) {
+      throw StateError('This social sign-in provider is not configured.');
+    }
+    final response = await _supabase.auth.getOAuthSignInUrl(
+      provider: provider.provider,
+      redirectTo: configuration.redirectTo,
+    );
+    return response.url;
   }
 
   Future<AuthResponse> signIn(String email, String password) async {

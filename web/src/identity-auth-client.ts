@@ -66,11 +66,14 @@ export function createPasswordRecovery(
   };
 }
 
+export type SocialProvider = "google" | "apple" | "facebook";
+
 type Options = {
   supabase: SupabaseClient;
   verificationUrl: string;
   recoveryUrl: string;
   saml?: { providerId: string; redirectTo: string };
+  social?: { providers: readonly SocialProvider[]; redirectTo: string };
 };
 
 function internationalPhone(value: string): string {
@@ -89,19 +92,39 @@ function samlConfiguration({ providerId, redirectTo }: NonNullable<Options["saml
   if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(providerId)) {
     throw Error("Use a Supabase SSO provider ID.");
   }
+  return { providerId, redirectTo: authCallback(redirectTo) };
+}
+
+const socialProviders = new Set<SocialProvider>(["google", "apple", "facebook"]);
+
+function authCallback(redirectTo: string) {
   const url = URL.canParse(redirectTo) ? new URL(redirectTo) : null;
   if (!url || url.protocol !== "https:" || url.username || url.password ||
       url.pathname === "/" || url.href !== redirectTo || /[?#*@\s]/.test(redirectTo)) {
-    throw Error("Use an exact HTTPS SAML callback URL without query parameters or fragments.");
+    throw Error("Use an exact HTTPS callback URL without query parameters or fragments.");
   }
-  return { providerId, redirectTo };
+  return redirectTo;
 }
 
 /** Bind the product's existing Auth client to its registered callbacks. */
-export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml }: Options) {
+export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml, social }: Options) {
   const { auth } = supabase;
   const sso = saml ? samlConfiguration(saml) : undefined;
+  const socialRedirect = social && authCallback(social.redirectTo);
+  const enabledSocialProviders = new Set(social?.providers);
+  if ([...enabledSocialProviders].some(provider => !socialProviders.has(provider))) {
+    throw Error("Unsupported social authentication provider.");
+  }
   return {
+    async signInWithSocial(provider: SocialProvider) {
+      if (!socialRedirect || !enabledSocialProviders.has(provider)) {
+        throw Error("This social sign-in provider is not configured.");
+      }
+      return auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: socialRedirect, skipBrowserRedirect: true },
+      });
+    },
     async signInWithSaml() {
       if (!sso) throw Error("SAML sign-in is not configured.");
       return auth.signInWithSSO({

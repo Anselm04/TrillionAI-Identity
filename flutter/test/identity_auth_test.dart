@@ -7,6 +7,32 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trillionai_identity/trillionai_identity.dart';
 
 void main() {
+  test('builds social sign-in URLs only for enabled providers', () async {
+    const callback = 'https://product.example/social/callback';
+    final provider = SupabaseClient('https://identity.example', 'public-key',
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
+      httpClient: MockClient((_) async => fail('URL construction must be local')));
+    addTearDown(provider.dispose);
+
+    await expectLater(
+      IdentityAuth(supabase: provider).signInWithSocial(IdentitySocialProvider.google),
+      throwsStateError);
+    expect(() => SocialSignInConfiguration(providers: {IdentitySocialProvider.google},
+      redirectTo: 'https://product.example/wildcard/*'), throwsArgumentError);
+
+    final enabled = {IdentitySocialProvider.google, IdentitySocialProvider.facebook};
+    final auth = IdentityAuth(supabase: provider, social: SocialSignInConfiguration(
+      providers: enabled, redirectTo: callback));
+    enabled.add(IdentitySocialProvider.apple);
+    await expectLater(auth.signInWithSocial(IdentitySocialProvider.apple), throwsStateError);
+    for (final selected in [IdentitySocialProvider.google, IdentitySocialProvider.facebook]) {
+      final url = Uri.parse(await auth.signInWithSocial(selected));
+      expect(url.origin, 'https://identity.example');
+      expect(url.path, '/auth/v1/authorize');
+      expect(url.queryParameters, {'provider': selected.name, 'redirect_to': callback});
+    }
+  });
+
   test('starts SAML with the configured provider and callback', () async {
     const providerId = '10a93949-13ea-46bf-a422-19df6ce911ef';
     const redirectTo = 'https://product.example/sso/callback';

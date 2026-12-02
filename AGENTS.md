@@ -272,3 +272,19 @@ and token hash verification. Identity adds scoped authorization, pre-delivery
 audit, and an explicit confirmation screen. Original source. The local
 backend HTTP test and typecheck and the web typecheck, tests, and build
 passed. The disposable database suite is checked in hosted CI.
+
+## Embedded social sign-in
+
+Inspected `Anselm04/Supabase-Source-Code-Reference` at
+`ef2d9254ebdc7946a9148aecca93e6fec0a09b61`, Apache-2.0 (license blob
+`49ea124025275674563eeff03af0f653ca49fdc0`). In
+`apps/docs/content/guides/auth/social-sign-in/` inspected `auth-google.mdx`
+(blob `1d30e1bb3c53ee539b4fd2194756e69704095b4e`), `auth-apple.mdx` (blob
+`e98435a57ac12145d05d6ec869fe41667ae654e8`) and `auth-facebook.mdx` (blob
+`c27cece48d0f5ce824a7ee2c58382baa768dbae1`). Commercial evidence is
+recorded above. Also checked the exact locked Dart SDK's
+`lib/src/gotrue_client.dart` URL builder. The host selects enabled providers
+and supplies its exact HTTPS callback. The existing SDK handles PKCE and
+the provider owns signup, account linking, and sessions. Original code.
+TypeScript typecheck and focused web tests passed locally. Hosted
+qualification runs the Flutter URL and provider-selection regressions.

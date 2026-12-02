@@ -173,6 +173,15 @@ current source and test traceability before Gate 6 can close.
 | 100, 121–123 | [#67](https://github.com/Anselm04/TrillionAI-Identity/pull/67) and [#69](https://github.com/Anselm04/TrillionAI-Identity/pull/69) verify signed cleanup evidence and complete mapping inventories offline. | Authoritative product exports, approved registry backfill, and product-owned export, retention, cleanup and billing evidence. |
 | 127, 130 | [#57](https://github.com/Anselm04/TrillionAI-Identity/pull/57) adds offline checks for generated Android and iOS association files. The [#71 offline CI run](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/46400514585) passed backend, web, Flutter, OAuth SDK and disposable PostgreSQL on the PR revision. | Qualify the reviewed release revision, complete per-requirement regression coverage, and verify signed device builds and hosted associations in each participating product. |
 
+### Social sign-in initiation
+
+Requirements 4 and 26 have scoped social initiation coverage in
+`web/test/identity-auth-client.test.mjs` and `flutter/test/identity_auth_test.dart`.
+The shared clients restrict the available connections to host-enabled
+Google, Apple, and Facebook and bind the exact HTTPS callback.
+Configured signup, provider consent, account linking and callback
+redemption still need live acceptance.
+
 ### Enterprise SAML initiation
 
 Requirement 32 has scoped coverage in `web/test/identity-auth-client.test.mjs`
