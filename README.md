@@ -74,14 +74,17 @@ The existing email-confirmed signup and sign-in flows still apply.
 
 The headless clients expose the provider's TOTP enrollment, factor list, assurance level, and challenge verification. Use the assurance level and verified factors to render the product's MFA prompt. Enforce assurance for protected resources in the product server and database policies.
 
-### Enterprise SAML sign-in on web
+### Enterprise SAML sign-in
 
 For a product with a Supabase SAML connection, pass
 `saml: { providerId, redirectTo }` to the headless TypeScript
 `createIdentityAuth` client and call `signInWithSaml()`. Supply the provider
 UUID and exact registered HTTPS callback from trusted product configuration.
 Navigate to the URL returned by Supabase after checking for a provider error.
-Use the product's existing PKCE callback handling. The product must enforce
+In Flutter, pass
+`SamlSignInConfiguration(providerId: providerId, redirectTo: callback)` as
+`saml` to `IdentityAuth` and open the URL returned by `signInWithSaml()`
+in the browser. Use the product's existing PKCE callback handling. The product must enforce
 tenant membership and privileged MFA on protected resources.
 
 ### Callbacks and server authentication

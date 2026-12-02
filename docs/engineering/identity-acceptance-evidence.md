@@ -173,11 +173,11 @@ current source and test traceability before Gate 6 can close.
 | 100, 121–123 | [#67](https://github.com/Anselm04/TrillionAI-Identity/pull/67) and [#69](https://github.com/Anselm04/TrillionAI-Identity/pull/69) verify signed cleanup evidence and complete mapping inventories offline. | Authoritative product exports, approved registry backfill, and product-owned export, retention, cleanup and billing evidence. |
 | 127, 130 | [#57](https://github.com/Anselm04/TrillionAI-Identity/pull/57) adds offline checks for generated Android and iOS association files. The [#71 offline CI run](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/46400514585) passed backend, web, Flutter, OAuth SDK and disposable PostgreSQL on the PR revision. | Qualify the reviewed release revision, complete per-requirement regression coverage, and verify signed device builds and hosted associations in each participating product. |
 
-### Enterprise SAML web initiation
+### Enterprise SAML initiation
 
 Requirement 32 has scoped coverage in `web/test/identity-auth-client.test.mjs`
-for initiating SAML with the pinned Supabase SDK. The fixture checks that
-the product's provider UUID and HTTPS callback are bound at client creation,
-invalid settings fail before a request, and the provider result reaches the
-caller. Configured federation, Flutter initiation, and tenant-specific
-provider acceptance require separate evidence.
+and `flutter/test/identity_auth_test.dart` for initiating SAML with the pinned
+Supabase SDKs. The fixtures check that the product's provider UUID and exact
+HTTPS callback are sent to Supabase, invalid settings fail before a request,
+and the provider result reaches the caller. Configured federation, tenancy,
+and native callback delivery require separate acceptance.

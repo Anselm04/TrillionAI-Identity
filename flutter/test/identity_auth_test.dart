@@ -7,6 +7,43 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trillionai_identity/trillionai_identity.dart';
 
 void main() {
+  test('starts SAML with the configured provider and callback', () async {
+    const providerId = '10a93949-13ea-46bf-a422-19df6ce911ef';
+    const redirectTo = 'https://product.example/sso/callback';
+    const ssoUrl = 'https://idp.example/login';
+    var requests = 0;
+    final provider = SupabaseClient(
+      'https://identity.example',
+      'public-key',
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
+      httpClient: MockClient((request) async {
+        requests++;
+        expect(request.method, 'POST');
+        expect(request.url.path, '/auth/v1/sso');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['provider_id'], providerId);
+        expect(body['redirect_to'], redirectTo);
+        expect(body['domain'], isNull);
+        expect(body['skip_http_redirect'], isTrue);
+        return http.Response(jsonEncode({'url': ssoUrl}), 200,
+          headers: {'content-type': 'application/json'});
+      }),
+    );
+    addTearDown(provider.dispose);
+
+    await expectLater(IdentityAuth(supabase: provider).signInWithSaml(),
+      throwsStateError);
+    expect(() => SamlSignInConfiguration(providerId: 'invalid',
+      redirectTo: redirectTo), throwsArgumentError);
+    expect(() => SamlSignInConfiguration(providerId: providerId,
+      redirectTo: 'https://product.example/callback?next=x'), throwsArgumentError);
+    expect(requests, 0);
+    final auth = IdentityAuth(supabase: provider,
+      saml: SamlSignInConfiguration(providerId: providerId, redirectTo: redirectTo));
+    expect(await auth.signInWithSaml(), ssoUrl);
+    expect(requests, 1);
+  });
+
   test('delegates password sign-in and preserves password whitespace', () async {
     final provider = SupabaseClient(
       'https://identity.example',

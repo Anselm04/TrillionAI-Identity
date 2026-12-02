@@ -235,3 +235,9 @@ for Supabase is recorded above. The change delegates SP-initiated sign-in to
 the existing SDK with an explicitly configured provider UUID and exact HTTPS
 callback. Original TypeScript. The fixture exercises configuration validation,
 request routing, and protection against mutation of the original options.
+
+Flutter uses the same source pattern via the locked `gotrue` 2.27.3
+`lib/src/gotrue_client.dart` method `getSSOSignInUrl`, also used by
+`supabase_flutter` 2.18.3 in `lib/src/supabase_auth.dart`. Inspected the
+locked package archives. The host retains ownership of browser launch and
+the callback, and the Flutter fixture exercises the actual SDK HTTP request.
