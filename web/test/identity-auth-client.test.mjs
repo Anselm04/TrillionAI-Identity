@@ -182,3 +182,29 @@ test("SAML initiation uses only the configured provider and callback", async () 
   assert.equal(await auth.signInWithSaml(), outcome);
   assert.deepEqual(calls, [{ providerId, options: { redirectTo } }]);
 });
+
+test("social sign-in delegates only enabled providers with the exact callback", async () => {
+  const calls = [];
+  const outcome = { data: { url: "https://identity.example/auth/v1/authorize" }, error: null };
+  const options = {
+    supabase: { auth: { signInWithOAuth: async input => {
+      calls.push(input);
+      return outcome;
+    } } },
+    verificationUrl: "https://product.example/verified",
+    recoveryUrl: "https://product.example/reset",
+  };
+  const redirectTo = "https://product.example/social/callback";
+  assert.throws(() => createIdentityAuth({ ...options, social: { providers: ["unknown"], redirectTo } }), /Unsupported/);
+  assert.throws(() => createIdentityAuth({ ...options, social: { providers: ["google"], redirectTo: "//other.example/callback" } }), /HTTPS/);
+  await assert.rejects(createIdentityAuth(options).signInWithSocial("google"), /not configured/);
+  const providers = ["google", "apple"];
+  const client = createIdentityAuth({ ...options, social: { providers, redirectTo } });
+  providers.push("facebook");
+  await assert.rejects(client.signInWithSocial("facebook"), /not configured/);
+  assert.equal(await client.signInWithSocial("google"), outcome);
+  assert.equal(await client.signInWithSocial("apple"), outcome);
+  assert.deepEqual(calls, ["google", "apple"].map(provider => ({
+    provider, options: { redirectTo, skipBrowserRedirect: true },
+  })));
+});
