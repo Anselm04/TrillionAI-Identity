@@ -6,9 +6,11 @@ import test from "node:test";
 const uid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const unrelated = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const session = "11111111-1111-4111-8111-111111111111";
-const bearer = "header." + Buffer.from(JSON.stringify({
-  sub: uid, session_id: session, aal: "aal1", amr: [],
-})).toString("base64url") + ".fixture";
+function sessionBearer(aal, amr) {
+  return "header." + Buffer.from(JSON.stringify({
+    sub: uid, session_id: session, aal, amr,
+  })).toString("base64url") + ".fixture";
+}
 const providerUser = { id: uid, email: "identity@example.test", email_confirmed_at: "2026-01-01T00:00:00Z" };
 
 test("account HTTP routes enforce session scope, security headers and password proof", async t => {
@@ -25,6 +27,8 @@ test("account HTTP routes enforce session scope, security headers and password p
   const loopbackFetch = globalThis.fetch;
   const calls = [];
   let user = providerUser;
+  let bearer = sessionBearer("aal1", []);
+  let customerLogoutResult = false;
   let role;
   let active = true;
   let localLogoutAllowed = true;
@@ -45,6 +49,9 @@ test("account HTTP routes enforce session scope, security headers and password p
       case "/rest/v1/identity_global_roles":
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         return Response.json(role ? [{ role }] : []);
+      case "/rest/v1/rpc/identity_owner_revoke_customer_sessions":
+        assert.deepEqual(body, { p_actor: uid, p_session: session, p_subject: unrelated });
+        return Response.json(customerLogoutResult);
       case "/rest/v1/identity_profiles":
         if (options.method === "POST") return new Response(null, { status: 201 });
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
@@ -156,5 +163,25 @@ test("account HTTP routes enforce session scope, security headers and password p
   assert.equal((await request("/account/profile")).status, 403);
   role = undefined;
   assert.equal((await request("/v1/invitations/accept", { method: "POST", body: { token: "a".repeat(43) } })).status, 403);
+
+  const revokeCustomer = (id = unrelated) =>
+    request("/owner/customers/" + id + "/sessions", { method: "DELETE" });
+  user = { ...providerUser, factors: [{ factor_type: "totp", status: "verified" }] };
+  role = "admin";
+  const now = Math.floor(Date.now() / 1000);
+  const totpBearer = timestamp => sessionBearer("aal2", [{ method: "totp", timestamp }]);
+  bearer = totpBearer(now);
+  const revocations = () => calls.filter(call => call.path.endsWith("identity_owner_revoke_customer_sessions"));
+  assert.equal((await revokeCustomer()).status, 403);
+  role = "owner";
+  bearer = totpBearer(now - 901);
+  assert.equal((await revokeCustomer()).status, 401);
+  bearer = totpBearer(now);
+  assert.equal((await revokeCustomer("invalid")).status, 400);
+  assert.equal(revocations().length, 0);
+  assert.equal((await revokeCustomer()).status, 404);
+  customerLogoutResult = true;
+  assert.equal((await revokeCustomer()).status, 204);
+  assert.equal(revocations().length, 2);
 
 });
