@@ -181,3 +181,13 @@ Supabase SDKs. The fixtures check that the product's provider UUID and exact
 HTTPS callback are sent to Supabase, invalid settings fail before a request,
 and the provider result reaches the caller. Configured federation, tenancy,
 and native callback delivery require separate acceptance.
+
+### Owner-triggered customer logout
+
+Requirement 106 includes `DELETE /owner/customers/:id/sessions`. A current
+owner session with fresh TOTP can revoke a customer account's existing
+sessions. The SQL function rechecks the initiating session and both roles,
+records the actor and subject in the audit log, and rolls back on audit
+failure. `scripts/test-owner-customer-session-revocation.sql` exercises
+these boundaries in disposable PostgreSQL. General administrator password
+reset and hosted Supabase acceptance remain open.

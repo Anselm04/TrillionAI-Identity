@@ -241,3 +241,19 @@ Flutter uses the same source pattern via the locked `gotrue` 2.27.3
 `supabase_flutter` 2.18.3 in `lib/src/supabase_auth.dart`. Inspected the
 locked package archives. The host retains ownership of browser launch and
 the callback, and the Flutter fixture exercises the actual SDK HTTP request.
+
+## Owner-triggered customer session revocation
+
+Inspected Supabase Auth `0725a1d90cd9fbbb2a26f3baf18afd400a436f66`,
+`internal/models/sessions.go` (blob `73211613e5be4436fa4ab8b2fb690f19021f8f60`)
+and its MIT LICENSE (blob `56e5196da51c5c380aaf322bba4bc853e8b68805`).
+Commercial evidence for Supabase is recorded above. Reviewed Keycloak's
+`services/src/main/java/org/keycloak/services/resources/admin/UserResource.java`
+(blob `30897417a4fe04ee1029a867852cdd0a595bbdb6`) and Apache-2.0 license
+(blob `d645695673349e3947e8e5ae42332d0ac3164cd7`). The provider pattern scopes
+session removal to the confirmed account. The Keycloak pattern pairs an
+explicit administrative authorization check with an audit event. Identity
+uses its existing owner MFA guard and rechecks role and session transactionally,
+restricts the subject to customers, and commits the audit with provider session
+removal. Original SQL and TypeScript. Disposable PostgreSQL assertions cover
+scope, grants, refresh cascades, retry and audit rollback.
