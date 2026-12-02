@@ -1,6 +1,6 @@
 # Identity acceptance evidence update
 
-Baseline `e1c793835432135ded002baa559f60b03807b0da`. The 135 original requirement IDs remain in the [historical ledger](requirements-135-evidence-ledger.csv). This update records the specific acceptance criteria exercised by current tests. Rows can be partially qualified where the requirement includes several flows. Supabase and configured products own the corresponding live evidence.
+Original evidence baseline `e1c793835432135ded002baa559f60b03807b0da`. The closeout checkpoint below reviews changes through `6793eb6aa11b964f07504d0254c4e5f1538d2acc`. The 135 original requirement IDs remain in the [historical ledger](requirements-135-evidence-ledger.csv). This update records the specific acceptance criteria exercised by current tests. Rows can be partially qualified where the requirement includes several flows. Supabase and configured products own the corresponding live evidence.
 
 | Requirement IDs | Executable evidence | Verified boundary and remaining acceptance |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Baseline `e1c793835432135ded002baa559f60b03807b0da`. The 135 original requiremen
 | 34–37, 44–46 | `backend/test/session-id.test.mjs`, `backend/src/refresh-session-guard.test.ts`, `scripts/test-session-inventory.sql`, `scripts/test-session-atomic-audit.sql` | Session inventory, active-session and refresh binding checks, revocation scope, and audit rollback. Real provider and cross-device session behavior remain open. |
 | 53, 54 | `flutter/test/password_field_test.dart` and the React and Flutter password fields | Flutter masks and reveals without altering the value, and supplies the new-password autofill hint. React uses native autocomplete hints. Browser and operating-system password-manager behavior remain unverified. |
 | 65, 69, 71, 72 | `backend/src/mfa.test.ts`, `backend/src/authz.test.ts`, `web/test/mfa-factor-selection.test.mjs`, `flutter/test/mfa_factor_selection_test.dart` | TOTP factor selection and fresh MFA authorization. Live enrollment, removal and provider challenges remain open. |
-| 70, 101 | `backend/src/mfa-recovery-assessment.test.ts`, `backend/src/mfa-recovery-rejection.test.ts`, `scripts/test-recovery-versioned.sql` | Independent review accounting, dispute denial and version isolation. Approval and a governed factor reset remain unresolved. |
+| 70, 101 | `backend/src/mfa-recovery-assessment.test.ts`, `backend/src/mfa-recovery-rejection.test.ts`, `scripts/test-recovery-versioned.sql` | Independent review accounting, dispute denial and version isolation. See the approval and confirmed reset evidence below. Owner recovery remains open. |
 | 73–76 | `backend/test/shared-rate.test.mjs`, `backend/test/shared-rate-http.test.mjs`, `scripts/qualify-rate-rolling-concurrency.sh` | Shared API quotas and source and target separation. The API tests do not qualify every direct provider sign-in route, account lockout policy or production throughput. |
 | 87 | `backend/src/required-audit.test.ts`, `scripts/test-invitation-atomic-audit.sql`, `scripts/test-product-erasure-barrier.sql` | Fail-closed completion and transactional audit for the exercised operations. A full audit inventory and independent tamper-evidence verification remain open. |
 | 100, 122, 123 | `scripts/test-product-erasure-barrier.sql`, `backend/src/deletion.test.ts` | Registered dependencies block hard deletion. An authorised receipt releases one dependency and supports exact retries. Real product linkage, scoped retention decisions and complete erasure remain open. |
@@ -29,8 +29,8 @@ Requirements 70 and 101 now have a disposable PostgreSQL test in
 denial without two independent reviews, wrong-role and wrong-session denial,
 single active approval, time-bounded decision storage, and audit insertion.
 The web and Flutter clients can submit an approval. The API response expressly
-records zero factor or access changes. Provider factor reset, session revocation
-as part of reset, and owner self-recovery governance remain open.
+records zero factor or access changes. The subsequent confirmed reset is covered
+below. Owner self-recovery governance remains open.
 
 ## Product-owned account mapping evidence
 
@@ -80,8 +80,9 @@ for the approved pending case and denial for absent approval, the wrong role
 or session, an unknown case, and a closed case. The backend unit test
 `backend/src/mfa-recovery-reset-preview.test.ts` checks count-only results and
 rejects malformed or duplicate factor records. The preview leaves the
-approval, factors and access unchanged. Browser and device interaction,
-provider factor mutation and reset-time session revocation remain unqualified.
+approval, factors and access unchanged. The subsequent reset has disposable
+PostgreSQL coverage below. Browser, device and hosted-provider behavior still
+require separate evidence.
 
 ## Approved TOTP reset and session revocation
 
@@ -156,3 +157,18 @@ exercise explicit API opt-in, rejection before provider confirmation,
 customer password reauthentication, and the email requirement for elevated
 roles and email-addressed invitations. SMS delivery and live provider account
 creation and session issuance remain open.
+
+## Gate 6 closeout checkpoint
+
+Reviewed `main` at `6793eb6aa11b964f07504d0254c4e5f1538d2acc`. The
+tracked tree contains 253 paths. This checkpoint reconciles the evidence
+listed here. The remaining IDs in the historical ledger still need
+current source and test traceability before Gate 6 can close.
+
+| Requirement IDs | Current evidence | Remaining acceptance |
+| --- | --- | --- |
+| 3, 19, 26, 93 | [#70](https://github.com/Anselm04/TrillionAI-Identity/pull/70) and [#71](https://github.com/Anselm04/TrillionAI-Identity/pull/71) cover phone signup, password and SMS sign-in, and signed-in phone verification in the reusable clients. | Configured SMS and live account creation, verification and sign-in. The other login modes in 26 require individual evidence. |
+| 32, 127 | [#54](https://github.com/Anselm04/TrillionAI-Identity/pull/54) and [#55](https://github.com/Anselm04/TrillionAI-Identity/pull/55) provide hosted consent, managed public OAuth provisioning, configuration and revocation. The public-client SDK documents PKCE and trusted callbacks. | SAML, product-side ID-token verification where required, and configured provider callbacks. Draft #53 predates the managed implementation and its adapter is absent from the reviewed main tree. |
+| 70, 101, 106 | [#66](https://github.com/Anselm04/TrillionAI-Identity/pull/66) covers an eligible approved non-owner TOTP reset with session revocation and an atomic audit record. | Owner recovery governance, general admin password reset and independent force logout, and hosted-provider acceptance. |
+| 100, 121–123 | [#67](https://github.com/Anselm04/TrillionAI-Identity/pull/67) and [#69](https://github.com/Anselm04/TrillionAI-Identity/pull/69) verify signed cleanup evidence and complete mapping inventories offline. | Authoritative product exports, approved registry backfill, and product-owned export, retention, cleanup and billing evidence. |
+| 127, 130 | [#57](https://github.com/Anselm04/TrillionAI-Identity/pull/57) adds offline checks for generated Android and iOS association files. The [#71 offline CI run](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/46400514585) passed backend, web, Flutter, OAuth SDK and disposable PostgreSQL on the PR revision. | Qualify the reviewed release revision, complete per-requirement regression coverage, and verify signed device builds and hosted associations in each participating product. |
