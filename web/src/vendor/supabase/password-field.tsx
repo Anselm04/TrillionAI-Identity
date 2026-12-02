@@ -1,11 +1,29 @@
-import { useId, useState, type ComponentPropsWithoutRef } from "react";
+import { useEffect, useId, useState, type ComponentPropsWithoutRef } from "react";
 
-type Props = Omit<ComponentPropsWithoutRef<"input">, "type"> & { label: string };
+import { estimatePasswordStrength } from "./password-strength";
 
-export function PasswordField({ label, id, ...props }: Props) {
+type Props = Omit<ComponentPropsWithoutRef<"input">, "type"> & { label: string; showStrength?: boolean };
+
+export function PasswordField({ label, id, showStrength = false, ...props }: Props) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const [visible, setVisible] = useState(false);
+  const password = showStrength && typeof props.value === "string" ? props.value : "";
+  const [strength, setStrength] = useState<Awaited<ReturnType<typeof estimatePasswordStrength>>>(null);
+  useEffect(() => {
+    let current = true;
+    setStrength(null);
+    if (password) {
+      const delay = setTimeout(() => {
+        void estimatePasswordStrength(password).then(
+          result => { if (current) setStrength(result); },
+          () => { if (current) setStrength(null); },
+        );
+      }, 180);
+      return () => { current = false; clearTimeout(delay); };
+    }
+  }, [password]);
+
   return <div>
     <label htmlFor={inputId}>{label}</label>
     <input {...props} id={inputId} type={visible ? "text" : "password"} spellCheck={false}/>
@@ -14,5 +32,10 @@ export function PasswordField({ label, id, ...props }: Props) {
       onClick={() => setVisible(value => !value)}>
       {visible ? "Hide" : "Show"}
     </button>
+    {password && strength && <div>
+      <meter min={0} max={4} value={strength.score} aria-label="Estimated password strength"
+        aria-valuetext={strength.label} />
+      <span> {strength.label}</span>
+    </div>}
   </div>;
 }
