@@ -41,7 +41,7 @@ export function UpdatePasswordForm({ recovery, onComplete }: { recovery: Passwor
     <form onSubmit={handleForgotPassword}>
       <h2>Reset your password</h2>
       {!updated && <>
-        <PasswordField label="New password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
+        <PasswordField showStrength label="New password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
         <PasswordField label="Confirm password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirmation} onChange={e => setConfirmation(e.target.value)} />
       </>}
       {error && <p role="alert" className="error">{error}</p>}

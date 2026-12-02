@@ -288,3 +288,16 @@ and supplies its exact HTTPS callback. The existing SDK handles PKCE and
 the provider owns signup, account linking, and sessions. Original code.
 TypeScript typecheck and focused web tests passed locally. Hosted
 qualification runs the Flutter URL and provider-selection regressions.
+
+## Web password strength feedback
+
+Inspected the commercially evidenced owner Supabase reference at
+`ef2d9254ebdc7946a9148aecca93e6fec0a09b61`, Apache-2.0 (license blob
+`49ea124025275674563eeff03af0f653ca49fdc0`). Read Studio's
+`apps/studio/lib/password-strength.ts` and
+`apps/studio/components/ui/PasswordStrengthBar.tsx`, blobs
+`6101ebfa70d91d321c4b8f26d092e4bcaab07a86` and
+`3d43d09ed75e12d15c2233bc9f72d975bcd8d59a`. Identity uses the same
+MIT zxcvbn estimator, pinned to 4.4.2, with original native meter markup
+and advisory feedback on new-password fields. Local TypeScript check,
+focused strength test, and production build passed.

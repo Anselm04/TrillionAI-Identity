@@ -55,7 +55,7 @@ export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createI
           <h2>Create a new account</h2>
           <label htmlFor="signup-email">Email</label>
           <input id="signup-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
-          <PasswordField label="Password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
+          <PasswordField showStrength label="Password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
           <PasswordField label="Repeat password" autoComplete="new-password" required minLength={12} maxLength={128} value={repeatPassword} onChange={e => setRepeatPassword(e.target.value)} />
           {error && <p role="alert" className="error">{error}</p>}
           <button type="submit" disabled={isLoading}>{isLoading ? 'Creating an account...' : 'Sign up'}</button>

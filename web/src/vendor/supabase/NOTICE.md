@@ -20,3 +20,11 @@ reference `apps/docs/content/guides/auth/passwords.mdx` (blob
 `e30d48bbdb0b42a7399d051b8c351fc56d3c5c7d`) and `phone-login.mdx`
 (blob `13ea1250d93f3c0a9d65a2ca783fe9f9ccb96162`), Apache-2.0. The embedded
 client delegates passwords and SMS code handling to its pinned Supabase SDK.
+
+Web password strength feedback adapts the lazy-loaded zxcvbn pattern from
+`apps/studio/lib/password-strength.ts` (blob
+`6101ebfa70d91d321c4b8f26d092e4bcaab07a86`) and the accessible feedback from
+`apps/studio/components/ui/PasswordStrengthBar.tsx` (blob
+`3d43d09ed75e12d15c2233bc9f72d975bcd8d59a`) in the same Apache-2.0 reference
+tree. Identity uses original markup and the separately distributed MIT
+zxcvbn package. Feedback is advisory and calculated locally.

@@ -210,3 +210,12 @@ cannot override the recipient and a provider failure is surfaced. The web
 callback is restricted to the assisted recovery route and uses Supabase's
 recovery token verification after user confirmation. Hosted delivery, email
 template configuration, and callback redemption require live acceptance.
+
+### Web password strength feedback
+
+Requirement 52 has scoped web coverage for a local strength estimate on
+signup, recovery and authenticated password change. The locked estimator
+is loaded when needed. `web/test/password-strength.test.mjs` exercises
+predictable passwords, a strong passphrase and input bounds. The feedback
+is advisory and independent of the existing submission policy. Flutter
+presentation and assistive-technology acceptance remain open.

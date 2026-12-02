@@ -344,7 +344,7 @@ export default function App(){
         })}>Change email</button></section>
       <section><h2>Change password</h2><form onSubmit={updatePassword}>
         <PasswordField label="Current password" autoComplete="current-password" required maxLength={128} value={currentPassword} onChange={event=>setCurrentPassword(event.target.value)}/>
-        <PasswordField label="New password (12+ characters)" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={event=>setPassword(event.target.value)}/>
+        <PasswordField showStrength label="New password (12+ characters)" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={event=>setPassword(event.target.value)}/>
         <PasswordField label="Confirm password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirm} onChange={event=>setConfirm(event.target.value)}/>
         <button disabled={busy}>Update password</button></form></section>
       <section><h2>Subscription management</h2><BillingCheckout key={"billing:"+session.user.id}/><button disabled={busy} onClick={()=>void loadSubscriptions()}>View subscriptions</button>
