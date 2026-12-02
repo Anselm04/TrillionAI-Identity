@@ -257,3 +257,18 @@ uses its existing owner MFA guard and rechecks role and session transactionally,
 restricts the subject to customers, and commits the audit with provider session
 removal. Original SQL and TypeScript. Disposable PostgreSQL assertions cover
 scope, grants, refresh cascades, retry and audit rollback.
+
+## Owner-assisted password recovery
+
+Inspected Supabase Auth `0725a1d90cd9fbbb2a26f3baf18afd400a436f66`
+`internal/api/recover.go` (blob `7c967aaf009624b5479080292904650c3789806c`)
+and `internal/models/user.go` (blob `661c206670d4d62f3092c513282b695faa7a1926`),
+MIT (license blob `56e5196da51c5c380aaf322bba4bc853e8b68805`). Also inspected
+`apps/docs/content/guides/auth/auth-email-templates.mdx` in the owner reference
+`ef2d9254ebdc7946a9148aecca93e6fec0a09b61` (blob
+`3e8e6aab5e8cffafa43a0095cc6758896e3de755`), Apache-2.0.
+Commercial evidence is recorded above. Reuses the provider recovery email
+and token hash verification. Identity adds scoped authorization, pre-delivery
+audit, and an explicit confirmation screen. Original source. The local
+backend HTTP test and typecheck and the web typecheck, tests, and build
+passed. The disposable database suite is checked in hosted CI.

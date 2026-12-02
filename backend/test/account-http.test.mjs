@@ -22,6 +22,7 @@ test("account HTTP routes enforce session scope, security headers and password p
     SUPABASE_SERVICE_ROLE_KEY: "offline-service-role-key",
     IDENTITY_RATE_MODE: "local",
     IDENTITY_ALLOW_PHONE_ONLY: "true",
+    IDENTITY_OWNER_EMAIL_RECOVERY: "true",
   });
 
   const loopbackFetch = globalThis.fetch;
@@ -29,6 +30,8 @@ test("account HTTP routes enforce session scope, security headers and password p
   let user = providerUser;
   let bearer = sessionBearer("aal1", []);
   let customerLogoutResult = false;
+  let recoveryAuthorization;
+  let recoveryUnavailable = false;
   let role;
   let active = true;
   let localLogoutAllowed = true;
@@ -52,6 +55,13 @@ test("account HTTP routes enforce session scope, security headers and password p
       case "/rest/v1/rpc/identity_owner_revoke_customer_sessions":
         assert.deepEqual(body, { p_actor: uid, p_session: session, p_subject: unrelated });
         return Response.json(customerLogoutResult);
+      case "/rest/v1/rpc/identity_authorize_customer_password_recovery":
+        assert.deepEqual(body, { p_actor: uid, p_session: session, p_subject: unrelated });
+        return Response.json(recoveryAuthorization ?? null);
+      case "/auth/v1/recover":
+        assert.equal(url.searchParams.get("redirect_to"), "https://app.invalid/reset/assisted");
+        assert.equal(body.email, "verified@example.test");
+        return Response.json({}, { status: recoveryUnavailable ? 503 : 200 });
       case "/rest/v1/identity_profiles":
         if (options.method === "POST") return new Response(null, { status: 201 });
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
@@ -183,5 +193,20 @@ test("account HTTP routes enforce session scope, security headers and password p
   customerLogoutResult = true;
   assert.equal((await revokeCustomer()).status, 204);
   assert.equal(revocations().length, 2);
+
+  const initiateRecovery = body => request("/owner/customers/" + unrelated + "/password-recovery",
+    { method: "POST", body });
+  const sends = () => calls.filter(call => call.path.startsWith("/auth/v1/recover"));
+  assert.equal((await initiateRecovery({ email: "override@example.test" })).status, 400);
+  assert.equal((await initiateRecovery()).status, 404);
+  assert.equal(sends().length, 0);
+  recoveryAuthorization = "verified@example.test";
+  recoveryUnavailable = true;
+  assert.equal((await initiateRecovery()).status, 503);
+  recoveryUnavailable = false;
+  const initiated = await initiateRecovery();
+  assert.equal(initiated.status, 202);
+  assert.doesNotMatch(JSON.stringify(await initiated.json()), /verified@example|token|reset\?/);
+  assert.equal(sends().length, 2);
 
 });

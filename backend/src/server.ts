@@ -888,6 +888,42 @@ app.delete("/owner/customers/:id/sessions", limiter, guard("owner"), wrap(async 
   res.status(204).end();
 }));
 
+app.post("/owner/customers/:id/password-recovery", limiter, guard("owner"), wrap(async (req, res) => {
+  if (!config.IDENTITY_OWNER_EMAIL_RECOVERY) {
+    res.status(503).json({ error: "assisted_recovery_not_configured" });
+    return;
+  }
+  const subject = z.string().uuid().safeParse(req.params.id);
+  if (!subject.success || !z.object({}).strict().safeParse(req.body ?? {}).success) {
+    res.status(400).json({ error: "invalid_recovery_request" });
+    return;
+  }
+  const actor = principal(req);
+  const { data, error } = await admin.rpc("identity_authorize_customer_password_recovery", {
+    p_actor: actor.uid,
+    p_session: actor.sessionId,
+    p_subject: subject.data,
+  });
+  const contact = email.safeParse(data);
+  if (error || (data !== null && !contact.success)) {
+    res.status(503).json({ error: "recovery_authorization_unavailable" });
+    return;
+  }
+  if (!contact.success) {
+    res.status(404).json({ error: "customer_recovery_unavailable" });
+    return;
+  }
+  if (!await permitAccountAttempt(req, res, "email-delivery", contact.data)) return;
+  const { error: deliveryError } = await publicAuthClient().auth.resetPasswordForEmail(contact.data, {
+    redirectTo: new URL("/reset/assisted", config.APP_URL).href,
+  });
+  if (deliveryError) {
+    res.status(deliveryError.status === 429 ? 429 : 503).json({ error: "recovery_delivery_unavailable" });
+    return;
+  }
+  res.status(202).json(neutral);
+}));
+
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));
 app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (_err instanceof AuditUnavailableError) {
