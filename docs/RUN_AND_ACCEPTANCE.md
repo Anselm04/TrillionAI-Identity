@@ -172,14 +172,15 @@ Use your real deployment origin in this example:
 
 ```html
 {{ if eq .RedirectTo "https://identity.example/reset/assisted" }}
-  <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}">Reset password</a>
+  <a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}">Reset password</a>
 {{ else }}
   <a href="{{ .ConfirmationURL }}">Reset password</a>
 {{ end }}
 ```
 
 Disable email-provider link rewriting for recovery messages. The assisted
-route removes the token from the address bar and waits for the user to
+route receives the token in a URL fragment so it does not reach the web
+server. It removes the fragment from the address bar and waits for the user to
 confirm before redeeming it with Supabase. Enable
 `IDENTITY_OWNER_EMAIL_RECOVERY=true` after configuring the template and
 redirect. In a test project, verify delivered links, scanner-safe viewing,
