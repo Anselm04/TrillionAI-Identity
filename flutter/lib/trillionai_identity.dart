@@ -2,10 +2,11 @@
 // example. See third_party/supabase/NOTICE.md for the exact source.
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'auth_callbacks.dart';
 import 'session_continuity.dart';
 import 'validation.dart';
 
-export 'auth_callbacks.dart';
+export 'auth_callbacks.dart' show AuthCallbacks;
 
 String _internationalPhone(String value) {
   final phone = value.trim();
@@ -23,21 +24,49 @@ String _smsCode(String value) {
   return token;
 }
 
+/// A product's configured Supabase SAML connection and exact callback.
+class SamlSignInConfiguration {
+  SamlSignInConfiguration({
+    required this.providerId,
+    required String redirectTo,
+  }) : redirectTo = validateAuthCallbackUrl(redirectTo) {
+    if (!RegExp(r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$',
+        caseSensitive: false).hasMatch(providerId)) {
+      throw ArgumentError('Use a Supabase SSO provider ID.');
+    }
+  }
+
+  final String providerId;
+  final String redirectTo;
+}
+
 /// Product-embedded authentication using the product's configured Supabase client.
 class IdentityAuth {
   const IdentityAuth({
     required SupabaseClient supabase,
     this.verificationUrl,
     this.recoveryUrl,
+    this.saml,
   }) : _supabase = supabase;
 
   final SupabaseClient _supabase;
   final String? verificationUrl;
   final String? recoveryUrl;
+  final SamlSignInConfiguration? saml;
 
   Session? get session => _supabase.auth.currentSession;
 
   Stream<AuthState> get sessionChanges => _supabase.auth.onAuthStateChange;
+
+  /// The host opens the URL in its browser and owns callback handling.
+  Future<String> signInWithSaml() async {
+    final configuration = saml;
+    if (configuration == null) throw StateError('SAML sign-in is not configured.');
+    return _supabase.auth.getSSOSignInUrl(
+      providerId: configuration.providerId,
+      redirectTo: configuration.redirectTo,
+    );
+  }
 
   Future<AuthResponse> signIn(String email, String password) async {
     try {

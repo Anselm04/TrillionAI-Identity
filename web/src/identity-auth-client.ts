@@ -70,6 +70,7 @@ type Options = {
   supabase: SupabaseClient;
   verificationUrl: string;
   recoveryUrl: string;
+  saml?: { providerId: string; redirectTo: string };
 };
 
 function internationalPhone(value: string): string {
@@ -84,10 +85,30 @@ function smsCode(value: string): string {
   return token;
 }
 
+function samlConfiguration({ providerId, redirectTo }: NonNullable<Options["saml"]>) {
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(providerId)) {
+    throw Error("Use a Supabase SSO provider ID.");
+  }
+  const url = URL.canParse(redirectTo) ? new URL(redirectTo) : null;
+  if (!url || url.protocol !== "https:" || url.username || url.password ||
+      url.pathname === "/" || url.href !== redirectTo || /[?#*@\s]/.test(redirectTo)) {
+    throw Error("Use an exact HTTPS SAML callback URL without query parameters or fragments.");
+  }
+  return { providerId, redirectTo };
+}
+
 /** Bind the product's existing Auth client to its registered callbacks. */
-export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl }: Options) {
+export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml }: Options) {
   const { auth } = supabase;
+  const sso = saml ? samlConfiguration(saml) : undefined;
   return {
+    async signInWithSaml() {
+      if (!sso) throw Error("SAML sign-in is not configured.");
+      return auth.signInWithSSO({
+        providerId: sso.providerId,
+        options: { redirectTo: sso.redirectTo },
+      });
+    },
     signIn: (email: string, password: string) =>
       auth.signInWithPassword({ email: email.trim(), password }),
     signUp: (email: string, password: string) =>
