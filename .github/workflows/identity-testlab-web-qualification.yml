@@ -1,0 +1,44 @@
+name: Identity in TestLab web
+# Free standard public runner; source-only check. No deployment, cache upload,
+# provider secrets or external account configuration.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/identity-testlab-web-qualification.yml'
+      - 'scripts/qualify-testlab-web.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: identity-testlab-web-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  testlab-web:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 16
+    env:
+      TESTLAB_SOURCE_REVISION: '9ebf3f01949926a23ebe6a69f3129ff8324349cb'
+      IDENTITY_SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Deny runner link-local egress before toolchain setup
+        run: |
+          sudo iptables -I OUTPUT -d 169.254.0.0/16 -j REJECT
+          sudo ip6tables -I OUTPUT -d fe80::/10 -j REJECT
+          sudo ip6tables -I OUTPUT -d fd00:ec2::254/128 -j REJECT
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.IDENTITY_SOURCE_REVISION }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Anselm04/TrillionAI-TestLab
+          ref: ${{ env.TESTLAB_SOURCE_REVISION }}
+          path: testlab-source
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+      - name: Qualify enabled TestLab web build against this Identity checkout
+        run: bash scripts/qualify-testlab-web.sh "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/testlab-source" "$RUNNER_TEMP"
