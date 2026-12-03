@@ -100,8 +100,8 @@ does not, by itself, prove a specific requirement.
 | 52 | Strength meter | Partial | Embedded password feedback tested; browser/device acceptance remains. |
 | 53 | Show/hide password | Partial | Embedded password feedback tested; browser/device acceptance remains. |
 | 54 | Password manager support | Partial | Embedded password feedback tested; browser/device acceptance remains. |
-| 55 | One-way password hashing | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
-| 56 | Password salting | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
+| 55 | One-way password hashing | Partial | Disposable Supabase Auth stores bcrypt verifiers and validates matching passwords. [Evidence](password-storage-qualification.md); hosted configuration remains unverified. |
+| 56 | Password salting | Partial | Equal synthetic passwords produce different salts in disposable Supabase Auth. [Evidence](password-storage-qualification.md); hosted configuration remains unverified. |
 | 57 | Leaked password checks | Trace | Current source and tests still need tracing; absence not established. |
 | 58 | Forgot password | Partial | Disposable Auth issued the recovery session on the exact HTTPS callback; Identity updated the same account and signed out globally. Hosted, browser event and signed-device acceptance remain open. |
 | 59 | Expiring reset links | Partial | Disposable Auth denies the expired unused link and a previously consumed link, without a recovery credential. [Evidence](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59); hosted and signed-device expiry remain open. |
