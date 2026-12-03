@@ -276,6 +276,38 @@ async function qualifyBackupTotp() {
   }
 }
 
+async function qualifyPasswordStorage() {
+  const sharedSyntheticPassword = randomUUID() + 'T9!';
+  let step = 'create first fixture account';
+  try {
+    for (const suffix of ['a','b']) {
+      const email = `salt-probe-${suffix}@identity.invalid`;
+      step = 'create and confirm disposable account '+suffix;
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const signup = await flow.signUp(email,sharedSyntheticPassword);
+      const uid = signup.data.user?.id;
+      assertState(!signup.error && uid,'synthetic signup succeeds');
+      const landing = await follow((await localMail([email],'signup')).get(email));
+      const checked = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!checked.error && checked.data.session?.user.id===uid,'synthetic account confirmation succeeds');
+      step = 'authenticate correct and incorrect passwords on account '+suffix;
+      const independent = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const wrong = await independent.auth.signInWithPassword({email,password:randomUUID()+'T9!'});
+      assertState(wrong.error && !wrong.data.session,'nonmatching password is denied');
+      const right = await independent.auth.signInWithPassword({email,password:sharedSyntheticPassword});
+      assertState(!right.error && right.data.session?.user.id===uid,'matching password authenticates only the expected account');
+    }
+    console.log('PASS disposable Auth password validation for two confirmed synthetic accounts');
+  } catch (err) {
+    throw Error('Password storage qualification failed during '+step+': '+(err?.code==='ERR_ASSERTION'?err.message:err?.name));
+  }
+}
+
 async function qualifyPasswordRecovery() {
   let step = 'confirm synthetic sign-up';
   try {
@@ -1584,6 +1616,7 @@ try {
   }
   if (process.env.LOCAL_EMAIL_OTP === 'true') await qualifyEmailOtp();
   if (process.env.LOCAL_BACKUP_TOTP === 'true') await qualifyBackupTotp();
+  if (process.env.LOCAL_PASSWORD_STORAGE === 'true') await qualifyPasswordStorage();
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();

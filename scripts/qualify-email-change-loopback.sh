@@ -25,6 +25,7 @@ api_deletion_mode=false
 testlab_mode=false
 signup_resend_mode=false
 service_credentials_mode=false
+password_storage_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -49,6 +50,7 @@ for option in "$@"; do
     --include-oidc-claims) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true; oidc_claims_mode=true ;;
     --include-api-deletion) api_session_mode=true; api_deletion_mode=true ;;
     --include-testlab-boundary) testlab_mode=true ;;
+    --include-password-storage) password_storage_mode=true ;;
     --include-service-credentials) api_session_mode=true; service_credentials_mode=true ;;
     --include-api-signup-resend) api_session_mode=true; signup_resend_mode=true ;;
     *) exit 2 ;;
@@ -60,6 +62,10 @@ if [[ "$session_expiry_mode" != none && "$#" != 1 ]]; then
 fi
 if { "$otp_mode" || "$api_session_mode"; } && [[ ! -f "$root/backend/dist/server.js" ]]; then
   echo 'Build the local Identity backend before API qualification.' >&2
+  exit 2
+fi
+if "$password_storage_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run the disposable password storage fixture separately.' >&2
   exit 2
 fi
 if "$service_credentials_mode" && [[ "$#" != 1 ]]; then
@@ -88,6 +94,10 @@ fi
 for executable in "$PG_BIN/initdb" "$PG_BIN/postgres" "$PG_BIN/pg_ctl" "$AUTH_BIN" "$MAILPIT_BIN"; do
   [[ -x "$executable" ]] || { echo 'A required local binary is unavailable.' >&2; exit 2; }
 done
+if "$password_storage_mode"; then
+  : "${PSQL_BIN:?set PSQL_BIN to the PostgreSQL client executable}"
+  [[ "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
+fi
 if "$api_session_mode"; then
   : "${POSTGREST_BIN:?set POSTGREST_BIN to the pinned PostgREST executable}"
   : "${PSQL_BIN:?set PSQL_BIN to the PostgreSQL client executable}"
@@ -287,5 +297,16 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
+
+if "$password_storage_mode"; then
+  # Only a boolean may leave the fixture database. Never print stored verifiers.
+  password_check="$(
+    env -i PATH="$PATH" HOME="$run" PGPASSWORD="$(cat "$run/pg-password")" \
+      "$PSQL_BIN" -h 127.0.0.1 -p 38432 -U postgres -d postgres -X -v ON_ERROR_STOP=1 -At \
+      -f "$root/scripts/test-password-storage.sql" 2>"$run/check-password-storage.log"
+  )" || { echo 'Disposable password storage check did not execute.' >&2; exit 1; }
+  [[ "$password_check" = t ]] || { echo 'Disposable password verifiers did not meet the expected storage boundary.' >&2; exit 1; }
+  echo 'PASS disposable Auth stores independently salted one-way password verifiers'
+fi
