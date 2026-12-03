@@ -134,7 +134,7 @@ does not, by itself, prove a specific requirement.
 | 86 | Login history | Trace | Current source and tests still need tracing; absence not established. |
 | 87 | Audit logs | Partial | Transactional audit, concurrent capture, provider matching and backend audit outages tested offline. Witness preparation and signed archive restore tested; configured-provider evidence, external outcomes and actual witness/retention operation remain. |
 | 88 | SPF DKIM DMARC | Trace | Current source and tests still need tracing; absence not established. |
-| 89 | Email templates | Trace | Current source and tests still need tracing; absence not established. |
+| 89 | Email templates | Partial | Disposable Auth rendered tracked signup, recovery, email-change and numeric-code templates. [Evidence](email-template-qualification.md); hosted delivery and installed templates remain unverified. |
 | 90 | Optional SMS provider | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
 | 91 | Profile editing | Partial | Identity web and Flutter load and save the authenticated profile with offline coverage. Hosted and signed product checks remain separate. |
 | 92 | Change email with confirmation | Partial | Both confirmation orders passed against disposable Supabase Auth, Mailpit, and the web SDK over loopback HTTPS. Hosted SMTP, full browser callback, and signed-device acceptance remain open. |
