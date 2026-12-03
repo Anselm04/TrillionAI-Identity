@@ -25,6 +25,13 @@ echo "Identity revision: $IDENTITY_SOURCE_REVISION"
 echo "TestLab revision: $TESTLAB_SOURCE_REVISION"
 # Keep all generated app scaffolding and lockfiles off the two checkout trees.
 flutter create --no-pub --empty --platforms=web --project-name=trillionai_testlab "$work/app"
+# Keep TestLab's own analyzer configuration, not the generator's flutter_lints
+# include from the scaffold manifest we replace below.
+if [[ -f "$testlab_root/frontend/analysis_options.yaml" ]]; then
+  cp "$testlab_root/frontend/analysis_options.yaml" "$work/app/analysis_options.yaml"
+else
+  rm -f -- "$work/app/analysis_options.yaml"
+fi
 cp -R "$testlab_root/frontend/lib/." "$work/app/lib/"
 mkdir -p "$work/app/test"
 cp -R "$testlab_root/frontend/test/." "$work/app/test/"
