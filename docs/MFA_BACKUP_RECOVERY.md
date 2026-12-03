@@ -276,3 +276,10 @@ The receipt is evidence that a digest was recorded, not permission to reset.
 Real enrollment, independent custody, operations for rotation and recovery,
 provider execution and independently retained audit evidence are not
 qualified by this migration.
+
+The internal owner-recovery recorder verifies both signatures against the
+locked challenge and current keys in the same PostgreSQL transaction that
+records the receipt. It uses the database clock, refuses missing or revoked
+enrollment and returns no receipt on replay. It accepts only an operator-side
+database transaction adapter; no API, service-role grant, enrollment tool,
+or Auth mutation is provided.
