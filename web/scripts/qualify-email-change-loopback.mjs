@@ -353,6 +353,71 @@ async function qualifySignupDomains() {
   }
 }
 
+async function qualifySessionScopes() {
+  let step = 'create separate synthetic accounts and provider sessions';
+  try {
+    const newClient = () => {
+      const provider = createClient(base, 'synthetic-local-publishable-key', {
+        auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+      });
+      return { provider, flow: createIdentityAuth({ supabase: provider, verificationUrl: callback, recoveryUrl: base + '/reset' }) };
+    };
+    const register = async () => {
+      const { flow } = newClient();
+      const email = `sessions-${randomUUID()}@identity.invalid`;
+      const password = randomUUID() + 'F9!';
+      const requested = await flow.signUp(email, password);
+      const uid = requested.data?.user?.id;
+      assertState(!requested.error && uid, 'synthetic registration succeeds');
+      const mail = await localMail([email], 'signup');
+      const landing = await follow(mail.get(email));
+      const verified = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!verified.error && verified.data.session?.user.id === uid, 'expected fixture account is confirmed');
+      return { email, password, uid };
+    };
+    const signIn = async account => {
+      const client = newClient();
+      const signed = await client.flow.signIn(account.email, account.password);
+      assertState(!signed.error && signed.data.session?.user.id === account.uid, 'provider issues an independent session');
+      return { ...client, session: signed.data.session, uid: account.uid };
+    };
+    const stillRefreshes = async client => {
+      const refreshed = await client.provider.auth.refreshSession();
+      assertState(!refreshed.error && refreshed.data.session?.user.id === client.uid, 'unaffected session refreshes for the same principal');
+    };
+    const noLongerRefreshes = async client => {
+      const refresh = await client.provider.auth.refreshSession(client.session);
+      assertState(Boolean(refresh.error) && !refresh.data.session, 'signed-out session does not refresh');
+    };
+    const account = await register();
+    const separate = await register();
+    const a = await signIn(account);
+    const b = await signIn(account);
+    const c = await signIn(account);
+    const unrelated = await signIn(separate);
+
+    step = 'sign out only the current session';
+    assertState(!(await a.flow.signOut('local')).error, 'local logout succeeds');
+    assertState(!(await a.flow.getSession()).data.session, 'local client session clears');
+    await noLongerRefreshes(a);
+    await stillRefreshes(b);
+    await stillRefreshes(c);
+    await stillRefreshes(unrelated);
+    // Retain the currently issued refresh credential after the previous check.
+    c.session = (await c.flow.getSession()).data.session;
+
+    step = 'sign out other sessions of the same account';
+    assertState(!(await b.flow.signOut('others')).error, 'others logout succeeds');
+    await noLongerRefreshes(c);
+    await stillRefreshes(b);
+    await stillRefreshes(unrelated);
+    console.log('PASS scoped sign-out: local affects only current session; others affects only other sessions of the same account; separate account remains active');
+  } catch (error) {
+    console.error(`FAIL scoped sign-out at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  }
+}
+
 try {
   await oneOrder('old');
   await oneOrder('new');
@@ -360,6 +425,7 @@ try {
   if (process.env.LOCAL_BACKUP_TOTP === 'true') await qualifyBackupTotp();
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
+  if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
