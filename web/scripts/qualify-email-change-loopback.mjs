@@ -10,6 +10,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
 import { createIdentityAuth, createPasswordRecovery } from '../src/identity-auth-client.ts';
 import { readRecoveryCallback } from '../src/recovery-callback.ts';
+import { authorizationId, createConsentClient } from '../src/oauth-consent.ts';
+import { beginStoredAuthorization, exchangeStoredCallback } from '../../sdk/typescript/oauth.ts';
 
 // Enrollment, email, and the account itself are unique synthetic fixtures.
 // Run only with scripts/qualify-email-change-loopback.sh.
@@ -1016,6 +1018,59 @@ async function qualifyManagedOAuth() {
     assertState(repeated.clientId===provisioned.clientId && checked.clientId===provisioned.clientId,
       'provision retry and checked configuration return the same provider registration');
 
+    if (process.env.LOCAL_OAUTH_CONSENT === 'true') {
+      const registration = {issuer:provisioned.issuer,clientId:provisioned.clientId,redirectUri:callbackUri};
+      const selected = new Map();
+      const storage = {
+        getItem:key=>selected.get(key) ?? null,
+        setItem:(key,value)=>selected.set(key,value),
+        removeItem:key=>selected.delete(key),
+      };
+      const consent = createConsentClient(base,'synthetic-local-publishable-key');
+      const token = confirmed.data.session.access_token;
+      const storageKey = 'fixture:oauth';
+      const openConsent = async () => {
+        const {authorizationUrl} = await beginStoredAuthorization({registration,storage,storageKey,scope:'email'});
+        const reply = await get(authorizationUrl,{redirect:'manual'});
+        assertState(reply.status===302 || reply.status===303,'provider sends the public client to consent');
+        const destination = new URL(reply.headers.get('location'));
+        const id = authorizationId(destination.search);
+        assertState(destination.origin===base && destination.pathname==='/oauth/consent' && id,
+          'provider reaches the pinned Identity consent route');
+        const result = await consent.load(id,token,AbortSignal.timeout(5000));
+        assertState(result.kind==='decision' && result.details.callback.href===callbackUri &&
+          result.details.clientName.includes('Synthetic OAuth Client'),'consent shows the registered client and exact callback');
+        return {id,callback:result.details.callback};
+      };
+      const decide = ({id,callback},action) => consent.decide(id,token,action,callback,AbortSignal.timeout(5000));
+      let exchanges=0;
+      const fetcher = (endpoint,options) => {
+        assertState(endpoint.href===base+'/auth/v1/oauth/token','token requests use only the approved local issuer');
+        exchanges++;
+        return get(endpoint,options);
+      };
+      const exchange = callbackUrl => exchangeStoredCallback({callbackUrl,registration,storage,storageKey,fetcher});
+
+      step = 'deny the first consent request without exchanging tokens';
+      const declined = await decide(await openConsent(),'deny');
+      await assert.rejects(exchange(declined),error=>error.message==='oauth_authorization_denied');
+      assertState(exchanges===0 && storage.getItem(storageKey)===null,'denial clears the pending transaction and makes no token request');
+
+      step = 'approve a new authorization and redeem through the actual PKCE SDK';
+      const accepted = await decide(await openConsent(),'approve');
+      step = 'exchange the approved authorization code with the provider';
+      const tokens = await exchange(accepted);
+      assertState(typeof tokens.access_token==='string' && exchanges===1 && storage.getItem(storageKey)===null,
+        'the SDK exchanges the approved code exactly once using its saved verifier');
+      step = 'read the legitimate OAuth UserInfo response';
+      const productUser = await get(base+'/auth/v1/oauth/userinfo',{headers:{authorization:'Bearer '+tokens.access_token}});
+      const details = await productUser.json();
+      assertState(productUser.ok && details.sub===signup.data.user.id && details.email===email,'the provider returns only the intended OAuth principal');
+      await assert.rejects(exchange(accepted),error=>error.message==='missing_oauth_transaction');
+      assertState(exchanges===1,'a repeated callback does not contact the provider for another token');
+      console.log('PASS OAuth consent and PKCE: denied request performs no exchange; approved request exchanges once for the intended subject');
+    }
+
     step = 'revoke using the operator command and verify both records';
     await command('revoke');
     await command('revoke');
@@ -1027,7 +1082,9 @@ async function qualifyManagedOAuth() {
       entries[0].oauth_state==='revoked' && entries[0].revoked_at,'provider client is gone and registry records revocation');
     console.log('PASS managed OAuth lifecycle: actual registry and provider provision, recheck, retry, and revoke a synthetic public client');
   } catch (error) {
-    console.error(`FAIL managed OAuth at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request or operator process failed'}`);
+    const knownReason = ['oauth_token_exchange_failed','invalid_token_response','invalid_oauth_response',
+      'unexpected_oauth_parameter','oauth_state_mismatch','Authorization unavailable','Invalid OAuth response'].includes(error?.message);
+    console.error(`FAIL managed OAuth at ${step}: ${error instanceof assert.AssertionError || knownReason ? error.message : 'request or operator process failed'}`);
     process.exitCode = 1;
   } finally {
     api?.closeAllConnections();

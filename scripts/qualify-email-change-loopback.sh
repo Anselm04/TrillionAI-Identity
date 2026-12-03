@@ -19,6 +19,7 @@ api_assisted_mode=false
 session_expiry_mode=none
 api_tenant_mode=false
 managed_oauth_mode=false
+oauth_consent_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -39,6 +40,7 @@ for option in "$@"; do
     --qualify-api-access-token) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=access; api_session_mode=true ;;
     --qualify-api-access-token-modern) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=access-modern; api_session_mode=true ;;
     --include-managed-oauth) api_session_mode=true; managed_oauth_mode=true ;;
+    --include-oauth-consent) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -231,5 +233,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
