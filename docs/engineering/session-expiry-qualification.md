@@ -27,3 +27,33 @@ These intentionally short local settings are not production defaults.
 This evidence is for the actual provider refresh boundary; it does not
 measure the already-issued access-token window in a product, establish
 hosted project policy, or stand in for signed-device acceptance.
+
+## Expired access at the Identity API (36, 37, 38)
+
+Baseline `665fc67e5fa47f6dd5ffc5c1e1fd9ddce7175bfa`.
+The pinned Auth revision above was also checked for JWT parsing in
+`internal/api/auth.go` blob `c9840bf9a30eb8215ea3fb48ffe74e60062f7612`
+credential issuance and expiry in `internal/tokens/service.go`, and the
+provider's compatibility input rule in `internal/api/token_refresh.go`
+blob `3178b9ec9205f74df10cab4ad7de4cad04303eb6`.
+Identity resolves each bearer with Auth and checks the bound active
+session before returning protected data or refreshed credentials.
+
+The real local provider issued a supported compact refresh credential.
+Identity rejected it before asking the provider to refresh, due to an
+Identity-only minimum length. The fix allows that exact supported shape
+without changing the longer-token path, provider validation and rotation,
+verified account checks, or active session validation.
+
+With the pinned session-inventory setup, run separately:
+```sh
+bash scripts/qualify-email-change-loopback.sh --qualify-api-access-token
+bash scripts/qualify-email-change-loopback.sh --qualify-api-access-token-modern
+```
+The fixtures set a twelve-second access token lifetime and request the
+compact and modern provider formats respectively. The real Identity
+API accepts the bearer before expiry, then denies it without returning
+session data. The actual refresh endpoint returns new access for the same
+verified principal and existing active session. The old access token
+remains expired. No production token policy, hosted gateway, or signed
+device behavior is established by this exercise.

@@ -35,6 +35,8 @@ for option in "$@"; do
     --include-api-assisted-email) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true ;;
     --qualify-session-timebox) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=timebox ;;
     --qualify-session-idle) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=idle ;;
+    --qualify-api-access-token) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=access; api_session_mode=true ;;
+    --qualify-api-access-token-modern) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=access-modern; api_session_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -144,6 +146,8 @@ if "$api_assisted_mode"; then allow_redirects+=,https://127.0.0.1:38444/reset/as
 session_policy=()
 if [[ "$session_expiry_mode" = timebox ]]; then session_policy=(GOTRUE_SESSIONS_TIMEBOX=10s); fi
 if [[ "$session_expiry_mode" = idle ]]; then session_policy=(GOTRUE_SESSIONS_INACTIVITY_TIMEOUT=10s); fi
+if [[ "$session_expiry_mode" = access ]]; then session_policy=(GOTRUE_JWT_EXP=12 GOTRUE_SECURITY_REFRESH_TOKEN_ALGORITHM_VERSION=1); fi
+if [[ "$session_expiry_mode" = access-modern ]]; then session_policy=(GOTRUE_JWT_EXP=12 GOTRUE_SECURITY_REFRESH_TOKEN_ALGORITHM_VERSION=2); fi
 auth_secret="$(openssl rand -hex 32)"
 env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
   DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic" \
