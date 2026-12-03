@@ -315,12 +315,51 @@ async function qualifyPasswordRecovery() {
   }
 }
 
+async function qualifySignupDomains() {
+  let step = 'check ordinary account creation for configured domains';
+  try {
+    const makeClient = () => createIdentityAuth({
+      supabase: createClient(base, 'synthetic-local-publishable-key', {
+        auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+      }),
+      verificationUrl: callback,
+      recoveryUrl: base + '/reset',
+    });
+    const allowed = `signup-${randomUUID()}@identity.invalid`;
+    const denied = `signup-${randomUUID()}@denied.identity.invalid`;
+    const unlisted = `signup-${randomUUID()}@unlisted.identity.invalid`;
+    const pass = randomUUID() + 'D3!';
+    const accepted = makeClient();
+    const registration = await accepted.signUp(allowed, pass);
+    const uid = registration.data?.user?.id;
+    assertState(!registration.error && uid && !registration.data.session, 'allowed signup awaits verification');
+    for (const address of [denied, unlisted]) {
+      const rejected = await makeClient().signUp(address, pass);
+      assertState(rejected.error?.status === 403 && !rejected.data?.user && !rejected.data?.session,
+        'provider rejects ordinary signup outside the configured allowlist');
+    }
+    step = 'confirm the allowed account using local mail';
+    const mail = await localMail([allowed], 'signup');
+    const route = await follow(mail.get(allowed));
+    const session = await accepted.exchangeCallbackCode(route.searchParams.get('code') ?? '');
+    assertState(!session.error && session.data.session?.user.id === uid, 'allowed signup confirms the same account');
+    const inbox = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+    assertState(!inbox.messages.some(message => message.To?.some(recipient =>
+      recipient.Address === denied || recipient.Address === unlisted)), 'rejected signups generated no captured mail');
+    console.log('PASS signup domains: Auth hook denies configured-deny and unlisted domains; allowed signup confirms on the same account');
+  } catch (error) {
+    console.error(`FAIL signup domains at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  }
+}
+
 try {
   await oneOrder('old');
   await oneOrder('new');
   if (process.env.LOCAL_EMAIL_OTP === 'true') await qualifyEmailOtp();
   if (process.env.LOCAL_BACKUP_TOTP === 'true') await qualifyBackupTotp();
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
+  if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
