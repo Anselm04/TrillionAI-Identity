@@ -36,6 +36,8 @@ test("account HTTP routes enforce session scope, security headers and password p
   let active = true;
   let localLogoutAllowed = true;
   let globalLogoutAllowed = true;
+  let auditState = "available";
+  let auditAborted = false;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://supabase.invalid");
@@ -87,8 +89,23 @@ test("account HTTP routes enforce session scope, security headers and password p
         return new Response(null, { status: globalLogoutAllowed ? 204 : 503 });
       case "/auth/v1/admin/users/" + uid:
         return Response.json(user);
+      case "/rest/v1/identity_memberships":
+        assert.equal(url.searchParams.get("user_id"), "eq." + uid);
+        return Response.json([]);
       case "/rest/v1/identity_audit_log":
-        assert.deepEqual(body, { user_id: uid, action: "password_changed" });
+        assert.equal(body.user_id, uid);
+        assert.ok(["password_changed", "login", "data_exported"].includes(body.action));
+        if (auditState === "unavailable") {
+          return Response.json({ message: "private provider diagnostic" }, { status: 503 });
+        }
+        if (auditState === "stalled") {
+          assert.ok(options.signal, "the outgoing audit write needs a deadline");
+          return new Promise((resolve, reject) =>
+            options.signal.addEventListener("abort", () => {
+              auditAborted = true;
+              reject(options.signal.reason);
+            }, { once: true }));
+        }
         return new Response(null, { status: 201 });
       default:
         assert.fail("Unexpected fixture endpoint: " + url.pathname);
@@ -163,6 +180,41 @@ test("account HTTP routes enforce session scope, security headers and password p
   const success = await update("current valid password");
   assert.equal(success.status, 200);
   assert.deepEqual(await success.json(), { updated: true, signedOut: true });
+
+  await t.test("required audit outage withholds login credentials and personal data", async subtest => {
+    auditState = "unavailable";
+    subtest.after(() => { auditState = "available"; });
+    const since = calls.length;
+    const responses = [
+      await request("/auth/login", {
+        method: "POST", token: null, body: { email: user.email, password: "current valid password" },
+      }),
+      await request("/account/export"),
+    ];
+    for (const response of responses) {
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get("content-disposition"), null);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.deepEqual(await response.json(), { error: "audit_unavailable", operationOutcome: "unconfirmed" });
+    }
+    assert.deepEqual(calls.slice(since).filter(call => call.path === "/rest/v1/identity_audit_log")
+      .map(call => call.body.action), ["login", "data_exported"]);
+  });
+
+  await t.test("stalled audit dependency fails closed after the provider password changed", { timeout: 9_000 }, async subtest => {
+    auditState = "stalled";
+    subtest.after(() => { auditState = "available"; });
+    const since = calls.length;
+    const response = await update("current valid password");
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: "audit_unavailable", operationOutcome: "unconfirmed" });
+    assert.equal(auditAborted, true, "the audit deadline actually aborted the write");
+    const paths = calls.slice(since).map(call => call.path.split("?")[0]);
+    assert.ok(paths.includes("/auth/v1/admin/users/" + uid));
+    assert.equal(paths.at(-1), "/rest/v1/identity_audit_log");
+    assert.equal(paths.filter(path => path === "/rest/v1/identity_audit_log").length, 1);
+    assert.deepEqual(calls.at(-1)?.body, { user_id: uid, action: "password_changed" });
+  });
 
   user = { id: uid, phone: "+15551234567" };
   assert.equal((await request("/account/profile")).status, 403);

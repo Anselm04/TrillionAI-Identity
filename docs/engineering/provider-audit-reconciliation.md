@@ -80,3 +80,25 @@ commercial evidence tracked in AGENTS.md). Exact source:
 
 Identity consumes the contract, not upstream source code. No live provider
 settings, credentials, deployment, or database writes are involved.
+
+## Offline HTTP failure evidence
+
+Identity's backend completion-audit calls now have a four-second deadline.
+A database rejection or expired deadline withholds login credentials, personal
+export and other success responses. The API returns `audit_unavailable` with
+an `unconfirmed` operation outcome. It does not retry the write, since a
+timed-out audit request may have committed. A password update can already have
+succeeded in Supabase Auth before the Identity audit deadline. Do not
+automatically retry or assume rollback based on this response. Confirm external
+outcomes separately.
+
+Source baseline `022eff6773d5f191a6eba0f59f13c34c4a67b453`.
+The pinned Supabase Auth audit model above writes provider and local records
+through different boundaries, and the pinned `logout.go` demonstrates that
+session scope depends on the resolved provider session. Identity preserves
+its separate completion record and existing success/error semantics; it does
+not change provider state or try to compensate with broad session revocation.
+The actual Express routes are tested with a disposable loopback server and
+fixture provider: audit rejection withholds tokens/export, and a stalled
+write after password change observes an actual abort and emits one sanitized
+503 without retry.
