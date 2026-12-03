@@ -17,3 +17,56 @@ When all approved source requirements are implemented and offline qualification 
 
 ## Initial checkpoint
 The full tracked inventory and feature-by-feature coverage have not yet been produced. No completeness percentage is claimed. Recent GitHub PR metadata identifies #36 as merged (Flutter MFA/session race hardening) and #35 as open draft (passwordless email initiation; full offline qualification pending). These are historical evidence leads, not independent proof of complete features. Check current branch and CI before changing or merging #35. Do not reopen #36 without the change gate above.
+
+## Issue #124 workflow
+
+The [current requirement register](current-requirements.json) is authoritative
+for IDs and backward mappings. Add new stable IDs with acceptance criteria and
+an empty historical mapping. Preserve the original IDs in a consolidation's
+mapping and explain the equivalence. The original Markdown inventory and the
+135-item validator remain historical. The register imports checklist statuses
+and historical paths as leads. The seven old holds return to investigation.
+Optional capabilities default disabled.
+
+Use Python 3 and Git from a complete clone of Identity:
+
+```sh
+python3 scripts/engineering-evidence.py validate
+python3 scripts/engineering-evidence.py status
+python3 scripts/engineering-evidence.py search 'identity_record_owner_recovery_proof|proof_receipts' backend supabase
+python3 scripts/engineering-evidence.py refresh <reviewed-commit>
+```
+
+The tracked [checkpoint](engineering-checkpoint.json) records the pinned
+tree and active or invalidated reviews. Refresh from a committed revision.
+The index includes file modes, blob IDs, directory trees, and gitlinks.
+It records binary and symlink exclusions and surfaces submodule pointers
+for separate inspection. Search runs against the pinned commit and emits
+exact paths and line numbers. Read the adjoining chunks when a declaration or
+call site crosses a chunk boundary. The index counts line ranges, not reviews.
+
+Add a review under its requirement ID. Use the full reviewed commit, reviewer,
+review date, implementation state, rationale, and repository-relative scope
+globs. Record all transitive dependencies and callers in the scope. The tool
+also conservatively invalidates reviews for shared lockfiles, selected
+configuration, workflows, migrations, and vendored code. Add each inspected
+range as `[path, firstLine, lastLine]` from the index. Cite exact paths,
+ranges, and named symbols in `source`, `dependencies`, `integration`, and
+`tests`. Record any `contradictions` and their resolutions. Re-run validation
+before committing. Inspect the invalidation list after refresh and resume from
+remaining uninspected rows. Keep unchanged reviews at their original revision.
+
+A partial review needs a concrete source gap. Confirmed absence requires a
+completed scoped search, aliases, provider and prior PR searches, and a
+reason for each exclusion. Provider delegation needs a source and a concrete
+integration or configuration citation. A review may record multiple
+qualification results with command, exit code, revision, date, and evidence.
+Keep targeted development results separate from offline and external
+qualification. The validator checks the structure, coverage, and Git
+provenance. Reviewers establish whether the cited evidence actually proves
+the requirement and whether the declared dependency scope is complete.
+
+Use the machine-readable status output for the engineering backlog,
+uninspected queue, and qualification pipeline. A product can reuse the
+index and review model with its own historical mapping. TestLab consumes
+qualification separately from source closure. Audit follows TestLab.

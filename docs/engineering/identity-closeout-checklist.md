@@ -4,6 +4,9 @@ Evidence baseline: [`b7ad8af`](https://github.com/Anselm04/TrillionAI-Identity/c
 [merged-main offline CI](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47011620145)
 passed. This is a working checklist, not a production-readiness claim. It
 tracks the original 135 IDs in the [capability register](../authentication-capability-register.md).
+Issue #124 supersedes the old scope holds. Use the [current register](current-requirements.json)
+and [checkpoint](engineering-checkpoint.json) for current status. This checklist
+preserves the earlier trace and qualification leads.
 Use the [historical evidence ledger](requirements-135-evidence-ledger.csv) and
 [current fixture evidence](identity-acceptance-evidence.md) for code and test leads.
 An unchecked row is not a claim that the feature is absent. Broad CI passing

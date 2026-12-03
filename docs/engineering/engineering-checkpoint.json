@@ -1,0 +1,4821 @@
+{
+  "files": {
+    ".github": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "2256730d15fc043fb01bf66d97883cffdeaf5aed"
+    },
+    ".github/workflows": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "eb3e01754d842a96f92fb4437aae293c48bd16b4"
+    },
+    ".github/workflows/identity-acceptance-inventory.yml": {
+      "chunks": [
+        [
+          1,
+          21
+        ]
+      ],
+      "kind": "blob",
+      "lines": 21,
+      "mode": "100644",
+      "oid": "581e9852d5e29f8474dc45a3076e80b7299d21c2"
+    },
+    ".github/workflows/identity-isolated-postgres.yml": {
+      "chunks": [
+        [
+          1,
+          23
+        ]
+      ],
+      "kind": "blob",
+      "lines": 23,
+      "mode": "100644",
+      "oid": "2d5a86ae978948be016a78544f8a5ef41ee9d7bd"
+    },
+    ".github/workflows/identity-pr15-offline.yml": {
+      "chunks": [
+        [
+          1,
+          27
+        ]
+      ],
+      "kind": "blob",
+      "lines": 27,
+      "mode": "100644",
+      "oid": "d2613a6227a589180b52c54c51655486f984850d"
+    },
+    ".github/workflows/identity-pr17-offline.yml": {
+      "chunks": [
+        [
+          1,
+          27
+        ]
+      ],
+      "kind": "blob",
+      "lines": 27,
+      "mode": "100644",
+      "oid": "2fe2fc29c560b70667f8a0280aaecf5dd8379a59"
+    },
+    ".github/workflows/identity-testlab-web-qualification.yml": {
+      "chunks": [
+        [
+          1,
+          44
+        ]
+      ],
+      "kind": "blob",
+      "lines": 44,
+      "mode": "100644",
+      "oid": "13b0305fce6ac80743a175ff4413d29cbd64a8a4"
+    },
+    ".github/workflows/identity-validation.yml": {
+      "chunks": [
+        [
+          1,
+          117
+        ]
+      ],
+      "kind": "blob",
+      "lines": 117,
+      "mode": "100644",
+      "oid": "4cb8b7352d3d8fc005b8fa42bf9acd6918dcd501"
+    },
+    ".gitignore": {
+      "chunks": [
+        [
+          1,
+          149
+        ]
+      ],
+      "kind": "blob",
+      "lines": 149,
+      "mode": "100644",
+      "oid": "1301e01e5873a3fe085e2d5756824ee9d9171133"
+    },
+    "AGENTS.md": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          386
+        ]
+      ],
+      "kind": "blob",
+      "lines": 386,
+      "mode": "100644",
+      "oid": "a00b5fb5f49e56a215c9ce97cc38dafc6b69edb0"
+    },
+    "README.md": {
+      "chunks": [
+        [
+          1,
+          114
+        ]
+      ],
+      "kind": "blob",
+      "lines": 114,
+      "mode": "100644",
+      "oid": "635f19836e98d8d7dd5cd363025d083cbd22609b"
+    },
+    "backend": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "e2a0e13d45523b9ead866a529846ffc2b4599375"
+    },
+    "backend/.env.example": {
+      "chunks": [
+        [
+          1,
+          30
+        ]
+      ],
+      "kind": "blob",
+      "lines": 30,
+      "mode": "100644",
+      "oid": "e783545780394f8feb79137bdaff8184e23f0e66"
+    },
+    "backend/package-lock.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1280
+        ],
+        [
+          1281,
+          1440
+        ],
+        [
+          1441,
+          1600
+        ],
+        [
+          1601,
+          1760
+        ],
+        [
+          1761,
+          1920
+        ],
+        [
+          1921,
+          2080
+        ],
+        [
+          2081,
+          2240
+        ],
+        [
+          2241,
+          2400
+        ],
+        [
+          2401,
+          2560
+        ],
+        [
+          2561,
+          2720
+        ],
+        [
+          2721,
+          2880
+        ],
+        [
+          2881,
+          3040
+        ],
+        [
+          3041,
+          3200
+        ],
+        [
+          3201,
+          3360
+        ],
+        [
+          3361,
+          3458
+        ]
+      ],
+      "kind": "blob",
+      "lines": 3458,
+      "mode": "100644",
+      "oid": "fda1f651114cbfbef014a4d3f31ccbb17f548730"
+    },
+    "backend/package.json": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "4ebdcfef0934c09b3ba8658becb14de0271263fe"
+    },
+    "backend/scripts": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "857f4e7c75b8e7ebaebc4f52cecf6f1f30466c68"
+    },
+    "backend/scripts/assign-owner.ts": {
+      "chunks": [
+        [
+          1,
+          30
+        ]
+      ],
+      "kind": "blob",
+      "lines": 30,
+      "mode": "100644",
+      "oid": "4fbc18f83bfe35621837a792f55d508d3a4f4392"
+    },
+    "backend/scripts/import-product-evidence.ts": {
+      "chunks": [
+        [
+          1,
+          50
+        ]
+      ],
+      "kind": "blob",
+      "lines": 50,
+      "mode": "100644",
+      "oid": "938144db62a9adcef5ab94d756630ca7582015a5"
+    },
+    "backend/scripts/manage-oauth-client.ts": {
+      "chunks": [
+        [
+          1,
+          109
+        ]
+      ],
+      "kind": "blob",
+      "lines": 109,
+      "mode": "100644",
+      "oid": "49c4827ffd2e7dc2c450c545033e94c85b40c75b"
+    },
+    "backend/scripts/prepare-audit-checkpoint.ts": {
+      "chunks": [
+        [
+          1,
+          20
+        ]
+      ],
+      "kind": "blob",
+      "lines": 20,
+      "mode": "100644",
+      "oid": "09feb26068fce7aa107e630487c49b8276e17276"
+    },
+    "backend/scripts/reconcile-oauth-client.ts": {
+      "chunks": [
+        [
+          1,
+          54
+        ]
+      ],
+      "kind": "blob",
+      "lines": 54,
+      "mode": "100644",
+      "oid": "12358cbf4aeca343f69bac24559de748f8450ffa"
+    },
+    "backend/scripts/reconcile-provider-audit.ts": {
+      "chunks": [
+        [
+          1,
+          21
+        ]
+      ],
+      "kind": "blob",
+      "lines": 21,
+      "mode": "100644",
+      "oid": "24b8b925df5f3624cadf5369f97b4c41f11966fb"
+    },
+    "backend/scripts/verify-audit-archive.ts": {
+      "chunks": [
+        [
+          1,
+          31
+        ]
+      ],
+      "kind": "blob",
+      "lines": 31,
+      "mode": "100644",
+      "oid": "9056a41a58b14a7bbd94f9cc34b796b5f7d98678"
+    },
+    "backend/scripts/verify-audit-checkpoint.ts": {
+      "chunks": [
+        [
+          1,
+          22
+        ]
+      ],
+      "kind": "blob",
+      "lines": 22,
+      "mode": "100644",
+      "oid": "449c3df89b681a898309a664d76f138e4b9b65c0"
+    },
+    "backend/scripts/verify-product-mapping.ts": {
+      "chunks": [
+        [
+          1,
+          27
+        ]
+      ],
+      "kind": "blob",
+      "lines": 27,
+      "mode": "100644",
+      "oid": "4be9e0c0cc5e7225f43809d92771e996f06ffc7e"
+    },
+    "backend/src": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "df869ebe311812a9adc409ecd5f717a77ee713a1"
+    },
+    "backend/src/account-lifecycle.ts": {
+      "chunks": [
+        [
+          1,
+          20
+        ]
+      ],
+      "kind": "blob",
+      "lines": 20,
+      "mode": "100644",
+      "oid": "05e2dd27ef6790cd513bfde89eec8cc27311f8ed"
+    },
+    "backend/src/audit-archive.test.ts": {
+      "chunks": [
+        [
+          1,
+          130
+        ]
+      ],
+      "kind": "blob",
+      "lines": 130,
+      "mode": "100644",
+      "oid": "6db7933cf29bd008b1934c981aaa2864c8ed0d54"
+    },
+    "backend/src/audit-archive.ts": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "c3f48f1bfbfe4aef5845711ef7a1086de305a0e6"
+    },
+    "backend/src/audit-checkpoint.test.ts": {
+      "chunks": [
+        [
+          1,
+          109
+        ]
+      ],
+      "kind": "blob",
+      "lines": 109,
+      "mode": "100644",
+      "oid": "6d6bd2aa1929a53354f64ac741aa3403a41acaa5"
+    },
+    "backend/src/audit-checkpoint.ts": {
+      "chunks": [
+        [
+          1,
+          97
+        ]
+      ],
+      "kind": "blob",
+      "lines": 97,
+      "mode": "100644",
+      "oid": "63501a3086555f5e32f4f028f34d0fe0231cff4d"
+    },
+    "backend/src/authz.test.ts": {
+      "chunks": [
+        [
+          1,
+          12
+        ]
+      ],
+      "kind": "blob",
+      "lines": 12,
+      "mode": "100644",
+      "oid": "6b6b7a0c6d23bcb96fdd9e9f11f7238ab594d596"
+    },
+    "backend/src/authz.ts": {
+      "chunks": [
+        [
+          1,
+          25
+        ]
+      ],
+      "kind": "blob",
+      "lines": 25,
+      "mode": "100644",
+      "oid": "f49d24a7b40b05a58104c672a1be2757343af9ac"
+    },
+    "backend/src/billing.test.ts": {
+      "chunks": [
+        [
+          1,
+          32
+        ]
+      ],
+      "kind": "blob",
+      "lines": 32,
+      "mode": "100644",
+      "oid": "ea07f706b0d8f46e514dc78e22163de4b412be25"
+    },
+    "backend/src/billing.ts": {
+      "chunks": [
+        [
+          1,
+          37
+        ]
+      ],
+      "kind": "blob",
+      "lines": 37,
+      "mode": "100644",
+      "oid": "fe1dc1147fe39597490da092f821df3044620360"
+    },
+    "backend/src/config.ts": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "1cc64263724faabb9a8c0688efa74cb157e445b2"
+    },
+    "backend/src/deletion.test.ts": {
+      "chunks": [
+        [
+          1,
+          13
+        ]
+      ],
+      "kind": "blob",
+      "lines": 13,
+      "mode": "100644",
+      "oid": "5a81746f1eeb1f5d358742826adb43551f989239"
+    },
+    "backend/src/deletion.ts": {
+      "chunks": [
+        [
+          1,
+          7
+        ]
+      ],
+      "kind": "blob",
+      "lines": 7,
+      "mode": "100644",
+      "oid": "ad29ce642aebb4d1ed8c0215a91dd359b901c072"
+    },
+    "backend/src/developer-client.test.ts": {
+      "chunks": [
+        [
+          1,
+          50
+        ]
+      ],
+      "kind": "blob",
+      "lines": 50,
+      "mode": "100644",
+      "oid": "e90bd6e8468a9969ba1416d28cc0fdce903327dc"
+    },
+    "backend/src/developer-client.ts": {
+      "chunks": [
+        [
+          1,
+          28
+        ]
+      ],
+      "kind": "blob",
+      "lines": 28,
+      "mode": "100644",
+      "oid": "f3a8987ae7829a6e35fcd47d364d87eb6bc0ad23"
+    },
+    "backend/src/guards.ts": {
+      "chunks": [
+        [
+          1,
+          56
+        ]
+      ],
+      "kind": "blob",
+      "lines": 56,
+      "mode": "100644",
+      "oid": "9fc6c878c583967b848b18842e38eb25df4de940"
+    },
+    "backend/src/hooks.ts": {
+      "chunks": [
+        [
+          1,
+          22
+        ]
+      ],
+      "kind": "blob",
+      "lines": 22,
+      "mode": "100644",
+      "oid": "41786813cc9fa9b5082441b34707ca612c954dcf"
+    },
+    "backend/src/invitations.ts": {
+      "chunks": [
+        [
+          1,
+          15
+        ]
+      ],
+      "kind": "blob",
+      "lines": 15,
+      "mode": "100644",
+      "oid": "dc6e2523f5880063360fe0ae024af4e452ae93f6"
+    },
+    "backend/src/lifecycle.contract.test.ts": {
+      "chunks": [
+        [
+          1,
+          31
+        ]
+      ],
+      "kind": "blob",
+      "lines": 31,
+      "mode": "100644",
+      "oid": "1f7cc97c960a4a07ae8a3f4e7bf71fae00338a1c"
+    },
+    "backend/src/managed-oauth-provider.test.ts": {
+      "chunks": [
+        [
+          1,
+          63
+        ]
+      ],
+      "kind": "blob",
+      "lines": 63,
+      "mode": "100644",
+      "oid": "5976b9493c94e36c431b980befc1cd303d4bc37b"
+    },
+    "backend/src/managed-oauth-provider.ts": {
+      "chunks": [
+        [
+          1,
+          95
+        ]
+      ],
+      "kind": "blob",
+      "lines": 95,
+      "mode": "100644",
+      "oid": "1068316fa98a546d07ff9ec037808b658c718e22"
+    },
+    "backend/src/mfa-recovery-assessment.test.ts": {
+      "chunks": [
+        [
+          1,
+          43
+        ]
+      ],
+      "kind": "blob",
+      "lines": 43,
+      "mode": "100644",
+      "oid": "a58ca55c4aaa1dfb5638da0c58481d232e59dacb"
+    },
+    "backend/src/mfa-recovery-assessment.ts": {
+      "chunks": [
+        [
+          1,
+          61
+        ]
+      ],
+      "kind": "blob",
+      "lines": 61,
+      "mode": "100644",
+      "oid": "2c73b404d7c8e3ebfb7a02ead87fe20789035def"
+    },
+    "backend/src/mfa-recovery-queue.test.ts": {
+      "chunks": [
+        [
+          1,
+          24
+        ]
+      ],
+      "kind": "blob",
+      "lines": 24,
+      "mode": "100644",
+      "oid": "f3c8866b146e52575887f4ef1ed730945e0c4838"
+    },
+    "backend/src/mfa-recovery-queue.ts": {
+      "chunks": [
+        [
+          1,
+          21
+        ]
+      ],
+      "kind": "blob",
+      "lines": 21,
+      "mode": "100644",
+      "oid": "cc6c0f029293ea9d20c9392260d74d2fe36530db"
+    },
+    "backend/src/mfa-recovery-rejection.test.ts": {
+      "chunks": [
+        [
+          1,
+          28
+        ]
+      ],
+      "kind": "blob",
+      "lines": 28,
+      "mode": "100644",
+      "oid": "7517e9678b75c5f4e9e7da83f3608e7986fad719"
+    },
+    "backend/src/mfa-recovery-rejection.ts": {
+      "chunks": [
+        [
+          1,
+          19
+        ]
+      ],
+      "kind": "blob",
+      "lines": 19,
+      "mode": "100644",
+      "oid": "e300f7ec5a4072d0d551c656468c45c51cc96940"
+    },
+    "backend/src/mfa-recovery-reset-preview.test.ts": {
+      "chunks": [
+        [
+          1,
+          46
+        ]
+      ],
+      "kind": "blob",
+      "lines": 46,
+      "mode": "100644",
+      "oid": "fe64a8098626fbdc1c925cd57518d2abf0474d83"
+    },
+    "backend/src/mfa-recovery-reset-preview.ts": {
+      "chunks": [
+        [
+          1,
+          22
+        ]
+      ],
+      "kind": "blob",
+      "lines": 22,
+      "mode": "100644",
+      "oid": "98b1038f4c30a48a4e040a5195c433b1a8feff3f"
+    },
+    "backend/src/mfa-recovery-review.test.ts": {
+      "chunks": [
+        [
+          1,
+          25
+        ]
+      ],
+      "kind": "blob",
+      "lines": 25,
+      "mode": "100644",
+      "oid": "884e8ac32f766be51c879a36519b11e9027625f6"
+    },
+    "backend/src/mfa-recovery-review.ts": {
+      "chunks": [
+        [
+          1,
+          25
+        ]
+      ],
+      "kind": "blob",
+      "lines": 25,
+      "mode": "100644",
+      "oid": "60c7bb54f3ea82acc10b2c854db0b87fd8501f1d"
+    },
+    "backend/src/mfa-recovery.test.ts": {
+      "chunks": [
+        [
+          1,
+          18
+        ]
+      ],
+      "kind": "blob",
+      "lines": 18,
+      "mode": "100644",
+      "oid": "469d9bd81846b38c7af5d74e6b9a03dc133c3df9"
+    },
+    "backend/src/mfa-recovery.ts": {
+      "chunks": [
+        [
+          1,
+          11
+        ]
+      ],
+      "kind": "blob",
+      "lines": 11,
+      "mode": "100644",
+      "oid": "c5fb0b82d1b17a1410dc7781f8da09fcb55db6fe"
+    },
+    "backend/src/mfa.test.ts": {
+      "chunks": [
+        [
+          1,
+          18
+        ]
+      ],
+      "kind": "blob",
+      "lines": 18,
+      "mode": "100644",
+      "oid": "5399e343267a836e5494197aae2b65fa96387357"
+    },
+    "backend/src/mfa.ts": {
+      "chunks": [
+        [
+          1,
+          15
+        ]
+      ],
+      "kind": "blob",
+      "lines": 15,
+      "mode": "100644",
+      "oid": "46c89d1b3e7d8d708d403981404f3ce30509f38e"
+    },
+    "backend/src/oauth-client-reconciliation.test.ts": {
+      "chunks": [
+        [
+          1,
+          98
+        ]
+      ],
+      "kind": "blob",
+      "lines": 98,
+      "mode": "100644",
+      "oid": "456333497627514737053857b07d6825d49dbe82"
+    },
+    "backend/src/oauth-client-reconciliation.ts": {
+      "chunks": [
+        [
+          1,
+          54
+        ]
+      ],
+      "kind": "blob",
+      "lines": 54,
+      "mode": "100644",
+      "oid": "ddda3a06e62d994c06d782c887070c530519a191"
+    },
+    "backend/src/organisation.test.ts": {
+      "chunks": [
+        [
+          1,
+          14
+        ]
+      ],
+      "kind": "blob",
+      "lines": 14,
+      "mode": "100644",
+      "oid": "c406bb110edf575cf53a45b5987ce71651e1b377"
+    },
+    "backend/src/organisation.ts": {
+      "chunks": [
+        [
+          1,
+          15
+        ]
+      ],
+      "kind": "blob",
+      "lines": 15,
+      "mode": "100644",
+      "oid": "0400d62fb2b72232fc54b4dbb9549db8ab43bcfe"
+    },
+    "backend/src/owner-recovery-proof.test.ts": {
+      "chunks": [
+        [
+          1,
+          84
+        ]
+      ],
+      "kind": "blob",
+      "lines": 84,
+      "mode": "100644",
+      "oid": "166961ba0259da79d30a42cd28aeeee4b0a5c1f2"
+    },
+    "backend/src/owner-recovery-proof.ts": {
+      "chunks": [
+        [
+          1,
+          82
+        ]
+      ],
+      "kind": "blob",
+      "lines": 82,
+      "mode": "100644",
+      "oid": "caa5078e8c41c52d9bf0df831d7905782cbd64ed"
+    },
+    "backend/src/owner-recovery-record.test.ts": {
+      "chunks": [
+        [
+          1,
+          83
+        ]
+      ],
+      "kind": "blob",
+      "lines": 83,
+      "mode": "100644",
+      "oid": "fc9d6a46eff0701d70d1c056ddfbfbdc7eced901"
+    },
+    "backend/src/owner-recovery-record.ts": {
+      "chunks": [
+        [
+          1,
+          96
+        ]
+      ],
+      "kind": "blob",
+      "lines": 96,
+      "mode": "100644",
+      "oid": "ae54be301c9f53302de21b221e5a21d6218d4612"
+    },
+    "backend/src/pagination.ts": {
+      "chunks": [
+        [
+          1,
+          15
+        ]
+      ],
+      "kind": "blob",
+      "lines": 15,
+      "mode": "100644",
+      "oid": "6c318e44e901688418da8232a50445b0e1600365"
+    },
+    "backend/src/passwordless.ts": {
+      "chunks": [
+        [
+          1,
+          28
+        ]
+      ],
+      "kind": "blob",
+      "lines": 28,
+      "mode": "100644",
+      "oid": "89b86c4f4f4b5be1b02dd048f2d770eb561aa2c2"
+    },
+    "backend/src/product-lifecycle-evidence.test.ts": {
+      "chunks": [
+        [
+          1,
+          112
+        ]
+      ],
+      "kind": "blob",
+      "lines": 112,
+      "mode": "100644",
+      "oid": "eaa1191fc11711c020d191a902efed56ade611a8"
+    },
+    "backend/src/product-lifecycle-evidence.ts": {
+      "chunks": [
+        [
+          1,
+          103
+        ]
+      ],
+      "kind": "blob",
+      "lines": 103,
+      "mode": "100644",
+      "oid": "8f8ed72bd20f389b9e0778421007327025ec3eb4"
+    },
+    "backend/src/product-mapping-inventory.test.ts": {
+      "chunks": [
+        [
+          1,
+          107
+        ]
+      ],
+      "kind": "blob",
+      "lines": 107,
+      "mode": "100644",
+      "oid": "bcf22133026319a9fe7e99fba0cdb111c5bdadd3"
+    },
+    "backend/src/product-mapping-inventory.ts": {
+      "chunks": [
+        [
+          1,
+          25
+        ]
+      ],
+      "kind": "blob",
+      "lines": 25,
+      "mode": "100644",
+      "oid": "940545da701240456fee957c9c5f41d2b30b5a5d"
+    },
+    "backend/src/provider-audit-evidence.test.ts": {
+      "chunks": [
+        [
+          1,
+          111
+        ]
+      ],
+      "kind": "blob",
+      "lines": 111,
+      "mode": "100644",
+      "oid": "ddb2c8ad12e3e03f4c2cef3f7c936bb3217b8b22"
+    },
+    "backend/src/provider-audit-evidence.ts": {
+      "chunks": [
+        [
+          1,
+          82
+        ]
+      ],
+      "kind": "blob",
+      "lines": 82,
+      "mode": "100644",
+      "oid": "fbc5b62a0f55e5aafe812c73974d5fad85ab7929"
+    },
+    "backend/src/readiness.ts": {
+      "chunks": [
+        [
+          1,
+          24
+        ]
+      ],
+      "kind": "blob",
+      "lines": 24,
+      "mode": "100644",
+      "oid": "37d01bc6fa6cc65e53a92a587f7dbd7701e42cad"
+    },
+    "backend/src/refresh-session-guard.test.ts": {
+      "chunks": [
+        [
+          1,
+          46
+        ]
+      ],
+      "kind": "blob",
+      "lines": 46,
+      "mode": "100644",
+      "oid": "441b57ef285f5307d0bd0ef89687278e03819c05"
+    },
+    "backend/src/refresh-session-guard.ts": {
+      "chunks": [
+        [
+          1,
+          34
+        ]
+      ],
+      "kind": "blob",
+      "lines": 34,
+      "mode": "100644",
+      "oid": "50e1619103f1f542c792392767ee1f6ff2aa3545"
+    },
+    "backend/src/required-audit.test.ts": {
+      "chunks": [
+        [
+          1,
+          24
+        ]
+      ],
+      "kind": "blob",
+      "lines": 24,
+      "mode": "100644",
+      "oid": "5bfb7d208677b20ff77917d95ab1043beecfb3f9"
+    },
+    "backend/src/required-audit.ts": {
+      "chunks": [
+        [
+          1,
+          16
+        ]
+      ],
+      "kind": "blob",
+      "lines": 16,
+      "mode": "100644",
+      "oid": "b993600b06e327e2bc4bd72c45c8d077e483aae4"
+    },
+    "backend/src/server.ts": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          971
+        ]
+      ],
+      "kind": "blob",
+      "lines": 971,
+      "mode": "100644",
+      "oid": "510b58dd2e04858b1c38ee6fc87a657ed195ddf9"
+    },
+    "backend/src/service-credentials.ts": {
+      "chunks": [
+        [
+          1,
+          34
+        ]
+      ],
+      "kind": "blob",
+      "lines": 34,
+      "mode": "100644",
+      "oid": "ca62d5d649d5be19e28714afa73eea68b7994264"
+    },
+    "backend/src/session-id.ts": {
+      "chunks": [
+        [
+          1,
+          54
+        ]
+      ],
+      "kind": "blob",
+      "lines": 54,
+      "mode": "100644",
+      "oid": "f9e9436a5dab9e1a7223cd2df87334a5dae12f35"
+    },
+    "backend/src/shared-rate.ts": {
+      "chunks": [
+        [
+          1,
+          73
+        ]
+      ],
+      "kind": "blob",
+      "lines": 73,
+      "mode": "100644",
+      "oid": "92b08ce12782bb1b26f003a40f858ec0f8c514c7"
+    },
+    "backend/src/stripe-billing.ts": {
+      "chunks": [
+        [
+          1,
+          85
+        ]
+      ],
+      "kind": "blob",
+      "lines": 85,
+      "mode": "100644",
+      "oid": "9c7c20731d549128d04e192564068e700c68c2f5"
+    },
+    "backend/src/stripe-bootstrap.ts": {
+      "chunks": [
+        [
+          1,
+          16
+        ]
+      ],
+      "kind": "blob",
+      "lines": 16,
+      "mode": "100644",
+      "oid": "124f1b6c678eb3d1962f4143c9786b663d58a340"
+    },
+    "backend/src/stripe-checkout.ts": {
+      "chunks": [
+        [
+          1,
+          44
+        ]
+      ],
+      "kind": "blob",
+      "lines": 44,
+      "mode": "100644",
+      "oid": "3aa9ae58d9c518b0b26235a28433a2342fd8d313"
+    },
+    "backend/src/stripe-webhook.ts": {
+      "chunks": [
+        [
+          1,
+          22
+        ]
+      ],
+      "kind": "blob",
+      "lines": 22,
+      "mode": "100644",
+      "oid": "600b16902d4f3b1df474693cb33f9993e279e4ad"
+    },
+    "backend/src/supabase.ts": {
+      "chunks": [
+        [
+          1,
+          5
+        ]
+      ],
+      "kind": "blob",
+      "lines": 5,
+      "mode": "100644",
+      "oid": "5782d2957c0c26b6a8eb010ef3f9aa7d2eb478bd"
+    },
+    "backend/src/verified-contact.test.ts": {
+      "chunks": [
+        [
+          1,
+          12
+        ]
+      ],
+      "kind": "blob",
+      "lines": 12,
+      "mode": "100644",
+      "oid": "a5a1d7dcf7620ecd742e0c3de8fc762266d2f8b9"
+    },
+    "backend/src/verified-contact.ts": {
+      "chunks": [
+        [
+          1,
+          10
+        ]
+      ],
+      "kind": "blob",
+      "lines": 10,
+      "mode": "100644",
+      "oid": "ff2709cdaaeba2bae60a1af4d9db5d117462d39f"
+    },
+    "backend/test": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "cbe3ebd726c0faed9c76d306ca0ea2ccf0dca05d"
+    },
+    "backend/test/account-http.test.mjs": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          287
+        ]
+      ],
+      "kind": "blob",
+      "lines": 287,
+      "mode": "100644",
+      "oid": "27eda3a0e8ce423859968ee879f60822bc30e4c7"
+    },
+    "backend/test/browser-origin.test.mjs": {
+      "chunks": [
+        [
+          1,
+          49
+        ]
+      ],
+      "kind": "blob",
+      "lines": 49,
+      "mode": "100644",
+      "oid": "9a2b2486281c6ce32e792b7cf8e6150423b6f58f"
+    },
+    "backend/test/config-boundaries.test.mjs": {
+      "chunks": [
+        [
+          1,
+          42
+        ]
+      ],
+      "kind": "blob",
+      "lines": 42,
+      "mode": "100644",
+      "oid": "04e977c7aaef3c3037ed999365e45be62cd58f4e"
+    },
+    "backend/test/fixtures": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "af06fef694979845d0da5bd07da2458e36a83f9d"
+    },
+    "backend/test/fixtures/shared-rate-replica.mjs": {
+      "chunks": [
+        [
+          1,
+          20
+        ]
+      ],
+      "kind": "blob",
+      "lines": 20,
+      "mode": "100644",
+      "oid": "064be00191f650680e10e1d19f449e49364da75a"
+    },
+    "backend/test/invitations.test.mjs": {
+      "chunks": [
+        [
+          1,
+          17
+        ]
+      ],
+      "kind": "blob",
+      "lines": 17,
+      "mode": "100644",
+      "oid": "d4004d68d53557d772d36298521aae7ef959f2e4"
+    },
+    "backend/test/new-password-boundary.test.mjs": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "e229f90697df2d942872247e2bc644e2ec596aef"
+    },
+    "backend/test/offline.test.mjs": {
+      "chunks": [
+        [
+          1,
+          67
+        ]
+      ],
+      "kind": "blob",
+      "lines": 67,
+      "mode": "100644",
+      "oid": "0a7db189eea5fd9270998b55094d9f35377e05b8"
+    },
+    "backend/test/pagination.test.mjs": {
+      "chunks": [
+        [
+          1,
+          10
+        ]
+      ],
+      "kind": "blob",
+      "lines": 10,
+      "mode": "100644",
+      "oid": "20bf960bce34fa3a96bc47972984877619634242"
+    },
+    "backend/test/passwordless.test.mjs": {
+      "chunks": [
+        [
+          1,
+          58
+        ]
+      ],
+      "kind": "blob",
+      "lines": 58,
+      "mode": "100644",
+      "oid": "1274e82329af6cfe574c22cfcca5e82116c9e3e0"
+    },
+    "backend/test/readiness-http.test.mjs": {
+      "chunks": [
+        [
+          1,
+          54
+        ]
+      ],
+      "kind": "blob",
+      "lines": 54,
+      "mode": "100644",
+      "oid": "48353948d1d72982920a01e88a057f42412b19d8"
+    },
+    "backend/test/readiness.test.mjs": {
+      "chunks": [
+        [
+          1,
+          27
+        ]
+      ],
+      "kind": "blob",
+      "lines": 27,
+      "mode": "100644",
+      "oid": "c8d6f7b164a449eb7084543dca666b2b3af9b18f"
+    },
+    "backend/test/service-credentials.test.mjs": {
+      "chunks": [
+        [
+          1,
+          25
+        ]
+      ],
+      "kind": "blob",
+      "lines": 25,
+      "mode": "100644",
+      "oid": "71101af0e8cd71a2a3cd25876d7012afb6344e39"
+    },
+    "backend/test/session-id.test.mjs": {
+      "chunks": [
+        [
+          1,
+          29
+        ]
+      ],
+      "kind": "blob",
+      "lines": 29,
+      "mode": "100644",
+      "oid": "8d805ac72ca7e7cfadedeaedae43b6659d7d40ea"
+    },
+    "backend/test/shared-rate-http.test.mjs": {
+      "chunks": [
+        [
+          1,
+          152
+        ]
+      ],
+      "kind": "blob",
+      "lines": 152,
+      "mode": "100644",
+      "oid": "be11bb87454fe8b645fcd71547b4514d00b79547"
+    },
+    "backend/test/shared-rate.test.mjs": {
+      "chunks": [
+        [
+          1,
+          88
+        ]
+      ],
+      "kind": "blob",
+      "lines": 88,
+      "mode": "100644",
+      "oid": "b2c59226153b7e6738837419fe98fb8796a1c464"
+    },
+    "backend/test/stripe-billing.test.mjs": {
+      "chunks": [
+        [
+          1,
+          44
+        ]
+      ],
+      "kind": "blob",
+      "lines": 44,
+      "mode": "100644",
+      "oid": "01c602c2caefb2b4fe31fd15c5a5f845bbea5b8f"
+    },
+    "backend/test/stripe-webhook.test.mjs": {
+      "chunks": [
+        [
+          1,
+          69
+        ]
+      ],
+      "kind": "blob",
+      "lines": 69,
+      "mode": "100644",
+      "oid": "65f31962bf491f919b58c8323011f5bc278f8561"
+    },
+    "backend/tsconfig.json": {
+      "chunks": [
+        [
+          1,
+          22
+        ]
+      ],
+      "kind": "blob",
+      "lines": 22,
+      "mode": "100644",
+      "oid": "3d59a0ad6a70140468011365e3e8337b29580c1a"
+    },
+    "docs": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "0357348a18b2f7a14e45cf2d6eb20cb51c768bb3"
+    },
+    "docs/APPROVED-IDENTITY-UI.md": {
+      "chunks": [
+        [
+          1,
+          123
+        ]
+      ],
+      "kind": "blob",
+      "lines": 123,
+      "mode": "100644",
+      "oid": "62a7747e5b204fb0cac18cf211da4aad4d717fa8"
+    },
+    "docs/ARCHITECTURE-DECISION.md": {
+      "chunks": [
+        [
+          1,
+          28
+        ]
+      ],
+      "kind": "blob",
+      "lines": 28,
+      "mode": "100644",
+      "oid": "17e79204f9408f4644318062d63f0db2d8dfb408"
+    },
+    "docs/EXECUTION_EVIDENCE.md": {
+      "chunks": [
+        [
+          1,
+          56
+        ]
+      ],
+      "kind": "blob",
+      "lines": 56,
+      "mode": "100644",
+      "oid": "dfc1fb0b9a1980341f78ff16dd11602e291a09f2"
+    },
+    "docs/LOCAL_QUALIFICATION.md": {
+      "chunks": [
+        [
+          1,
+          48
+        ]
+      ],
+      "kind": "blob",
+      "lines": 48,
+      "mode": "100644",
+      "oid": "9a2edfdef924314034c8f06d95c079d49d52841b"
+    },
+    "docs/MFA_BACKUP_RECOVERY.md": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          285
+        ]
+      ],
+      "kind": "blob",
+      "lines": 285,
+      "mode": "100644",
+      "oid": "5161e2cb35911e759182247b9a93ef58e63894a1"
+    },
+    "docs/PASSWORDLESS_EMAIL.md": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "30218e43612d08a90368e13cc4cab9748606e563"
+    },
+    "docs/RUN_AND_ACCEPTANCE.md": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          188
+        ]
+      ],
+      "kind": "blob",
+      "lines": 188,
+      "mode": "100644",
+      "oid": "96e0bd9cf3b065b8182d5a8f7fe98499f7660fc6"
+    },
+    "docs/SERVICE_CREDENTIALS.md": {
+      "chunks": [
+        [
+          1,
+          57
+        ]
+      ],
+      "kind": "blob",
+      "lines": 57,
+      "mode": "100644",
+      "oid": "15dec32cc27cc6a7f798e130cf0b64a03f860e84"
+    },
+    "docs/authentication-capability-register.md": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          180
+        ]
+      ],
+      "kind": "blob",
+      "lines": 180,
+      "mode": "100644",
+      "oid": "a8cda8c630beda75829fe060c800bc95d331ca6e"
+    },
+    "docs/engineering": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "29c55c45644a189fb24f6a8c59857dd935eed719"
+    },
+    "docs/engineering/account-state-qualification.md": {
+      "chunks": [
+        [
+          1,
+          29
+        ]
+      ],
+      "kind": "blob",
+      "lines": 29,
+      "mode": "100644",
+      "oid": "0d4e3a8a88a8c0b6e5b5d7d0453cc5f24f644e47"
+    },
+    "docs/engineering/api-account-deletion-qualification.md": {
+      "chunks": [
+        [
+          1,
+          26
+        ]
+      ],
+      "kind": "blob",
+      "lines": 26,
+      "mode": "100644",
+      "oid": "52d8af2d81290bb7a8c6cb453f2d25ec4a9bd365"
+    },
+    "docs/engineering/api-data-export-qualification.md": {
+      "chunks": [
+        [
+          1,
+          28
+        ]
+      ],
+      "kind": "blob",
+      "lines": 28,
+      "mode": "100644",
+      "oid": "9c69a8824eadb38e76d4adb1b61e9d0aaa300ffb"
+    },
+    "docs/engineering/api-owner-stepup-qualification.md": {
+      "chunks": [
+        [
+          1,
+          42
+        ]
+      ],
+      "kind": "blob",
+      "lines": 42,
+      "mode": "100644",
+      "oid": "8cbebf80d5282a3e87fae56bf057917d74d5123d"
+    },
+    "docs/engineering/api-session-inventory-qualification.md": {
+      "chunks": [
+        [
+          1,
+          39
+        ]
+      ],
+      "kind": "blob",
+      "lines": 39,
+      "mode": "100644",
+      "oid": "789a136f496f1160cd962aa33ec879a2fd73f3e4"
+    },
+    "docs/engineering/api-signup-resend-qualification.md": {
+      "chunks": [
+        [
+          1,
+          27
+        ]
+      ],
+      "kind": "blob",
+      "lines": 27,
+      "mode": "100644",
+      "oid": "bce7e67f0c8820723430c5cb232cc0281ed88ff3"
+    },
+    "docs/engineering/api-tenant-qualification.md": {
+      "chunks": [
+        [
+          1,
+          30
+        ]
+      ],
+      "kind": "blob",
+      "lines": 30,
+      "mode": "100644",
+      "oid": "a1ab5751f79e4bc9a33c9fdf8f0c93a88b7c1467"
+    },
+    "docs/engineering/audit-checkpoint-01.md": {
+      "chunks": [
+        [
+          1,
+          97
+        ]
+      ],
+      "kind": "blob",
+      "lines": 97,
+      "mode": "100644",
+      "oid": "7e30dd98f6008c94d69ee897c0e02156210a2501"
+    },
+    "docs/engineering/backup-totp-qualification.md": {
+      "chunks": [
+        [
+          1,
+          62
+        ]
+      ],
+      "kind": "blob",
+      "lines": 62,
+      "mode": "100644",
+      "oid": "aeafc43281ee39b0831ed52e58beea124910cf36"
+    },
+    "docs/engineering/browser-origin-qualification.md": {
+      "chunks": [
+        [
+          1,
+          23
+        ]
+      ],
+      "kind": "blob",
+      "lines": 23,
+      "mode": "100644",
+      "oid": "7e25f13a9feddd35fa771ea6a9cbe04f431ce3f4"
+    },
+    "docs/engineering/completion-protocol.md": {
+      "chunks": [
+        [
+          1,
+          19
+        ]
+      ],
+      "kind": "blob",
+      "lines": 19,
+      "mode": "100644",
+      "oid": "c33527c3f062ef0e05393fa9c6b5a6199a1b6237"
+    },
+    "docs/engineering/connected-accounts.md": {
+      "chunks": [
+        [
+          1,
+          34
+        ]
+      ],
+      "kind": "blob",
+      "lines": 34,
+      "mode": "100644",
+      "oid": "3fec47aea865c4c9aba1dea4149770e1408e5426"
+    },
+    "docs/engineering/current-password-change-qualification.md": {
+      "chunks": [
+        [
+          1,
+          42
+        ]
+      ],
+      "kind": "blob",
+      "lines": 42,
+      "mode": "100644",
+      "oid": "5dbc1f7b21fac430a7265f5af3e5deb7274903e0"
+    },
+    "docs/engineering/definitive-audit-ledger-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          363
+        ]
+      ],
+      "kind": "blob",
+      "lines": 363,
+      "mode": "100644",
+      "oid": "df1dae727ddce4105373f680964f95da082a296a"
+    },
+    "docs/engineering/email-change-qualification.md": {
+      "chunks": [
+        [
+          1,
+          70
+        ]
+      ],
+      "kind": "blob",
+      "lines": 70,
+      "mode": "100644",
+      "oid": "962f03c05b1bcd640863549ce0363ad81672957a"
+    },
+    "docs/engineering/email-template-qualification.md": {
+      "chunks": [
+        [
+          1,
+          41
+        ]
+      ],
+      "kind": "blob",
+      "lines": 41,
+      "mode": "100644",
+      "oid": "9a29608b71b6fc8af5d67354842bb2c3688d24df"
+    },
+    "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          17
+        ]
+      ],
+      "kind": "blob",
+      "lines": 17,
+      "mode": "100644",
+      "oid": "4d8dc55c83ec5ed8aa2f1a9b54e385b9b6522fc2"
+    },
+    "docs/engineering/gate-01-closure-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          13
+        ]
+      ],
+      "kind": "blob",
+      "lines": 13,
+      "mode": "100644",
+      "oid": "f8b9fe21d50a04715b5cdac36d44f305fd8823ff"
+    },
+    "docs/engineering/gate-01-group-reconciliation-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          51
+        ]
+      ],
+      "kind": "blob",
+      "lines": 51,
+      "mode": "100644",
+      "oid": "accd6833c0ff5a71dd93e95ecefd345cbe768e5a"
+    },
+    "docs/engineering/gate-01-reconciliation-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          21
+        ]
+      ],
+      "kind": "blob",
+      "lines": 21,
+      "mode": "100644",
+      "oid": "c242d6c9af8c84bbecc74a07eb909167e0cf33af"
+    },
+    "docs/engineering/gate-01-semantic-review-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          30
+        ]
+      ],
+      "kind": "blob",
+      "lines": 30,
+      "mode": "100644",
+      "oid": "f62ef77ed78807c33fcaa7b505048063f04d26c3"
+    },
+    "docs/engineering/gate-02-closure-report-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          26
+        ]
+      ],
+      "kind": "blob",
+      "lines": 26,
+      "mode": "100644",
+      "oid": "07023b7d4593ab6b3c95ffcd6a1d423b362f7450"
+    },
+    "docs/engineering/gate-02-deterministic-install-plan-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          28
+        ]
+      ],
+      "kind": "blob",
+      "lines": 28,
+      "mode": "100644",
+      "oid": "aefcf51a19fa298fb82c9d33e5165c57b89e84c4"
+    },
+    "docs/engineering/gate-02-final-reconciliation-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          39
+        ]
+      ],
+      "kind": "blob",
+      "lines": 39,
+      "mode": "100644",
+      "oid": "2b15aa2f27f6bdb005bdb4dbd0cc8351732f75eb"
+    },
+    "docs/engineering/gate-02-locked-install-verification-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          22
+        ]
+      ],
+      "kind": "blob",
+      "lines": 22,
+      "mode": "100644",
+      "oid": "9ff6587cd68aa12f3ce5a1ac50583fdffcfcca19"
+    },
+    "docs/engineering/gate-02-reproducibility-checkpoint-2026-11-25.md": {
+      "chunks": [
+        [
+          1,
+          37
+        ]
+      ],
+      "kind": "blob",
+      "lines": 37,
+      "mode": "100644",
+      "oid": "f955a42fdee8c6cbd01fe80328b4a57af78b8f46"
+    },
+    "docs/engineering/gate-03-f02-checkpoint.md": {
+      "chunks": [
+        [
+          1,
+          3
+        ]
+      ],
+      "kind": "blob",
+      "lines": 3,
+      "mode": "100644",
+      "oid": "1985a27d52c480fefd99bc653289870e71dc8728"
+    },
+    "docs/engineering/identity-acceptance-evidence.md": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          292
+        ]
+      ],
+      "kind": "blob",
+      "lines": 292,
+      "mode": "100644",
+      "oid": "8718f506a5846d7e8cf54d1932e8a4243c08b946"
+    },
+    "docs/engineering/identity-closeout-checklist.md": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          183
+        ]
+      ],
+      "kind": "blob",
+      "lines": 183,
+      "mode": "100644",
+      "oid": "09f9d5f48e5eabcf0b18fbf2038fcb8f98fe617d"
+    },
+    "docs/engineering/inventory-153-file-evidence-ledger.csv": {
+      "chunks": [
+        [
+          1,
+          154
+        ]
+      ],
+      "kind": "blob",
+      "lines": 154,
+      "mode": "100644",
+      "oid": "9ce917d4f5448014eda95c2a0ce318799ce4df97"
+    },
+    "docs/engineering/inventory-ca74a615.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1224
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1224,
+      "mode": "100644",
+      "oid": "ca8c5b7565dacc9e86f8bc277dbb6da27c103570"
+    },
+    "docs/engineering/managed-oauth-local-qualification.md": {
+      "chunks": [
+        [
+          1,
+          71
+        ]
+      ],
+      "kind": "blob",
+      "lines": 71,
+      "mode": "100644",
+      "oid": "bef5edf5f1c6f657ec66c27cf05a5d1149af71a4"
+    },
+    "docs/engineering/password-recovery-qualification.md": {
+      "chunks": [
+        [
+          1,
+          80
+        ]
+      ],
+      "kind": "blob",
+      "lines": 80,
+      "mode": "100644",
+      "oid": "baef95b7c016dcfd733f9ad6cf5b04b2826b943d"
+    },
+    "docs/engineering/password-storage-qualification.md": {
+      "chunks": [
+        [
+          1,
+          35
+        ]
+      ],
+      "kind": "blob",
+      "lines": 35,
+      "mode": "100644",
+      "oid": "15cfc3d70aa4e37ea0e71bd02463e76b83f926f3"
+    },
+    "docs/engineering/phone-change-qualification.md": {
+      "chunks": [
+        [
+          1,
+          29
+        ]
+      ],
+      "kind": "blob",
+      "lines": 29,
+      "mode": "100644",
+      "oid": "eb445809e6a739dbb344bba04d830f237d9521bf"
+    },
+    "docs/engineering/profile-editing-qualification.md": {
+      "chunks": [
+        [
+          1,
+          24
+        ]
+      ],
+      "kind": "blob",
+      "lines": 24,
+      "mode": "100644",
+      "oid": "8c769a0dd076afe55f1e4579b072be6589cf9e8d"
+    },
+    "docs/engineering/provider-audit-reconciliation.md": {
+      "chunks": [
+        [
+          1,
+          104
+        ]
+      ],
+      "kind": "blob",
+      "lines": 104,
+      "mode": "100644",
+      "oid": "78999b69660d04bdccbbc22ce782d35130d930b1"
+    },
+    "docs/engineering/readiness-qualification.md": {
+      "chunks": [
+        [
+          1,
+          24
+        ]
+      ],
+      "kind": "blob",
+      "lines": 24,
+      "mode": "100644",
+      "oid": "078f32961d2cd69b08e517d6c191edc667a3ab78"
+    },
+    "docs/engineering/requirements-135-evidence-ledger.csv": {
+      "chunks": [
+        [
+          1,
+          136
+        ]
+      ],
+      "kind": "blob",
+      "lines": 136,
+      "mode": "100644",
+      "oid": "75fe5d91d374fc21df2bb9d6012f84495e16a0d3"
+    },
+    "docs/engineering/service-credential-qualification.md": {
+      "chunks": [
+        [
+          1,
+          42
+        ]
+      ],
+      "kind": "blob",
+      "lines": 42,
+      "mode": "100644",
+      "oid": "5a4989a3f61f6ce1886ad670d686720bef2d01eb"
+    },
+    "docs/engineering/session-expiry-qualification.md": {
+      "chunks": [
+        [
+          1,
+          87
+        ]
+      ],
+      "kind": "blob",
+      "lines": 87,
+      "mode": "100644",
+      "oid": "d9e54a182193df68ce644e4982f5a3e1e681495a"
+    },
+    "docs/engineering/session-scope-qualification.md": {
+      "chunks": [
+        [
+          1,
+          24
+        ]
+      ],
+      "kind": "blob",
+      "lines": 24,
+      "mode": "100644",
+      "oid": "1987e56343337cdefff0969d3b3edad0ba6dcc7a"
+    },
+    "docs/engineering/signup-domain-qualification.md": {
+      "chunks": [
+        [
+          1,
+          32
+        ]
+      ],
+      "kind": "blob",
+      "lines": 32,
+      "mode": "100644",
+      "oid": "dde4ea2437a41de80675ffe63e8aa8941802c9a9"
+    },
+    "docs/engineering/testlab-identity-boundary.md": {
+      "chunks": [
+        [
+          1,
+          58
+        ]
+      ],
+      "kind": "blob",
+      "lines": 58,
+      "mode": "100644",
+      "oid": "1ca102ed40a57f0e4674c6872144072fc05ee015"
+    },
+    "flutter": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "adb5af7f49e8464979954e884ac0a6b05d7efcb5"
+    },
+    "flutter/lib": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "63856e3429d08ea57d8092be1416a272b023717d"
+    },
+    "flutter/lib/account_operation_generation.dart": {
+      "chunks": [
+        [
+          1,
+          25
+        ]
+      ],
+      "kind": "blob",
+      "lines": 25,
+      "mode": "100644",
+      "oid": "8fcc761b5fd0d6d3308b7721166a9426cc233c69"
+    },
+    "flutter/lib/auth_callbacks.dart": {
+      "chunks": [
+        [
+          1,
+          29
+        ]
+      ],
+      "kind": "blob",
+      "lines": 29,
+      "mode": "100644",
+      "oid": "43a1b67a889f2de9368d3dc828177f41a54a9b54"
+    },
+    "flutter/lib/connected_accounts.dart": {
+      "chunks": [
+        [
+          1,
+          65
+        ]
+      ],
+      "kind": "blob",
+      "lines": 65,
+      "mode": "100644",
+      "oid": "da4e62b27e84b27542ce14e94e8d262a30531e3e"
+    },
+    "flutter/lib/developer_applications.dart": {
+      "chunks": [
+        [
+          1,
+          67
+        ]
+      ],
+      "kind": "blob",
+      "lines": 67,
+      "mode": "100644",
+      "oid": "e208cabb906918fb722160369474f2310117141f"
+    },
+    "flutter/lib/identity_api.dart": {
+      "chunks": [
+        [
+          1,
+          98
+        ]
+      ],
+      "kind": "blob",
+      "lines": 98,
+      "mode": "100644",
+      "oid": "b009d876841ff0b1d23bb597d7843944464901a3"
+    },
+    "flutter/lib/main.dart": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          707
+        ]
+      ],
+      "kind": "blob",
+      "lines": 707,
+      "mode": "100644",
+      "oid": "dcd8e93526a6d81f660b7d79dc977ac51d63d27b"
+    },
+    "flutter/lib/mfa_check_generation.dart": {
+      "chunks": [
+        [
+          1,
+          16
+        ]
+      ],
+      "kind": "blob",
+      "lines": 16,
+      "mode": "100644",
+      "oid": "070682ac530f9b5615b0811c1ad5a9e6b264b98f"
+    },
+    "flutter/lib/mfa_factor_selection.dart": {
+      "chunks": [
+        [
+          1,
+          7
+        ]
+      ],
+      "kind": "blob",
+      "lines": 7,
+      "mode": "100644",
+      "oid": "5a24d253aaece5ffdb8b67aab77259e4f44f1180"
+    },
+    "flutter/lib/organisation_invitations.dart": {
+      "chunks": [
+        [
+          1,
+          78
+        ]
+      ],
+      "kind": "blob",
+      "lines": 78,
+      "mode": "100644",
+      "oid": "93e4fc8ac23c332d238f48254dd5172fe94d9f17"
+    },
+    "flutter/lib/password_field.dart": {
+      "chunks": [
+        [
+          1,
+          72
+        ]
+      ],
+      "kind": "blob",
+      "lines": 72,
+      "mode": "100644",
+      "oid": "66f6b5c5daf2578da1139ad6f10497e43482293d"
+    },
+    "flutter/lib/profile_editor.dart": {
+      "chunks": [
+        [
+          1,
+          101
+        ]
+      ],
+      "kind": "blob",
+      "lines": 101,
+      "mode": "100644",
+      "oid": "c8ccba630a8e4302fbf7a703a0dd52924aa91cb2"
+    },
+    "flutter/lib/recovery_approval.dart": {
+      "chunks": [
+        [
+          1,
+          152
+        ]
+      ],
+      "kind": "blob",
+      "lines": 152,
+      "mode": "100644",
+      "oid": "109461a34b14c33113aa3170665755600863217f"
+    },
+    "flutter/lib/service_credentials.dart": {
+      "chunks": [
+        [
+          1,
+          78
+        ]
+      ],
+      "kind": "blob",
+      "lines": 78,
+      "mode": "100644",
+      "oid": "ddc1f6912557231434a2a9743d83b5c67499b3af"
+    },
+    "flutter/lib/session_continuity.dart": {
+      "chunks": [
+        [
+          1,
+          31
+        ]
+      ],
+      "kind": "blob",
+      "lines": 31,
+      "mode": "100644",
+      "oid": "1e6abdc54036c62ae17d8ab28324da9e1952a2e7"
+    },
+    "flutter/lib/team_administration.dart": {
+      "chunks": [
+        [
+          1,
+          99
+        ]
+      ],
+      "kind": "blob",
+      "lines": 99,
+      "mode": "100644",
+      "oid": "9c70bb2ccd0f363199bb162eeee208149e9f2d7e"
+    },
+    "flutter/lib/trillionai_identity.dart": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          395
+        ]
+      ],
+      "kind": "blob",
+      "lines": 395,
+      "mode": "100644",
+      "oid": "c80e20c4d60bb4f7a19cba8621ef23ec17bc8288"
+    },
+    "flutter/lib/validation.dart": {
+      "chunks": [
+        [
+          1,
+          19
+        ]
+      ],
+      "kind": "blob",
+      "lines": 19,
+      "mode": "100644",
+      "oid": "a354a2f36115fcf5f18741b71b2d34db442bf7c5"
+    },
+    "flutter/pubspec.lock": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          738
+        ]
+      ],
+      "kind": "blob",
+      "lines": 738,
+      "mode": "100644",
+      "oid": "54fb908603c02d96ee55def85c6dbae6714a8eec"
+    },
+    "flutter/pubspec.yaml": {
+      "chunks": [
+        [
+          1,
+          19
+        ]
+      ],
+      "kind": "blob",
+      "lines": 19,
+      "mode": "100644",
+      "oid": "dc036ab1b917745a27f06428ed37b4ec3a0acad1"
+    },
+    "flutter/test": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "e8d686e4f99dd44a30ab1b8dfbc13a6eaa34e908"
+    },
+    "flutter/test/account_operation_generation_test.dart": {
+      "chunks": [
+        [
+          1,
+          76
+        ]
+      ],
+      "kind": "blob",
+      "lines": 76,
+      "mode": "100644",
+      "oid": "63b84e5edf01a211e0822ccfe50b1be87e02084a"
+    },
+    "flutter/test/auth_callbacks_test.dart": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "cf46cfd38bc216b016b8ab3338bbe67ab62e074d"
+    },
+    "flutter/test/connected_accounts_test.dart": {
+      "chunks": [
+        [
+          1,
+          86
+        ]
+      ],
+      "kind": "blob",
+      "lines": 86,
+      "mode": "100644",
+      "oid": "8073ef068c94ec534e865168a9b77a26054554b7"
+    },
+    "flutter/test/identity_auth_test.dart": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          324
+        ]
+      ],
+      "kind": "blob",
+      "lines": 324,
+      "mode": "100644",
+      "oid": "85f7a23c0e556ffad7014fcd4f6e0b4f1344ad2f"
+    },
+    "flutter/test/mfa_check_generation_test.dart": {
+      "chunks": [
+        [
+          1,
+          45
+        ]
+      ],
+      "kind": "blob",
+      "lines": 45,
+      "mode": "100644",
+      "oid": "870c974c35f819c277f13728967888bea7c86d68"
+    },
+    "flutter/test/mfa_factor_selection_test.dart": {
+      "chunks": [
+        [
+          1,
+          17
+        ]
+      ],
+      "kind": "blob",
+      "lines": 17,
+      "mode": "100644",
+      "oid": "e260efa08b814c7f25055d1bc8bb3c02d22dd3b8"
+    },
+    "flutter/test/password_field_test.dart": {
+      "chunks": [
+        [
+          1,
+          52
+        ]
+      ],
+      "kind": "blob",
+      "lines": 52,
+      "mode": "100644",
+      "oid": "ae519ce80be67cc801130e0a9cf8492d61259b89"
+    },
+    "flutter/test/profile_editor_test.dart": {
+      "chunks": [
+        [
+          1,
+          86
+        ]
+      ],
+      "kind": "blob",
+      "lines": 86,
+      "mode": "100644",
+      "oid": "25f766d6addab08dfedfb9597626ec6a5efdb409"
+    },
+    "flutter/test/session_continuity_test.dart": {
+      "chunks": [
+        [
+          1,
+          29
+        ]
+      ],
+      "kind": "blob",
+      "lines": 29,
+      "mode": "100644",
+      "oid": "17605f0d41056cc10611277d4f4f7cfabbf2819b"
+    },
+    "flutter/test/validation_test.dart": {
+      "chunks": [
+        [
+          1,
+          16
+        ]
+      ],
+      "kind": "blob",
+      "lines": 16,
+      "mode": "100644",
+      "oid": "9cb8708d3ff9bd6d9cc9bf4632149cb5821d72e1"
+    },
+    "flutter/third_party": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "b3816205692fdcec85c1a274de43befaeda82afb"
+    },
+    "flutter/third_party/supabase": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "70406724054836fac84c50c5465b55b0843030e5"
+    },
+    "flutter/third_party/supabase/LICENSE": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          201
+        ]
+      ],
+      "kind": "blob",
+      "lines": 201,
+      "mode": "100644",
+      "oid": "49ea124025275674563eeff03af0f653ca49fdc0"
+    },
+    "flutter/third_party/supabase/NOTICE.md": {
+      "chunks": [
+        [
+          1,
+          19
+        ]
+      ],
+      "kind": "blob",
+      "lines": 19,
+      "mode": "100644",
+      "oid": "c2101ab3a99a60e36af07cc501d700cdb7e5fcca"
+    },
+    "scripts": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "da61c2146ce5c747defa83791366ce8f6f91b5f1"
+    },
+    "scripts/generate-native-auth-associations.py": {
+      "chunks": [
+        [
+          1,
+          142
+        ]
+      ],
+      "kind": "blob",
+      "lines": 142,
+      "mode": "100644",
+      "oid": "944afe112fc0a60dea31163c699a2c8801cf926b"
+    },
+    "scripts/qualify-audit-capture.sh": {
+      "chunks": [
+        [
+          1,
+          64
+        ]
+      ],
+      "kind": "blob",
+      "lines": 64,
+      "mode": "100644",
+      "oid": "9c5f430f6d49f8563c3b1a4b130f0671ee3bf2c0"
+    },
+    "scripts/qualify-email-change-loopback.sh": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          346
+        ]
+      ],
+      "kind": "blob",
+      "lines": 346,
+      "mode": "100644",
+      "oid": "932ad776f590197abea17089b651874d13a10a14"
+    },
+    "scripts/qualify-local.sh": {
+      "chunks": [
+        [
+          1,
+          55
+        ]
+      ],
+      "kind": "blob",
+      "lines": 55,
+      "mode": "100755",
+      "oid": "b9e2f15301ef29501c9df23df89c94a7ffbc6764"
+    },
+    "scripts/qualify-postgres-isolated.sh": {
+      "chunks": [
+        [
+          1,
+          40
+        ]
+      ],
+      "kind": "blob",
+      "lines": 40,
+      "mode": "100644",
+      "oid": "886c41847bbc0d661615cd485c2a5cb2f4a0d7bb"
+    },
+    "scripts/qualify-rate-concurrency.sh": {
+      "chunks": [
+        [
+          1,
+          34
+        ]
+      ],
+      "kind": "blob",
+      "lines": 34,
+      "mode": "100755",
+      "oid": "f0bfe329cc282cfe43520d1796f0c0d414db2606"
+    },
+    "scripts/qualify-rate-rolling-concurrency.sh": {
+      "chunks": [
+        [
+          1,
+          31
+        ]
+      ],
+      "kind": "blob",
+      "lines": 31,
+      "mode": "100755",
+      "oid": "cb3897c53e8a30d4156e001b4cb00cdde992d4e2"
+    },
+    "scripts/qualify-recovery-postgres.sh": {
+      "chunks": [
+        [
+          1,
+          68
+        ]
+      ],
+      "kind": "blob",
+      "lines": 68,
+      "mode": "100644",
+      "oid": "ef76b05e99dc12c28679250fbacc63ae978a1ce6"
+    },
+    "scripts/qualify-stripe-fk-histories.sh": {
+      "chunks": [
+        [
+          1,
+          32
+        ]
+      ],
+      "kind": "blob",
+      "lines": 32,
+      "mode": "100755",
+      "oid": "a1d860eb6028d242724c113308aeb9ee11829274"
+    },
+    "scripts/qualify-testlab-web.sh": {
+      "chunks": [
+        [
+          1,
+          78
+        ]
+      ],
+      "kind": "blob",
+      "lines": 78,
+      "mode": "100644",
+      "oid": "7aa172c766eac8200fb80ac3e955bb2f8b86d332"
+    },
+    "scripts/test-acceptance-inventory.py": {
+      "chunks": [
+        [
+          1,
+          68
+        ]
+      ],
+      "kind": "blob",
+      "lines": 68,
+      "mode": "100644",
+      "oid": "67a30a8f0ac21147075f095899c052940375ad75"
+    },
+    "scripts/test-confirm-session-revocation.sql": {
+      "chunks": [
+        [
+          1,
+          33
+        ]
+      ],
+      "kind": "blob",
+      "lines": 33,
+      "mode": "100644",
+      "oid": "6b2d87ecde7f53d1ce896fe1a8e779472318ae5f"
+    },
+    "scripts/test-invitation-atomic-audit.sql": {
+      "chunks": [
+        [
+          1,
+          56
+        ]
+      ],
+      "kind": "blob",
+      "lines": 56,
+      "mode": "100644",
+      "oid": "d099c15801ecef94579b23b216ce64ce1b300036"
+    },
+    "scripts/test-managed-oauth.sql": {
+      "chunks": [
+        [
+          1,
+          38
+        ]
+      ],
+      "kind": "blob",
+      "lines": 38,
+      "mode": "100644",
+      "oid": "ad6c10dfd19c296a181730c5b173bd1283d0537d"
+    },
+    "scripts/test-mfa-recovery-approval.sql": {
+      "chunks": [
+        [
+          1,
+          86
+        ]
+      ],
+      "kind": "blob",
+      "lines": 86,
+      "mode": "100644",
+      "oid": "e5b054358e356eab5de44c86f5c6fa71c885fb2d"
+    },
+    "scripts/test-mfa-recovery-reset.sql": {
+      "chunks": [
+        [
+          1,
+          100
+        ]
+      ],
+      "kind": "blob",
+      "lines": 100,
+      "mode": "100644",
+      "oid": "e07f5df61a183159654b73f981ad42be1516c735"
+    },
+    "scripts/test-native-auth-associations.py": {
+      "chunks": [
+        [
+          1,
+          88
+        ]
+      ],
+      "kind": "blob",
+      "lines": 88,
+      "mode": "100644",
+      "oid": "b43b34f965ce76626245e7ba2c91add1fe47de9e"
+    },
+    "scripts/test-owner-customer-session-revocation.sql": {
+      "chunks": [
+        [
+          1,
+          94
+        ]
+      ],
+      "kind": "blob",
+      "lines": 94,
+      "mode": "100644",
+      "oid": "172f2857d659f62c05fb3cabb818abb936a75f99"
+    },
+    "scripts/test-owner-password-recovery.sql": {
+      "chunks": [
+        [
+          1,
+          79
+        ]
+      ],
+      "kind": "blob",
+      "lines": 79,
+      "mode": "100644",
+      "oid": "695a30ed194db7234800166bd885e592df2a3f72"
+    },
+    "scripts/test-owner-recovery-ceremony.sql": {
+      "chunks": [
+        [
+          1,
+          107
+        ]
+      ],
+      "kind": "blob",
+      "lines": 107,
+      "mode": "100644",
+      "oid": "1511bdb20659f8d41782657a35e810c602c1ecbf"
+    },
+    "scripts/test-password-storage.sql": {
+      "chunks": [
+        [
+          1,
+          13
+        ]
+      ],
+      "kind": "blob",
+      "lines": 13,
+      "mode": "100644",
+      "oid": "00792c950abddf0131c15ffb25c9cde56fef2011"
+    },
+    "scripts/test-product-account-mapping.sql": {
+      "chunks": [
+        [
+          1,
+          51
+        ]
+      ],
+      "kind": "blob",
+      "lines": 51,
+      "mode": "100644",
+      "oid": "f97f430f562b1566c46d5b6d2b147abec4b8f729"
+    },
+    "scripts/test-product-erasure-barrier.sql": {
+      "chunks": [
+        [
+          1,
+          56
+        ]
+      ],
+      "kind": "blob",
+      "lines": 56,
+      "mode": "100644",
+      "oid": "3de0fa97db84f05a935fb7b1e0a62ae1f2484db4"
+    },
+    "scripts/test-rate-rolling.sql": {
+      "chunks": [
+        [
+          1,
+          34
+        ]
+      ],
+      "kind": "blob",
+      "lines": 34,
+      "mode": "100644",
+      "oid": "559fb0088d9ebcf9609dff36e6d80383a984f7a7"
+    },
+    "scripts/test-rate-windows.sql": {
+      "chunks": [
+        [
+          1,
+          19
+        ]
+      ],
+      "kind": "blob",
+      "lines": 19,
+      "mode": "100644",
+      "oid": "15743c1d47c8a207a17f74d8bcf61ffbda4d26c7"
+    },
+    "scripts/test-recovery-bootstrap.sql": {
+      "chunks": [
+        [
+          1,
+          40
+        ]
+      ],
+      "kind": "blob",
+      "lines": 40,
+      "mode": "100644",
+      "oid": "b8131474a134b1d872620e5565fdd7ab9b5c35b2"
+    },
+    "scripts/test-recovery-legacy-seed.sql": {
+      "chunks": [
+        [
+          1,
+          24
+        ]
+      ],
+      "kind": "blob",
+      "lines": 24,
+      "mode": "100644",
+      "oid": "b428f90328e64f188f29b14b394d808b3540ff38"
+    },
+    "scripts/test-recovery-versioned.sql": {
+      "chunks": [
+        [
+          1,
+          68
+        ]
+      ],
+      "kind": "blob",
+      "lines": 68,
+      "mode": "100644",
+      "oid": "a7d7d15c2142361cad5a73bad43366bb7b05830a"
+    },
+    "scripts/test-session-atomic-audit.sql": {
+      "chunks": [
+        [
+          1,
+          70
+        ]
+      ],
+      "kind": "blob",
+      "lines": 70,
+      "mode": "100644",
+      "oid": "f7a088e1b2a83a89ca201d725bf53dacdd76bdc5"
+    },
+    "scripts/test-session-inventory.sql": {
+      "chunks": [
+        [
+          1,
+          60
+        ]
+      ],
+      "kind": "blob",
+      "lines": 60,
+      "mode": "100644",
+      "oid": "2a85de0dc3707ef0cd8118c091cec9b60b6527c5"
+    },
+    "scripts/test-signup-domain-policy.sql": {
+      "chunks": [
+        [
+          1,
+          57
+        ]
+      ],
+      "kind": "blob",
+      "lines": 57,
+      "mode": "100644",
+      "oid": "0fd39a7aa26b325801fa3ae0ba660c3b0d317d35"
+    },
+    "scripts/test-stripe-fk-history.sql": {
+      "chunks": [
+        [
+          1,
+          34
+        ]
+      ],
+      "kind": "blob",
+      "lines": 34,
+      "mode": "100644",
+      "oid": "61e976d26df29a3619abaa528a1bcdbcc03dd7de"
+    },
+    "scripts/validate-acceptance-inventory.py": {
+      "chunks": [
+        [
+          1,
+          63
+        ]
+      ],
+      "kind": "blob",
+      "lines": 63,
+      "mode": "100644",
+      "oid": "1035871d758607813e7594cae3be3ac3e2a96e10"
+    },
+    "sdk": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "1b5fd84188ddf60b97d5eb364bc3ecf39dfeeb94"
+    },
+    "sdk/test": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "634035ec25c97e2de896a0be579f87a4e3ab7dc5"
+    },
+    "sdk/test/oauth.test.mts": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          788
+        ]
+      ],
+      "kind": "blob",
+      "lines": 788,
+      "mode": "100644",
+      "oid": "a74e72ec714e914ba1f2b9a6f38811d05d93afe7"
+    },
+    "sdk/typescript": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "d0ab1df5ad3ef425bf4e7e4563017bfe5f4b0a95"
+    },
+    "sdk/typescript/README.md": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "808838168453180087a2bf4f22d0612636aa7963"
+    },
+    "sdk/typescript/oauth.ts": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          353
+        ]
+      ],
+      "kind": "blob",
+      "lines": 353,
+      "mode": "100644",
+      "oid": "4d2a364d4c7c9eb62c2807be4a69662981ec624c"
+    },
+    "supabase": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "28ae52c963d9cd03492bb74f7ec91d3d685fd554"
+    },
+    "supabase/account-ownership.sql": {
+      "chunks": [
+        [
+          1,
+          39
+        ]
+      ],
+      "kind": "blob",
+      "lines": 39,
+      "mode": "100644",
+      "oid": "1616254dcfeae06d2e64cb7f50049f9e5b0c4515"
+    },
+    "supabase/developer-client-registry.sql": {
+      "chunks": [
+        [
+          1,
+          48
+        ]
+      ],
+      "kind": "blob",
+      "lines": 48,
+      "mode": "100644",
+      "oid": "0021788d422be475ca83079d142b991755346495"
+    },
+    "supabase/migrations": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "64158b40434450f9389546444c21ff6b2044382c"
+    },
+    "supabase/migrations/20261113000000_identity_core.sql": {
+      "chunks": [
+        [
+          1,
+          33
+        ]
+      ],
+      "kind": "blob",
+      "lines": 33,
+      "mode": "100644",
+      "oid": "887a96b477b4f8092b80c912a58e497d011f5118"
+    },
+    "supabase/migrations/20261113000001_identity_organisations.sql": {
+      "chunks": [
+        [
+          1,
+          75
+        ]
+      ],
+      "kind": "blob",
+      "lines": 75,
+      "mode": "100644",
+      "oid": "59d76037fc6979706efdd9f3a14e3bab22b6169b"
+    },
+    "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          183
+        ]
+      ],
+      "kind": "blob",
+      "lines": 183,
+      "mode": "100644",
+      "oid": "9b7c739cfc5654d60411ace27cd347a9eea01856"
+    },
+    "supabase/migrations/20261120000002_identity_session_inventory.sql": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "048ecb632f9e2799612ddbeb4d8de78524de39ca"
+    },
+    "supabase/migrations/20261120000003_identity_developer_client_registry.sql": {
+      "chunks": [
+        [
+          1,
+          48
+        ]
+      ],
+      "kind": "blob",
+      "lines": 48,
+      "mode": "100644",
+      "oid": "0021788d422be475ca83079d142b991755346495"
+    },
+    "supabase/migrations/20261120000004_identity_service_credentials.sql": {
+      "chunks": [
+        [
+          1,
+          117
+        ]
+      ],
+      "kind": "blob",
+      "lines": 117,
+      "mode": "100644",
+      "oid": "013084fbc356311fa0ad3e9976ec7ee19b3eaef4"
+    },
+    "supabase/migrations/20261123000001_identity_mfa_recovery_intake.sql": {
+      "chunks": [
+        [
+          1,
+          40
+        ]
+      ],
+      "kind": "blob",
+      "lines": 40,
+      "mode": "100644",
+      "oid": "8bdc273c021152c896574de963116be95e0fe1ab"
+    },
+    "supabase/migrations/20261123000002_identity_mfa_recovery_reviews.sql": {
+      "chunks": [
+        [
+          1,
+          57
+        ]
+      ],
+      "kind": "blob",
+      "lines": 57,
+      "mode": "100644",
+      "oid": "ee2bca646625a8cae6e704c06aea6bd3b082fe84"
+    },
+    "supabase/migrations/20261123000003_identity_mfa_recovery_rejections.sql": {
+      "chunks": [
+        [
+          1,
+          76
+        ]
+      ],
+      "kind": "blob",
+      "lines": 76,
+      "mode": "100644",
+      "oid": "f749fb1a4a0f5254ccdba0d3dff5229eef543a8a"
+    },
+    "supabase/migrations/20261123000004_identity_mfa_recovery_case_versions.sql": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          170
+        ]
+      ],
+      "kind": "blob",
+      "lines": 170,
+      "mode": "100644",
+      "oid": "2800cce971db82edce31bd0b5732f98df45a2ade"
+    },
+    "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql": {
+      "chunks": [
+        [
+          1,
+          61
+        ]
+      ],
+      "kind": "blob",
+      "lines": 61,
+      "mode": "100644",
+      "oid": "762fc8db301bfbe44bc79eeeb6b4ea060ad0207b"
+    },
+    "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql": {
+      "chunks": [
+        [
+          1,
+          29
+        ]
+      ],
+      "kind": "blob",
+      "lines": 29,
+      "mode": "100644",
+      "oid": "2ac9f8568b5bc6a9ec71a91c2b0448d553e562a2"
+    },
+    "supabase/migrations/20261128000001_identity_invitation_audit.sql": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "2482ab35c609d88708085d4581301d5a6765f500"
+    },
+    "supabase/migrations/20261128000002_identity_stripe_fk_consistency.sql": {
+      "chunks": [
+        [
+          1,
+          31
+        ]
+      ],
+      "kind": "blob",
+      "lines": 31,
+      "mode": "100644",
+      "oid": "df0920a954af40374a31826b3be301f4e68588d6"
+    },
+    "supabase/migrations/20261128000003_identity_rate_windows.sql": {
+      "chunks": [
+        [
+          1,
+          44
+        ]
+      ],
+      "kind": "blob",
+      "lines": 44,
+      "mode": "100644",
+      "oid": "7ee95c8b5b0ed9c45ac729ffe2b152747b466668"
+    },
+    "supabase/migrations/20261128000004_identity_rate_rolling.sql": {
+      "chunks": [
+        [
+          1,
+          49
+        ]
+      ],
+      "kind": "blob",
+      "lines": 49,
+      "mode": "100644",
+      "oid": "8d9e35f4b580c1a38ee9f6ade46c799cd5157fd9"
+    },
+    "supabase/migrations/20261130000001_identity_managed_oauth.sql": {
+      "chunks": [
+        [
+          1,
+          76
+        ]
+      ],
+      "kind": "blob",
+      "lines": 76,
+      "mode": "100644",
+      "oid": "8468aa971176aecc30bdedefa19ea9f05f8f19c5"
+    },
+    "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql": {
+      "chunks": [
+        [
+          1,
+          56
+        ]
+      ],
+      "kind": "blob",
+      "lines": 56,
+      "mode": "100644",
+      "oid": "786887fd92775124255aca7ac279819bb15dfc82"
+    },
+    "supabase/migrations/20261130000003_identity_recovery_approval.sql": {
+      "chunks": [
+        [
+          1,
+          65
+        ]
+      ],
+      "kind": "blob",
+      "lines": 65,
+      "mode": "100644",
+      "oid": "a12e164cada4ac8704ae8ac6d51c149d6936bf30"
+    },
+    "supabase/migrations/20261130000004_identity_product_account_mapping.sql": {
+      "chunks": [
+        [
+          1,
+          41
+        ]
+      ],
+      "kind": "blob",
+      "lines": 41,
+      "mode": "100644",
+      "oid": "884b95a2e34c96f7d8f61ca40fd1521cf1884b48"
+    },
+    "supabase/migrations/20261130000005_identity_signup_domain_policy.sql": {
+      "chunks": [
+        [
+          1,
+          39
+        ]
+      ],
+      "kind": "blob",
+      "lines": 39,
+      "mode": "100644",
+      "oid": "1fef99022039fc2debdf86680e6da709f8d4b318"
+    },
+    "supabase/migrations/20261130000006_identity_recovery_reset_preview.sql": {
+      "chunks": [
+        [
+          1,
+          37
+        ]
+      ],
+      "kind": "blob",
+      "lines": 37,
+      "mode": "100644",
+      "oid": "272bc2b17b40c21344e8ec539b68a4911d8666ad"
+    },
+    "supabase/migrations/20261130000007_identity_recovery_reset.sql": {
+      "chunks": [
+        [
+          1,
+          76
+        ]
+      ],
+      "kind": "blob",
+      "lines": 76,
+      "mode": "100644",
+      "oid": "67a3a0149c199df3bdfb49e564260bf78cb4e9f5"
+    },
+    "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql": {
+      "chunks": [
+        [
+          1,
+          48
+        ]
+      ],
+      "kind": "blob",
+      "lines": 48,
+      "mode": "100644",
+      "oid": "8f13cd613b93f5f01bcdee6dd412752cecf2afcc"
+    },
+    "supabase/migrations/20261202000002_identity_owner_password_recovery.sql": {
+      "chunks": [
+        [
+          1,
+          47
+        ]
+      ],
+      "kind": "blob",
+      "lines": 47,
+      "mode": "100644",
+      "oid": "073c03402b7e10bc5150b50f43805d9e5fdb9913"
+    },
+    "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql": {
+      "chunks": [
+        [
+          1,
+          93
+        ]
+      ],
+      "kind": "blob",
+      "lines": 93,
+      "mode": "100644",
+      "oid": "47d594d3eae4e1ef56c70e443a1fcfc068b2b5f4"
+    },
+    "supabase/migrations/20261203000002_identity_audit_capture.sql": {
+      "chunks": [
+        [
+          1,
+          49
+        ]
+      ],
+      "kind": "blob",
+      "lines": 49,
+      "mode": "100644",
+      "oid": "73a5b5b7980929b026d9b49ea6347d54fd51fc64"
+    },
+    "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql": {
+      "chunks": [
+        [
+          1,
+          15
+        ]
+      ],
+      "kind": "blob",
+      "lines": 15,
+      "mode": "100644",
+      "oid": "e9c69f66ddab0f5a3180351d9817092709481876"
+    },
+    "supabase/organisation-invitations.sql": {
+      "chunks": [
+        [
+          1,
+          102
+        ]
+      ],
+      "kind": "blob",
+      "lines": 102,
+      "mode": "100644",
+      "oid": "eec35e5a802db952afb486f89f031a25370231ef"
+    },
+    "supabase/session-inventory.sql": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "5a82967b785315ffe523573f16f5a4b15264794a"
+    },
+    "supabase/stripe-billing.sql": {
+      "chunks": [
+        [
+          1,
+          36
+        ]
+      ],
+      "kind": "blob",
+      "lines": 36,
+      "mode": "100644",
+      "oid": "3207c91c7351b6ff065cea0d49d2c8b8dcdf081b"
+    },
+    "supabase/stripe-customers.sql": {
+      "chunks": [
+        [
+          1,
+          11
+        ]
+      ],
+      "kind": "blob",
+      "lines": 11,
+      "mode": "100644",
+      "oid": "d29aab8b5565097d6d10b4f892821a7c22637204"
+    },
+    "supabase/templates": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "46ceb8df685fcf9fdbd7a6975f07a608fecd531c"
+    },
+    "supabase/templates/email-address-change.html": {
+      "chunks": [
+        [
+          1,
+          4
+        ]
+      ],
+      "kind": "blob",
+      "lines": 4,
+      "mode": "100644",
+      "oid": "8165ce34df035811512a1f57dab5e97f44f9161c"
+    },
+    "supabase/templates/numeric-email-sign-in.html": {
+      "chunks": [
+        [
+          1,
+          4
+        ]
+      ],
+      "kind": "blob",
+      "lines": 4,
+      "mode": "100644",
+      "oid": "3493599d0f99d19d3042d918f36e8c2a986144f4"
+    },
+    "supabase/templates/signup-confirmation.html": {
+      "chunks": [
+        [
+          1,
+          4
+        ]
+      ],
+      "kind": "blob",
+      "lines": 4,
+      "mode": "100644",
+      "oid": "33fca203470406b71ad21e0c518194b62955f22a"
+    },
+    "supabase/templates/standard-password-recovery.html": {
+      "chunks": [
+        [
+          1,
+          4
+        ]
+      ],
+      "kind": "blob",
+      "lines": 4,
+      "mode": "100644",
+      "oid": "04ac5daec28506d8f5ee7f7857d82ea0d0a86b96"
+    },
+    "vendor": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "662b035615aea08679bcd71e479cea712028ec08"
+    },
+    "vendor/openid-client": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "685bb4f0c59c1940d44d4cdd6142487e24db57a4"
+    },
+    "vendor/openid-client/LICENSE.md": {
+      "chunks": [
+        [
+          1,
+          21
+        ]
+      ],
+      "kind": "blob",
+      "lines": 21,
+      "mode": "100644",
+      "oid": "cf18b403479afda48e563f896643373c4cbd829f"
+    },
+    "vendor/openid-client/package.json": {
+      "chunks": [
+        [
+          1,
+          130
+        ]
+      ],
+      "kind": "blob",
+      "lines": 130,
+      "mode": "100644",
+      "oid": "608f53255f37c3aeae33f57b921135ecb9469578"
+    },
+    "vendor/openid-client/src": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "2dbfed6299071c32f29bca6ff919c10aa4a080a7"
+    },
+    "vendor/openid-client/src/index.ts": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1280
+        ],
+        [
+          1281,
+          1440
+        ],
+        [
+          1441,
+          1600
+        ],
+        [
+          1601,
+          1760
+        ],
+        [
+          1761,
+          1920
+        ],
+        [
+          1921,
+          2080
+        ],
+        [
+          2081,
+          2240
+        ],
+        [
+          2241,
+          2400
+        ],
+        [
+          2401,
+          2560
+        ],
+        [
+          2561,
+          2720
+        ],
+        [
+          2721,
+          2880
+        ],
+        [
+          2881,
+          3040
+        ],
+        [
+          3041,
+          3200
+        ],
+        [
+          3201,
+          3360
+        ],
+        [
+          3361,
+          3520
+        ],
+        [
+          3521,
+          3680
+        ],
+        [
+          3681,
+          3840
+        ],
+        [
+          3841,
+          4000
+        ],
+        [
+          4001,
+          4160
+        ],
+        [
+          4161,
+          4320
+        ],
+        [
+          4321,
+          4480
+        ],
+        [
+          4481,
+          4640
+        ],
+        [
+          4641,
+          4729
+        ]
+      ],
+      "kind": "blob",
+      "lines": 4729,
+      "mode": "100644",
+      "oid": "df7c5b59f3a7f494ac31ab0270a82a78ed1dedda"
+    },
+    "vendor/openid-client/src/passport.ts": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          743
+        ]
+      ],
+      "kind": "blob",
+      "lines": 743,
+      "mode": "100644",
+      "oid": "7113472d28ed701f1e117ec5d320e2b8805567cd"
+    },
+    "vendor/openid-client/tsconfig.json": {
+      "chunks": [
+        [
+          1,
+          31
+        ]
+      ],
+      "kind": "blob",
+      "lines": 31,
+      "mode": "100644",
+      "oid": "f93f6deee0a595d3be67582bdd2951e14e27bbd0"
+    },
+    "vendor/openid-client/tsconfig.passport.json": {
+      "chunks": [
+        [
+          1,
+          8
+        ]
+      ],
+      "kind": "blob",
+      "lines": 8,
+      "mode": "100644",
+      "oid": "49d26e9d4194e0bf4fd6c096427b6f8114982beb"
+    },
+    "web": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "be37a418d69147ba0e29d2c468fc2441edaa7cc5"
+    },
+    "web/.env.example": {
+      "chunks": [
+        [
+          1,
+          3
+        ]
+      ],
+      "kind": "blob",
+      "lines": 3,
+      "mode": "100644",
+      "oid": "890b0037db95897c6715e6e661b43c2ed1199bf3"
+    },
+    "web/index.html": {
+      "chunks": [
+        [
+          1,
+          1
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1,
+      "mode": "100644",
+      "oid": "40f527144e44cc1dd554dee573041eeb3389740b"
+    },
+    "web/package-lock.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1280
+        ],
+        [
+          1281,
+          1440
+        ],
+        [
+          1441,
+          1600
+        ],
+        [
+          1601,
+          1760
+        ],
+        [
+          1761,
+          1908
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1908,
+      "mode": "100644",
+      "oid": "6386638651d7a0007c724e0e9057488a890d07f5"
+    },
+    "web/package.json": {
+      "chunks": [
+        [
+          1,
+          37
+        ]
+      ],
+      "kind": "blob",
+      "lines": 37,
+      "mode": "100644",
+      "oid": "7b9684b9e7c0b7b5b2ebce1b643dd44ccc58ee36"
+    },
+    "web/scripts": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "8e2d90f028963ae42c53a1e70803f280149e8cb0"
+    },
+    "web/scripts/qualify-email-change-loopback.mjs": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1280
+        ],
+        [
+          1281,
+          1440
+        ],
+        [
+          1441,
+          1600
+        ],
+        [
+          1601,
+          1760
+        ],
+        [
+          1761,
+          1871
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1871,
+      "mode": "100644",
+      "oid": "28d2071a5268bb8b6475b3c138bf991dde267916"
+    },
+    "web/src": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "34dcb4b678303e46debbb9e04aa3ceda6be2a98c"
+    },
+    "web/src/App.tsx": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          361
+        ]
+      ],
+      "kind": "blob",
+      "lines": 361,
+      "mode": "100644",
+      "oid": "9c3fb3687412b2437238ee3ab93649890083e8f2"
+    },
+    "web/src/BillingCheckout.tsx": {
+      "chunks": [
+        [
+          1,
+          41
+        ]
+      ],
+      "kind": "blob",
+      "lines": 41,
+      "mode": "100644",
+      "oid": "265ee918d625263f45b223655c7700589884d41f"
+    },
+    "web/src/ConnectedAccounts.tsx": {
+      "chunks": [
+        [
+          1,
+          32
+        ]
+      ],
+      "kind": "blob",
+      "lines": 32,
+      "mode": "100644",
+      "oid": "4148a30ecf86824f68d0ff2ad7e61319b302406e"
+    },
+    "web/src/DeletionReadiness.tsx": {
+      "chunks": [
+        [
+          1,
+          67
+        ]
+      ],
+      "kind": "blob",
+      "lines": 67,
+      "mode": "100644",
+      "oid": "6901dc102681d7ac65313081f4a3162367ee88d7"
+    },
+    "web/src/DeveloperApplications.tsx": {
+      "chunks": [
+        [
+          1,
+          23
+        ]
+      ],
+      "kind": "blob",
+      "lines": 23,
+      "mode": "100644",
+      "oid": "e6611df81cd299470f62eae29959e0e201b95b34"
+    },
+    "web/src/IdentityAuth.tsx": {
+      "chunks": [
+        [
+          1,
+          41
+        ]
+      ],
+      "kind": "blob",
+      "lines": 41,
+      "mode": "100644",
+      "oid": "1107b1d08c093e3417802666020bbc4f5707b715"
+    },
+    "web/src/OAuthConsent.tsx": {
+      "chunks": [
+        [
+          1,
+          68
+        ]
+      ],
+      "kind": "blob",
+      "lines": 68,
+      "mode": "100644",
+      "oid": "99c59c8468852e9469d198ab41d71789a4543af1"
+    },
+    "web/src/OrganisationInvitations.tsx": {
+      "chunks": [
+        [
+          1,
+          15
+        ]
+      ],
+      "kind": "blob",
+      "lines": 15,
+      "mode": "100644",
+      "oid": "ac857cc5042fd3cd6f97db5f3f8b2ecab1d6473d"
+    },
+    "web/src/PasswordlessSignIn.tsx": {
+      "chunks": [
+        [
+          1,
+          10
+        ]
+      ],
+      "kind": "blob",
+      "lines": 10,
+      "mode": "100644",
+      "oid": "16fc8ffe29729a957ee7f2fa7e81798318a2269d"
+    },
+    "web/src/ProfileEditor.tsx": {
+      "chunks": [
+        [
+          1,
+          69
+        ]
+      ],
+      "kind": "blob",
+      "lines": 69,
+      "mode": "100644",
+      "oid": "413b501560e5db2fc158cf5091c7986bc408a61b"
+    },
+    "web/src/RecoveryReview.tsx": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          226
+        ]
+      ],
+      "kind": "blob",
+      "lines": 226,
+      "mode": "100644",
+      "oid": "af441b46afc52c6724a2e72fc9101a5a921445df"
+    },
+    "web/src/ServiceCredentials.tsx": {
+      "chunks": [
+        [
+          1,
+          55
+        ]
+      ],
+      "kind": "blob",
+      "lines": 55,
+      "mode": "100644",
+      "oid": "c960c9c45d14af90c647d55b32b6dc4feac97c4b"
+    },
+    "web/src/SessionInventory.tsx": {
+      "chunks": [
+        [
+          1,
+          81
+        ]
+      ],
+      "kind": "blob",
+      "lines": 81,
+      "mode": "100644",
+      "oid": "ee512b95ea83f8d39d8d8eadd73219ef59e1e28b"
+    },
+    "web/src/TeamAdministration.tsx": {
+      "chunks": [
+        [
+          1,
+          19
+        ]
+      ],
+      "kind": "blob",
+      "lines": 19,
+      "mode": "100644",
+      "oid": "e6cfac698f30273081b5d9b0006f5c655643c0bf"
+    },
+    "web/src/account-operation-gate.ts": {
+      "chunks": [
+        [
+          1,
+          24
+        ]
+      ],
+      "kind": "blob",
+      "lines": 24,
+      "mode": "100644",
+      "oid": "dcc0a84515359981d8271975f8f27a61a417f246"
+    },
+    "web/src/api.ts": {
+      "chunks": [
+        [
+          1,
+          48
+        ]
+      ],
+      "kind": "blob",
+      "lines": 48,
+      "mode": "100644",
+      "oid": "1c789250330dbc5b71014a4cbab5e74ee4c1f163"
+    },
+    "web/src/identity-auth-client.ts": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          298
+        ]
+      ],
+      "kind": "blob",
+      "lines": 298,
+      "mode": "100644",
+      "oid": "c1b44820d6e10c89412f93d2dcac492b9cb5a772"
+    },
+    "web/src/main.tsx": {
+      "chunks": [
+        [
+          1,
+          5
+        ]
+      ],
+      "kind": "blob",
+      "lines": 5,
+      "mode": "100644",
+      "oid": "d4548331a51dbbbbea73ec8fa6dcf9d2ef1f8480"
+    },
+    "web/src/mfa-factor-selection.ts": {
+      "chunks": [
+        [
+          1,
+          17
+        ]
+      ],
+      "kind": "blob",
+      "lines": 17,
+      "mode": "100644",
+      "oid": "99ade6e5a871f68027684e42875c777930f157c8"
+    },
+    "web/src/oauth-consent.ts": {
+      "chunks": [
+        [
+          1,
+          91
+        ]
+      ],
+      "kind": "blob",
+      "lines": 91,
+      "mode": "100644",
+      "oid": "c17ef2ee2059cf22952f4e1bc0d8d15df11f310c"
+    },
+    "web/src/profile-editor-state.ts": {
+      "chunks": [
+        [
+          1,
+          12
+        ]
+      ],
+      "kind": "blob",
+      "lines": 12,
+      "mode": "100644",
+      "oid": "dc2bbd429882ba1e60adba4181fe517c4db8dcae"
+    },
+    "web/src/recovery-callback.ts": {
+      "chunks": [
+        [
+          1,
+          11
+        ]
+      ],
+      "kind": "blob",
+      "lines": 11,
+      "mode": "100644",
+      "oid": "9c067eb0cdb8fc524b33faa0610602bbb274eb34"
+    },
+    "web/src/request-generation.ts": {
+      "chunks": [
+        [
+          1,
+          12
+        ]
+      ],
+      "kind": "blob",
+      "lines": 12,
+      "mode": "100644",
+      "oid": "723b0d95f87837438689015dc2c8c80640ab3d70"
+    },
+    "web/src/session-continuity.ts": {
+      "chunks": [
+        [
+          1,
+          24
+        ]
+      ],
+      "kind": "blob",
+      "lines": 24,
+      "mode": "100644",
+      "oid": "b7a6e4d05305d629c671ba2ed40f337cea2f9ed4"
+    },
+    "web/src/style.css": {
+      "chunks": [
+        [
+          1,
+          1
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1,
+      "mode": "100644",
+      "oid": "789a45ffe35a98fa638efa7a8547e19e2deff144"
+    },
+    "web/src/supabase.ts": {
+      "chunks": [
+        [
+          1,
+          7
+        ]
+      ],
+      "kind": "blob",
+      "lines": 7,
+      "mode": "100644",
+      "oid": "ba9ef658c7f6042dcd07e939043a9419c2b7d56a"
+    },
+    "web/src/use-scoped-operation.ts": {
+      "chunks": [
+        [
+          1,
+          27
+        ]
+      ],
+      "kind": "blob",
+      "lines": 27,
+      "mode": "100644",
+      "oid": "63d24b695cc50e79aafa99090b0c3deaeea5c8e5"
+    },
+    "web/src/validation.ts": {
+      "chunks": [
+        [
+          1,
+          14
+        ]
+      ],
+      "kind": "blob",
+      "lines": 14,
+      "mode": "100644",
+      "oid": "41374463240634118c4ceacffe6c240e5bc5122c"
+    },
+    "web/src/vendor": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "ddb2aeee68ad7981c4624af4184a17e626e06b0f"
+    },
+    "web/src/vendor/supabase": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "14c87b87ddb888a25ae24f4beaa885a8f55a3be5"
+    },
+    "web/src/vendor/supabase/LICENSE": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          201
+        ]
+      ],
+      "kind": "blob",
+      "lines": 201,
+      "mode": "100644",
+      "oid": "49ea124025275674563eeff03af0f653ca49fdc0"
+    },
+    "web/src/vendor/supabase/NOTICE.md": {
+      "chunks": [
+        [
+          1,
+          30
+        ]
+      ],
+      "kind": "blob",
+      "lines": 30,
+      "mode": "100644",
+      "oid": "733f36bf68ed82f76193ecc10c4792496183ba70"
+    },
+    "web/src/vendor/supabase/forgot-password-form.tsx": {
+      "chunks": [
+        [
+          1,
+          46
+        ]
+      ],
+      "kind": "blob",
+      "lines": 46,
+      "mode": "100644",
+      "oid": "2abc44701f0cb745a3b60364b0dd45b966991288"
+    },
+    "web/src/vendor/supabase/login-form.tsx": {
+      "chunks": [
+        [
+          1,
+          43
+        ]
+      ],
+      "kind": "blob",
+      "lines": 43,
+      "mode": "100644",
+      "oid": "a9a21232e10c1f9e85fbb7dd94d439d8b6c6a11f"
+    },
+    "web/src/vendor/supabase/password-field.tsx": {
+      "chunks": [
+        [
+          1,
+          41
+        ]
+      ],
+      "kind": "blob",
+      "lines": 41,
+      "mode": "100644",
+      "oid": "ce0b067433e48889890d3779edf1fd96d389519e"
+    },
+    "web/src/vendor/supabase/password-strength.ts": {
+      "chunks": [
+        [
+          1,
+          9
+        ]
+      ],
+      "kind": "blob",
+      "lines": 9,
+      "mode": "100644",
+      "oid": "e3475cc9abff53d38a762f3e0126671b34bfcc2f"
+    },
+    "web/src/vendor/supabase/safe-next-path.ts": {
+      "chunks": [
+        [
+          1,
+          12
+        ]
+      ],
+      "kind": "blob",
+      "lines": 12,
+      "mode": "100644",
+      "oid": "f727da65643b969deb7cac96c86c5c0fe12e2aa4"
+    },
+    "web/src/vendor/supabase/sign-up-form.tsx": {
+      "chunks": [
+        [
+          1,
+          67
+        ]
+      ],
+      "kind": "blob",
+      "lines": 67,
+      "mode": "100644",
+      "oid": "b2c7a2e656b97fb24ecbc740be9853a612911b56"
+    },
+    "web/src/vendor/supabase/update-password-form.tsx": {
+      "chunks": [
+        [
+          1,
+          53
+        ]
+      ],
+      "kind": "blob",
+      "lines": 53,
+      "mode": "100644",
+      "oid": "dfa49d784a56977a3af14218b8cdf6e92cb8b207"
+    },
+    "web/src/vite-env.d.ts": {
+      "chunks": [
+        [
+          1,
+          1
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1,
+      "mode": "100644",
+      "oid": "11f02fe2a0061d6e6e1f271b21da95423b448b32"
+    },
+    "web/test": {
+      "excluded": "directory; descendants indexed separately",
+      "kind": "tree",
+      "mode": "040000",
+      "oid": "35ee28dc2321401a344876c5a46ec225a80b0c8e"
+    },
+    "web/test/account-lifecycle-concurrency.test.mjs": {
+      "chunks": [
+        [
+          1,
+          47
+        ]
+      ],
+      "kind": "blob",
+      "lines": 47,
+      "mode": "100644",
+      "oid": "7ebb9d275311d6e1bbfd78b5fe11385deb72ad5e"
+    },
+    "web/test/account-operation-gate.test.mjs": {
+      "chunks": [
+        [
+          1,
+          31
+        ]
+      ],
+      "kind": "blob",
+      "lines": 31,
+      "mode": "100644",
+      "oid": "b43c4a4ecd569e0c2d46cb0fc47690b65bfecf71"
+    },
+    "web/test/connected-accounts.test.mjs": {
+      "chunks": [
+        [
+          1,
+          73
+        ]
+      ],
+      "kind": "blob",
+      "lines": 73,
+      "mode": "100644",
+      "oid": "2008dbda92b0d777afefde9379cafc40ece76292"
+    },
+    "web/test/identity-auth-client.test.mjs": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          309
+        ]
+      ],
+      "kind": "blob",
+      "lines": 309,
+      "mode": "100644",
+      "oid": "539c1110f7e5a53a23cef4612d874b45e03a8ee5"
+    },
+    "web/test/mfa-factor-selection.test.mjs": {
+      "chunks": [
+        [
+          1,
+          23
+        ]
+      ],
+      "kind": "blob",
+      "lines": 23,
+      "mode": "100644",
+      "oid": "07c47e12ddd8e40babc03f785622e18c43957ad2"
+    },
+    "web/test/oauth-consent.test.mjs": {
+      "chunks": [
+        [
+          1,
+          82
+        ]
+      ],
+      "kind": "blob",
+      "lines": 82,
+      "mode": "100644",
+      "oid": "4399bd0a43dbc0a856ebc9c55963537555c70629"
+    },
+    "web/test/password-input-boundary.test.mjs": {
+      "chunks": [
+        [
+          1,
+          13
+        ]
+      ],
+      "kind": "blob",
+      "lines": 13,
+      "mode": "100644",
+      "oid": "eecf42cc1c0702cf91f19a9d71519098129bedd0"
+    },
+    "web/test/password-strength.test.mjs": {
+      "chunks": [
+        [
+          1,
+          13
+        ]
+      ],
+      "kind": "blob",
+      "lines": 13,
+      "mode": "100644",
+      "oid": "1b6c450b35e6be78cae4011d577cdfaaf8b84ed7"
+    },
+    "web/test/profile-editor-state.test.mjs": {
+      "chunks": [
+        [
+          1,
+          18
+        ]
+      ],
+      "kind": "blob",
+      "lines": 18,
+      "mode": "100644",
+      "oid": "43e078f1f73063da288afd9651ecca11eaa57e7b"
+    },
+    "web/test/recovery-callback.test.mjs": {
+      "chunks": [
+        [
+          1,
+          15
+        ]
+      ],
+      "kind": "blob",
+      "lines": 15,
+      "mode": "100644",
+      "oid": "9d85672938ec0eaee316ddda9608ca72d918e1dc"
+    },
+    "web/test/request-generation.test.mjs": {
+      "chunks": [
+        [
+          1,
+          26
+        ]
+      ],
+      "kind": "blob",
+      "lines": 26,
+      "mode": "100644",
+      "oid": "765bbae82601c99ab6759e3ff0965e4da644aaa6"
+    },
+    "web/test/safe-next-path.test.mjs": {
+      "chunks": [
+        [
+          1,
+          6
+        ]
+      ],
+      "kind": "blob",
+      "lines": 6,
+      "mode": "100644",
+      "oid": "3b46056b0809e8800941ed91e279b239fa86d809"
+    },
+    "web/test/scoped-operation.test.mjs": {
+      "chunks": [
+        [
+          1,
+          17
+        ]
+      ],
+      "kind": "blob",
+      "lines": 17,
+      "mode": "100644",
+      "oid": "3f431e2116351e972618b51c59754f275619d7f0"
+    },
+    "web/test/session-continuity.test.mjs": {
+      "chunks": [
+        [
+          1,
+          22
+        ]
+      ],
+      "kind": "blob",
+      "lines": 22,
+      "mode": "100644",
+      "oid": "41036d23c8482822c8de6fc78bbe6c71df37e276"
+    },
+    "web/test/validation.test.mjs": {
+      "chunks": [
+        [
+          1,
+          8
+        ]
+      ],
+      "kind": "blob",
+      "lines": 8,
+      "mode": "100644",
+      "oid": "dc9d1c68ab10b3f3a1d18198a9b64570a701a762"
+    },
+    "web/tsconfig.json": {
+      "chunks": [
+        [
+          1,
+          21
+        ]
+      ],
+      "kind": "blob",
+      "lines": 21,
+      "mode": "100644",
+      "oid": "c473cacd83f5fd59b47c10494c72984e84b738f6"
+    },
+    "web/vite.config.ts": {
+      "chunks": [
+        [
+          1,
+          3
+        ]
+      ],
+      "kind": "blob",
+      "lines": 3,
+      "mode": "100644",
+      "oid": "e8f77bd7fb89893aad13caa4795979bd179de08b"
+    }
+  },
+  "invalidated": [],
+  "reviews": {
+    "ID-070": {
+      "blockers": [
+        "Owner approval of custodian and enrollment is required before activation.",
+        "Provider-backed factor replacement requires a verified authorization and enrollment design that retains MFA assurance."
+      ],
+      "dependencies": [
+        {
+          "end": 90,
+          "path": "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql",
+          "start": 48,
+          "symbol": "identity_record_owner_recovery_proof"
+        }
+      ],
+      "gap": "Independent enrollment and safe factor replacement remain open after the current receipt-only operator boundary.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "backend/src/owner-recovery-proof.test.ts",
+          1,
+          84
+        ],
+        [
+          "backend/src/owner-recovery-proof.ts",
+          1,
+          82
+        ],
+        [
+          "backend/src/owner-recovery-record.test.ts",
+          1,
+          83
+        ],
+        [
+          "backend/src/owner-recovery-record.ts",
+          1,
+          96
+        ],
+        [
+          "backend/src/server.ts",
+          801,
+          960
+        ],
+        [
+          "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql",
+          1,
+          93
+        ]
+      ],
+      "qualification": [
+        {
+          "command": "cd backend && npm exec -- vitest run src/owner-recovery-proof.test.ts src/owner-recovery-record.test.ts",
+          "date": "2026-12-03",
+          "evidence": "Vitest 3.2.4 on Node 24.22.3: 14 tests passed across 2 files.",
+          "exit_code": 0,
+          "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The locked operator transaction verifies independent proof and records a receipt. The receipt provides no authorization to alter authentication.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+      "scope": [
+        "backend/src/owner-recovery-proof.ts",
+        "backend/src/owner-recovery-record.ts",
+        "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql",
+        "backend/src/server.ts",
+        "backend/src/owner-recovery-*.test.ts"
+      ],
+      "source": [
+        {
+          "end": 81,
+          "path": "backend/src/owner-recovery-proof.ts",
+          "start": 49,
+          "symbol": "verifyOwnerRecoveryProof"
+        },
+        {
+          "end": 95,
+          "path": "backend/src/owner-recovery-record.ts",
+          "start": 43,
+          "symbol": "recordVerifiedOwnerRecoveryProof"
+        }
+      ],
+      "tests": [
+        {
+          "end": 81,
+          "path": "backend/src/owner-recovery-proof.test.ts",
+          "start": 28,
+          "symbol": "verifyOwnerRecoveryProof acceptance and rejection"
+        },
+        {
+          "end": 83,
+          "path": "backend/src/owner-recovery-record.test.ts",
+          "start": 43,
+          "symbol": "trusted transaction and receipt tests"
+        }
+      ]
+    },
+    "ID-101": {
+      "blockers": [
+        "Owner approval of custodian and enrollment is required before activation.",
+        "Provider-backed factor replacement requires a verified authorization and enrollment design that retains MFA assurance."
+      ],
+      "dependencies": [
+        {
+          "end": 44,
+          "path": "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+          "start": 3,
+          "symbol": "identity_authorize_customer_password_recovery"
+        }
+      ],
+      "gap": "The outstanding owner all-factor-loss case is tracked jointly under ID-070.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "backend/src/owner-recovery-record.ts",
+          1,
+          96
+        ],
+        [
+          "backend/src/server.ts",
+          801,
+          960
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          1,
+          160
+        ],
+        [
+          "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+          1,
+          47
+        ]
+      ],
+      "qualification": [
+        {
+          "status": "full offline pending"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Customer email assistance uses guarded authorization and the provider mail call. Prior disposable acceptance is a historical lead. The owner all-factor-loss case uses the separate proof recorder.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+      "scope": [
+        "backend/src/server.ts",
+        "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+        "backend/src/owner-recovery-record.ts",
+        "scripts/qualify-email-change-loopback.sh"
+      ],
+      "source": [
+        {
+          "end": 955,
+          "path": "backend/src/server.ts",
+          "start": 921,
+          "symbol": "POST /owner/customers/:id/password-recovery"
+        }
+      ],
+      "tests": [
+        {
+          "end": 49,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 49,
+          "symbol": "--include-api-assisted-email"
+        }
+      ]
+    }
+  },
+  "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+  "version": 1
+}
