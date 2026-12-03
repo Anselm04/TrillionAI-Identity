@@ -1,0 +1,2638 @@
+{
+  "requirements": [
+    {
+      "acceptance": "Email/password signup",
+      "historical_ids": [
+        1
+      ],
+      "historical_lead": {
+        "action": "Actual disposable registration and verified login passed. [Evidence](api-signup-resend-qualification.md); hosted and signed-device journeys remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Real email/SMTP, errors, recovery and login journeys; HTTP integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-001",
+      "title": "Email/password signup"
+    },
+    {
+      "acceptance": "Username signup",
+      "historical_ids": [
+        2
+      ],
+      "historical_lead": {
+        "action": "Earlier owner direction deferred this capability; do not implement unless approved scope changes.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Scope hold"
+      },
+      "id": "ID-002",
+      "owner_decision": {
+        "decision": "Reassess existing support. Keep optional capabilities disabled by default. Paid or live activation requires approval.",
+        "issue": 124
+      },
+      "title": "Username signup"
+    },
+    {
+      "acceptance": "Phone signup with SMS verification",
+      "historical_ids": [
+        3
+      ],
+      "historical_lead": {
+        "action": "Phone flow fixtures; approved configured-provider delivery still not exercised.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-003",
+      "title": "Phone signup with SMS verification"
+    },
+    {
+      "acceptance": "Social signup Google Apple Facebook",
+      "historical_ids": [
+        4
+      ],
+      "historical_lead": {
+        "action": "Social initiation tested; provider consent, linking and callback not fully qualified.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-004",
+      "title": "Social signup Google Apple Facebook"
+    },
+    {
+      "acceptance": "Magic link",
+      "historical_ids": [
+        5
+      ],
+      "historical_lead": {
+        "action": "Passwordless initiation tested; separately verify provider redemption and enabled login modes.",
+        "paths": [
+          "web/src/App.tsx",
+          "web/src/PasswordlessSignIn.tsx",
+          "flutter/lib/main.dart",
+          "docs/engineering/audit-checkpoint-01.md"
+        ],
+        "qualification": "Reconcile PR #35 then offline and actual email-link/OTP acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-005",
+      "title": "Magic link"
+    },
+    {
+      "acceptance": "Email OTP",
+      "historical_ids": [
+        6
+      ],
+      "historical_lead": {
+        "action": "Real local Identity API and disposable Supabase Auth delivered and redeemed a numeric OTP for an existing account. Hosted delivery, rate behavior, and signed devices remain open.",
+        "paths": [
+          "web/src/App.tsx",
+          "web/src/PasswordlessSignIn.tsx",
+          "flutter/lib/main.dart",
+          "docs/engineering/audit-checkpoint-01.md"
+        ],
+        "qualification": "Reconcile PR #35 then offline and actual email-link/OTP acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-006",
+      "title": "Email OTP"
+    },
+    {
+      "acceptance": "Passkeys",
+      "historical_ids": [
+        7
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-007",
+      "title": "Passkeys"
+    },
+    {
+      "acceptance": "Local biometric unlock",
+      "historical_ids": [
+        8
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-008",
+      "title": "Local biometric unlock"
+    },
+    {
+      "acceptance": "Anonymous account and conversion",
+      "historical_ids": [
+        9
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-009",
+      "title": "Anonymous account and conversion"
+    },
+    {
+      "acceptance": "Invite-only signup and waitlists",
+      "historical_ids": [
+        10
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-010",
+      "title": "Invite-only signup and waitlists"
+    },
+    {
+      "acceptance": "Availability checks without enumeration",
+      "historical_ids": [
+        11
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-011",
+      "title": "Availability checks without enumeration"
+    },
+    {
+      "acceptance": "Input validation",
+      "historical_ids": [
+        12
+      ],
+      "historical_lead": {
+        "action": "New-password validation matches disposable Auth at the UTF-8 byte boundary. [Evidence](password-storage-qualification.md#new-password-boundary); configured email journeys remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/developer-client.ts",
+          "web/src/validation.ts",
+          "web/src/vendor/supabase/safe-next-path.ts",
+          "sdk/typescript/oauth.ts"
+        ],
+        "qualification": "Negative-path tests, redirect spoofing, browser and provider integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-012",
+      "title": "Input validation"
+    },
+    {
+      "acceptance": "Versioned terms/privacy consent",
+      "historical_ids": [
+        13
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-013",
+      "title": "Versioned terms/privacy consent"
+    },
+    {
+      "acceptance": "Age and parental consent",
+      "historical_ids": [
+        14
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-014",
+      "title": "Age and parental consent"
+    },
+    {
+      "acceptance": "Welcome and onboarding",
+      "historical_ids": [
+        15
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "README.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-015",
+      "title": "Welcome and onboarding"
+    },
+    {
+      "acceptance": "Email verification",
+      "historical_ids": [
+        16
+      ],
+      "historical_lead": {
+        "action": "Disposable API rejects sign-in until a synthetic email verification reaches the exact HTTPS landing. [Evidence](api-signup-resend-qualification.md); hosted and rendered callbacks remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Real email/SMTP, errors, recovery and login journeys; HTTP integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-016",
+      "title": "Email verification"
+    },
+    {
+      "acceptance": "Resend verification",
+      "historical_ids": [
+        17
+      ],
+      "historical_lead": {
+        "action": "Disposable API keeps resend cooldown and eligible delivery responses neutral, verifies link delivery after cooldown. [Evidence](api-signup-resend-qualification.md); hosted mail remains open.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Real email/SMTP, errors, recovery and login journeys; HTTP integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-017",
+      "title": "Resend verification"
+    },
+    {
+      "acceptance": "Single-use expiring links",
+      "historical_ids": [
+        18
+      ],
+      "historical_lead": {
+        "action": "Disposable Auth enforces configured recovery-link expiry and single use; [evidence](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59). Other link classes and hosted acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/supabase.ts",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Inspect effective Supabase policies and test token expiry/replay",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-018",
+      "title": "Single-use expiring links"
+    },
+    {
+      "acceptance": "Phone SMS OTP",
+      "historical_ids": [
+        19
+      ],
+      "historical_lead": {
+        "action": "Phone flow fixtures; approved configured-provider delivery still not exercised.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-019",
+      "title": "Phone SMS OTP"
+    },
+    {
+      "acceptance": "Disposable email blocking",
+      "historical_ids": [
+        20
+      ],
+      "historical_lead": {
+        "action": "A synthetic configured-deny domain is rejected by the actual disposable Auth signup hook. A maintained domain list and hosted enforcement remain open.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-020",
+      "title": "Disposable email blocking"
+    },
+    {
+      "acceptance": "Duplicate account prevention",
+      "historical_ids": [
+        21
+      ],
+      "historical_lead": {
+        "action": "Disposable confirmed account rejects replacement via duplicate signup and preserves the original principal. [Evidence](api-signup-resend-qualification.md); configured production policy and other account types remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/supabase.ts",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Inspect effective Supabase policies and test token expiry/replay",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-021",
+      "title": "Duplicate account prevention"
+    },
+    {
+      "acceptance": "CAPTCHA",
+      "historical_ids": [
+        22
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-022",
+      "title": "CAPTCHA"
+    },
+    {
+      "acceptance": "Optional KYC",
+      "historical_ids": [
+        23
+      ],
+      "historical_lead": {
+        "action": "Earlier owner direction deferred this capability; do not implement unless approved scope changes.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Scope hold"
+      },
+      "id": "ID-023",
+      "owner_decision": {
+        "decision": "Reassess existing support. Keep optional capabilities disabled by default. Paid or live activation requires approval.",
+        "issue": 124
+      },
+      "title": "Optional KYC"
+    },
+    {
+      "acceptance": "Domain restrictions",
+      "historical_ids": [
+        24
+      ],
+      "historical_lead": {
+        "action": "Disposable Auth denied configured-deny and unlisted domains and confirmed signup only for the configured allow domain. Hosted enforcement remains open.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "backend/src/server.ts",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-024",
+      "title": "Domain restrictions"
+    },
+    {
+      "acceptance": "Email/password login",
+      "historical_ids": [
+        25
+      ],
+      "historical_lead": {
+        "action": "Signup request and validation fixtures; verify configured email journeys.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Real email/SMTP, errors, recovery and login journeys; HTTP integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-025",
+      "title": "Email/password login"
+    },
+    {
+      "acceptance": "Username phone social magic link passkey login",
+      "historical_ids": [
+        26
+      ],
+      "historical_lead": {
+        "action": "Passwordless initiation tested; separately verify provider redemption and enabled login modes.",
+        "paths": [
+          "web/src/App.tsx",
+          "web/src/PasswordlessSignIn.tsx",
+          "flutter/lib/main.dart",
+          "docs/engineering/audit-checkpoint-01.md"
+        ],
+        "qualification": "Reconcile PR #35 then offline and actual email-link/OTP acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-026",
+      "title": "Username phone social magic link passkey login"
+    },
+    {
+      "acceptance": "Generic credential errors",
+      "historical_ids": [
+        27
+      ],
+      "historical_lead": {
+        "action": "Generic credential errors tested on embedded password clients; other paths require trace.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Real email/SMTP, errors, recovery and login journeys; HTTP integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-027",
+      "title": "Generic credential errors"
+    },
+    {
+      "acceptance": "Remember me",
+      "historical_ids": [
+        28
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "sdk/typescript/README.md",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-028",
+      "title": "Remember me"
+    },
+    {
+      "acceptance": "Safe redirects",
+      "historical_ids": [
+        29
+      ],
+      "historical_lead": {
+        "action": "PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/developer-client.ts",
+          "web/src/validation.ts",
+          "web/src/vendor/supabase/safe-next-path.ts",
+          "sdk/typescript/oauth.ts"
+        ],
+        "qualification": "Negative-path tests, redirect spoofing, browser and provider integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-029",
+      "title": "Safe redirects"
+    },
+    {
+      "acceptance": "Protected pages",
+      "historical_ids": [
+        30
+      ],
+      "historical_lead": {
+        "action": "Historical source located; refresh exact implementation and qualification evidence.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/developer-client.ts",
+          "web/src/validation.ts",
+          "web/src/vendor/supabase/safe-next-path.ts",
+          "sdk/typescript/oauth.ts"
+        ],
+        "qualification": "Negative-path tests, redirect spoofing, browser and provider integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-030",
+      "title": "Protected pages"
+    },
+    {
+      "acceptance": "QR login",
+      "historical_ids": [
+        31
+      ],
+      "historical_lead": {
+        "action": "Earlier owner direction deferred this capability; do not implement unless approved scope changes.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "sdk/typescript/README.md",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Scope hold"
+      },
+      "id": "ID-031",
+      "owner_decision": {
+        "decision": "Reassess existing support. Keep optional capabilities disabled by default. Paid or live activation requires approval.",
+        "issue": 124
+      },
+      "title": "QR login"
+    },
+    {
+      "acceptance": "OIDC/SAML SSO",
+      "historical_ids": [
+        32
+      ],
+      "historical_lead": {
+        "action": "[Local managed OAuth registration and revocation](managed-oauth-local-qualification.md) passed with the real provider. [Disposable consent and PKCE](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) passed, including [disposable signed ID-token issuance](managed-oauth-local-qualification.md#disposable-openid-signature-and-claims). Hosted issuance, product callbacks and applicable federation remain open.",
+        "paths": [
+          "sdk/typescript/oauth.ts",
+          "sdk/typescript/README.md",
+          "backend/src/server.ts:522-546",
+          "supabase/migrations/20261120000003_identity_developer_client_registry.sql"
+        ],
+        "qualification": "Provider client provisioning, OIDC server claim verification, app wiring and federation acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-032",
+      "title": "OIDC/SAML SSO"
+    },
+    {
+      "acceptance": "Entra ID and LDAP integration",
+      "historical_ids": [
+        33
+      ],
+      "historical_lead": {
+        "action": "Earlier owner direction deferred this capability; do not implement unless approved scope changes.",
+        "paths": [
+          "docs/authentication-capability-register.md",
+          "sdk/typescript/README.md",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Scope hold"
+      },
+      "id": "ID-033",
+      "owner_decision": {
+        "decision": "Reassess existing support. Keep optional capabilities disabled by default. Paid or live activation requires approval.",
+        "issue": 124
+      },
+      "title": "Entra ID and LDAP integration"
+    },
+    {
+      "acceptance": "Session records",
+      "historical_ids": [
+        34
+      ],
+      "historical_lead": {
+        "action": "Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "backend/src/refresh-session-guard.ts",
+          "backend/src/session-id.ts",
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql"
+        ],
+        "qualification": "Provider + DB integration across multiple devices and expiry",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-034",
+      "title": "Session records"
+    },
+    {
+      "acceptance": "JWT access tokens",
+      "historical_ids": [
+        35
+      ],
+      "historical_lead": {
+        "action": "Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "backend/src/refresh-session-guard.ts",
+          "backend/src/session-id.ts",
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql"
+        ],
+        "qualification": "Provider + DB integration across multiple devices and expiry",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-035",
+      "title": "JWT access tokens"
+    },
+    {
+      "acceptance": "Access and refresh tokens",
+      "historical_ids": [
+        36
+      ],
+      "historical_lead": {
+        "action": "Disposable Identity denies expired access and restores only the same active session on verified refresh. [Evidence](session-expiry-qualification.md#expired-access-at-the-identity-api-36-37-38); hosted and cross-device behavior remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "backend/src/refresh-session-guard.ts",
+          "backend/src/session-id.ts",
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql"
+        ],
+        "qualification": "Provider + DB integration across multiple devices and expiry",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-036",
+      "title": "Access and refresh tokens"
+    },
+    {
+      "acceptance": "Refresh flow",
+      "historical_ids": [
+        37
+      ],
+      "historical_lead": {
+        "action": "Disposable Identity denies expired access and restores only the same active session on verified refresh. [Evidence](session-expiry-qualification.md#expired-access-at-the-identity-api-36-37-38); hosted and cross-device behavior remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "backend/src/refresh-session-guard.ts",
+          "backend/src/session-id.ts",
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql"
+        ],
+        "qualification": "Provider + DB integration across multiple devices and expiry",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-037",
+      "title": "Refresh flow"
+    },
+    {
+      "acceptance": "Absolute and idle expiry",
+      "historical_ids": [
+        38
+      ],
+      "historical_lead": {
+        "action": "Disposable Auth enforces configured absolute and idle expiry on refresh, with in-window controls. [Evidence](session-expiry-qualification.md), including ordinary access expiry at the Identity API. Hosted policy and access while a provider session reaches its idle/absolute boundary remain open.",
+        "paths": [
+          "backend/src/session-id.ts",
+          "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql"
+        ],
+        "qualification": "Provider session configuration, boundary-time tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-038",
+      "title": "Absolute and idle expiry"
+    },
+    {
+      "acceptance": "Secure HttpOnly SameSite cookies",
+      "historical_ids": [
+        39
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "web/src/supabase.ts",
+          "flutter/lib/identity_api.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-039",
+      "title": "Secure HttpOnly SameSite cookies"
+    },
+    {
+      "acceptance": "HTTPS",
+      "historical_ids": [
+        40
+      ],
+      "historical_lead": {
+        "action": "Historical partial coverage; identify remaining behavior and test it.",
+        "paths": [
+          "backend/src/config.ts",
+          "backend/src/stripe-checkout.ts",
+          "web/.env.example"
+        ],
+        "qualification": "Production TLS and reverse proxy validation",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-040",
+      "title": "HTTPS"
+    },
+    {
+      "acceptance": "CSRF",
+      "historical_ids": [
+        41
+      ],
+      "historical_lead": {
+        "action": "Disposable API demonstrates exact browser origins and rejects cookie-only access. [Evidence](browser-origin-qualification.md); embedded and hosted flows remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "web/src/supabase.ts",
+          "flutter/lib/identity_api.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-041",
+      "title": "CSRF"
+    },
+    {
+      "acceptance": "XSS",
+      "historical_ids": [
+        42
+      ],
+      "historical_lead": {
+        "action": "Historical partial coverage; identify remaining behavior and test it.",
+        "paths": [
+          "backend/src/server.ts:27-36",
+          "web/src/style.css"
+        ],
+        "qualification": "Security header inspection, CSP/DOM injection tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-042",
+      "title": "XSS"
+    },
+    {
+      "acceptance": "Session fixation prevention",
+      "historical_ids": [
+        43
+      ],
+      "historical_lead": {
+        "action": "A new disposable login receives a distinct session; renewal stays bound to its original session. [Evidence](session-expiry-qualification.md#concurrent-session-policy-43-48); browser/native storage and hosted acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "web/src/supabase.ts",
+          "flutter/lib/identity_api.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-043",
+      "title": "Session fixation prevention"
+    },
+    {
+      "acceptance": "Logout",
+      "historical_ids": [
+        44
+      ],
+      "historical_lead": {
+        "action": "Disposable Auth local sign-out revoked refresh only for the calling session. Hosted cross-device acceptance remains open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "backend/src/refresh-session-guard.ts",
+          "backend/src/session-id.ts",
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql"
+        ],
+        "qualification": "Provider + DB integration across multiple devices and expiry",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-044",
+      "title": "Logout"
+    },
+    {
+      "acceptance": "Global logout",
+      "historical_ids": [
+        45
+      ],
+      "historical_lead": {
+        "action": "Session binding exercised; a separate prior provider session could no longer refresh after local password-recovery global sign-out. Hosted cross-device behavior remains open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "backend/src/refresh-session-guard.ts",
+          "backend/src/session-id.ts",
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql"
+        ],
+        "qualification": "Provider + DB integration across multiple devices and expiry",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-045",
+      "title": "Global logout"
+    },
+    {
+      "acceptance": "Device inventory and revocation",
+      "historical_ids": [
+        46
+      ],
+      "historical_lead": {
+        "action": "Actual Identity API, Auth, PostgREST, and PostgreSQL verified own inventory, scoped revocation, and an audit event. Hosted and device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "backend/src/refresh-session-guard.ts",
+          "backend/src/session-id.ts",
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql"
+        ],
+        "qualification": "Provider + DB integration across multiple devices and expiry",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-046",
+      "title": "Device inventory and revocation"
+    },
+    {
+      "acceptance": "Trusted devices",
+      "historical_ids": [
+        47
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "web/src/supabase.ts",
+          "flutter/lib/identity_api.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-047",
+      "title": "Trusted devices"
+    },
+    {
+      "acceptance": "Concurrent session caps",
+      "historical_ids": [
+        48
+      ],
+      "historical_lead": {
+        "action": "The opt-in provider policy denies older-session renewal, not already issued unexpired access. [Evidence](session-expiry-qualification.md#concurrent-session-policy-43-48); hosted policy and any immediate cap remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/guards.ts",
+          "web/src/supabase.ts",
+          "flutter/lib/identity_api.dart"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-048",
+      "title": "Concurrent session caps"
+    },
+    {
+      "acceptance": "Mobile Keychain/Keystore",
+      "historical_ids": [
+        49
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "flutter/pubspec.yaml",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Create/inspect native packaging, keystore/keychain validation",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-049",
+      "title": "Mobile Keychain/Keystore"
+    },
+    {
+      "acceptance": "Multi-tab sync",
+      "historical_ids": [
+        50
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "web/src/supabase.ts",
+          "web/src/session-continuity.ts"
+        ],
+        "qualification": "Browser multi-tab integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-050",
+      "title": "Multi-tab sync"
+    },
+    {
+      "acceptance": "Password rules",
+      "historical_ids": [
+        51
+      ],
+      "historical_lead": {
+        "action": "New passwords retain the existing minimum and enforce the same maximum as disposable Auth. [Evidence](password-storage-qualification.md#new-password-boundary); hosted policies remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/developer-client.ts",
+          "web/src/validation.ts",
+          "web/src/vendor/supabase/safe-next-path.ts",
+          "sdk/typescript/oauth.ts"
+        ],
+        "qualification": "Negative-path tests, redirect spoofing, browser and provider integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-051",
+      "title": "Password rules"
+    },
+    {
+      "acceptance": "Strength meter",
+      "historical_ids": [
+        52
+      ],
+      "historical_lead": {
+        "action": "Embedded password feedback tested; browser/device acceptance remains.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-052",
+      "title": "Strength meter"
+    },
+    {
+      "acceptance": "Show/hide password",
+      "historical_ids": [
+        53
+      ],
+      "historical_lead": {
+        "action": "Embedded password feedback tested; browser/device acceptance remains.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-053",
+      "title": "Show/hide password"
+    },
+    {
+      "acceptance": "Password manager support",
+      "historical_ids": [
+        54
+      ],
+      "historical_lead": {
+        "action": "Embedded password feedback tested; browser/device acceptance remains.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-054",
+      "title": "Password manager support"
+    },
+    {
+      "acceptance": "One-way password hashing",
+      "historical_ids": [
+        55
+      ],
+      "historical_lead": {
+        "action": "Disposable Supabase Auth stores bcrypt verifiers and validates matching passwords. [Evidence](password-storage-qualification.md); hosted configuration remains unverified.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/supabase.ts",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Inspect effective Supabase policies and test token expiry/replay",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-055",
+      "title": "One-way password hashing"
+    },
+    {
+      "acceptance": "Password salting",
+      "historical_ids": [
+        56
+      ],
+      "historical_lead": {
+        "action": "Equal synthetic passwords produce different salts in disposable Supabase Auth. [Evidence](password-storage-qualification.md); hosted configuration remains unverified.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/supabase.ts",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Inspect effective Supabase policies and test token expiry/replay",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-056",
+      "title": "Password salting"
+    },
+    {
+      "acceptance": "Leaked password checks",
+      "historical_ids": [
+        57
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-057",
+      "title": "Leaked password checks"
+    },
+    {
+      "acceptance": "Forgot password",
+      "historical_ids": [
+        58
+      ],
+      "historical_lead": {
+        "action": "Disposable Auth issued the recovery session on the exact HTTPS callback; Identity updated the same account and signed out globally. Hosted, browser event and signed-device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Real email/SMTP, errors, recovery and login journeys; HTTP integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-058",
+      "title": "Forgot password"
+    },
+    {
+      "acceptance": "Expiring reset links",
+      "historical_ids": [
+        59
+      ],
+      "historical_lead": {
+        "action": "Disposable Auth denies the expired unused link and a previously consumed link, without a recovery credential. [Evidence](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59); hosted and signed-device expiry remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/supabase.ts",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Inspect effective Supabase policies and test token expiry/replay",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-059",
+      "title": "Expiring reset links"
+    },
+    {
+      "acceptance": "Current-password change",
+      "historical_ids": [
+        60
+      ],
+      "historical_lead": {
+        "action": "Actual local Identity API denied an incorrect current password, then verified the change and prior-session revocation. Confirmation fails closed; hosted and device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Real email/SMTP, errors, recovery and login journeys; HTTP integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-060",
+      "title": "Current-password change"
+    },
+    {
+      "acceptance": "Password history",
+      "historical_ids": [
+        61
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-061",
+      "title": "Password history"
+    },
+    {
+      "acceptance": "Optional enterprise password expiry",
+      "historical_ids": [
+        62
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "docs/RUN_AND_ACCEPTANCE.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-062",
+      "title": "Optional enterprise password expiry"
+    },
+    {
+      "acceptance": "SMS MFA",
+      "historical_ids": [
+        63
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/mfa.ts",
+          "flutter/lib/main.dart",
+          "docs/MFA_BACKUP_RECOVERY.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-063",
+      "title": "SMS MFA"
+    },
+    {
+      "acceptance": "Email MFA",
+      "historical_ids": [
+        64
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/mfa.ts",
+          "flutter/lib/main.dart",
+          "docs/MFA_BACKUP_RECOVERY.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-064",
+      "title": "Email MFA"
+    },
+    {
+      "acceptance": "TOTP",
+      "historical_ids": [
+        65
+      ],
+      "historical_lead": {
+        "action": "Primary and backup TOTP verified against disposable Auth. Hosted provider and signed-device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/authz.ts",
+          "backend/src/mfa.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Real provider MFA, multi-factor flows, user/session acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-065",
+      "title": "TOTP"
+    },
+    {
+      "acceptance": "Push approval",
+      "historical_ids": [
+        66
+      ],
+      "historical_lead": {
+        "action": "Earlier owner direction deferred this capability; do not implement unless approved scope changes.",
+        "paths": [
+          "backend/src/mfa.ts",
+          "flutter/lib/main.dart",
+          "docs/MFA_BACKUP_RECOVERY.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Scope hold"
+      },
+      "id": "ID-066",
+      "owner_decision": {
+        "decision": "Reassess existing support. Keep optional capabilities disabled by default. Paid or live activation requires approval.",
+        "issue": 124
+      },
+      "title": "Push approval"
+    },
+    {
+      "acceptance": "Hardware security keys",
+      "historical_ids": [
+        67
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/mfa.ts",
+          "flutter/lib/main.dart",
+          "docs/MFA_BACKUP_RECOVERY.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-067",
+      "title": "Hardware security keys"
+    },
+    {
+      "acceptance": "Backup codes",
+      "historical_ids": [
+        68
+      ],
+      "historical_lead": {
+        "action": "Identity offers independently verified backup TOTP, not recovery codes. [Default and privilege tests](backup-totp-qualification.md#provider-code-capability-versus-identity-policy-68); hosted provider settings and all-factor loss remain open.",
+        "paths": [
+          "docs/MFA_BACKUP_RECOVERY.md",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Explicit product policy and recovery acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-068",
+      "title": "Backup codes"
+    },
+    {
+      "acceptance": "MFA enrollment/removal",
+      "historical_ids": [
+        69
+      ],
+      "historical_lead": {
+        "action": "Disposable Auth denied AAL1 add/remove and preserved the verified backup after AAL2 primary removal. Hosted and signed-device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/authz.ts",
+          "backend/src/mfa.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Real provider MFA, multi-factor flows, user/session acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-069",
+      "title": "MFA enrollment/removal"
+    },
+    {
+      "acceptance": "Lost factor recovery",
+      "historical_ids": [
+        70
+      ],
+      "historical_lead": {
+        "action": "Owner recovery proof and single-use receipts merged in #79\u2013#81. Safe replacement and enrollment still open; independent authority required for activation.",
+        "paths": [
+          "backend/src/mfa-recovery-assessment.ts",
+          "backend/src/server.ts:599-721",
+          "supabase/migrations/20261123000004_identity_mfa_recovery_case_versions.sql"
+        ],
+        "qualification": "Governed recovery completion design and security acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Open engineering"
+      },
+      "id": "ID-070",
+      "title": "Lost factor recovery"
+    },
+    {
+      "acceptance": "Step-up authentication",
+      "historical_ids": [
+        71
+      ],
+      "historical_lead": {
+        "action": "Disposable Auth proved backup MFA and Identity\u2019s actual owner route enforced fresh TOTP plus the database owner role. Hosted and signed-device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/authz.ts",
+          "backend/src/mfa.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Real provider MFA, multi-factor flows, user/session acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-071",
+      "title": "Step-up authentication"
+    },
+    {
+      "acceptance": "Reauthentication",
+      "historical_ids": [
+        72
+      ],
+      "historical_lead": {
+        "action": "TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/authz.ts",
+          "backend/src/mfa.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Real provider MFA, multi-factor flows, user/session acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-072",
+      "title": "Reauthentication"
+    },
+    {
+      "acceptance": "Rate limits",
+      "historical_ids": [
+        73
+      ],
+      "historical_lead": {
+        "action": "Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain.",
+        "paths": [
+          "backend/src/server.ts:59",
+          "backend/package.json",
+          "docs/SERVICE_CREDENTIALS.md"
+        ],
+        "qualification": "Distributed limiter + abuse controls offline and multi-instance tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-073",
+      "title": "Rate limits"
+    },
+    {
+      "acceptance": "Account lockout",
+      "historical_ids": [
+        74
+      ],
+      "historical_lead": {
+        "action": "Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain.",
+        "paths": [
+          "backend/src/server.ts:59",
+          "backend/package.json",
+          "docs/SERVICE_CREDENTIALS.md"
+        ],
+        "qualification": "Distributed limiter + abuse controls offline and multi-instance tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-074",
+      "title": "Account lockout"
+    },
+    {
+      "acceptance": "Brute-force protection",
+      "historical_ids": [
+        75
+      ],
+      "historical_lead": {
+        "action": "Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain.",
+        "paths": [
+          "backend/src/server.ts:59",
+          "backend/package.json",
+          "docs/SERVICE_CREDENTIALS.md"
+        ],
+        "qualification": "Distributed limiter + abuse controls offline and multi-instance tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-075",
+      "title": "Brute-force protection"
+    },
+    {
+      "acceptance": "Credential stuffing protection",
+      "historical_ids": [
+        76
+      ],
+      "historical_lead": {
+        "action": "Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain.",
+        "paths": [
+          "backend/src/server.ts:59",
+          "backend/package.json",
+          "docs/SERVICE_CREDENTIALS.md"
+        ],
+        "qualification": "Distributed limiter + abuse controls offline and multi-instance tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-076",
+      "title": "Credential stuffing protection"
+    },
+    {
+      "acceptance": "Suspicious login detection",
+      "historical_ids": [
+        77
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/config.ts",
+          "backend/src/guards.ts"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-077",
+      "title": "Suspicious login detection"
+    },
+    {
+      "acceptance": "IP restrictions",
+      "historical_ids": [
+        78
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/config.ts",
+          "backend/src/guards.ts"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-078",
+      "title": "IP restrictions"
+    },
+    {
+      "acceptance": "Bot detection",
+      "historical_ids": [
+        79
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/config.ts",
+          "backend/src/guards.ts"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-079",
+      "title": "Bot detection"
+    },
+    {
+      "acceptance": "Breach monitoring",
+      "historical_ids": [
+        80
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/config.ts",
+          "backend/src/guards.ts"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-080",
+      "title": "Breach monitoring"
+    },
+    {
+      "acceptance": "Security headers",
+      "historical_ids": [
+        81
+      ],
+      "historical_lead": {
+        "action": "Offline API asserts Helmet protections and no-store, including browser preflights and origin denials. [Evidence](browser-origin-qualification.md); hosted headers and browser policy remain open.",
+        "paths": [
+          "backend/src/server.ts:27-36",
+          "web/src/style.css"
+        ],
+        "qualification": "Security header inspection, CSP/DOM injection tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-081",
+      "title": "Security headers"
+    },
+    {
+      "acceptance": "Injection protection",
+      "historical_ids": [
+        82
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/config.ts",
+          "backend/src/guards.ts"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-082",
+      "title": "Injection protection"
+    },
+    {
+      "acceptance": "One-time code/link security",
+      "historical_ids": [
+        83
+      ],
+      "historical_lead": {
+        "action": "PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/developer-client.ts",
+          "web/src/validation.ts",
+          "web/src/vendor/supabase/safe-next-path.ts",
+          "sdk/typescript/oauth.ts"
+        ],
+        "qualification": "Negative-path tests, redirect spoofing, browser and provider integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-083",
+      "title": "One-time code/link security"
+    },
+    {
+      "acceptance": "Secret management and rotation",
+      "historical_ids": [
+        84
+      ],
+      "historical_lead": {
+        "action": "Disposable service-key issue, cutover and revocation verified. [Evidence](service-credential-qualification.md); production vault, provider secrets and signing-key rollover unverified.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/config.ts",
+          "backend/src/guards.ts"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-084",
+      "title": "Secret management and rotation"
+    },
+    {
+      "acceptance": "Security alerts by email",
+      "historical_ids": [
+        85
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-085",
+      "title": "Security alerts by email"
+    },
+    {
+      "acceptance": "Login history",
+      "historical_ids": [
+        86
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-086",
+      "title": "Login history"
+    },
+    {
+      "acceptance": "Audit logs",
+      "historical_ids": [
+        87
+      ],
+      "historical_lead": {
+        "action": "Transactional audit, concurrent capture, provider matching and backend audit outages tested offline. Witness preparation and signed archive restore tested; configured-provider evidence, external outcomes and actual witness/retention operation remain.",
+        "paths": [
+          "backend/src/server.ts:67-69",
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql"
+        ],
+        "qualification": "Failure-injection and endpoint-to-audit ledger across every mutation",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-087",
+      "title": "Audit logs"
+    },
+    {
+      "acceptance": "SPF DKIM DMARC",
+      "historical_ids": [
+        88
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-088",
+      "title": "SPF DKIM DMARC"
+    },
+    {
+      "acceptance": "Email templates",
+      "historical_ids": [
+        89
+      ],
+      "historical_lead": {
+        "action": "Disposable Auth rendered tracked signup, recovery, email-change and numeric-code templates. [Evidence](email-template-qualification.md); hosted delivery and installed templates remain unverified.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-089",
+      "title": "Email templates"
+    },
+    {
+      "acceptance": "Optional SMS provider",
+      "historical_ids": [
+        90
+      ],
+      "historical_lead": {
+        "action": "Phone flow fixtures; approved configured-provider delivery still not exercised.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-090",
+      "title": "Optional SMS provider"
+    },
+    {
+      "acceptance": "Profile editing",
+      "historical_ids": [
+        91
+      ],
+      "historical_lead": {
+        "action": "Identity web and Flutter load and save the authenticated profile with offline coverage. Hosted and signed product checks remain separate.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Provider email verification and UI state integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-091",
+      "title": "Profile editing"
+    },
+    {
+      "acceptance": "Change email with confirmation",
+      "historical_ids": [
+        92
+      ],
+      "historical_lead": {
+        "action": "Both confirmation orders passed against disposable Supabase Auth, Mailpit, and the web SDK over loopback HTTPS. Hosted SMTP, full browser callback, and signed-device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "web/src/App.tsx",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "Provider email verification and UI state integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-092",
+      "title": "Change email with confirmation"
+    },
+    {
+      "acceptance": "Change phone with verification",
+      "historical_ids": [
+        93
+      ],
+      "historical_lead": {
+        "action": "SDK confirmation requires the intended account and number; offline pending and replay tests. Configured SMS delivery and device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-093",
+      "title": "Change phone with verification"
+    },
+    {
+      "acceptance": "Change username",
+      "historical_ids": [
+        94
+      ],
+      "historical_lead": {
+        "action": "Earlier owner direction deferred this capability; do not implement unless approved scope changes.",
+        "paths": [
+          "backend/src/server.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Scope hold"
+      },
+      "id": "ID-094",
+      "owner_decision": {
+        "decision": "Reassess existing support. Keep optional capabilities disabled by default. Paid or live activation requires approval.",
+        "issue": 124
+      },
+      "title": "Change username"
+    },
+    {
+      "acceptance": "Recovery contacts",
+      "historical_ids": [
+        95
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-095",
+      "title": "Recovery contacts"
+    },
+    {
+      "acceptance": "Connected accounts",
+      "historical_ids": [
+        96
+      ],
+      "historical_lead": {
+        "action": "Web and Flutter display provider-reported connected methods for the verified active session, without metadata or mutations. Hosted Google/Apple and signed-device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-096",
+      "title": "Connected accounts"
+    },
+    {
+      "acceptance": "Communication preferences",
+      "historical_ids": [
+        97
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-097",
+      "title": "Communication preferences"
+    },
+    {
+      "acceptance": "Deactivate account",
+      "historical_ids": [
+        98
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-098",
+      "title": "Deactivate account"
+    },
+    {
+      "acceptance": "Reactivate account",
+      "historical_ids": [
+        99
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-099",
+      "title": "Reactivate account"
+    },
+    {
+      "acceptance": "Permanent deletion",
+      "historical_ids": [
+        100
+      ],
+      "historical_lead": {
+        "action": "[Disposable Identity API](api-account-deletion-qualification.md) verifies ownership and erasure holds, and hard deletion only for the eligible synthetic account. Authoritative product cleanup, retention and billing remain open.",
+        "paths": [
+          "backend/src/server.ts:327-401",
+          "backend/src/account-lifecycle.ts",
+          "supabase/account-ownership.sql",
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql"
+        ],
+        "qualification": "End-to-end data completeness, deletion adapters, migration constraint check, race/failure tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-100",
+      "title": "Permanent deletion"
+    },
+    {
+      "acceptance": "Support-assisted recovery",
+      "historical_ids": [
+        101
+      ],
+      "historical_lead": {
+        "action": "Disposable owner-assisted customer recovery verified. [Evidence](password-recovery-qualification.md#owner-assisted-customer-email-101-106). Owner all-factor loss remains separate: safe replacement and independent enrollment are open.",
+        "paths": [
+          "backend/src/mfa-recovery-assessment.ts",
+          "backend/src/server.ts:599-721",
+          "supabase/migrations/20261123000004_identity_mfa_recovery_case_versions.sql"
+        ],
+        "qualification": "Governed recovery completion design and security acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Open engineering"
+      },
+      "id": "ID-101",
+      "title": "Support-assisted recovery"
+    },
+    {
+      "acceptance": "Account states",
+      "historical_ids": [
+        102
+      ],
+      "historical_lead": {
+        "action": "Disposable auth verified active, provider-suspended and freshly restored account behavior. [Evidence](account-state-qualification.md); hosted and other states remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-102",
+      "title": "Account states"
+    },
+    {
+      "acceptance": "User search",
+      "historical_ids": [
+        103
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-103",
+      "title": "User search"
+    },
+    {
+      "acceptance": "Suspend/ban",
+      "historical_ids": [
+        104
+      ],
+      "historical_lead": {
+        "action": "Disposable provider suspension denies sign-in, protected access and renewal for the selected account. [Evidence](account-state-qualification.md); hosted operator approvals and workflow remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-104",
+      "title": "Suspend/ban"
+    },
+    {
+      "acceptance": "Admin deletion",
+      "historical_ids": [
+        105
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-105",
+      "title": "Admin deletion"
+    },
+    {
+      "acceptance": "Force reset/logout",
+      "historical_ids": [
+        106
+      ],
+      "historical_lead": {
+        "action": "Disposable Identity API verifies fresh owner MFA, scoped customer force-logout with an audit record, and unaffected accounts. [Evidence](api-owner-stepup-qualification.md#owner-initiated-customer-session-revocation-106). Disposable [assisted email](password-recovery-qualification.md#owner-assisted-customer-email-101-106) also passed; hosted and signed-device acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-106",
+      "title": "Force reset/logout"
+    },
+    {
+      "acceptance": "Audited constrained support impersonation",
+      "historical_ids": [
+        107
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-107",
+      "title": "Audited constrained support impersonation"
+    },
+    {
+      "acceptance": "Bulk migration",
+      "historical_ids": [
+        108
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-108",
+      "title": "Bulk migration"
+    },
+    {
+      "acceptance": "Soft/hard deletion",
+      "historical_ids": [
+        109
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/server.ts",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-109",
+      "title": "Soft/hard deletion"
+    },
+    {
+      "acceptance": "Account linking",
+      "historical_ids": [
+        110
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/organisation.ts",
+          "supabase/migrations/20261113000001_identity_organisations.sql"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-110",
+      "title": "Account linking"
+    },
+    {
+      "acceptance": "Safe unlinking",
+      "historical_ids": [
+        111
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/organisation.ts",
+          "supabase/migrations/20261113000001_identity_organisations.sql"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-111",
+      "title": "Safe unlinking"
+    },
+    {
+      "acceptance": "Organisations and teams",
+      "historical_ids": [
+        112
+      ],
+      "historical_lead": {
+        "action": "Real disposable Identity API covers organisation creation, owner/staff rosters, last-owner protection and removal. [Evidence](api-tenant-qualification.md); product tenancy remains open.",
+        "paths": [
+          "backend/src/server.ts:403-520",
+          "backend/src/organisation.ts",
+          "supabase/migrations/20261113000001_identity_organisations.sql",
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql"
+        ],
+        "qualification": "Disposable PostgreSQL multi-tenant and hostile-caller qualification",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-112",
+      "title": "Organisations and teams"
+    },
+    {
+      "acceptance": "Team invites",
+      "historical_ids": [
+        113
+      ],
+      "historical_lead": {
+        "action": "Real disposable API covers scoped listing, verified recipient acceptance once, pending revocation and corresponding audit events. [Evidence](api-tenant-qualification.md); product invite acceptance remains open.",
+        "paths": [
+          "backend/src/server.ts:403-520",
+          "backend/src/organisation.ts",
+          "supabase/migrations/20261113000001_identity_organisations.sql",
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql"
+        ],
+        "qualification": "Disposable PostgreSQL multi-tenant and hostile-caller qualification",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-113",
+      "title": "Team invites"
+    },
+    {
+      "acceptance": "Domain joining",
+      "historical_ids": [
+        114
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/organisation.ts",
+          "supabase/migrations/20261113000001_identity_organisations.sql"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-114",
+      "title": "Domain joining"
+    },
+    {
+      "acceptance": "SCIM provisioning",
+      "historical_ids": [
+        115
+      ],
+      "historical_lead": {
+        "action": "Earlier owner direction deferred this capability; do not implement unless approved scope changes.",
+        "paths": [
+          "backend/src/organisation.ts",
+          "supabase/migrations/20261113000001_identity_organisations.sql"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Scope hold"
+      },
+      "id": "ID-115",
+      "owner_decision": {
+        "decision": "Reassess existing support. Keep optional capabilities disabled by default. Paid or live activation requires approval.",
+        "issue": 124
+      },
+      "title": "SCIM provisioning"
+    },
+    {
+      "acceptance": "Tenant isolation",
+      "historical_ids": [
+        116
+      ],
+      "historical_lead": {
+        "action": "Real disposable API checks isolated organisation discovery and denies unrelated detail, roster and invite reads; removal ends access. [Evidence](api-tenant-qualification.md); product tenancy remains open.",
+        "paths": [
+          "backend/src/server.ts:403-520",
+          "backend/src/organisation.ts",
+          "supabase/migrations/20261113000001_identity_organisations.sql",
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql"
+        ],
+        "qualification": "Disposable PostgreSQL multi-tenant and hostile-caller qualification",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-116",
+      "title": "Tenant isolation"
+    },
+    {
+      "acceptance": "Account switching",
+      "historical_ids": [
+        117
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/organisation.ts",
+          "supabase/migrations/20261113000001_identity_organisations.sql"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-117",
+      "title": "Account switching"
+    },
+    {
+      "acceptance": "Consent records",
+      "historical_ids": [
+        118
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/APPROVED-IDENTITY-UI.md",
+          "docs/authentication-capability-register.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-118",
+      "title": "Consent records"
+    },
+    {
+      "acceptance": "Terms reacceptance",
+      "historical_ids": [
+        119
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/APPROVED-IDENTITY-UI.md",
+          "docs/authentication-capability-register.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-119",
+      "title": "Terms reacceptance"
+    },
+    {
+      "acceptance": "Nonessential cookie consent",
+      "historical_ids": [
+        120
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/APPROVED-IDENTITY-UI.md",
+          "docs/authentication-capability-register.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-120",
+      "title": "Nonessential cookie consent"
+    },
+    {
+      "acceptance": "Data export",
+      "historical_ids": [
+        121
+      ],
+      "historical_lead": {
+        "action": "Actual local Identity API exported the caller\u2019s profile and all 205 own memberships across pages, excluding unrelated data. Product-owned and hosted export remain open.",
+        "paths": [
+          "backend/src/server.ts:327-401",
+          "backend/src/account-lifecycle.ts",
+          "supabase/account-ownership.sql",
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql"
+        ],
+        "qualification": "End-to-end data completeness, deletion adapters, migration constraint check, race/failure tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-121",
+      "title": "Data export"
+    },
+    {
+      "acceptance": "Erasure",
+      "historical_ids": [
+        122
+      ],
+      "historical_lead": {
+        "action": "Signed receipt and inventory fixtures plus the [disposable API erasure hold](api-account-deletion-qualification.md) passed. Authoritative product cleanup, retention and billing remain open.",
+        "paths": [
+          "backend/src/server.ts:327-401",
+          "backend/src/account-lifecycle.ts",
+          "supabase/account-ownership.sql",
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql"
+        ],
+        "qualification": "End-to-end data completeness, deletion adapters, migration constraint check, race/failure tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-122",
+      "title": "Erasure"
+    },
+    {
+      "acceptance": "Retention",
+      "historical_ids": [
+        123
+      ],
+      "historical_lead": {
+        "action": "[Disposable Identity API](api-account-deletion-qualification.md) verifies ownership and erasure holds, and hard deletion only for the eligible synthetic account. Authoritative product cleanup, retention and billing remain open.",
+        "paths": [
+          "docs/APPROVED-IDENTITY-UI.md",
+          "docs/authentication-capability-register.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-123",
+      "title": "Retention"
+    },
+    {
+      "acceptance": "Child protection",
+      "historical_ids": [
+        124
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/APPROVED-IDENTITY-UI.md",
+          "docs/authentication-capability-register.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-124",
+      "title": "Child protection"
+    },
+    {
+      "acceptance": "Accessibility",
+      "historical_ids": [
+        125
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "docs/APPROVED-IDENTITY-UI.md",
+          "docs/authentication-capability-register.md"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-125",
+      "title": "Accessibility"
+    },
+    {
+      "acceptance": "User database",
+      "historical_ids": [
+        126
+      ],
+      "historical_lead": {
+        "action": "Historical source located; refresh exact implementation and qualification evidence.",
+        "paths": [
+          "supabase/migrations/20261113000000_identity_core.sql",
+          "backend/src/supabase.ts"
+        ],
+        "qualification": "Applied schema inventory and provisioning/restore acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-126",
+      "title": "User database"
+    },
+    {
+      "acceptance": "Redirect allowlist",
+      "historical_ids": [
+        127
+      ],
+      "historical_lead": {
+        "action": "PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open.",
+        "paths": [
+          "backend/src/server.ts",
+          "backend/src/developer-client.ts",
+          "web/src/validation.ts",
+          "web/src/vendor/supabase/safe-next-path.ts",
+          "sdk/typescript/oauth.ts"
+        ],
+        "qualification": "Negative-path tests, redirect spoofing, browser and provider integration",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-127",
+      "title": "Redirect allowlist"
+    },
+    {
+      "acceptance": "Environment separation",
+      "historical_ids": [
+        128
+      ],
+      "historical_lead": {
+        "action": "Historical partial coverage; identify remaining behavior and test it.",
+        "paths": [
+          "backend/src/config.ts",
+          "backend/.env.example",
+          "web/.env.example"
+        ],
+        "qualification": "Dev/staging/prod isolated credentials and secrets tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-128",
+      "title": "Environment separation"
+    },
+    {
+      "acceptance": "Errors/loading",
+      "historical_ids": [
+        129
+      ],
+      "historical_lead": {
+        "action": "Historical partial coverage; identify remaining behavior and test it.",
+        "paths": [
+          "backend/src/server.ts:724-725",
+          "web/src/request-generation.ts",
+          "flutter/lib/main.dart"
+        ],
+        "qualification": "HTTP error matrix, UI race/abort/lifecycle tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-129",
+      "title": "Errors/loading"
+    },
+    {
+      "acceptance": "Flow regression tests",
+      "historical_ids": [
+        130
+      ],
+      "historical_lead": {
+        "action": "Native association and flow regressions tested; [exact TestLab server authorization](testlab-identity-boundary.md) passed with real disposable provider MFA. Flutter, signed devices and configured product callbacks remain open.",
+        "paths": [
+          ".github/workflows/identity-validation.yml",
+          "scripts/qualify-local.sh",
+          "scripts/qualify-recovery-postgres.sh"
+        ],
+        "qualification": "Run and archive pinned offline CI plus native build and authorized integration results",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-130",
+      "title": "Flow regression tests"
+    },
+    {
+      "acceptance": "Monitoring/alerts",
+      "historical_ids": [
+        131
+      ],
+      "historical_lead": {
+        "action": "Disposable readiness checks Auth plus the role store and recovers after either interruption. [Evidence](readiness-qualification.md); configured monitoring and alert delivery remain open.",
+        "paths": [
+          "backend/src/server.ts:72",
+          "docs/APPROVED-IDENTITY-UI.md"
+        ],
+        "qualification": "Real health probes, alert pipeline and failure tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-131",
+      "title": "Monitoring/alerts"
+    },
+    {
+      "acceptance": "Provider selection",
+      "historical_ids": [
+        132
+      ],
+      "historical_lead": {
+        "action": "Current source and tests still need tracing; absence not established.",
+        "paths": [
+          "backend/src/config.ts",
+          ".github/workflows/identity-validation.yml"
+        ],
+        "qualification": "Trace feature to actual code/provider settings, then acceptance tests; policy decision only if applicable",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Trace"
+      },
+      "id": "ID-132",
+      "title": "Provider selection"
+    },
+    {
+      "acceptance": "Authorization and permissions",
+      "historical_ids": [
+        133
+      ],
+      "historical_lead": {
+        "action": "Tenant and invitation fixtures remain. Actual local owner route denied AAL1 and non-owners even with MFA. Hosted and product tenancy acceptance remain open.",
+        "paths": [
+          "backend/src/server.ts:403-520",
+          "backend/src/organisation.ts",
+          "supabase/migrations/20261113000001_identity_organisations.sql",
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql"
+        ],
+        "qualification": "Disposable PostgreSQL multi-tenant and hostile-caller qualification",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-133",
+      "title": "Authorization and permissions"
+    },
+    {
+      "acceptance": "API keys and service accounts",
+      "historical_ids": [
+        134
+      ],
+      "historical_lead": {
+        "action": "Disposable confidential-client keys and tenant isolation verified. [Evidence](service-credential-qualification.md); consumer and configured entitlement coverage remains.",
+        "paths": [
+          "backend/src/service-credentials.ts",
+          "backend/src/server.ts:550-591",
+          "supabase/migrations/20261120000004_identity_service_credentials.sql"
+        ],
+        "qualification": "DB issue/introspect/revoke, caching and tenant-boundary tests",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-134",
+      "title": "API keys and service accounts"
+    },
+    {
+      "acceptance": "Subscription entitlements",
+      "historical_ids": [
+        135
+      ],
+      "historical_lead": {
+        "action": "Scoped credentials and billing contracts tested; configured entitlement coverage remains.",
+        "paths": [
+          "backend/src/stripe-billing.ts",
+          "backend/src/stripe-checkout.ts",
+          "backend/src/server.ts:257-321",
+          "backend/src/stripe-webhook.ts"
+        ],
+        "qualification": "Stripe webhook replay, event accuracy, cancellation/checkout real acceptance",
+        "revision": "ca74a61593c412c17295dd02f9a751fa62f9d83a",
+        "status": "Partial"
+      },
+      "id": "ID-135",
+      "title": "Subscription entitlements"
+    }
+  ],
+  "version": 1
+}

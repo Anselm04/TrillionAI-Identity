@@ -384,3 +384,17 @@ lockfile.
 - `backend/src/audit-checkpoint.ts` and `backend/scripts/verify-audit-checkpoint.ts`
   verify a retained independent predecessor, exact issuer, signer, export
   bytes and ordered event bounds. No runtime or provider change.
+
+## Issue #124 engineering evidence tooling
+
+- Destination baseline `7bfd5947fd3d176aaf797a646c6f9378b80f76d9`. Inspected
+  `app/controllers/api/databases.php` at Appwrite
+  `80dd3644f8d8d0870357272f08375b14c9304143`, verified blob
+  `8419d0d437709079463ea589a6af47467ba505df`. BSD-3-Clause and paying
+  customer evidence are recorded above. Reused bounded cursor processing as
+  a design pattern for explicit file and line checkpoints. Git supplies
+  immutable object identity. No Appwrite source copied.
+- Extended the historical acceptance inventory and its CI workflow with
+  `scripts/engineering-evidence.py` and disposable-Git regression fixtures.
+  Validation covers restart, dependency invalidation, pinned inventory
+  completeness and exclusion of uninspected chunks from absence findings.

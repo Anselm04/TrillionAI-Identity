@@ -5,6 +5,9 @@ on:
       - 'docs/authentication-capability-register.md'
       - 'docs/engineering/requirements-135-evidence-ledger.csv'
       - 'scripts/*acceptance-inventory.py'
+      - 'scripts/*engineering-evidence.py'
+      - 'docs/engineering/current-requirements.json'
+      - 'docs/engineering/engineering-checkpoint.json'
       - '.github/workflows/identity-acceptance-inventory.yml'
   workflow_dispatch:
 permissions:
@@ -17,5 +20,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python3 scripts/test-acceptance-inventory.py
       - run: python3 scripts/validate-acceptance-inventory.py
+      - run: python3 scripts/test-engineering-evidence.py
+      - run: python3 scripts/engineering-evidence.py validate
