@@ -176,7 +176,7 @@ does not, by itself, prove a specific requirement.
 | 128 | Environment separation | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 129 | Errors/loading | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 130 | Flow regression tests | Partial | Native association and flow regressions tested; [exact TestLab server authorization](testlab-identity-boundary.md) passed with real disposable provider MFA. Flutter, signed devices and configured product callbacks remain open. |
-| 131 | Monitoring/alerts | Partial | Readiness boundaries tested; real provider alerts not exercised. |
+| 131 | Monitoring/alerts | Partial | Disposable readiness checks Auth plus the role store and recovers after either interruption. [Evidence](readiness-qualification.md); configured monitoring and alert delivery remain open. |
 | 132 | Provider selection | Trace | Current source and tests still need tracing; absence not established. |
 | 133 | Authorization and permissions | Partial | Tenant and invitation fixtures remain. Actual local owner route denied AAL1 and non-owners even with MFA. Hosted and product tenancy acceptance remain open. |
 | 134 | API keys and service accounts | Partial | Disposable confidential-client keys and tenant isolation verified. [Evidence](service-credential-qualification.md); consumer and configured entitlement coverage remains. |
