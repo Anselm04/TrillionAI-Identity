@@ -372,3 +372,15 @@ lockfile.
   plus TypeScript check/build. Separately exercised the built Node module
   with signed test keys and the real SQL in disposable PostgreSQL: owner-only
   proof refused, one audit-referenced receipt, second attempt denied.
+
+## Independent audit checkpoint verification
+
+- Baseline `c2441fb1ee8e01047ecc040bf25ad41df08ec911`. Inspected Appwrite
+  `app/controllers/api/databases.php` at `80dd3644f8d8d0870357272f08375b14c9304143`,
+  blob `8419d0d437709079463ea589a6af47467ba505df`, BSD-3-Clause license blob
+  `8dcd0631cf592479fc40d7bec6203e84b2a31a9f`. Its audited resource lookup uses
+  bounded retrieval. Adapted bounded batches and Identity's existing signed
+  product evidence design; no upstream source copied.
+- `backend/src/audit-checkpoint.ts` and `backend/scripts/verify-audit-checkpoint.ts`
+  verify a retained independent predecessor, exact issuer, signer, export
+  bytes and ordered event bounds. No runtime or provider change.
