@@ -1568,6 +1568,88 @@ async function qualifyApiAccessExpiry(mode) {
   }
 }
 
+async function qualifyConcurrentSessions(mode) {
+  let step = 'create disposable accounts';
+  let api;
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const makeAccount = async () => {
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const auth = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `session-policy-${randomUUID()}@identity.invalid`;
+      const password = randomUUID()+'S8!';
+      const signup = await auth.signUp(email,password);
+      assertState(!signup.error && signup.data.user?.id,'synthetic signup succeeds');
+      const landing = await follow((await localMail([email],'signup')).get(email));
+      const confirmed = await auth.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      const session = confirmed.data.session;
+      assertState(!confirmed.error && session?.user.id===signup.data.user.id,'synthetic confirmation has the expected principal');
+      return {email,password,session};
+    };
+    const post = (route, body) => get(apiUrl+route,{
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),
+    });
+    const activeId = async token => {
+      const inventory = await get(apiUrl+'/account/sessions',{headers:{authorization:'Bearer '+token}});
+      assertState(inventory.ok,'active access token can read its inventory');
+      const id = (await inventory.json()).sessions?.find(row=>row.current_session===true)?.id;
+      assertState(typeof id==='string','inventory identifies only the caller’s current session');
+      return id;
+    };
+    const getRefresh = credential => post('/auth/refresh',{refresh_token:credential});
+    const requireRefresh = async (reply, expected) => {
+      assertState(reply.ok,'active session refresh succeeds');
+      const result = await reply.json();
+      assertState(typeof result.access_token==='string' && typeof result.refresh_token==='string' &&
+        await activeId(result.access_token)===expected,'refreshed credentials remain bound to the original session');
+      return result;
+    };
+
+    const account = await makeAccount();
+    const other = await makeAccount();
+    const firstId = await activeId(account.session.access_token);
+    const otherId = await activeId(other.session.access_token);
+
+    step = 'refresh before a second sign-in';
+    const firstRefreshed = await requireRefresh(await getRefresh(account.session.refresh_token),firstId);
+    // Separate timestamps so provider refresh ordering does not depend on a tie.
+    await sleep(1100);
+
+    step = 'verify a second sign-in gets its own session';
+    const login = await post('/auth/login',{email:account.email,password:account.password});
+    assertState(login.ok,'second ordinary login succeeds');
+    const second = await login.json();
+    const secondId = await activeId(second.access_token);
+    assertState(secondId!==firstId && secondId!==otherId,'a new login does not reuse either known session');
+
+    step = 'check previous and unrelated sessions against the selected policy';
+    const oldRefresh = await getRefresh(firstRefreshed.refresh_token);
+    if (mode==='single') {
+      const denied = await oldRefresh.json();
+      assertState(oldRefresh.status===401 && denied.error==='session_expired' &&
+        !Object.hasOwn(denied,'access_token') && !Object.hasOwn(denied,'refresh_token'),
+        'provider single-session mode prevents previous refresh and returns no credentials');
+      // The provider applies the setting at refresh, not instant bearer revocation.
+      assertState(await activeId(firstRefreshed.access_token)===firstId,
+        'already-issued in-window access remains separate from the refresh policy');
+    } else {
+      await requireRefresh(oldRefresh,firstId);
+    }
+    await requireRefresh(await getRefresh(second.refresh_token),secondId);
+    await requireRefresh(await getRefresh(other.session.refresh_token),otherId);
+    console.log(`PASS configured session policy (${mode}): fresh login has a new session; renewal matches policy and preserves unrelated accounts`);
+  } catch (error) {
+    console.error(`FAIL configured session policy at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if (api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 async function qualifySessionExpiry(mode) {
   let step = 'create verified synthetic sessions';
   try {
@@ -1627,6 +1709,8 @@ async function qualifySessionExpiry(mode) {
 try {
   if (['access','access-modern'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
     await qualifyApiAccessExpiry(process.env.LOCAL_SESSION_EXPIRY);
+  } else if (['single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
+    await qualifyConcurrentSessions(process.env.LOCAL_SESSION_EXPIRY);
   } else if (['timebox','idle'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
     await qualifySessionExpiry(process.env.LOCAL_SESSION_EXPIRY);
   } else {
@@ -1639,7 +1723,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && !['access','access-modern'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();

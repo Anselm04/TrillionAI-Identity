@@ -57,3 +57,31 @@ session data. The actual refresh endpoint returns new access for the same
 verified principal and existing active session. The old access token
 remains expired. No production token policy, hosted gateway, or signed
 device behavior is established by this exercise.
+
+## Concurrent-session policy (43, 48)
+
+The Identity API and a disposable, real Supabase Auth, PostgREST and PostgreSQL
+instance were exercised with the current default and with the provider's
+single-session option enabled in the fixture only. The same verified account
+logged in again and received a distinct session. In default mode, both
+sessions could renew. With the optional policy enabled, renewal of the older
+session returned a neutral 401 with no credentials; the later session and an
+unrelated account still renewed, each under its original session ID.
+
+An already-issued, unexpired access token for the older session remained
+usable under its original identity. The setting is a **refresh-time policy**,
+not immediate revocation or a cap on every already-issued access token. It
+was not enabled outside the fixture. Neither hosted enforcement nor browser
+and native session storage acceptance is established here.
+
+Reference: Supabase Auth `de07a71a7245e11076c5cc385afd6cd55b71ef76` (MIT;
+commercial reference in [AGENTS.md](../../AGENTS.md)).
+`internal/tokens/service.go` (`6cf445cf119011a036cf8e3166329918aa91cceb`)
+checks the second session's refresh ordering and tag; the no-tag regression in
+`internal/api/token_test.go` (`aac47fdbfed7b50cfe27ede45226aa015c8fa5fb`)
+specifies the older renewal denial. No upstream code was copied.
+
+Build the backend and run the existing disposable loopback harness separately
+with `--qualify-session-single` and `--qualify-session-multiple`. This replay
+uses synthetic accounts only and does not print or transmit keys to external
+systems.

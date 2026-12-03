@@ -43,6 +43,8 @@ for option in "$@"; do
     --include-api-assisted-email) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true ;;
     --qualify-session-timebox) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=timebox ;;
     --qualify-session-idle) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=idle ;;
+    --qualify-session-single) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=single; api_session_mode=true ;;
+    --qualify-session-multiple) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=multiple; api_session_mode=true ;;
     --qualify-api-access-token) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=access; api_session_mode=true ;;
     --qualify-api-access-token-modern) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=access-modern; api_session_mode=true ;;
     --include-managed-oauth) api_session_mode=true; managed_oauth_mode=true ;;
@@ -57,7 +59,7 @@ for option in "$@"; do
   esac
 done
 if [[ "$session_expiry_mode" != none && "$#" != 1 ]]; then
-  echo 'Run the disposable session expiry policy on its own.' >&2
+  echo 'Run a disposable session policy on its own.' >&2
   exit 2
 fi
 if { "$otp_mode" || "$api_session_mode"; } && [[ ! -f "$root/backend/dist/server.js" ]]; then
@@ -189,6 +191,7 @@ if "$api_assisted_mode"; then allow_redirects+=,https://127.0.0.1:38444/reset/as
 session_policy=()
 if [[ "$session_expiry_mode" = timebox ]]; then session_policy=(GOTRUE_SESSIONS_TIMEBOX=10s); fi
 if [[ "$session_expiry_mode" = idle ]]; then session_policy=(GOTRUE_SESSIONS_INACTIVITY_TIMEOUT=10s); fi
+if [[ "$session_expiry_mode" = single ]]; then session_policy=(GOTRUE_SESSIONS_SINGLE_PER_USER=true); fi
 if [[ "$session_expiry_mode" = access ]]; then session_policy=(GOTRUE_JWT_EXP=12 GOTRUE_SECURITY_REFRESH_TOKEN_ALGORITHM_VERSION=1); fi
 if [[ "$session_expiry_mode" = access-modern ]]; then session_policy=(GOTRUE_JWT_EXP=12 GOTRUE_SECURITY_REFRESH_TOKEN_ALGORITHM_VERSION=2); fi
 oauth_config=()
