@@ -308,3 +308,18 @@ and license, SHA-256
 `3fd9c95339aabad4765dc2e8484c07f1f419c482807c9b65adab46a8c3918138`.
 The three added dependency entries were resolved from the public registry
 with Flutter 3.50.1 and Dart 3.14.0 and installed with lock enforcement.
+
+## npm dependency advisory remediation
+
+At main `1535544baff31f17580adc747fc7bcbbea141b61`, npm's production
+dependency audit flagged Vite 6.3.6, Express 4.21.2, express-rate-limit 8.0.1
+and Zod 3.25.76 or their resolved dependencies. Inspected upstream package
+manifests for Vite 6.4.6 (blob `ce30a97bbabd368451a9a07678c5f59ecc0e0c4d`),
+Express 4.22.3 (blob `23505c618e455b6fa88909143f6cc72a79132aab`),
+express-rate-limit 8.7.5 (blob `c7bc612cf4aff3b4064f53c82a95393e3d211182`),
+and Zod 4.6.7 (blob `5ba776c0d5bdf1487da2f26af302a1ab7e1e40ce`).
+No upstream source was copied. Zod needed the current major to resolve
+GHSA-mrhx-c7xc-m3w5. Existing backend typecheck, 65 offline checks, 106 unit
+tests, and build passed without application source changes. A fresh
+`npm audit --omit=dev` reported zero known advisories for each updated
+lockfile.
