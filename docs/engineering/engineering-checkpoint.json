@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "df3aa3881ed8c8e8647d98a0e58a468a9ed7761b"
+      "oid": "f6535c2f0f22ca9071830cb10275b789b75cfbcc"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "d8618b0f7fe0a3d77f9d8e3b2f763a1e5bef15ea"
+      "oid": "daebcd2bdc16066f2d80cec7fbe2a856d227beb0"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -1954,13 +1954,45 @@
         ],
         [
           4801,
-          4821
+          4960
+        ],
+        [
+          4961,
+          5120
+        ],
+        [
+          5121,
+          5280
+        ],
+        [
+          5281,
+          5440
+        ],
+        [
+          5441,
+          5600
+        ],
+        [
+          5601,
+          5760
+        ],
+        [
+          5761,
+          5920
+        ],
+        [
+          5921,
+          6080
+        ],
+        [
+          6081,
+          6188
         ]
       ],
       "kind": "blob",
-      "lines": 4821,
+      "lines": 6188,
       "mode": "100644",
-      "oid": "ab6b3df7b41c7cc88f4a0043904fc1f12b770d7b"
+      "oid": "09bb69b91be72cf430fd237064da49fdc2785266"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -5072,6 +5104,85 @@
     }
   ],
   "reviews": {
+    "ID-001": {
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/test/new-password-boundary.test.mjs",
+          1,
+          36
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          1,
+          160
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ]
+      ],
+      "integration": [
+        {
+          "end": 140,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 137,
+          "symbol": "createIdentityAuth signUp"
+        },
+        {
+          "end": 147,
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 135,
+          "symbol": "IdentityAuth.register"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "command": "node --experimental-strip-types --test test/new-password-boundary.test.mjs test/passwordless.test.mjs (backend)",
+          "date": "2026-12-03",
+          "evidence": "Five tests passed, including backend registration UTF-8 boundary and neutral resend outcomes. Loopback with provider stub.",
+          "exit_code": 0,
+          "revision": "a7ccf7300cc7bae57d95ac299b2216152af7b8b9",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "API, Web SDK and Flutter SDK expose signup through Supabase Auth with verification callbacks.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "a7ccf7300cc7bae57d95ac299b2216152af7b8b9",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/test/new-password-boundary.test.mjs",
+        "flutter/lib/trillionai_identity.dart",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 155,
+          "path": "backend/src/server.ts",
+          "start": 144,
+          "symbol": "POST /auth/register"
+        }
+      ],
+      "tests": [
+        {
+          "end": 34,
+          "path": "backend/test/new-password-boundary.test.mjs",
+          "start": 6,
+          "symbol": "registration boundary and provider call"
+        }
+      ]
+    },
     "ID-002": {
       "implementation": "uninspected",
       "rationale": "URL username checks and browser autofill hints do not establish first-class username registration.",
@@ -5181,6 +5292,84 @@
               "path": "web/src/vendor/supabase/login-form.tsx"
             }
           ]
+        }
+      ]
+    },
+    "ID-017": {
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/passwordless.ts",
+          1,
+          28
+        ],
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/test/passwordless.test.mjs",
+          1,
+          58
+        ]
+      ],
+      "integration": [
+        {
+          "end": 161,
+          "path": "backend/src/server.ts",
+          "start": 156,
+          "symbol": "Supabase Auth resend"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "command": "node --experimental-strip-types --test test/new-password-boundary.test.mjs test/passwordless.test.mjs (backend)",
+          "date": "2026-12-03",
+          "evidence": "Five tests passed, including backend registration UTF-8 boundary and neutral resend outcomes. Loopback with provider stub.",
+          "exit_code": 0,
+          "revision": "a7ccf7300cc7bae57d95ac299b2216152af7b8b9",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Verification resend invokes the provider's signup resend through an exact server-owned callback and normalizes address-specific responses.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "a7ccf7300cc7bae57d95ac299b2216152af7b8b9",
+      "scope": [
+        "backend/src/passwordless.ts",
+        "backend/src/server.ts",
+        "backend/test/passwordless.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 168,
+          "path": "backend/src/server.ts",
+          "start": 156,
+          "symbol": "POST /auth/resend"
+        },
+        {
+          "end": 28,
+          "path": "backend/src/passwordless.ts",
+          "start": 24,
+          "symbol": "verificationResendIsNeutral"
+        }
+      ],
+      "tests": [
+        {
+          "end": 58,
+          "path": "backend/test/passwordless.test.mjs",
+          "start": 51,
+          "symbol": "verification resend neutral outcomes"
         }
       ]
     },
@@ -5321,6 +5510,95 @@
               "path": "web/test/identity-auth-client.test.mjs"
             }
           ]
+        }
+      ]
+    },
+    "ID-051": {
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/test/new-password-boundary.test.mjs",
+          1,
+          36
+        ],
+        [
+          "flutter/lib/validation.dart",
+          1,
+          19
+        ],
+        [
+          "flutter/test/validation_test.dart",
+          1,
+          16
+        ],
+        [
+          "web/src/validation.ts",
+          1,
+          14
+        ]
+      ],
+      "integration": [],
+      "qualification": [
+        {
+          "command": "node --experimental-strip-types --test test/new-password-boundary.test.mjs test/passwordless.test.mjs (backend)",
+          "date": "2026-12-03",
+          "evidence": "Five tests passed, including backend registration UTF-8 boundary and neutral resend outcomes. Loopback with provider stub.",
+          "exit_code": 0,
+          "revision": "a7ccf7300cc7bae57d95ac299b2216152af7b8b9",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "New-password validation enforces the 12-character minimum and Supabase bcrypt's 72 UTF-8 byte maximum across backend, Web and Flutter.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "a7ccf7300cc7bae57d95ac299b2216152af7b8b9",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/test/new-password-boundary.test.mjs",
+        "flutter/lib/validation.dart",
+        "flutter/test/validation_test.dart",
+        "web/src/validation.ts"
+      ],
+      "source": [
+        {
+          "end": 92,
+          "path": "backend/src/server.ts",
+          "start": 89,
+          "symbol": "newPassword"
+        },
+        {
+          "end": 8,
+          "path": "web/src/validation.ts",
+          "start": 1,
+          "symbol": "validateNewPassword"
+        },
+        {
+          "end": 11,
+          "path": "flutter/lib/validation.dart",
+          "start": 1,
+          "symbol": "newPasswordValidation"
+        }
+      ],
+      "tests": [
+        {
+          "end": 34,
+          "path": "backend/test/new-password-boundary.test.mjs",
+          "start": 6,
+          "symbol": "actual API UTF-8 boundary"
+        },
+        {
+          "end": 15,
+          "path": "flutter/test/validation_test.dart",
+          "start": 8,
+          "symbol": "Flutter registration UTF-8 boundary"
         }
       ]
     },
@@ -6183,6 +6461,6 @@
       ]
     }
   },
-  "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+  "revision": "a7ccf7300cc7bae57d95ac299b2216152af7b8b9",
   "version": 1
 }

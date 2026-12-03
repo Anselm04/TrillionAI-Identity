@@ -211,11 +211,13 @@ def validate_records(checkpoint, ids):
                     f"Invalid inspected chunk: {requirement}: {chunk}")
             require(tuple(chunk) not in covered, f"Duplicate inspected chunk: {requirement}: {chunk}")
             covered.add(tuple(chunk))
-        require(all(
-            any(chunk[0] == entry["path"] and chunk[1] <= entry["start"] <= chunk[2]
-                for chunk in covered)
-            for entry in source + tests + integration + review.get("dependencies", [])
-        ), f"Citation needs inspected chunk: {requirement}")
+        for entry in source + tests + integration + review.get("dependencies", []):
+            path = entry["path"]
+            intersecting = {
+                (path, start, end) for start, end in files[path]["chunks"]
+                if start <= entry["end"] and end >= entry["start"]
+            }
+            require(intersecting <= covered, f"Citation needs every intersecting chunk: {requirement}")
         status = review["implementation"]
         if status == "partial":
             require(review.get("gap", "").strip(), f"Need a concrete implementation gap: {requirement}")
@@ -289,6 +291,27 @@ def refresh(previous, current, ids):
     return current
 
 
+def engineering_blockers(ids, reviews):
+    blockers = {}
+    for requirement in sorted(ids):
+        review = reviews.get(requirement, {})
+        implementation = review.get("implementation", "uninspected")
+        if implementation == "not applicable":
+            continue
+        if implementation not in {"implemented", "provider-delegated"}:
+            blockers[requirement] = implementation
+            continue
+        targeted = {}
+        for item in review.get("qualification", []):
+            if item["status"] in {"targeted pass", "targeted fail"}:
+                targeted[item.get("check_id") or item["command"]] = item["status"]
+        if not targeted:
+            blockers[requirement] = "targeted check pending"
+        elif "targeted fail" in targeted.values():
+            blockers[requirement] = "targeted fail"
+    return blockers
+
+
 def summary(checkpoint, ids):
     reviews = checkpoint["reviews"]
     by_status = {
@@ -297,8 +320,13 @@ def summary(checkpoint, ids):
         for status in sorted(IMPLEMENTATION)
     }
     covered = {tuple(chunk) for review in reviews.values() for chunk in review.get("inspected", [])}
+    blockers = engineering_blockers(ids, reviews)
     return {
         "revision": checkpoint["revision"],
+        "engineering_gate": {
+            "status": "open" if blockers else "complete",
+            "blockers": blockers,
+        },
         "objects_by_kind": dict(Counter(item["kind"] for item in checkpoint["files"].values())),
         "exclusions": {path: item["excluded"] for path, item in checkpoint["files"].items()
                        if "excluded" in item and item["kind"] != "tree"},
@@ -322,9 +350,36 @@ def summary(checkpoint, ids):
     }
 
 
+def trace_queue(checkpoint, register):
+    files = checkpoint["files"]
+    reviews = checkpoint["reviews"]
+    queue = {}
+    for row in register["requirements"]:
+        requirement = row["id"]
+        if reviews.get(requirement, {}).get("implementation", "uninspected") != "uninspected":
+            continue
+        lead = row.get("historical_lead", {})
+        paths = {}
+        for reference in lead.get("paths", []):
+            path = reference if reference in files else re.sub(r":\d+(?:-\d+)?$", "", reference)
+            paths[reference] = path
+        queue[requirement] = {
+            "title": row["title"],
+            "historical_status": lead.get("status"),
+            "next_action": lead.get("action"),
+            "pinned_paths": {path: files[path]["oid"] for path in sorted(set(paths.values())) if path in files},
+            "historical_locations": {
+                reference: path for reference, path in paths.items() if reference != path
+            },
+            "unresolved_historical_paths": [reference for reference, path in paths.items() if path not in files],
+            "saved_searches": reviews.get(requirement, {}).get("searches", []),
+        }
+    return queue
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("seed", "refresh", "validate", "status", "search"))
+    parser.add_argument("command", choices=("seed", "refresh", "validate", "status", "search", "queue"))
     parser.add_argument("value", nargs="?", help="Revision for refresh; regex for search")
     parser.add_argument("paths", nargs="*", help="Git pathspecs for search")
     args = parser.parse_args()
@@ -333,7 +388,8 @@ def main():
         require(not Path(REGISTER).exists(), "Current register already exists")
         write(REGISTER, seed())
         return
-    ids = register_ids(read(REGISTER))
+    register = read(REGISTER)
+    ids = register_ids(register)
     checkpoint = read(CHECKPOINT) if Path(CHECKPOINT).exists() else None
     if checkpoint is not None:
         prior_ids = ids | set(checkpoint["reviews"]) if args.command == "refresh" else ids
@@ -347,6 +403,8 @@ def main():
         require(checkpoint is not None, "Run refresh to initialize the checkpoint")
         if args.command == "status":
             print(json.dumps(summary(checkpoint, ids), indent=2))
+        elif args.command == "queue":
+            print(json.dumps(trace_queue(checkpoint, register), indent=2))
         elif args.command == "search":
             require(args.value, "Supply a search expression")
             raise SystemExit(subprocess.call([
