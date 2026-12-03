@@ -1,0 +1,30 @@
+# Standard password recovery qualification (requirements 58 and 45)
+
+A disposable Supabase Auth replay at Identity baseline `7d06e0a9859b3f1bdc7aa54a55f1d1391ce1f19f` exercised the existing Identity web SDK
+and recovery helper for an ordinary synthetic account. Inspected Supabase
+Auth MIT `de07a71a7245e11076c5cc385afd6cd55b71ef76` (commercial reference
+in AGENTS.md): `internal/api/recover.go` blob
+`7c967aaf009624b5479080292904650c3789806c` starts the provider recovery
+flow; `internal/api/verify.go` blob
+`90708b9efd374de55dca7c11c6e0727f8bd12afd` redeems it;
+`internal/api/user.go` blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`
+updates the password; and `internal/api/logout.go` blob
+`310b7c0d60688fff3d62ca73b2c71b616c88b882` provides global sign-out.
+No provider implementation was copied or modified.
+
+The recovery request itself did not sign in the client. The provider's
+message reached only the disposable capture service. Its link redirected
+to the exact allowed loopback HTTPS reset route. The existing SDK
+exchanged the provider code for the original account, and the existing
+Identity recovery helper updated the password and signed out globally.
+The recovery session cleared client-side, a pre-existing session could not
+refresh, and only the new password signed in the same account.
+
+To replay, use the [pinned local toolchain](email-change-qualification.md)
+and `bash scripts/qualify-email-change-loopback.sh --include-password-recovery`.
+The harness supplies the provider-issued recovery session from the code
+exchange to the Identity helper. It does not test the browser's
+`PASSWORD_RECOVERY` event, real SMTP, signed devices, expired links,
+revocation of all already-issued access tokens, or a privileged account.
+MFA and independent owner recovery were not modified. This evidence does
+not imply that password recovery can replace a verified authenticator.

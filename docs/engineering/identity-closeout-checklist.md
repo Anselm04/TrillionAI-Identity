@@ -90,7 +90,7 @@ does not, by itself, prove a specific requirement.
 | 42 | XSS | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 43 | Session fixation prevention | Trace | Current source and tests still need tracing; absence not established. |
 | 44 | Logout | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
-| 45 | Global logout | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 45 | Global logout | Partial | Session binding exercised; a separate prior provider session could no longer refresh after local password-recovery global sign-out. Hosted cross-device behavior remains open. |
 | 46 | Device inventory and revocation | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
 | 47 | Trusted devices | Trace | Current source and tests still need tracing; absence not established. |
 | 48 | Concurrent session caps | Trace | Current source and tests still need tracing; absence not established. |
@@ -103,7 +103,7 @@ does not, by itself, prove a specific requirement.
 | 55 | One-way password hashing | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
 | 56 | Password salting | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
 | 57 | Leaked password checks | Trace | Current source and tests still need tracing; absence not established. |
-| 58 | Forgot password | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 58 | Forgot password | Partial | Disposable Auth issued the recovery session on the exact HTTPS callback; Identity updated the same account and signed out globally. Hosted, browser event and signed-device acceptance remain open. |
 | 59 | Expiring reset links | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
 | 60 | Current-password change | Trace | Historical source located; refresh exact implementation and qualification evidence. |
 | 61 | Password history | Trace | Current source and tests still need tracing; absence not established. |

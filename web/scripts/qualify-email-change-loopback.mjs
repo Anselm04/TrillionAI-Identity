@@ -5,7 +5,7 @@ import { request } from 'node:http';
 import { createHmac, randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
-import { createIdentityAuth } from '../src/identity-auth-client.ts';
+import { createIdentityAuth, createPasswordRecovery } from '../src/identity-auth-client.ts';
 
 // Enrollment, email, and the account itself are unique synthetic fixtures.
 // Run only with scripts/qualify-email-change-loopback.sh.
@@ -15,7 +15,7 @@ const callback = base + '/verified';
 const get = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
 const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFileSync(process.env.LOCAL_CERT)}, (req,res)=>{
   const url = new URL(req.url, callback);
-  if (url.pathname === '/verified') {res.writeHead(200,{'cache-control':'no-store'});res.end('local qualification callback');return;}
+  if (url.pathname === '/verified' || url.pathname === '/reset') {res.writeHead(200,{'cache-control':'no-store'});res.end('local qualification callback');return;}
   if (!url.pathname.startsWith('/auth/v1/')) {res.writeHead(404);res.end();return;}
   const upstream = request({hostname:'127.0.0.1',port:38881,path:req.url.slice('/auth/v1'.length),method:req.method,headers:req.headers}, reply=>{
     res.writeHead(reply.statusCode,reply.headers);reply.pipe(res);
@@ -25,7 +25,7 @@ const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFi
 });
 await new Promise((resolve,reject)=>server.listen(38444,'127.0.0.1',resolve).once('error',reject));
 const assertState = (v,label) => assert.ok(v,label);
-const localMail = async (addresses,purpose) => {
+const localMail = async (addresses,purpose,target=callback) => {
     const urls = new Map();
     for(let i=0;i<60 && urls.size<addresses.length;i++){
       const listing = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
@@ -35,7 +35,7 @@ const localMail = async (addresses,purpose) => {
         const detail=await (await get(`http://127.0.0.1:38025/api/v1/message/${encodeURIComponent(msg.ID)}`)).json();
         const found=[...(detail.HTML??'').matchAll(/href="([^"]+)"/g)]
           .map((m)=>new URL(m[1].replaceAll('&amp;','&')))
-          .filter((url)=>url.origin === base && !url.username && !url.password && url.pathname === '/auth/v1/verify' && url.searchParams.get('type') === purpose && url.searchParams.get('redirect_to') === callback);
+          .filter((url)=>url.origin === base && !url.username && !url.password && url.pathname === '/auth/v1/verify' && url.searchParams.get('type') === purpose && url.searchParams.get('redirect_to') === target);
         assertState(found.length === 1,'each synthetic inbox carries one provider verification link to the exact local callback');
         urls.set(address,found[0]);
       }
@@ -44,11 +44,11 @@ const localMail = async (addresses,purpose) => {
     assertState(urls.size === addresses.length,'the expected synthetic inboxes receive provider verification links');
     return urls;
 };
-const follow = async url => {
+const follow = async (url,target=callback) => {
   const reply=await get(url,{redirect:'manual'});
   assertState(reply.status===302 || reply.status===303,'provider returned a redirect');
   const destination=new URL(reply.headers.get('location'));
-  assertState(!destination.username && !destination.password && destination.origin + destination.pathname === callback,'provider stayed on exact HTTPS callback');
+  assertState(!destination.username && !destination.password && destination.origin + destination.pathname === target,'provider stayed on exact HTTPS callback');
   const landing=await get(destination,{redirect:'error'});
   assertState(landing.ok,'same-origin HTTPS callback served');
   return destination;
@@ -260,11 +260,67 @@ async function qualifyBackupTotp() {
   }
 }
 
+async function qualifyPasswordRecovery() {
+  let step = 'confirm synthetic sign-up';
+  try {
+    const recoveryUrl = base + '/reset';
+    const makeClient = () => {
+      const provider = createClient(base, 'synthetic-local-publishable-key', {
+        auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+      });
+      return { provider, flow: createIdentityAuth({ supabase: provider, verificationUrl: callback, recoveryUrl }) };
+    };
+    const initial = makeClient();
+    const other = makeClient();
+    const recovery = makeClient();
+    const email = `recovery-${randomUUID()}@identity.invalid`;
+    const originalPassword = randomUUID() + 'D3!';
+    const newPassword = randomUUID() + 'L9!';
+    const signup = await initial.flow.signUp(email, originalPassword);
+    const uid = signup.data?.user?.id;
+    assertState(!signup.error && uid, 'synthetic registration succeeds');
+    const signupMail = await localMail([email], 'signup');
+    const signedUp = await follow(signupMail.get(email));
+    const confirmation = await initial.flow.exchangeCallbackCode(signedUp.searchParams.get('code') ?? '');
+    assertState(!confirmation.error && confirmation.data.user?.id === uid, 'synthetic account confirmed');
+    const prior = await other.flow.signIn(email, originalPassword);
+    assertState(!prior.error && prior.data.session?.user.id === uid && prior.data.session.refresh_token, 'a separate active session exists before recovery');
+
+    step = 'request and redeem recovery through the exact local HTTPS callback';
+    const requested = await recovery.flow.requestRecovery(email);
+    assertState(!requested.error && !(await recovery.flow.getSession()).data.session, 'request alone does not create a recovery session');
+    const recoveryMail = await localMail([email], 'recovery', recoveryUrl);
+    const resumed = await follow(recoveryMail.get(email), recoveryUrl);
+    const exchanged = await recovery.flow.exchangeCallbackCode(resumed.searchParams.get('code') ?? '');
+    assertState(!exchanged.error && exchanged.data.session?.user.id === uid, 'the provider issues a recovery session for the same account');
+
+    step = 'update password and sign out globally';
+    const operation = createPasswordRecovery(recovery.provider, exchanged.data.session);
+    await operation.updatePassword(newPassword, newPassword);
+    await operation.revokeSessions();
+    assertState(!(await recovery.flow.getSession()).data.session, 'the recovery session clears locally');
+    const previousRefresh = await other.provider.auth.refreshSession(prior.data.session);
+    assertState(previousRefresh.error && !previousRefresh.data.session, 'the pre-existing session cannot refresh');
+
+    step = 'verify old password fails and new password works';
+    const verifier = makeClient();
+    const oldLogin = await verifier.flow.signIn(email, originalPassword);
+    assertState(oldLogin.error && !oldLogin.data.session, 'provider no longer accepts the old password');
+    const newLogin = await verifier.flow.signIn(email, newPassword);
+    assertState(!newLogin.error && newLogin.data.session?.user.id === uid, 'new password signs in the same account');
+    console.log('PASS standard password recovery: same account on HTTPS callback, new password works, old password and prior session refresh are denied');
+  } catch (error) {
+    console.error(`FAIL standard password recovery at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  }
+}
+
 try {
   await oneOrder('old');
   await oneOrder('new');
   if (process.env.LOCAL_EMAIL_OTP === 'true') await qualifyEmailOtp();
   if (process.env.LOCAL_BACKUP_TOTP === 'true') await qualifyBackupTotp();
+  if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
