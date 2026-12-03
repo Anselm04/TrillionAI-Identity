@@ -86,7 +86,7 @@ does not, by itself, prove a specific requirement.
 | 38 | Absolute and idle expiry | Partial | Disposable Auth enforces configured absolute and idle expiry on refresh, with in-window controls. [Evidence](session-expiry-qualification.md), including ordinary access expiry at the Identity API. Hosted policy and access while a provider session reaches its idle/absolute boundary remain open. |
 | 39 | Secure HttpOnly SameSite cookies | Trace | Current source and tests still need tracing; absence not established. |
 | 40 | HTTPS | Trace | Historical partial coverage; identify remaining behavior and test it. |
-| 41 | CSRF | Trace | Current source and tests still need tracing; absence not established. |
+| 41 | CSRF | Partial | Disposable API demonstrates exact browser origins and rejects cookie-only access. [Evidence](browser-origin-qualification.md); embedded and hosted flows remain open. |
 | 42 | XSS | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 43 | Session fixation prevention | Partial | A new disposable login receives a distinct session; renewal stays bound to its original session. [Evidence](session-expiry-qualification.md#concurrent-session-policy-43-48); browser/native storage and hosted acceptance remain open. |
 | 44 | Logout | Partial | Disposable Auth local sign-out revoked refresh only for the calling session. Hosted cross-device acceptance remains open. |
@@ -126,7 +126,7 @@ does not, by itself, prove a specific requirement.
 | 78 | IP restrictions | Trace | Current source and tests still need tracing; absence not established. |
 | 79 | Bot detection | Trace | Current source and tests still need tracing; absence not established. |
 | 80 | Breach monitoring | Trace | Current source and tests still need tracing; absence not established. |
-| 81 | Security headers | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 81 | Security headers | Partial | Offline API asserts Helmet protections and no-store, including browser preflights and origin denials. [Evidence](browser-origin-qualification.md); hosted headers and browser policy remain open. |
 | 82 | Injection protection | Trace | Current source and tests still need tracing; absence not established. |
 | 83 | One-time code/link security | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 84 | Secret management and rotation | Partial | Disposable service-key issue, cutover and revocation verified. [Evidence](service-credential-qualification.md); production vault, provider secrets and signing-key rollover unverified. |
