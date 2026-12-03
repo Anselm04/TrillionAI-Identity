@@ -15,6 +15,7 @@ api_password_mode=false
 api_export_mode=false
 api_owner_mode=false
 api_owner_revoke_mode=false
+api_assisted_mode=false
 api_tenant_mode=false
 for option in "$@"; do
   case "$option" in
@@ -30,6 +31,7 @@ for option in "$@"; do
     --include-api-owner-stepup) api_session_mode=true; api_owner_mode=true ;;
     --include-api-owner-revoke) api_session_mode=true; api_owner_mode=true; api_owner_revoke_mode=true ;;
     --include-api-tenant) api_session_mode=true; api_tenant_mode=true ;;
+    --include-api-assisted-email) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -50,10 +52,10 @@ if "$api_session_mode"; then
   [[ "$POSTGREST_BIN" = /* && -x "$POSTGREST_BIN" && "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
 fi
 # Refuse to start if a test port already belongs to another process.
-LOCAL_API_SESSIONS="$api_session_mode" LOCAL_EMAIL_OTP="$otp_mode" node --input-type=module <<'JS'
+LOCAL_API_SESSIONS="$api_session_mode" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_API_ASSISTED="$api_assisted_mode" node --input-type=module <<'JS'
 import { createServer } from 'node:net';
 const ports = [38432, 38025, 38026, 38881, 38444];
-if (process.env.LOCAL_EMAIL_OTP === 'true') ports.push(38020);
+if (process.env.LOCAL_EMAIL_OTP === 'true' || process.env.LOCAL_API_ASSISTED === 'true') ports.push(38020);
 if (process.env.LOCAL_API_SESSIONS === 'true') ports.push(38023);
 for (const port of ports) {
   const server = createServer();
@@ -110,26 +112,33 @@ pg_started=true
   --smtp-allowed-recipients '^[a-zA-Z0-9-]+@identity\.invalid$' --database "$run/mail.db" >"$run/mail.log" 2>&1 &
 mail_pid=$!
 template_config=()
-if "$otp_mode"; then
+if "$otp_mode" || "$api_assisted_mode"; then
   node --input-type=module >"$run/template.log" 2>&1 <<'JS' &
 import { createServer } from 'node:http';
 createServer((req, res) => {
-  if (req.method !== 'GET' || req.url !== '/numeric-email-otp') {
+  if (req.method !== 'GET' || !['/numeric-email-otp','/owner-assisted'].includes(req.url)) {
     res.writeHead(404).end();
     return;
   }
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-  res.end('<p>Local fixture sign-in code: <strong>{{ .Token }}</strong></p>');
+  if (req.url === '/owner-assisted') {
+    res.end('{{ if eq .RedirectTo "https://127.0.0.1:38444/reset/assisted" }}<a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}">Reset password</a>{{ else }}<a href="{{ .ConfirmationURL }}">Reset password</a>{{ end }}');
+  } else {
+    res.end('<p>Local fixture sign-in code: <strong>{{ .Token }}</strong></p>');
+  }
 }).listen(38020, '127.0.0.1');
 JS
   template_pid=$!
-  template_config=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/numeric-email-otp)
+  if "$otp_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/numeric-email-otp); fi
+  if "$api_assisted_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/owner-assisted); fi
 fi
+allow_redirects=https://127.0.0.1:38444/verified,https://127.0.0.1:38444/reset
+if "$api_assisted_mode"; then allow_redirects+=,https://127.0.0.1:38444/reset/assisted; fi
 auth_secret="$(openssl rand -hex 32)"
 env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
   DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic" \
   API_EXTERNAL_URL=https://127.0.0.1:38444/auth/v1 GOTRUE_SITE_URL=https://127.0.0.1:38444 \
-  GOTRUE_URI_ALLOW_LIST=https://127.0.0.1:38444/verified,https://127.0.0.1:38444/reset GOTRUE_JWT_SECRET="$auth_secret" GOTRUE_JWT_ADMIN_ROLES=service_role \
+  GOTRUE_URI_ALLOW_LIST="$allow_redirects" GOTRUE_JWT_SECRET="$auth_secret" GOTRUE_JWT_ADMIN_ROLES=service_role \
   GOTRUE_JWT_AUD=authenticated GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_DISABLE_SIGNUP=false \
   GOTRUE_MAILER_AUTOCONFIRM=false GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED=true GOTRUE_MAILER_OTP_EXP="$recovery_link_ttl" \
   GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify GOTRUE_MAILER_URLPATHS_RECOVERY=/auth/v1/verify \
@@ -159,9 +168,10 @@ if "$api_session_mode"; then
         "$root/supabase/migrations/20261123000005_identity_session_inventory_hardening.sql" \
         "$root/supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql" \
         "$root/supabase/migrations/20261203000003_identity_confirm_session_revocation.sql"
-    if "$api_owner_revoke_mode"; then
+    if "$api_owner_revoke_mode" || "$api_assisted_mode"; then
       cat "$root/supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql"
     fi
+    if "$api_assisted_mode"; then cat "$root/supabase/migrations/20261202000002_identity_owner_password_recovery.sql"; fi
     if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
     if "$api_export_mode" || "$api_tenant_mode"; then
       cat "$root/supabase/migrations/20261113000001_identity_organisations.sql"
@@ -199,5 +209,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"

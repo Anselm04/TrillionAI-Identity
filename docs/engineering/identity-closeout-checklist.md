@@ -146,12 +146,12 @@ does not, by itself, prove a specific requirement.
 | 98 | Deactivate account | Trace | Current source and tests still need tracing; absence not established. |
 | 99 | Reactivate account | Trace | Current source and tests still need tracing; absence not established. |
 | 100 | Permanent deletion | Partial | Erasure, inventory and signed receipts tested; authoritative product-owned cleanup, retention and billing still require acceptance. |
-| 101 | Support-assisted recovery | Open engineering | Owner recovery proof and single-use receipts merged in #79–#81. Safe replacement and enrollment still open; independent authority required for activation. |
+| 101 | Support-assisted recovery | Open engineering | Disposable owner-assisted customer recovery verified. [Evidence](password-recovery-qualification.md#owner-assisted-customer-email-101-106). Owner all-factor loss remains separate: safe replacement and independent enrollment are open. |
 | 102 | Account states | Trace | Current source and tests still need tracing; absence not established. |
 | 103 | User search | Trace | Current source and tests still need tracing; absence not established. |
 | 104 | Suspend/ban | Trace | Current source and tests still need tracing; absence not established. |
 | 105 | Admin deletion | Trace | Current source and tests still need tracing; absence not established. |
-| 106 | Force reset/logout | Partial | Disposable Identity API verifies fresh owner MFA, scoped customer force-logout with an audit record, and unaffected accounts. [Evidence](api-owner-stepup-qualification.md#owner-initiated-customer-session-revocation-106). Assisted delivery and hosted acceptance remain open. |
+| 106 | Force reset/logout | Partial | Disposable Identity API verifies fresh owner MFA, scoped customer force-logout with an audit record, and unaffected accounts. [Evidence](api-owner-stepup-qualification.md#owner-initiated-customer-session-revocation-106). Disposable [assisted email](password-recovery-qualification.md#owner-assisted-customer-email-101-106) also passed; hosted and signed-device acceptance remain open. |
 | 107 | Audited constrained support impersonation | Trace | Current source and tests still need tracing; absence not established. |
 | 108 | Bulk migration | Trace | Current source and tests still need tracing; absence not established. |
 | 109 | Soft/hard deletion | Trace | Current source and tests still need tracing; absence not established. |
