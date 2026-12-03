@@ -259,3 +259,20 @@ and the current owner under lock, consume the challenge exactly once,
 execute only the narrow provider-supported reset, and commit tamper-evident
 audit evidence. Until that path is built and qualified, a successful
 preflight must never be treated as permission to reset.
+
+### Offline ceremony storage
+
+The owner-recovery ceremony migration adds enrollment generations, bounded
+challenges and audit-linked proof receipts. It grants no access to application
+roles, including the service role, and does not modify any Auth table or
+enable a reset. The proof recorder consumes a stored challenge once, checks
+that its enrollment is still active and belongs to the current owner, and
+rolls the receipt back if the audit write fails.
+
+This database boundary assumes the proof was verified against the exact
+stored challenge and unchanged enrollment by a trusted caller. An executor
+must do that verification and consumption in one controlled transaction.
+The receipt is evidence that a digest was recorded, not permission to reset.
+Real enrollment, independent custody, operations for rotation and recovery,
+provider execution and independently retained audit evidence are not
+qualified by this migration.
