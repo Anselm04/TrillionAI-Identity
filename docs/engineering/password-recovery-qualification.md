@@ -28,3 +28,25 @@ exchange to the Identity helper. It does not test the browser's
 revocation of all already-issued access tokens, or a privileged account.
 MFA and independent owner recovery were not modified. This evidence does
 not imply that password recovery can replace a verified authenticator.
+
+## Link lifetime and use-once boundary (18, 59)
+
+Reinspected the pinned Supabase Auth MIT revision
+`de07a71a7245e11076c5cc385afd6cd55b71ef76`: link verification and the
+configured recovery mail TTL in `internal/api/verify.go`
+(`90708b9efd374de55dca7c11c6e0727f8bd12afd`), issuance in
+`internal/api/recover.go` (`7c967aaf009624b5479080292904650c3789806c`),
+and mailer settings in `internal/conf/configuration.go`
+(`b03468c98456022fdfa0127b476b1051377cce9b`).
+MIT license blob `56e5196da51c5c380aaf322bba4bc853e8b68805`; commercial
+reference in AGENTS.md. No provider code was copied.
+
+With the pinned local tools, run
+`bash scripts/qualify-email-change-loopback.sh --include-recovery-link-lifecycle`.
+This opt-in disposable run applies a ten-second provider mail link lifetime.
+It shows an unused recovery link past its configured lifetime reaches only
+the exact HTTPS callback with no recovery credential and leaves the client
+signed out. Separately, a fresh link succeeds for the verified account, a
+second use returns no credential, and the first session can still complete
+normal password recovery. This does not set provider policy or qualify any
+hosted, browser-rendered or signed mobile callback.
