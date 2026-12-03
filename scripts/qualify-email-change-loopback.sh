@@ -5,10 +5,17 @@ umask 077
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NODE_USE_ENV_PROXY
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 otp_mode=false
-if (($# > 0)); then
-  [[ "$#" = 1 && "$1" = "--include-email-otp" ]] || exit 2
-  otp_mode=true
-  [[ -f "$root/backend/dist/server.js" ]] || { echo 'Build the local Identity backend before OTP qualification.' >&2; exit 2; }
+totp_mode=false
+for option in "$@"; do
+  case "$option" in
+    --include-email-otp) otp_mode=true ;;
+    --include-backup-totp) totp_mode=true ;;
+    *) exit 2 ;;
+  esac
+done
+if "$otp_mode" && [[ ! -f "$root/backend/dist/server.js" ]]; then
+  echo 'Build the local Identity backend before OTP qualification.' >&2
+  exit 2
 fi
 : "${PG_BIN:?set PG_BIN to the disposable PostgreSQL bin directory}"
 : "${AUTH_BIN:?set AUTH_BIN to the pinned GoTrue executable}"
@@ -93,5 +100,5 @@ for ((i=0; i<120; i++)); do
 done
 "$ready" || { echo 'Disposable Auth or Mailpit did not start. Check local binary compatibility and loopback ports.' >&2; exit 1; }
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
-  timeout 60s node "$root/web/scripts/qualify-email-change-loopback.mjs"
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+  timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
