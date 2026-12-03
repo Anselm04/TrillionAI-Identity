@@ -16,3 +16,25 @@ backend/src/server.ts, guards.ts, authz.ts and config.ts show email/password reg
 
 ## Next checkpoint
 Complete content review of remaining files, including backend helpers/tests, React components/tests, Flutter tests, SDK tests, SQL bodies and vendored code. Record per-path/range coverage. Map all 135 requirements in docs/authentication-capability-register.md individually to source and tests; unknown remains uninspected. Run existing offline qualification only in an approved environment. No percentage of source completion claimed. No deployment, paid infrastructure or live validation. PR #37 remains the audit branch; do not merge without qualification.
+
+## Concurrent audit capture
+
+Reference-first baseline: Identity `e3d3ee3befd89c59ce730ddd918a6b6bd8d2d89e`.
+Reviewed Appwrite `80dd3644f8d8d0870357272f08375b14c9304143`,
+`app/controllers/api/databases.php`, blob
+`8419d0d437709079463ea589a6af47467ba505df` (BSD-3-Clause; commercial
+customer and exact license evidence in AGENTS.md). Appwrite reads bounded audit
+records at a privileged resource boundary. Identity uses an operator-only SQL
+boundary and must establish committed sequence order before advancing its
+witness cursor, not the upstream application's listing offset. No upstream code
+copied. PostgreSQL's [LOCK semantics](https://www.postgresql.org/docs/17/sql-lock.html)
+and [sequence cache semantics](https://www.postgresql.org/docs/17/sql-createsequence.html)
+inform the snapshot and allocation assumptions.
+
+The new disposable PostgreSQL regression failed on the baseline (capture
+function absent), then passed on PostgreSQL 17.12 after the migration: two
+independent writer connections, capture refusal while the earlier write was
+open, both rows recovered in order after commit, rollback gaps, page bounds,
+unsafe sequence settings, stale/same-writer transactions and application role
+denial. The existing repository CI also runs the regression on PostgreSQL 16.
+No live migration or deployed collector was used.

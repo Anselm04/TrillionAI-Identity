@@ -255,3 +255,38 @@ provider credentials. This detects changes after independent sealing. It
 does not prove the collector captured every event, that every required
 action is audited, or that an independently operated witness exists.
 Do not advance an export watermark past transactions that have not committed.
+
+### Audit collection boundary and coverage (requirement 87)
+
+The database operator can collect one page with
+`public.identity_capture_audit_page(previous_verified_id, page_size)`, at most
+1,000 rows, in a standalone autocommit statement at READ COMMITTED. Use a short
+statement timeout. The returned IDs are decimal strings; preserve numeric order
+and the exact serialized bytes used for independent signing. Actor and subject
+IDs are private evidence, not public output. An empty page leaves the anchor
+unchanged. On SQLSTATE `55P03`, no page was collected; retry the same boundary
+with backoff. Never skip ahead to the sequence value or a standalone MAX query.
+Advance only after the successfully verified checkpoint and export are retained.
+
+A bounded read briefly excludes table writers; it does not queue behind them.
+It refuses a stale isolation level, capture in a transaction holding an audit
+write lock, and unsafe sequence settings. This relies on trusted operators
+preserving the increasing identity sequence and using normal generated IDs:
+do not reset it, change its cache, or override IDs. It cannot recover rows that
+were never written or were changed by a trusted operator before collection.
+The callable function grants no privileges to application roles.
+
+| Existing audit source | Boundary |
+| --- | --- |
+| Organisation creation; membership update/removal; invitation issue/accept/revoke; client and service credential registration/revocation | SQL transaction with the Identity state change. |
+| Session revocation; MFA recovery request/review/reject/approve/reset; owner-authorized customer session revocation and recovery; owner recovery proof | SQL transaction with the Identity state change. A password-recovery authorization is not delivery; a proof record is not a reset. |
+| Managed OAuth transitions; product erasure receipts and account mapping imports | SQL transaction with the local transition/receipt only. Remote provider actions and product erasure are not part of that transaction. |
+| Backend login, logout, password change, subscription cancellation, personal export, account deletion | Required audit write before success is returned. Only backend-observed events; an external action can succeed before audit storage fails. Do not interpret a 503 or missing audit row as proof the external action did not happen. |
+| Direct SDK/provider registration, verification, MFA/passkeys, refresh, recovery completion; provider and product failures | Not proven by the Identity ledger. Reconcile the accepted event policy to provider evidence and test failure paths separately. |
+| Profile, billing/checkout/webhook, bootstrap and privileged changes outside the listed write paths | Source review does not classify all of these as required audit events or prove full capture. The approved outcome, retention, and privacy controls still need evidence. |
+
+The concurrent disposable regression demonstrates the actual out-of-order
+commit case without touching a Supabase project, then checks ordered pagination,
+legitimate rollback gaps, unsafe settings, stale snapshots and role denial.
+Independent witness operation, retention and coverage of all required events
+remain separate acceptance work.
