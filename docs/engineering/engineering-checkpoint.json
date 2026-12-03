@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "6465a5400e2bb6290197f27fa4ec5788d7d03e27"
+      "oid": "f1251a042a59fe29b6e366c6eb073afd8797d872"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "a821bc8fcb8390016f108db28654644d48f37cc9"
+      "oid": "720fd3629c4d772123ed685a7f52a4b9f6786243"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -1678,13 +1678,13 @@
       "chunks": [
         [
           1,
-          78
+          83
         ]
       ],
       "kind": "blob",
-      "lines": 78,
+      "lines": 83,
       "mode": "100644",
-      "oid": "d3c350e2d06648ccaa7a2f00261c34e5ecfb8b81"
+      "oid": "5d2e12b356b61ecfe93e989c7c3b3e8840cdd34e"
     },
     "docs/engineering/connected-accounts.md": {
       "chunks": [
@@ -1994,13 +1994,17 @@
         ],
         [
           6401,
-          6466
+          6560
+        ],
+        [
+          6561,
+          6579
         ]
       ],
       "kind": "blob",
-      "lines": 6466,
+      "lines": 6579,
       "mode": "100644",
-      "oid": "8f227d8fc327216e36f96aafd71a6de529481ac8"
+      "oid": "3c388bb184e971d822c7f2f10dcf00b14856bd1d"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -2164,7 +2168,7 @@
       "kind": "blob",
       "lines": 186,
       "mode": "100644",
-      "oid": "9a1979fbbc6feb2d8fcb022e7912e700f7cfe544"
+      "oid": "997520225923508fad1729b1985f9aac5b25ab1e"
     },
     "docs/engineering/inventory-153-file-evidence-ledger.csv": {
       "chunks": [
@@ -2832,7 +2836,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "5022c921c02e0d01f6685d99ae8a388504dccd09"
+      "oid": "78b598617c57a33f605d2a34bc256968128737c5"
     },
     "scripts/engineering-evidence.py": {
       "chunks": [
@@ -2846,13 +2850,13 @@
         ],
         [
           321,
-          422
+          448
         ]
       ],
       "kind": "blob",
-      "lines": 422,
+      "lines": 448,
       "mode": "100644",
-      "oid": "bc28a5edab106c0bafed3b12f2a03ad0e74d1978"
+      "oid": "f02bac56f5a535eb86625c7e55d892fa9d6d6403"
     },
     "scripts/generate-native-auth-associations.py": {
       "chunks": [
@@ -3010,13 +3014,13 @@
       "chunks": [
         [
           1,
-          125
+          151
         ]
       ],
       "kind": "blob",
-      "lines": 125,
+      "lines": 151,
       "mode": "100644",
-      "oid": "de3fe7591abfc85554d08b4f4762e88f91a16294"
+      "oid": "24dc11f4465bfb54c811f7466bfbd7438a4790e2"
     },
     "scripts/test-invitation-atomic-audit.sql": {
       "chunks": [
@@ -5521,6 +5525,551 @@
         }
       ]
     },
+    "ID-034": {
+      "dependencies": [
+        {
+          "end": 26,
+          "path": "backend/src/guards.ts",
+          "start": 17,
+          "symbol": "verify caller and active session"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/server.ts",
+          321,
+          480
+        ],
+        [
+          "scripts/test-session-inventory.sql",
+          1,
+          60
+        ],
+        [
+          "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+          1,
+          61
+        ]
+      ],
+      "integration": [
+        {
+          "end": 328,
+          "path": "backend/src/server.ts",
+          "start": 322,
+          "symbol": "protected session records endpoint"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "session-family-34",
+          "command": "bash scripts/qualify-recovery-postgres.sh (named session fixtures in existing PostgreSQL job)",
+          "date": "2026-12-03",
+          "evidence": "SQL fixture specifically passed active/expired and cross-account session rules. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47223074226/job/144670152198",
+          "exit_code": 0,
+          "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity reads authoritative active Supabase session records by verified account and current session; expired or other-account rows do not qualify. This is engineering evidence, not deployed inventory acceptance.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/server.ts",
+        "scripts/test-session-inventory.sql",
+        "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql"
+      ],
+      "source": [
+        {
+          "end": 20,
+          "path": "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+          "start": 5,
+          "symbol": "identity_list_sessions"
+        },
+        {
+          "end": 49,
+          "path": "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+          "start": 42,
+          "symbol": "identity_session_active"
+        }
+      ],
+      "tests": [
+        {
+          "end": 37,
+          "path": "scripts/test-session-inventory.sql",
+          "start": 25,
+          "symbol": "active and expired or other-account inventory"
+        }
+      ]
+    },
+    "ID-035": {
+      "dependencies": [],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/session-id.ts",
+          1,
+          54
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "backend/test/session-id.test.mjs",
+          1,
+          29
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "public Supabase Auth client"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "session-family-35",
+          "command": "npm run test:offline (session-id.test.mjs in the existing backend job)",
+          "date": "2026-12-03",
+          "evidence": "Logs explicitly show that the session is extracted only for the authenticated subject and another subject is rejected. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47223074226/job/144670153074",
+          "exit_code": 0,
+          "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Supabase issues and independently verifies the exact bearer. Identity binds returned claims to that verified account and restricts this API to ordinary account sessions.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/server.ts",
+        "backend/src/session-id.ts",
+        "backend/src/supabase.ts",
+        "backend/test/session-id.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 210,
+          "path": "backend/src/server.ts",
+          "start": 193,
+          "symbol": "provider-issued token response"
+        },
+        {
+          "end": 26,
+          "path": "backend/src/guards.ts",
+          "start": 13,
+          "symbol": "validate exact access token and active session"
+        },
+        {
+          "end": 28,
+          "path": "backend/src/session-id.ts",
+          "start": 1,
+          "symbol": "session and client binding"
+        }
+      ],
+      "tests": [
+        {
+          "end": 15,
+          "path": "backend/test/session-id.test.mjs",
+          "start": 7,
+          "symbol": "same authenticated subject and malformed claim checks"
+        }
+      ]
+    },
+    "ID-036": {
+      "dependencies": [
+        {
+          "end": 26,
+          "path": "backend/src/guards.ts",
+          "start": 13,
+          "symbol": "protected bearer validation"
+        },
+        {
+          "end": 28,
+          "path": "backend/src/session-id.ts",
+          "start": 1,
+          "symbol": "authenticated subject and first-party token scope"
+        },
+        {
+          "end": 32,
+          "path": "backend/src/refresh-session-guard.ts",
+          "start": 4,
+          "symbol": "verified contact, session binding, and active state"
+        },
+        {
+          "end": 9,
+          "path": "backend/src/verified-contact.ts",
+          "start": 3,
+          "symbol": "verified contact policy"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/refresh-session-guard.test.ts",
+          1,
+          46
+        ],
+        [
+          "backend/src/refresh-session-guard.ts",
+          1,
+          34
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/session-id.ts",
+          1,
+          54
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "backend/src/verified-contact.ts",
+          1,
+          10
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "Supabase provider client"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "session-family-36",
+          "command": "npm test (refresh-session-guard.test.ts in the existing backend job)",
+          "date": "2026-12-03",
+          "evidence": "Six named refresh tests passed for input formats, independent subject binding and revoked or unavailable state. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47223074226/job/144670153074",
+          "exit_code": 0,
+          "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity returns provider access and refresh credentials on ordinary sign-in and only issues refreshed credentials after verifying subject, contact and active session. Token issuance and rotation remain with Supabase Auth.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/refresh-session-guard.test.ts",
+        "backend/src/refresh-session-guard.ts",
+        "backend/src/server.ts",
+        "backend/src/session-id.ts",
+        "backend/src/supabase.ts",
+        "backend/src/verified-contact.ts"
+      ],
+      "source": [
+        {
+          "end": 241,
+          "path": "backend/src/server.ts",
+          "start": 193,
+          "symbol": "Identity provider token and guarded refresh routes"
+        }
+      ],
+      "tests": [
+        {
+          "end": 45,
+          "path": "backend/src/refresh-session-guard.test.ts",
+          "start": 11,
+          "symbol": "refresh compatibility and fail-closed decisions"
+        }
+      ]
+    },
+    "ID-037": {
+      "dependencies": [
+        {
+          "end": 26,
+          "path": "backend/src/guards.ts",
+          "start": 13,
+          "symbol": "protected bearer validation"
+        },
+        {
+          "end": 28,
+          "path": "backend/src/session-id.ts",
+          "start": 1,
+          "symbol": "authenticated subject and first-party token scope"
+        },
+        {
+          "end": 32,
+          "path": "backend/src/refresh-session-guard.ts",
+          "start": 4,
+          "symbol": "verified contact, session binding, and active state"
+        },
+        {
+          "end": 9,
+          "path": "backend/src/verified-contact.ts",
+          "start": 3,
+          "symbol": "verified contact policy"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/refresh-session-guard.test.ts",
+          1,
+          46
+        ],
+        [
+          "backend/src/refresh-session-guard.ts",
+          1,
+          34
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/session-id.ts",
+          1,
+          54
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "backend/src/verified-contact.ts",
+          1,
+          10
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "Supabase provider client"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "session-family-37",
+          "command": "npm test (refresh-session-guard.test.ts in the existing backend job)",
+          "date": "2026-12-03",
+          "evidence": "Six named refresh tests passed for input formats, independent subject binding and revoked or unavailable state. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47223074226/job/144670153074",
+          "exit_code": 0,
+          "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Refresh is delegated to Supabase Auth and rechecked against the same verified account and active session before the replacement credentials leave the API.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/refresh-session-guard.test.ts",
+        "backend/src/refresh-session-guard.ts",
+        "backend/src/server.ts",
+        "backend/src/session-id.ts",
+        "backend/src/supabase.ts",
+        "backend/src/verified-contact.ts"
+      ],
+      "source": [
+        {
+          "end": 241,
+          "path": "backend/src/server.ts",
+          "start": 212,
+          "symbol": "Identity provider token and guarded refresh routes"
+        }
+      ],
+      "tests": [
+        {
+          "end": 45,
+          "path": "backend/src/refresh-session-guard.test.ts",
+          "start": 11,
+          "symbol": "refresh compatibility and fail-closed decisions"
+        }
+      ]
+    },
+    "ID-046": {
+      "dependencies": [
+        {
+          "end": 26,
+          "path": "backend/src/guards.ts",
+          "start": 17,
+          "symbol": "verified principal and active current session"
+        },
+        {
+          "end": 20,
+          "path": "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+          "start": 5,
+          "symbol": "session list"
+        },
+        {
+          "end": 76,
+          "path": "web/src/SessionInventory.tsx",
+          "start": 36,
+          "symbol": "session inventory and selected revoke UI"
+        },
+        {
+          "end": 574,
+          "path": "flutter/lib/main.dart",
+          "start": 540,
+          "symbol": "Flutter list and revoke a different session"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/server.ts",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/main.dart",
+          481,
+          640
+        ],
+        [
+          "scripts/test-session-atomic-audit.sql",
+          1,
+          70
+        ],
+        [
+          "scripts/test-session-inventory.sql",
+          1,
+          60
+        ],
+        [
+          "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+          1,
+          61
+        ],
+        [
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+          1,
+          29
+        ],
+        [
+          "web/src/SessionInventory.tsx",
+          1,
+          81
+        ]
+      ],
+      "integration": [],
+      "qualification": [
+        {
+          "check_id": "session-family-46",
+          "command": "bash scripts/qualify-recovery-postgres.sh (named session fixtures in existing PostgreSQL job)",
+          "date": "2026-12-03",
+          "evidence": "Named scoped inventory and revoke-audit rollback SQL fixtures passed. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47223074226/job/144670152198",
+          "exit_code": 0,
+          "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity web and Flutter display the current account’s sessions and can revoke another selected session. The backend checks the active caller and both records belong to the account, with an audit insert in the same transaction. Native and hosted results remain separate.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/server.ts",
+        "flutter/lib/main.dart",
+        "scripts/test-session-atomic-audit.sql",
+        "scripts/test-session-inventory.sql",
+        "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+        "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+        "web/src/SessionInventory.tsx"
+      ],
+      "source": [
+        {
+          "end": 340,
+          "path": "backend/src/server.ts",
+          "start": 322,
+          "symbol": "scoped session list and revoke"
+        },
+        {
+          "end": 28,
+          "path": "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+          "start": 4,
+          "symbol": "account-bound atomic deletion with audit"
+        }
+      ],
+      "tests": [
+        {
+          "end": 57,
+          "path": "scripts/test-session-inventory.sql",
+          "start": 25,
+          "symbol": "scope, session expiry and revocation controls"
+        },
+        {
+          "end": 65,
+          "path": "scripts/test-session-atomic-audit.sql",
+          "start": 33,
+          "symbol": "rollback when the audit store rejects the write"
+        }
+      ]
+    },
     "ID-051": {
       "implementation": "implemented",
       "inspected": [
@@ -6574,6 +7123,6 @@
       ]
     }
   },
-  "revision": "a92a98d42c59fa78ac5b501a73502bce8f41516d",
+  "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
   "version": 1
 }
