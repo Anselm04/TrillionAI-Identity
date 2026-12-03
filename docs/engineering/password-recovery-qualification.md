@@ -50,3 +50,31 @@ signed out. Separately, a fresh link succeeds for the verified account, a
 second use returns no credential, and the first session can still complete
 normal password recovery. This does not set provider policy or qualify any
 hosted, browser-rendered or signed mobile callback.
+
+## Owner-assisted customer email (101, 106)
+
+Baseline `51129e23775b93dae31b84e9b5e6752201338236`. Reinspected
+the pinned Supabase Auth MIT issuance and verification sources above,
+`internal/mailer/templatemailer/templatemailer.go` blob
+`72ef42c2606fd41d11a9f32f2c3f9691bf7f503b` for recovery template inputs,
+and the existing [Identity email template contract](../RUN_AND_ACCEPTANCE.md).
+This is an original test, not copied provider logic or a production setting.
+
+With the same disposable binaries and built Identity backend, run
+`bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email`.
+Run this separately from the full API suite: its requests share the real
+loopback IP quota with other API cases in the same process.
+A real local owner bearer with fresh provider-verified TOTP may request
+assistance for a verified customer; the owner without step-up and ordinary
+customer cannot, and the customer route cannot recover the owner. The
+existing customer session still refreshes after authorization alone.
+
+The local Mailpit message reaches only the verified synthetic inbox.
+Identity's callback parser recognizes the fragment-only token at the exact
+assisted HTTPS path. A passive HTTP visit does not establish a session or
+consume the credential. Explicit SDK redemption opens the intended
+customer's recovery session, the new password replaces the old one, the
+owner remains signed in, and the audit records one authorization with the
+exact actor and subject. This proves the configured disposable email and
+SDK flow, not browser rendering, real SMTP delivery, mobile callback
+behavior, or the distinct owner all-factor-loss recovery process.

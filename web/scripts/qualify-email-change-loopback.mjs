@@ -6,6 +6,7 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
 import { createIdentityAuth, createPasswordRecovery } from '../src/identity-auth-client.ts';
+import { readRecoveryCallback } from '../src/recovery-callback.ts';
 
 // Enrollment, email, and the account itself are unique synthetic fixtures.
 // Run only with scripts/qualify-email-change-loopback.sh.
@@ -15,7 +16,7 @@ const callback = base + '/verified';
 const get = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
 const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFileSync(process.env.LOCAL_CERT)}, (req,res)=>{
   const url = new URL(req.url, callback);
-  if (url.pathname === '/verified' || url.pathname === '/reset') {res.writeHead(200,{'cache-control':'no-store'});res.end('local qualification callback');return;}
+  if (url.pathname === '/verified' || url.pathname === '/reset' || (process.env.LOCAL_API_ASSISTED === 'true' && url.pathname === '/reset/assisted')) {res.writeHead(200,{'cache-control':'no-store'});res.end('local qualification callback');return;}
   const route = url.pathname.startsWith('/auth/v1/') ? ['/auth/v1', 38881] :
     process.env.LOCAL_API_SESSIONS === 'true' && url.pathname.startsWith('/rest/v1/') ? ['/rest/v1', 38023] : null;
   if (!route) {res.writeHead(404);res.end();return;}
@@ -62,6 +63,7 @@ async function openFixtureIdentityApi() {
       SUPABASE_PUBLISHABLE_KEY: 'synthetic-local-publishable-key',
       SUPABASE_SERVICE_ROLE_KEY: process.env.LOCAL_PGRST_SERVICE_KEY || 'synthetic-unused-fixture-admin-key',
       IDENTITY_RATE_MODE: 'local', TRUST_PROXY_HOPS: '0',
+      IDENTITY_OWNER_EMAIL_RECOVERY: String(process.env.LOCAL_API_ASSISTED === 'true'),
     });
     const { app } = await import('../../backend/dist/server.js');
     let api;
@@ -734,6 +736,69 @@ async function qualifyOwnerStepup() {
     const denied = await ping(ordinaryToken);
     assertState(denied.status===403 && (await denied.json()).error==='forbidden','fresh MFA alone does not change role');
     console.log('PASS Identity API owner guard: no bearer or AAL1 denied, fresh verified TOTP admits only the synthetic database owner');
+    if (process.env.LOCAL_API_ASSISTED === 'true') {
+      step = 'start an owner-authorized recovery for a synthetic customer';
+      const target = await createFixtureAccount();
+      const assistedPath = '/reset/assisted';
+      const recover = (token,uid) => get(apiUrl.replace(/\/ping$/, '/customers/'+uid+'/password-recovery'),{
+        method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:'{}',
+      });
+      assertState((await recover(owner.session.access_token,target.uid)).status===401,'assisted email requires owner step-up');
+      assertState((await recover(ordinaryToken,target.uid)).status===403,'customer cannot authorize assisted email');
+      assertState((await recover(ownerToken,owner.uid)).status===404,'owner recovery is not eligible for assisted customer email');
+      assertState((await recover(ownerToken,target.uid)).status===202,'owner with current TOTP can request an assisted email');
+      const prior = await target.provider.auth.refreshSession(target.session);
+      assertState(!prior.error && prior.data.session?.user.id===target.uid,'authorization alone does not end the customer’s existing session');
+
+      step = 'find only the verified recipient’s synthetic email';
+      let link;
+      for (let i=0;i<30 && !link;i++) {
+        const list = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+        for (const msg of list.messages ?? []) {
+          const mail = await (await get('http://127.0.0.1:38025/api/v1/message/'+encodeURIComponent(msg.ID))).json();
+          for (const match of (mail.HTML??'').matchAll(/href="([^"]+)"/g)) {
+            const candidate = new URL(match[1].replaceAll('&amp;','&'));
+            if (candidate.origin!==base || candidate.pathname!==assistedPath) continue;
+            assertState(msg.To?.length===1 && msg.To[0].Address===target.email &&
+              !candidate.username && !candidate.password && !candidate.search,'assisted link goes only to the verified recipient with no query credential');
+            const parsed = readRecoveryCallback(candidate);
+            assertState(parsed?.token && parsed.cleanPath===assistedPath,'Identity recognizes the fragment-only recovery callback');
+            link = candidate;
+          }
+        }
+        if (!link) await sleep(200);
+      }
+      assertState(link,'the synthetic recipient received the assisted recovery email');
+
+      step = 'check a passive page view and complete recovery as the customer';
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      assertState((await get(link,{redirect:'error'})).ok && !(await flow.getSession()).data.session,
+        'a passive HTTP visit alone does not create a recovery session');
+      const credential = readRecoveryCallback(link).token;
+      const verified = await flow.verifyEmailLink(credential,'recovery');
+      assertState(!verified.error && verified.data.session?.user.id===target.uid,'explicit redemption opens only the customer recovery session');
+      const operation = createPasswordRecovery(provider,verified.data.session);
+      const newPassword = randomUUID()+'L8!';
+      await operation.updatePassword(newPassword,newPassword);
+      await operation.revokeSessions();
+      const rejectedOld = await target.flow.signIn(target.email,target.password);
+      const acceptedNew = await target.flow.signIn(target.email,newPassword);
+      assertState(rejectedOld.error && !rejectedOld.data.session && !acceptedNew.error &&
+        acceptedNew.data.session?.user.id===target.uid,'only the replacement password signs in for that same customer');
+      assertState((await ping(ownerToken)).ok,'the synthetic owner remains signed in');
+
+      step = 'verify the exact actor and subject recorded for authorization';
+      const recorded = await get(base+'/rest/v1/identity_audit_log?select=user_id,subject_user_id&action=eq.customer_password_recovery_authorized',{
+        headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+      });
+      const audit = await recorded.json();
+      assertState(recorded.ok && audit.length===1 && audit[0].user_id===owner.uid &&
+        audit[0].subject_user_id===target.uid,'one audit event names the owner and intended customer');
+      console.log('PASS owner-assisted customer email: fresh owner MFA, verified inbox only, passive GET preserves redemption, same customer resets password, one authorization audit');
+    }
     if (process.env.LOCAL_API_OWNER_REVOKE === 'true') {
       step = 'create customer sessions and a separate control account';
       const customer = await createFixtureAccount();
