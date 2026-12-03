@@ -99,6 +99,32 @@ class EngineeringEvidence(unittest.TestCase):
             {"ID-001": "targeted fail", "ID-002": "uninspected"},
         )
 
+    def test_current_gate_reopens_only_reviews_affected_by_git_drift(self):
+        self.review["tests"] = self.review["source"]
+        self.review["qualification"] = [{"status": "targeted pass", "command": "fixture check"}]
+        ids = {"ID-001"}
+        Path("src/b.ts").write_text("export const b = 3;\n")
+        self.commit()
+        result = tool["summary"](self.old, ids)
+        self.assertEqual(result["engineering_gate"]["status"], "complete")
+
+        Path("src/a.ts").write_text("export const a = 4;\n")
+        affected = self.commit()["revision"]
+        result = tool["summary"](self.old, ids)
+        self.assertEqual(result["engineering_gate"]["status"], "open")
+        self.assertEqual(result["head_revision"], affected)
+        self.assertEqual(result["engineering_gate"]["blockers"], {"ID-001": "checkpoint refresh required"})
+        self.assertEqual(result["reviews_needing_refresh"], {"ID-001": ["src/a.ts"]})
+        self.assertEqual(result["implementation"]["implemented"], ["ID-001"])
+
+    def test_current_gate_flags_new_source_paths_matching_the_review_scope(self):
+        self.review["scope"] = ["src/a*.ts"]
+        Path("src/added.ts").write_text("export const added = 1;\n")
+        self.commit()
+        result = tool["summary"](self.old, self.ids)
+        self.assertEqual(result["reviews_needing_refresh"], {"ID-001": ["src/added.ts"]})
+        self.assertEqual(result["engineering_gate"]["blockers"]["ID-002"], "uninspected")
+
     def test_trace_queue_resolves_historical_path_and_line(self):
         register = {"requirements": [
             {"id": "ID-001", "title": "Reviewed"},

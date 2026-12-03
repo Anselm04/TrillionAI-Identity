@@ -169,12 +169,14 @@ def dependencies(path):
     )
 
 
+def in_scope(path, scope):
+    return dependencies(path) or any(fnmatch.fnmatchcase(path, pattern) for pattern in scope)
+
+
 def scope_files(files, scope):
     return {
         path for path, item in files.items()
-        if item["kind"] != "tree" and (
-            dependencies(path) or any(fnmatch.fnmatchcase(path, pattern) for pattern in scope)
-        )
+        if item["kind"] != "tree" and in_scope(path, scope)
     }
 
 
@@ -312,8 +314,29 @@ def engineering_blockers(ids, reviews):
     return blockers
 
 
+def review_drift(checkpoint, head):
+    pinned = checkpoint["revision"]
+    if pinned == head:
+        return {}
+    # Compare tracked path changes, including both sides of a rename. This
+    # flags newer evidence needs without rereading every blob or erasing reviews.
+    changed = {
+        os.fsdecode(path) for path in git(
+            "diff", "--no-ext-diff", "--no-renames", "--ignore-submodules=none",
+            "--name-only", "-z", pinned, head, "--"
+        ).split(b"\0") if path
+    }
+    return {
+        requirement: matches
+        for requirement, review in sorted(checkpoint["reviews"].items())
+        if (matches := sorted(path for path in changed if in_scope(path, review["scope"])))
+    }
+
+
 def summary(checkpoint, ids):
     reviews = checkpoint["reviews"]
+    head = revision("HEAD")
+    unrefreshed = review_drift(checkpoint, head)
     by_status = {
         status: sorted(requirement for requirement in ids
                        if reviews.get(requirement, {}).get("implementation", "uninspected") == status)
@@ -321,8 +344,11 @@ def summary(checkpoint, ids):
     }
     covered = {tuple(chunk) for review in reviews.values() for chunk in review.get("inspected", [])}
     blockers = engineering_blockers(ids, reviews)
+    blockers.update({requirement: "checkpoint refresh required" for requirement in unrefreshed})
     return {
         "revision": checkpoint["revision"],
+        "head_revision": head,
+        "reviews_needing_refresh": unrefreshed,
         "engineering_gate": {
             "status": "open" if blockers else "complete",
             "blockers": blockers,
