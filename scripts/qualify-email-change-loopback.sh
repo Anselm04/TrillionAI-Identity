@@ -4,6 +4,12 @@ set -euo pipefail
 umask 077
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NODE_USE_ENV_PROXY
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+otp_mode=false
+if (($# > 0)); then
+  [[ "$#" = 1 && "$1" = "--include-email-otp" ]] || exit 2
+  otp_mode=true
+  [[ -f "$root/backend/dist/server.js" ]] || { echo 'Build the local Identity backend before OTP qualification.' >&2; exit 2; }
+fi
 : "${PG_BIN:?set PG_BIN to the disposable PostgreSQL bin directory}"
 : "${AUTH_BIN:?set AUTH_BIN to the pinned GoTrue executable}"
 : "${MAILPIT_BIN:?set MAILPIT_BIN to the pinned Mailpit executable}"
@@ -12,9 +18,11 @@ for executable in "$PG_BIN/initdb" "$PG_BIN/postgres" "$PG_BIN/pg_ctl" "$AUTH_BI
   [[ -x "$executable" ]] || { echo 'A required local binary is unavailable.' >&2; exit 2; }
 done
 # Refuse to start if a test port already belongs to another process.
-node --input-type=module <<'JS'
+LOCAL_EMAIL_OTP="$otp_mode" node --input-type=module <<'JS'
 import { createServer } from 'node:net';
-for (const port of [38432, 38025, 38026, 38881, 38444]) {
+const ports = [38432, 38025, 38026, 38881, 38444];
+if (process.env.LOCAL_EMAIL_OTP === 'true') ports.push(38020);
+for (const port of ports) {
   const server = createServer();
   try {
     await new Promise((resolve, reject) =>
@@ -31,7 +39,9 @@ pg_started=false
 cleanup() {
   [[ -z "${auth_pid:-}" ]] || { kill "$auth_pid" 2>/dev/null || :; wait "$auth_pid" 2>/dev/null || :; }
   [[ -z "${mail_pid:-}" ]] || { kill "$mail_pid" 2>/dev/null || :; wait "$mail_pid" 2>/dev/null || :; }
+  [[ -z "${template_pid:-}" ]] || { kill "$template_pid" 2>/dev/null || :; wait "$template_pid" 2>/dev/null || :; }
   if "$pg_started"; then "$PG_BIN/pg_ctl" -D "$run/pg" -m fast -w stop >/dev/null 2>&1 || :; fi
+  cd -- "$root"
   rm -rf -- "$run"
 }
 trap cleanup EXIT
@@ -47,6 +57,22 @@ pg_started=true
 "$MAILPIT_BIN" --listen 127.0.0.1:38025 --smtp 127.0.0.1:38026 --smtp-disable-rdns \
   --smtp-allowed-recipients '^[a-zA-Z0-9-]+@identity\.invalid$' --database "$run/mail.db" >"$run/mail.log" 2>&1 &
 mail_pid=$!
+template_config=()
+if "$otp_mode"; then
+  node --input-type=module >"$run/template.log" 2>&1 <<'JS' &
+import { createServer } from 'node:http';
+createServer((req, res) => {
+  if (req.method !== 'GET' || req.url !== '/numeric-email-otp') {
+    res.writeHead(404).end();
+    return;
+  }
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+  res.end('<p>Local fixture sign-in code: <strong>{{ .Token }}</strong></p>');
+}).listen(38020, '127.0.0.1');
+JS
+  template_pid=$!
+  template_config=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/numeric-email-otp)
+fi
 env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
   DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic" \
   API_EXTERNAL_URL=https://127.0.0.1:38444/auth/v1 GOTRUE_SITE_URL=https://127.0.0.1:38444 \
@@ -56,7 +82,7 @@ env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPAC
   GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify \
   GOTRUE_SMTP_HOST=127.0.0.1 GOTRUE_SMTP_PORT=38026 GOTRUE_SMTP_ADMIN_EMAIL=local@identity.invalid \
   GOTRUE_SMTP_SENDER_NAME='Identity qualification' GOTRUE_SMTP_MAX_FREQUENCY=0s GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
-  "$AUTH_BIN" >"$run/auth.log" 2>&1 &
+  "${template_config[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
 auth_pid=$!
 ready=false
 for ((i=0; i<120; i++)); do
@@ -66,5 +92,6 @@ for ((i=0; i<120; i++)); do
   sleep 0.15
 done
 "$ready" || { echo 'Disposable Auth or Mailpit did not start. Check local binary compatibility and loopback ports.' >&2; exit 1; }
-NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+cd -- "$run"
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 60s node "$root/web/scripts/qualify-email-change-loopback.mjs"

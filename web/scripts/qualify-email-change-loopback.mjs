@@ -53,6 +53,69 @@ const follow = async url => {
   assertState(landing.ok,'same-origin HTTPS callback served');
   return destination;
 };
+async function qualifyEmailOtp() {
+  let step = 'start disposable Identity API';
+  let api;
+  try {
+    Object.assign(process.env, {
+      NODE_ENV: 'test', APP_URL: base, SUPABASE_URL: base,
+      SUPABASE_PUBLISHABLE_KEY: 'synthetic-local-publishable-key',
+      SUPABASE_SERVICE_ROLE_KEY: 'synthetic-unused-fixture-admin-key',
+      IDENTITY_RATE_MODE: 'local', TRUST_PROXY_HOPS: '0',
+    });
+    const { app } = await import('../../backend/dist/server.js');
+    await new Promise((resolve, reject) => {
+      api = app.listen(0, '127.0.0.1', resolve).once('error', reject);
+    });
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const makeClient = () => createClient(base, 'synthetic-local-publishable-key', {
+      auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+    });
+    const registered = makeClient();
+    const flow = createIdentityAuth({ supabase: registered, verificationUrl: callback, recoveryUrl: base + '/reset' });
+    const email = `otp-${randomUUID()}@identity.invalid`;
+    const unknown = `absent-${randomUUID()}@identity.invalid`;
+    step = 'register and confirm a synthetic account';
+    const signup = await flow.signUp(email,randomUUID() + 'R5!');
+    assertState(!signup.error && signup.data.user?.id, 'synthetic registration succeeds');
+    const mail = await localMail([email], 'signup');
+    const verify = await follow(mail.get(email));
+    const confirmation = await flow.exchangeCallbackCode(verify.searchParams.get('code') ?? '');
+    assertState(!confirmation.error && confirmation.data.user?.id === signup.data.user.id, 'synthetic registration is confirmed');
+    step = 'send OTP through the actual Identity API';
+    const send = address => get(apiUrl+'/auth/passwordless/email', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: address }),
+    });
+    const existingReply = await send(email);
+    const absentReply = await send(unknown);
+    assertState(existingReply.status === 202 && absentReply.status === 202, 'both responses are neutral 202');
+    assertState(await existingReply.text() === await absentReply.text(), 'responses do not disclose account presence');
+    step = 'capture the numeric OTP only for the existing account';
+    let numeric;
+    for (let i=0; i<30 && !numeric; i++) {
+      const inbox = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+      assertState(!inbox.messages.some(msg => msg.To?.some(to => to.Address === unknown)), 'unknown account receives no mail');
+      for (const msg of inbox.messages.filter(row => row.To?.some(to => to.Address === email))) {
+        const detail = await (await get(`http://127.0.0.1:38025/api/v1/message/${encodeURIComponent(msg.ID)}`)).json();
+        numeric ??= /Local fixture sign-in code: <strong>([0-9]{6,10})<\/strong>/.exec(detail.HTML ?? '')?.[1];
+      }
+      if (!numeric) await sleep(200);
+    }
+    assertState(numeric, 'local existing account receives a numeric OTP');
+    step = 'redeem via the same provider SDK contract as the existing UI';
+    const signedOut = makeClient();
+    assertState(!(await signedOut.auth.getSession()).data.session, 'request alone did not create a session in the browser client');
+    const result = await signedOut.auth.verifyOtp({ email, token: numeric, type: 'email' });
+    assertState(!result.error && result.data.session && result.data.user?.id === signup.data.user.id, 'numeric OTP signs in the same verified account');
+    console.log('PASS numeric email OTP via actual Identity API and provider: neutral for unregistered address, mail only for existing account, same principal signed in');
+  } catch (error) {
+    console.error(`FAIL numeric email OTP at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if (api) await new Promise(resolve => api.close(resolve));
+  }
+}
 const oneOrder = async (first) => {
   let step = 'signup fixture';
   try {
@@ -101,4 +164,4 @@ const oneOrder = async (first) => {
     process.exitCode=1;
   }
 };
-try { await oneOrder('old'); await oneOrder('new'); } finally {server.closeAllConnections(); await new Promise(r=>server.close(r));}
+try { await oneOrder('old'); await oneOrder('new'); if (process.env.LOCAL_EMAIL_OTP === 'true') await qualifyEmailOtp(); } finally {server.closeAllConnections(); await new Promise(r=>server.close(r));}
