@@ -83,7 +83,7 @@ does not, by itself, prove a specific requirement.
 | 35 | JWT access tokens | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
 | 36 | Access and refresh tokens | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
 | 37 | Refresh flow | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
-| 38 | Absolute and idle expiry | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 38 | Absolute and idle expiry | Partial | Disposable Auth enforces configured absolute and idle expiry on refresh, with in-window controls. [Evidence](session-expiry-qualification.md); configured hosted policy and existing access-token behavior remain open. |
 | 39 | Secure HttpOnly SameSite cookies | Trace | Current source and tests still need tracing; absence not established. |
 | 40 | HTTPS | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 41 | CSRF | Trace | Current source and tests still need tracing; absence not established. |
