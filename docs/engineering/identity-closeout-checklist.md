@@ -77,7 +77,7 @@ does not, by itself, prove a specific requirement.
 | 29 | Safe redirects | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested; qualify configured callbacks and federation. |
 | 30 | Protected pages | Trace | Historical source located; refresh exact implementation and qualification evidence. |
 | 31 | QR login | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
-| 32 | OIDC/SAML SSO | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested; qualify configured callbacks and federation. |
+| 32 | OIDC/SAML SSO | Partial | [Local managed OAuth registration and revocation](managed-oauth-local-qualification.md) passed with the real provider. Existing consent and PKCE fixtures remain; actual product callbacks and federation still need applicable acceptance. |
 | 33 | Entra ID and LDAP integration | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 34 | Session records | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
 | 35 | JWT access tokens | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
