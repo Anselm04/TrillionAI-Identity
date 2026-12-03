@@ -1,5 +1,5 @@
 import { describe,it,expect } from "vitest";
-import {refreshedSessionBinding as binding,refreshedSessionDecision as decision}
+import {refreshedSessionBinding as binding,refreshedSessionDecision as decision, refreshCredentialSchema}
   from "./refresh-session-guard.js";
 
 const user="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -29,5 +29,18 @@ describe("refreshed bearer session binding",()=>{
     expect(decision(false,false)).toBe("revoked");
     for(const value of [undefined,null,{},1,"true"])expect(decision(value,false)).toBe("unavailable");
     expect(decision(true,true)).toBe("unavailable");
+  });
+});
+
+describe("refresh credential input compatibility",()=>{
+  it("allows only the documented compact shape before the long-token boundary",()=>{
+    expect(refreshCredentialSchema.safeParse("sample00test").success).toBe(true);
+    for (const short of ["short","Sample00test","sample-0test","sample00tes","sample00test0"]) {
+      expect(refreshCredentialSchema.safeParse(short).success).toBe(false);
+    }
+  });
+  it("preserves existing long-token input and rejects non-string data",()=>{
+    expect(refreshCredentialSchema.safeParse("a".repeat(48)).success).toBe(true);
+    expect(refreshCredentialSchema.safeParse(123456789012).success).toBe(false);
   });
 });

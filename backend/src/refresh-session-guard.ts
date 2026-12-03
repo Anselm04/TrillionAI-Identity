@@ -1,4 +1,12 @@
+import { z } from "zod";
 import { authenticatedIdentityTokenAudience, authenticatedSessionId } from "./session-id.js";
+
+// Supabase Auth accepts compact refresh credentials for existing sessions.
+// The provider, not this shape check, authenticates and rotates credentials.
+export const refreshCredentialSchema = z.union([
+  z.string().regex(/^[a-z0-9]{12}$/),
+  z.string().min(20),
+]);
 
 /**
  * Use only AFTER Supabase getUser(access_token) verifies the exact refreshed

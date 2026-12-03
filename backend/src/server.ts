@@ -18,7 +18,7 @@ import { z } from "zod";
 import { config } from "./config.js";
 import { admin, publicAuthClient } from "./supabase.js";
 import { guard, type AuthRequest } from "./guards.js";
-import { refreshedSessionBinding, refreshedSessionDecision } from "./refresh-session-guard.js";
+import { refreshCredentialSchema, refreshedSessionBinding, refreshedSessionDecision } from "./refresh-session-guard.js";
 import { hooks } from "./hooks.js";
 import { initializeStripeBilling } from "./stripe-bootstrap.js";
 import { cancelDirectSubscriptionVerified, BillingVerificationError } from "./billing.js";
@@ -194,7 +194,7 @@ app.post("/auth/login", limiter, wrap(async (req, res) => {
     expires_at: data.session.expires_at });
 }));
 app.post("/auth/refresh", limiter, wrap(async (req, res) => {
-  const v = z.object({ refresh_token: z.string().min(20) }).safeParse(req.body);
+  const v = z.object({ refresh_token: refreshCredentialSchema }).safeParse(req.body);
   if (!v.success) { res.status(401).json({ error: "session_expired" }); return; }
   const { data, error } = await publicAuthClient().auth.refreshSession({ refresh_token: v.data.refresh_token });
   if (error?.status && error.status >= 500) { res.status(503).json({ error: "authentication_unavailable" }); return; }

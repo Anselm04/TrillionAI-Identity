@@ -966,6 +966,72 @@ async function qualifyApiTenant() {
   }
 }
 
+async function qualifyApiAccessExpiry(mode) {
+  let step = 'confirm a synthetic account and receive an ordinary access token';
+  let api;
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const provider = createClient(base,'synthetic-local-publishable-key',{
+      auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+    });
+    const auth = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+    const email = `api-expiry-${randomUUID()}@identity.invalid`;
+    const signup = await auth.signUp(email,randomUUID()+'Q6!');
+    const uid = signup.data?.user?.id;
+    assertState(!signup.error && uid,'synthetic signup succeeds');
+    const mail = await localMail([email],'signup');
+    const landing = await follow(mail.get(email));
+    const confirmation = await auth.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+    const ordinary = confirmation.data?.session;
+    assertState(!confirmation.error && ordinary?.user.id===uid &&
+      Number.isFinite(ordinary.expires_at),'provider confirms the synthetic account with a bounded session');
+    const isCompact = /^[a-z0-9]{12}$/.test(ordinary.refresh_token);
+    assertState(mode==='access' ? isCompact : !isCompact && ordinary.refresh_token.length>=20,
+      'provider produced the requested refresh credential format');
+    const inventory = access => get(apiUrl+'/account/sessions',{headers:{authorization:'Bearer '+access}});
+    const currentSession = async response => {
+      assertState(response.ok,'a valid access token can read its inventory');
+      const row = (await response.json()).sessions?.find(item=>item.current_session===true);
+      assertState(typeof row?.id==='string','inventory identifies the caller’s active session');
+      return row.id;
+    };
+    const oldId = await currentSession(await inventory(ordinary.access_token));
+
+    step = 'wait for provider access expiry without ending the underlying session';
+    const windowMs = ordinary.expires_at * 1000 - Date.now();
+    assertState(windowMs > 0 && windowMs <= 13_000,'the provider runs the short local token policy');
+    await sleep(windowMs+450);
+    const expired = await inventory(ordinary.access_token);
+    const denied = await expired.json();
+    assertState(expired.status===401 && denied.error==='unauthenticated' && !Object.hasOwn(denied,'sessions'),
+      'expired access does not expose session inventory');
+
+    step = 'refresh through the Identity API and use the same active session';
+    const refreshed = await get(apiUrl+'/auth/refresh',{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({refresh_token:ordinary.refresh_token}),
+    });
+    const replacement = await refreshed.json();
+    assertState(refreshed.ok && typeof replacement.access_token==='string' &&
+      replacement.access_token!==ordinary.access_token,
+      'Identity supplies fresh access only after provider refresh (HTTP '+refreshed.status+', '+
+        (['session_expired','authentication_unavailable','session_validation_unavailable','session_revoked'].includes(replacement.error) ? replacement.error : 'no recognized error')+')');
+    const account = await provider.auth.getUser(replacement.access_token);
+    assertState(!account.error && account.data.user?.id===uid,'replacement access stays bound to the same verified account');
+    assertState(await currentSession(await inventory(replacement.access_token))===oldId,
+      'replacement access still refers to the same session');
+    assertState((await inventory(ordinary.access_token)).status===401,'refresh does not revive the expired access token');
+    console.log(`PASS Identity access token expiry (${mode==='access' ? 'compact' : 'modern'}): expired bearer denied, checked API refresh restores the same active session`);
+  } catch (error) {
+    console.error(`FAIL Identity access token expiry at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if (api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 async function qualifySessionExpiry(mode) {
   let step = 'create verified synthetic sessions';
   try {
@@ -1023,7 +1089,9 @@ async function qualifySessionExpiry(mode) {
 }
 
 try {
-  if (['timebox','idle'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
+  if (['access','access-modern'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
+    await qualifyApiAccessExpiry(process.env.LOCAL_SESSION_EXPIRY);
+  } else if (['timebox','idle'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
     await qualifySessionExpiry(process.env.LOCAL_SESSION_EXPIRY);
   } else {
     await oneOrder('old');
@@ -1034,7 +1102,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true') await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && !['access','access-modern'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();
