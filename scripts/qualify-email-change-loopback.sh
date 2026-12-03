@@ -9,6 +9,7 @@ totp_mode=false
 recovery_mode=false
 domain_mode=false
 scope_mode=false
+api_session_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -16,11 +17,12 @@ for option in "$@"; do
     --include-password-recovery) recovery_mode=true ;;
     --include-signup-domains) domain_mode=true ;;
     --include-session-scopes) scope_mode=true ;;
+    --include-api-sessions) api_session_mode=true ;;
     *) exit 2 ;;
   esac
 done
-if "$otp_mode" && [[ ! -f "$root/backend/dist/server.js" ]]; then
-  echo 'Build the local Identity backend before OTP qualification.' >&2
+if { "$otp_mode" || "$api_session_mode"; } && [[ ! -f "$root/backend/dist/server.js" ]]; then
+  echo 'Build the local Identity backend before API qualification.' >&2
   exit 2
 fi
 : "${PG_BIN:?set PG_BIN to the disposable PostgreSQL bin directory}"
@@ -30,11 +32,17 @@ fi
 for executable in "$PG_BIN/initdb" "$PG_BIN/postgres" "$PG_BIN/pg_ctl" "$AUTH_BIN" "$MAILPIT_BIN"; do
   [[ -x "$executable" ]] || { echo 'A required local binary is unavailable.' >&2; exit 2; }
 done
+if "$api_session_mode"; then
+  : "${POSTGREST_BIN:?set POSTGREST_BIN to the pinned PostgREST executable}"
+  : "${PSQL_BIN:?set PSQL_BIN to the PostgreSQL client executable}"
+  [[ "$POSTGREST_BIN" = /* && -x "$POSTGREST_BIN" && "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
+fi
 # Refuse to start if a test port already belongs to another process.
-LOCAL_EMAIL_OTP="$otp_mode" node --input-type=module <<'JS'
+LOCAL_API_SESSIONS="$api_session_mode" LOCAL_EMAIL_OTP="$otp_mode" node --input-type=module <<'JS'
 import { createServer } from 'node:net';
 const ports = [38432, 38025, 38026, 38881, 38444];
 if (process.env.LOCAL_EMAIL_OTP === 'true') ports.push(38020);
+if (process.env.LOCAL_API_SESSIONS === 'true') ports.push(38023);
 for (const port of ports) {
   const server = createServer();
   try {
@@ -50,6 +58,7 @@ JS
 run="$(mktemp -d)"
 pg_started=false
 cleanup() {
+  [[ -z "${pgrst_pid:-}" ]] || { kill "$pgrst_pid" 2>/dev/null || :; wait "$pgrst_pid" 2>/dev/null || :; }
   [[ -z "${auth_pid:-}" ]] || { kill "$auth_pid" 2>/dev/null || :; wait "$auth_pid" 2>/dev/null || :; }
   [[ -z "${mail_pid:-}" ]] || { kill "$mail_pid" 2>/dev/null || :; wait "$mail_pid" 2>/dev/null || :; }
   [[ -z "${template_pid:-}" ]] || { kill "$template_pid" 2>/dev/null || :; wait "$template_pid" 2>/dev/null || :; }
@@ -66,17 +75,22 @@ openssl rand -hex 32 >"$run/pg-password"
   --username=postgres --locale=C -D "$run/pg" >"$run/init.log"
 printf 'CREATE SCHEMA auth;\n' | "$PG_BIN/postgres" --single -D "$run/pg" postgres >"$run/bootstrap.log" 2>&1
 domain_config=()
-if "$domain_mode"; then
+if "$domain_mode" || "$api_session_mode"; then
   {
-    printf 'BEGIN; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE supabase_auth_admin;\n'
-    cat "$root/supabase/migrations/20261130000005_identity_signup_domain_policy.sql"
-    printf "INSERT INTO public.identity_signup_domains (domain, policy) VALUES ('identity.invalid', 'allow'), ('denied.identity.invalid', 'deny'); COMMIT;\n\n"
+    printf 'BEGIN; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role NOLOGIN BYPASSRLS; CREATE ROLE supabase_auth_admin;\n'
+    if "$domain_mode"; then
+      cat "$root/supabase/migrations/20261130000005_identity_signup_domain_policy.sql"
+      printf "INSERT INTO public.identity_signup_domains (domain, policy) VALUES ('identity.invalid', 'allow'), ('denied.identity.invalid', 'deny');\n"
+    fi
+    printf 'COMMIT;\n\n'
   } | "$PG_BIN/postgres" --single -j -D "$run/pg" postgres >"$run/domains.log" 2>&1
   if grep -Eq 'ERROR:|FATAL:' "$run/domains.log"; then
-    echo 'Disposable signup-domain policy did not install.' >&2
+    echo 'Disposable database roles or signup policy did not install.' >&2
     exit 1
   fi
-  domain_config=(GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED=true GOTRUE_HOOK_BEFORE_USER_CREATED_URI=pg-functions://postgres/public/identity_before_user_created)
+  if "$domain_mode"; then
+    domain_config=(GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED=true GOTRUE_HOOK_BEFORE_USER_CREATED_URI=pg-functions://postgres/public/identity_before_user_created)
+  fi
 fi
 "$PG_BIN/pg_ctl" -D "$run/pg" -l "$run/postgres.log" -o "-p 38432 -h 127.0.0.1 -c unix_socket_directories=''" -w start >/dev/null
 pg_started=true
@@ -118,6 +132,46 @@ for ((i=0; i<120; i++)); do
   sleep 0.15
 done
 "$ready" || { echo 'Disposable Auth or Mailpit did not start. Check local binary compatibility and loopback ports.' >&2; exit 1; }
+pgrst_service_key=''
+if "$api_session_mode"; then
+  # These credentials and roles are created only in this temporary database.
+  rest_password="$(openssl rand -hex 32)"
+  rest_secret="$(openssl rand -hex 32)"
+  {
+    printf "CREATE ROLE fixture_authenticator LOGIN NOINHERIT PASSWORD '%s';\n" "$rest_password"
+    printf '%s\n' 'GRANT anon, service_role TO fixture_authenticator;'
+    cat "$root/supabase/migrations/20261113000000_identity_core.sql" \
+        "$root/supabase/migrations/20261120000002_identity_session_inventory.sql" \
+        "$root/supabase/migrations/20261123000005_identity_session_inventory_hardening.sql" \
+        "$root/supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql"
+  } | env -i PATH="$PATH" HOME="$run" PGPASSWORD="$(cat "$run/pg-password")" \
+    "$PSQL_BIN" -h 127.0.0.1 -p 38432 -U postgres -d postgres -X -v ON_ERROR_STOP=1 >"$run/install-sessions.log" 2>&1 || {
+    echo 'Could not install Identity session migrations in the disposable database.' >&2
+    exit 1
+  }
+  pgrst_service_key="$(FIXTURE_PGRST_SECRET="$rest_secret" node --input-type=module <<'JS'
+import { createHmac } from 'node:crypto';
+const encode = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
+const body = encode({ alg: 'HS256', typ: 'JWT' }) + '.' +
+  encode({ role: 'service_role', exp: Math.floor(Date.now()/1000) + 180 });
+process.stdout.write(body + '.' + createHmac('sha256', process.env.FIXTURE_PGRST_SECRET).update(body).digest('base64url'));
+JS
+)"
+  env -i PATH="$PATH" HOME="$run" \
+    PGRST_DB_URI="postgres://fixture_authenticator:$rest_password@127.0.0.1:38432/postgres?sslmode=disable" \
+    PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon PGRST_JWT_SECRET="$rest_secret" \
+    PGRST_SERVER_HOST=127.0.0.1 PGRST_SERVER_PORT=38023 PGRST_LOG_LEVEL=error \
+    "$POSTGREST_BIN" >"$run/postgrest.log" 2>&1 &
+  pgrst_pid=$!
+  rest_ready=false
+  for ((i=0; i<60; i++)); do
+    if ! kill -0 "$pgrst_pid" 2>/dev/null; then break; fi
+    if curl -fsS --max-time 1 -H "Authorization: Bearer $pgrst_service_key" \
+        'http://127.0.0.1:38023/identity_global_roles?select=role&limit=1' -o /dev/null 2>/dev/null; then rest_ready=true; break; fi
+    sleep 0.15
+  done
+  "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
+fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
