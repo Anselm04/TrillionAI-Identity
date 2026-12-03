@@ -254,6 +254,11 @@ test("account HTTP routes enforce session scope, security headers and password p
   const revocations = () => calls.filter(call => call.path.endsWith("identity_owner_revoke_customer_sessions"));
   assert.equal((await revokeCustomer()).status, 403);
   role = "owner";
+  bearer = sessionBearer("aal2", [{ method: "mfa/recovery_code", timestamp: now }]);
+  const recoveryCodeOnly = await request("/owner/ping");
+  assert.equal(recoveryCodeOnly.status, 401);
+  assert.deepEqual(await recoveryCodeOnly.json(), { error: "reauth_required" });
+  assert.equal(revocations().length, 0);
   bearer = totpBearer(now - 901);
   assert.equal((await revokeCustomer()).status, 401);
   bearer = totpBearer(now);

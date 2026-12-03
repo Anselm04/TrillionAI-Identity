@@ -319,7 +319,7 @@ export default function App(){
           <img className="qr" src={enrolling.qr} alt="MFA enrollment QR"/><p><code>{enrolling.secret}</code></p>
           <Field label="Six-digit code" value={code} onChange={setCode}/><button disabled={busy}>Confirm MFA</button></form>}
         {factor&&<><p className="good">{factorIds.length} verified authenticator{factorIds.length===1?"":"s"} enrolled</p>
-          {factorIds.length===1&&<p className="muted">Enroll a backup authenticator on a separate device before losing access to this one. Recovery codes are not supported by the configured provider.</p>}
+          {factorIds.length===1&&<p className="muted">Enroll a backup authenticator on a separate device before losing access to this one. Identity does not offer recovery codes.</p>}
           {factorIds.length>1&&<p className="muted">You can choose either verified authenticator at sign-in. Keep the devices separate and secure.</p>}
           {profile?.role === "customer" && assurance === "aal2" && factorIds.map((id, index) =>
             <button key={id} disabled={busy} onClick={() => void removeAuthenticator(id)}>

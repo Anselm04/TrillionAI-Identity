@@ -38,3 +38,25 @@ replace a verified TOTP factor. Do not remove the last owner factor to
 make password-only enrollment possible. The independent recovery pathway
 remains inactive until a safe replacement mechanism and real approved
 custody and enrollment can be evidenced.
+
+## Provider code capability versus Identity policy (68)
+
+The pinned Supabase Auth version has optional provider recovery-code endpoints.
+`internal/api/recovery_codes.go` (MIT, blob
+`e1b647b5a22846c9f45c845b4e86de75c0e73b20`) separates code verification from
+TOTP. Its configuration in `internal/conf/configuration.go`
+(blob `b03468c98456022fdfa0127b476b1051377cce9b`) defaults enrollment and
+verification to disabled. This supersedes earlier wording that the provider
+could not issue recovery codes at all.
+
+The current Identity clients do not offer codes; their supported backup is a
+separately verified authenticator. The existing disposable backup test now
+checks that code enrollment stays denied by the pinned default even after a
+successful authenticator step-up. An independent offline API check verifies
+that AAL2 carrying only recovery-code proof is not accepted in place of the
+fresh TOTP required for a privileged action. It does not issue recovery codes
+or attempt a privileged provider recovery.
+
+No upstream feature was enabled, no governance or operator permissions have
+changed, and deployed provider configuration was not inspected. In particular,
+this evidence does not fill the independent owner-all-factors-lost requirement.

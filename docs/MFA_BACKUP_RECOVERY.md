@@ -1,6 +1,6 @@
 # Authenticator loss and recovery (Identity)
 
-Identity uses Supabase Auth as the **only** authority for TOTP factors. Supabase Auth does not expose TOTP recovery codes, but it supports multiple enrolled factors. Identity deliberately does not invent recovery codes, downgrade a privileged session to AAL1, accept a password-reset link as MFA proof, or permit a privileged MFA bypass.
+Identity uses Supabase Auth as the **only** authority for TOTP factors. Identity supports multiple enrolled TOTP factors and does not offer recovery codes. Some provider versions have an opt-in recovery-code feature that is separate from this policy. Identity deliberately does not invent recovery codes, downgrade a privileged session to AAL1, accept a password-reset link as MFA proof, or permit a privileged MFA bypass.
 
 ## Prevent lockout
 

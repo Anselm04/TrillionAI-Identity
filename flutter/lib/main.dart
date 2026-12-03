@@ -602,7 +602,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (factorId != null) ...[
       Text('${verifiedFactorIds.length} verified authenticator(s) enrolled.'),
       if (verifiedFactorIds.length == 1)
-        const Text('Enroll a backup authenticator on a separate device. The provider does not issue recovery codes.'),
+        const Text('Enroll a backup authenticator on a separate device. Identity does not offer recovery codes.'),
       if (verifiedFactorIds.length > 1)
         const Text('Either verified authenticator can complete MFA. Keep both devices secure.'),
       if (accountRole == 'customer')
