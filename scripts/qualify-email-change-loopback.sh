@@ -24,6 +24,7 @@ oidc_claims_mode=false
 api_deletion_mode=false
 testlab_mode=false
 signup_resend_mode=false
+service_credentials_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -48,6 +49,7 @@ for option in "$@"; do
     --include-oidc-claims) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true; oidc_claims_mode=true ;;
     --include-api-deletion) api_session_mode=true; api_deletion_mode=true ;;
     --include-testlab-boundary) testlab_mode=true ;;
+    --include-service-credentials) api_session_mode=true; service_credentials_mode=true ;;
     --include-api-signup-resend) api_session_mode=true; signup_resend_mode=true ;;
     *) exit 2 ;;
   esac
@@ -58,6 +60,10 @@ if [[ "$session_expiry_mode" != none && "$#" != 1 ]]; then
 fi
 if { "$otp_mode" || "$api_session_mode"; } && [[ ! -f "$root/backend/dist/server.js" ]]; then
   echo 'Build the local Identity backend before API qualification.' >&2
+  exit 2
+fi
+if "$service_credentials_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run the disposable service credential fixture separately.' >&2
   exit 2
 fi
 testlab_checkout=''
@@ -236,14 +242,18 @@ if "$api_session_mode"; then
     fi
     if "$api_assisted_mode"; then cat "$root/supabase/migrations/20261202000002_identity_owner_password_recovery.sql"; fi
     if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
-    if "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode" || "$api_deletion_mode"; then
+    if "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode" || "$api_deletion_mode" || "$service_credentials_mode"; then
       cat "$root/supabase/migrations/20261113000001_identity_organisations.sql"
+    fi
+    if "$service_credentials_mode"; then
+      cat "$root/supabase/migrations/20261120000003_identity_developer_client_registry.sql" \
+          "$root/supabase/migrations/20261120000004_identity_service_credentials.sql"
     fi
     if "$managed_oauth_mode"; then
       cat "$root/supabase/migrations/20261120000003_identity_developer_client_registry.sql" \
           "$root/supabase/migrations/20261130000001_identity_managed_oauth.sql"
     fi
-    if "$api_tenant_mode" || "$api_deletion_mode"; then
+    if "$api_tenant_mode" || "$api_deletion_mode" || "$service_credentials_mode"; then
       cat "$root/supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql" \
           "$root/supabase/migrations/20261128000001_identity_invitation_audit.sql"
     fi
@@ -277,5 +287,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"

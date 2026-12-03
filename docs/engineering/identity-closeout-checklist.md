@@ -129,7 +129,7 @@ does not, by itself, prove a specific requirement.
 | 81 | Security headers | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 82 | Injection protection | Trace | Current source and tests still need tracing; absence not established. |
 | 83 | One-time code/link security | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
-| 84 | Secret management and rotation | Trace | Current source and tests still need tracing; absence not established. |
+| 84 | Secret management and rotation | Partial | Disposable service-key issue, cutover and revocation verified. [Evidence](service-credential-qualification.md); production vault, provider secrets and signing-key rollover unverified. |
 | 85 | Security alerts by email | Trace | Current source and tests still need tracing; absence not established. |
 | 86 | Login history | Trace | Current source and tests still need tracing; absence not established. |
 | 87 | Audit logs | Partial | Transactional audit, concurrent capture, provider matching and backend audit outages tested offline. Witness preparation and signed archive restore tested; configured-provider evidence, external outcomes and actual witness/retention operation remain. |
@@ -179,5 +179,5 @@ does not, by itself, prove a specific requirement.
 | 131 | Monitoring/alerts | Partial | Readiness boundaries tested; real provider alerts not exercised. |
 | 132 | Provider selection | Trace | Current source and tests still need tracing; absence not established. |
 | 133 | Authorization and permissions | Partial | Tenant and invitation fixtures remain. Actual local owner route denied AAL1 and non-owners even with MFA. Hosted and product tenancy acceptance remain open. |
-| 134 | API keys and service accounts | Partial | Scoped credentials and billing contracts tested; configured entitlement coverage remains. |
+| 134 | API keys and service accounts | Partial | Disposable confidential-client keys and tenant isolation verified. [Evidence](service-credential-qualification.md); consumer and configured entitlement coverage remains. |
 | 135 | Subscription entitlements | Partial | Scoped credentials and billing contracts tested; configured entitlement coverage remains. |

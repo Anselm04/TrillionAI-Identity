@@ -971,6 +971,119 @@ async function qualifyApiTenant() {
   }
 }
 
+async function qualifyServiceCredentials() {
+  let api;
+  let step = 'start disposable Identity API';
+  try {
+    api = await openFixtureIdentityApi();
+    const call = (token, path, method = 'GET', body) => get(`http://127.0.0.1:${api.address().port}` + path, {
+      method,
+      headers: {
+        authorization: 'Bearer ' + token,
+        ...(body === undefined ? {} : {'content-type':'application/json'}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const owner = async name => {
+      const provider = createClient(base, 'synthetic-local-publishable-key', {
+        auth: {flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `credential-${randomUUID()}@identity.invalid`;
+      const signup = await flow.signUp(email,randomUUID()+'T9!');
+      assertState(!signup.error && signup.data.user?.id,'synthetic credential owner signup');
+      const landing = await follow((await localMail([email],'signup')).get(email));
+      const checked = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      const session = checked.data.session;
+      assertState(!checked.error && session?.user.id===signup.data.user.id,'verified credential owner');
+      const org = await call(session.access_token,'/v1/organisations','POST',{name});
+      assertState(org.status===201,'create disposable organisation');
+      const result = await org.json();
+      assertState(result.role==='owner' && result.organisation?.id,'scoped organisation owner');
+      return {id:session.user.id, token:session.access_token, org:result.organisation.id};
+    };
+
+    step = 'register confidential and public clients';
+    const current = await owner('Credential operator');
+    const other = await owner('Other operator');
+    const clients = '/v1/organisations/'+current.org+'/clients';
+    const register = async type => {
+      const reply = await call(current.token,clients,'POST',{
+        name:'Fixture '+type, client_type:type, redirect_uris:[base+'/verified'],
+      });
+      assertState(reply.status===201,'register synthetic '+type+' client');
+      return (await reply.json()).id;
+    };
+    const client = await register('confidential');
+    const publicClient = await register('public');
+    const credentials = clients+'/'+client+'/credentials';
+    const introspect = secret => call(secret,'/v1/service-credentials/introspect','POST');
+    const issue = async name => {
+      const reply = await call(current.token,credentials,'POST',{name,expires_in_days:1});
+      assertState(reply.status===201 && reply.headers.get('cache-control')==='no-store','non-cacheable one-time issuance');
+      const issued = await reply.json();
+      const ttl = Date.parse(issued.expires_at)-Date.now();
+      assertState(issued.id && issued.one_time_display && /^tai_sk_[0-9a-f]{64}$/.test(issued.secret) &&
+        ttl>86_300_000 && ttl<=86_400_000,'new bounded opaque credential');
+      return issued;
+    };
+    const requireActive = async issued => {
+      const reply = await introspect(issued.secret);
+      assertState(reply.status===200 && reply.headers.get('cache-control')==='no-store','active credential introspection');
+      const result = await reply.json();
+      assertState(result.active && result.credential_id===issued.id && result.client_id===client &&
+        result.organisation_id===current.org && result.scopes?.length===1 &&
+        result.scopes[0]==='identity:service:read' && Date.parse(result.expires_at)===Date.parse(issued.expires_at) &&
+        !Object.hasOwn(result,'secret') && !Object.hasOwn(result,'secret_digest'),'read scope and safe introspection metadata');
+    };
+    step = 'deny public clients and keep listing tenant-scoped';
+    assertState((await call(current.token,clients+'/'+publicClient+'/credentials','POST',{name:'Not issued'})).status===404,
+      'public client does not receive a service key');
+    assertState((await call(other.token,credentials)).status===404,'other tenant cannot list credentials');
+
+    step = 'issue and verify both keys before consumer cutover';
+    const prior = await issue('Before rotation');
+    await requireActive(prior);
+    const replacement = await issue('After rotation');
+    assertState(prior.id!==replacement.id && prior.secret!==replacement.secret,'replacement is unique');
+    await requireActive(prior);
+    await requireActive(replacement);
+    const list = await call(current.token,credentials);
+    assertState(list.ok,'current tenant can list metadata');
+    const rows = (await list.json()).credentials;
+    assertState(rows.length===2 && rows.every(row =>
+      /^tai_sk_[0-9a-f]{8}$/.test(row.secret_hint) &&
+      !Object.hasOwn(row,'secret') && !Object.hasOwn(row,'secret_digest')
+    ),'listing exposes hints only');
+
+    step = 'revoke prior key and preserve the replacement';
+    assertState((await call(other.token,credentials+'/'+prior.id,'DELETE')).status===404,'other tenant cannot revoke a key');
+    assertState((await call(current.token,credentials+'/'+prior.id,'DELETE')).status===204,'operator revokes original key');
+    assertState((await introspect(prior.secret)).status===401,'retired key no longer introspects');
+    await requireActive(replacement);
+
+    step = 'revoke parent client and confirm durable action audit';
+    assertState((await call(current.token,clients+'/'+client,'DELETE')).status===204,'operator revokes the parent client');
+    assertState((await introspect(replacement.secret)).status===401,'parent revocation closes remaining key');
+    const audit = await get(base+'/rest/v1/identity_audit_log?select=action,user_id&action=in.(service_credential_issued,service_credential_revoked,developer_client_revoked)&order=id',{
+      headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+    });
+    assertState(audit.ok,'read disposable audit');
+    const recorded = await audit.json();
+    assertState(recorded.every(row=>row.user_id===current.id) && recorded.map(row=>row.action).join(',')===
+      'service_credential_issued,service_credential_issued,service_credential_revoked,developer_client_revoked',
+      'each successful action is audited once and no denied action is recorded as success');
+    console.log('PASS API service credentials: one-time issuance, scoped cutover overlap, retirement, client revocation and audit');
+  } catch (err) {
+    throw Error('API service credential qualification failed during '+step+': '+(err?.code==='ERR_ASSERTION'?err.message:err?.name));
+  } finally {
+    if (api) {
+      api.closeAllConnections();
+      await new Promise(resolve=>api.close(resolve));
+    }
+  }
+}
+
 async function qualifyApiSignupResend() {
   let step = 'start the local API and register a synthetic account';
   let api;
@@ -1474,7 +1587,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && !['access','access-modern'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && !['access','access-modern'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();
@@ -1482,6 +1595,7 @@ try {
   if (process.env.LOCAL_MANAGED_OAUTH === 'true') await qualifyManagedOAuth();
   if (process.env.LOCAL_API_DELETION === 'true') await qualifyApiDeletion();
   if (process.env.LOCAL_TESTLAB_CHECKOUT) await qualifyTestLabBoundary(process.env.LOCAL_TESTLAB_CHECKOUT);
+  if (process.env.LOCAL_SERVICE_CREDENTIALS === 'true') await qualifyServiceCredentials();
   if (process.env.LOCAL_API_SIGNUP_RESEND === 'true') await qualifyApiSignupResend();
 } finally {
   server.closeAllConnections();
