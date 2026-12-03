@@ -30,15 +30,18 @@ import { assessmentCaseId, assessRecoveryEvidence } from "./mfa-recovery-assessm
 import { mayRejectRecovery, recoveryRejectionInput, recoveryRejectionCaseId } from "./mfa-recovery-rejection.js";
 import { recoveryFactorPreview } from "./mfa-recovery-reset-preview.js";
 
+class BrowserOriginDenied extends Error {}
+
 export const app = express();
 app.disable("x-powered-by");
 if(config.TRUST_PROXY_HOPS>0)app.set("trust proxy",config.TRUST_PROXY_HOPS);
 app.use(helmet());
+app.use((_, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
 const allowedOrigins = new Set([new URL(config.APP_URL).origin,
   ...(config.ALLOWED_ORIGINS ?? "").split(",").map(s=>s.trim()).filter(Boolean)]);
 app.use(cors({ origin: (origin, callback) => {
   if (!origin || allowedOrigins.has(origin)) callback(null, true);
-  else callback(new Error("origin_not_allowed"));
+  else callback(new BrowserOriginDenied());
 }, credentials: false }));
 app.post("/webhooks/stripe",express.raw({type:"application/json",limit:"256kb"}),wrap(async(req,res)=>{
  const secret=process.env.STRIPE_WEBHOOK_SECRET?.trim();
@@ -61,7 +64,6 @@ app.post("/webhooks/stripe",express.raw({type:"application/json",limit:"256kb"})
  res.json({received:true});
 }));
 app.use(express.json({ limit: "16kb" }));
-app.use((_, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
 const localLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false });
 const sharedRateCheck=createSharedRateCheck((key,signal)=>enforceCombinedRate(key,signal,
  async(key,signal)=>{
@@ -941,6 +943,10 @@ app.post("/owner/customers/:id/password-recovery", limiter, guard("owner"), wrap
 
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));
 app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (_err instanceof BrowserOriginDenied) {
+    res.status(403).json({ error: "origin_not_allowed" });
+    return;
+  }
   if (_err instanceof AuditUnavailableError) {
     res.status(503).json({ error: "audit_unavailable", operationOutcome: "unconfirmed" });
     return;
