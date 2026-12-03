@@ -89,9 +89,9 @@ does not, by itself, prove a specific requirement.
 | 41 | CSRF | Trace | Current source and tests still need tracing; absence not established. |
 | 42 | XSS | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 43 | Session fixation prevention | Trace | Current source and tests still need tracing; absence not established. |
-| 44 | Logout | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 44 | Logout | Partial | Disposable Auth local sign-out revoked refresh only for the calling session. Hosted cross-device acceptance remains open. |
 | 45 | Global logout | Partial | Session binding exercised; a separate prior provider session could no longer refresh after local password-recovery global sign-out. Hosted cross-device behavior remains open. |
-| 46 | Device inventory and revocation | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 46 | Device inventory and revocation | Partial | Inventory fixtures exist. Disposable Auth verified local/other-session refresh revocation and isolation from a separate account. Hosted inventory and device acceptance remain open. |
 | 47 | Trusted devices | Trace | Current source and tests still need tracing; absence not established. |
 | 48 | Concurrent session caps | Trace | Current source and tests still need tracing; absence not established. |
 | 49 | Mobile Keychain/Keystore | Trace | Current source and tests still need tracing; absence not established. |
