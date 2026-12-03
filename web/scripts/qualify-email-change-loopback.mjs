@@ -710,6 +710,124 @@ async function qualifyOwnerStepup() {
   }
 }
 
+async function qualifyApiTenant() {
+  let step = 'start disposable Identity API';
+  let api;
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const createAccount = async () => {
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `tenant-${randomUUID()}@identity.invalid`;
+      const signup = await flow.signUp(email,randomUUID()+'T9!');
+      const uid = signup.data?.user?.id;
+      assertState(!signup.error && uid,'synthetic tenant signup succeeds');
+      const mail = await localMail([email],'signup');
+      const landing = await follow(mail.get(email));
+      const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===uid,'expected synthetic tenant account confirmed');
+      return {email,uid,token:confirmed.data.session.access_token};
+    };
+    const call = (account,path,method='GET',body) => get(apiUrl+path,{
+      method,
+      headers:{
+        ...(account ? {authorization:'Bearer '+account.token} : {}),
+        ...(body === undefined ? {} : {'content-type':'application/json'}),
+      },
+      body:body === undefined ? undefined : JSON.stringify(body),
+    });
+    const createOrg = async (account,name) => {
+      const response = await call(account,'/v1/organisations','POST',{name});
+      assertState(response.status===201,'organisation created through Identity');
+      const result = await response.json();
+      assertState(result.role==='owner' && result.organisation?.id && result.organisation.name===name,'creator gets own owner membership');
+      return result.organisation.id;
+    };
+
+    const owner = await createAccount();
+    const invitee = await createAccount();
+    const independent = await createAccount();
+    step = 'scope organisation discovery to each temporary owner';
+    const first = await createOrg(owner,'Fixture North');
+    const second = await createOrg(independent,'Fixture South');
+    const team = '/v1/organisations/'+first;
+    const invites = team+'/invitations';
+    const members = team+'/members';
+    const accept = '/v1/invitations/accept';
+    const list = await call(independent,'/v1/organisations');
+    const listed = (await list.json()).organisations;
+    assertState(list.ok && listed.length===1 && listed[0].id===second,'the independent owner sees only their organisation');
+    for (const path of [team,members,invites]) {
+      const denied = await call(independent,path);
+      assertState(denied.status===404 && (await denied.json()).error==='not_found','another organisation exposes no data');
+    }
+    assertState((await call(null,members)).status===401,'anonymous membership lookup denied');
+
+    step = 'issue and accept an invitation for the verified recipient';
+    const issue = async (email,role) => {
+      const response = await call(owner,invites,'POST',{email,role});
+      assertState(response.status===201,'tenant owner can issue invitation');
+      const issued = await response.json();
+      assertState(issued.id && typeof issued.token==='string' && Number.isFinite(Date.parse(issued.expiresAt)),'owner receives a bounded invitation');
+      return issued;
+    };
+    const invitation = await issue(invitee.email,'staff');
+    const displayed = await call(owner,invites);
+    const rows = (await displayed.json()).invitations;
+    assertState(displayed.ok && rows.length===1 && rows[0].id===invitation.id &&
+      rows[0].recipient_email===invitee.email && rows[0].role==='staff' &&
+      !Object.hasOwn(rows[0],'token') && !Object.hasOwn(rows[0],'token_digest'),'list returns only safe invitation metadata');
+    const invited = await call(invitee,accept,'POST',{token:invitation.token});
+    assertState(invited.ok && (await invited.json()).organisation_id===first,'recipient joins exactly the invited organisation');
+    const repeat = await call(invitee,accept,'POST',{token:invitation.token});
+    assertState(repeat.status===404,'a consumed invitation stays closed');
+
+    step = 'verify assigned membership and role boundaries';
+    const accessed = await call(invitee,team);
+    const membership = await accessed.json();
+    assertState(accessed.ok && membership.organisation?.id===first && membership.role==='staff','recipient has only the assigned tenant role');
+    assertState((await call(invitee,invites)).status===404,'staff cannot read the invitation list');
+    assertState((await call(invitee,'/v1/organisations/'+second)).status===404,'accepted membership grants no access to another tenant');
+    const memberReply = await call(owner,members);
+    const roster = (await memberReply.json()).members;
+    assertState(memberReply.ok && roster.length===2 &&
+      roster.some(row=>row.user_id===owner.uid && row.role==='owner' && row.status==='active') &&
+      roster.some(row=>row.user_id===invitee.uid && row.role==='staff' && row.status==='active'),'roster contains exactly the intended active accounts');
+
+    step = 'preserve the last active owner and enforce removal';
+    const lastOwner = await call(owner,members+'/'+owner.uid,'DELETE');
+    assertState(lastOwner.status===409 && (await lastOwner.json()).error==='last_active_owner',
+      'the last active owner cannot be removed');
+    assertState((await call(owner,members+'/'+invitee.uid,'DELETE')).status===204,'the owner can remove their staff member');
+    assertState((await call(invitee,team)).status===404,'the removed member loses tenant access');
+
+    step = 'revoke a pending invitation and verify the audit trail';
+    const pending = await issue(independent.email,'customer');
+    assertState((await call(owner,invites+'/'+pending.id,'DELETE')).status===204,'owner can revoke a pending invitation');
+    assertState((await call(independent,accept,'POST',{token:pending.token})).status===404,'revoked invitation stays closed for its recipient');
+    const audit = await get(base+'/rest/v1/identity_audit_log?select=user_id,action&action=in.(invitation_created,invitation_accepted,invitation_revoked,membership_removed)',{
+      headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+    });
+    const entries = await audit.json();
+    assertState(audit.ok && entries.length===5 &&
+      entries.filter(row=>row.user_id===owner.uid && row.action==='invitation_created').length===2 &&
+      entries.filter(row=>row.user_id===invitee.uid && row.action==='invitation_accepted').length===1 &&
+      entries.filter(row=>row.user_id===owner.uid && row.action==='invitation_revoked').length===1 &&
+      entries.filter(row=>row.user_id===owner.uid && row.action==='membership_removed').length===1,
+      'audit records exactly the completed invitation and membership transitions');
+    console.log('PASS Identity API tenant isolation: scoped discovery and roster, assigned staff role, single-use acceptance, pending revocation, last-owner protection, membership removal and matching audit');
+  } catch (error) {
+    console.error(`FAIL Identity API tenant at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if(api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 try {
   await oneOrder('old');
   await oneOrder('new');
@@ -722,6 +840,7 @@ try {
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();
+  if (process.env.LOCAL_API_TENANT === 'true') await qualifyApiTenant();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));

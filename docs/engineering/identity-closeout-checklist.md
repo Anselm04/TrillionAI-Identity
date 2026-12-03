@@ -157,11 +157,11 @@ does not, by itself, prove a specific requirement.
 | 109 | Soft/hard deletion | Trace | Current source and tests still need tracing; absence not established. |
 | 110 | Account linking | Trace | Current source and tests still need tracing; absence not established. |
 | 111 | Safe unlinking | Trace | Current source and tests still need tracing; absence not established. |
-| 112 | Organisations and teams | Partial | Tenant permissions, invitations and cross-tenant denial tested for exercised flows; product tenancy acceptance remains. |
-| 113 | Team invites | Partial | Tenant permissions, invitations and cross-tenant denial tested for exercised flows; product tenancy acceptance remains. |
+| 112 | Organisations and teams | Partial | Real disposable Identity API covers organisation creation, owner/staff rosters, last-owner protection and removal. [Evidence](api-tenant-qualification.md); product tenancy remains open. |
+| 113 | Team invites | Partial | Real disposable API covers scoped listing, verified recipient acceptance once, pending revocation and corresponding audit events. [Evidence](api-tenant-qualification.md); product invite acceptance remains open. |
 | 114 | Domain joining | Trace | Current source and tests still need tracing; absence not established. |
 | 115 | SCIM provisioning | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
-| 116 | Tenant isolation | Partial | Tenant permissions, invitations and cross-tenant denial tested for exercised flows; product tenancy acceptance remains. |
+| 116 | Tenant isolation | Partial | Real disposable API checks isolated organisation discovery and denies unrelated detail, roster and invite reads; removal ends access. [Evidence](api-tenant-qualification.md); product tenancy remains open. |
 | 117 | Account switching | Trace | Current source and tests still need tracing; absence not established. |
 | 118 | Consent records | Trace | Current source and tests still need tracing; absence not established. |
 | 119 | Terms reacceptance | Trace | Current source and tests still need tracing; absence not established. |
