@@ -88,12 +88,12 @@ does not, by itself, prove a specific requirement.
 | 40 | HTTPS | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 41 | CSRF | Trace | Current source and tests still need tracing; absence not established. |
 | 42 | XSS | Trace | Historical partial coverage; identify remaining behavior and test it. |
-| 43 | Session fixation prevention | Trace | Current source and tests still need tracing; absence not established. |
+| 43 | Session fixation prevention | Partial | A new disposable login receives a distinct session; renewal stays bound to its original session. [Evidence](session-expiry-qualification.md#concurrent-session-policy-43-48); browser/native storage and hosted acceptance remain open. |
 | 44 | Logout | Partial | Disposable Auth local sign-out revoked refresh only for the calling session. Hosted cross-device acceptance remains open. |
 | 45 | Global logout | Partial | Session binding exercised; a separate prior provider session could no longer refresh after local password-recovery global sign-out. Hosted cross-device behavior remains open. |
 | 46 | Device inventory and revocation | Partial | Actual Identity API, Auth, PostgREST, and PostgreSQL verified own inventory, scoped revocation, and an audit event. Hosted and device acceptance remain open. |
 | 47 | Trusted devices | Trace | Current source and tests still need tracing; absence not established. |
-| 48 | Concurrent session caps | Trace | Current source and tests still need tracing; absence not established. |
+| 48 | Concurrent session caps | Partial | The opt-in provider policy denies older-session renewal, not already issued unexpired access. [Evidence](session-expiry-qualification.md#concurrent-session-policy-43-48); hosted policy and any immediate cap remain open. |
 | 49 | Mobile Keychain/Keystore | Trace | Current source and tests still need tracing; absence not established. |
 | 50 | Multi-tab sync | Trace | Current source and tests still need tracing; absence not established. |
 | 51 | Password rules | Partial | New passwords retain the existing minimum and enforce the same maximum as disposable Auth. [Evidence](password-storage-qualification.md#new-password-boundary); hosted policies remain open. |
