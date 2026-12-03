@@ -356,3 +356,19 @@ lockfile.
   passed privilege, enrollment, expiry, replay, owner/rotation and audit
   rollback checks. The existing hosted PostgreSQL job will run the same SQL.
   No provider calls, live migration, application role grant or reset.
+
+## Bind owner recovery proof to locked storage
+
+- Baseline `e51a31c06bc5b1b4dd5d84bf215b4918450aa0a3`. Rechecked
+  Appwrite's transactional MFA challenge update at reference
+  `9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d`, blob
+  `1f6e8744717780b4fbacf3b3022798b08307f921` (BSD-3-Clause, above),
+  and RFC 8410 Ed25519 SubjectPublicKeyInfo. Reused Identity's proof verifier
+  and proof receipt function. No upstream code copied or dependency added.
+- `backend/src/owner-recovery-record.ts` binds signature checking to a
+  locked challenge and enrollment and records the digest in the same
+  operator transaction. No application endpoint or privilege grant.
+- Pinned backend checks: 65 offline and 120 unit/contract tests passed,
+  plus TypeScript check/build. Separately exercised the built Node module
+  with signed test keys and the real SQL in disposable PostgreSQL: owner-only
+  proof refused, one audit-referenced receipt, second attempt denied.
