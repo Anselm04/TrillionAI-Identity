@@ -26,6 +26,8 @@ void main() {
     expect(tester.widget<TextField>(field).controller!.text, 'Te Awa');
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
     await tester.enterText(field, '');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(sent, [{'display_name': ''}]);
@@ -59,6 +61,8 @@ void main() {
     }));
     await tester.pumpAndSettle();
     await tester.enterText(field, '   Edited value   ');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(field).controller!.text, '   Edited value   ');
