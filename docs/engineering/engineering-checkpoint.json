@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "f6535c2f0f22ca9071830cb10275b789b75cfbcc"
+      "oid": "6465a5400e2bb6290197f27fa4ec5788d7d03e27"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "daebcd2bdc16066f2d80cec7fbe2a856d227beb0"
+      "oid": "a821bc8fcb8390016f108db28654644d48f37cc9"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -1678,13 +1678,13 @@
       "chunks": [
         [
           1,
-          72
+          78
         ]
       ],
       "kind": "blob",
-      "lines": 72,
+      "lines": 78,
       "mode": "100644",
-      "oid": "c2ffeb61a41961ec4634c0e1fc7737015e92a921"
+      "oid": "d3c350e2d06648ccaa7a2f00261c34e5ecfb8b81"
     },
     "docs/engineering/connected-accounts.md": {
       "chunks": [
@@ -1986,13 +1986,21 @@
         ],
         [
           6081,
-          6188
+          6240
+        ],
+        [
+          6241,
+          6400
+        ],
+        [
+          6401,
+          6466
         ]
       ],
       "kind": "blob",
-      "lines": 6188,
+      "lines": 6466,
       "mode": "100644",
-      "oid": "09bb69b91be72cf430fd237064da49fdc2785266"
+      "oid": "8f227d8fc327216e36f96aafd71a6de529481ac8"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -2824,7 +2832,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "d7cb83814033728c3b307784d41c33ce0e679a4c"
+      "oid": "5022c921c02e0d01f6685d99ae8a388504dccd09"
     },
     "scripts/engineering-evidence.py": {
       "chunks": [
@@ -2838,13 +2846,13 @@
         ],
         [
           321,
-          364
+          422
         ]
       ],
       "kind": "blob",
-      "lines": 364,
+      "lines": 422,
       "mode": "100644",
-      "oid": "10f9bbe5714aa19660dde1efb352da5850137f16"
+      "oid": "bc28a5edab106c0bafed3b12f2a03ad0e74d1978"
     },
     "scripts/generate-native-auth-associations.py": {
       "chunks": [
@@ -3002,13 +3010,13 @@
       "chunks": [
         [
           1,
-          93
+          125
         ]
       ],
       "kind": "blob",
-      "lines": 93,
+      "lines": 125,
       "mode": "100644",
-      "oid": "459d2ac4f35066de7cff6948cb1334b2aced2025"
+      "oid": "de3fe7591abfc85554d08b4f4762e88f91a16294"
     },
     "scripts/test-invitation-atomic-audit.sql": {
       "chunks": [
@@ -5773,13 +5781,22 @@
       ],
       "qualification": [
         {
+          "check_id": "password-field-widget",
+          "command": "flutter test (password_field_test.dart within required Flutter job)",
+          "date": "2026-12-03",
+          "evidence": "The named widget starts masked, reveals and re-masks without changing the password value. Exact main run 47215408139, Flutter job 144643491527: https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47215408139/job/144643491527",
+          "exit_code": 0,
+          "revision": "a92a98d42c59fa78ac5b501a73502bce8f41516d",
+          "status": "targeted pass"
+        },
+        {
           "status": "external pending"
         }
       ],
       "rationale": "Embedded Web and Flutter password fields start masked and expose user-operated toggles.",
       "reviewed_at": "2026-12-03",
       "reviewer": "Codex",
-      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "revision": "a92a98d42c59fa78ac5b501a73502bce8f41516d",
       "scope": [
         "flutter/lib/main.dart",
         "flutter/lib/password_field.dart",
@@ -5860,13 +5877,22 @@
       ],
       "qualification": [
         {
+          "check_id": "password-field-widget",
+          "command": "flutter test (password_field_test.dart within required Flutter job)",
+          "date": "2026-12-03",
+          "evidence": "The named widget asserts the new-password autofill hint; real browser and OS password managers remain outside this evidence. Exact main run 47215408139, Flutter job 144643491527: https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47215408139/job/144643491527",
+          "exit_code": 0,
+          "revision": "a92a98d42c59fa78ac5b501a73502bce8f41516d",
+          "status": "targeted pass"
+        },
+        {
           "status": "external pending"
         }
       ],
-      "rationale": "Embedded Web and Flutter provide standard current and new password autofill hints. Native password-manager interactions remain in TestLab.",
+      "rationale": "Embedded Web and Flutter provide standard current and new password autofill hints. The Flutter assertion is source-engineering evidence; real password-manager integration remains separate.",
       "reviewed_at": "2026-12-03",
       "reviewer": "Codex",
-      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "revision": "a92a98d42c59fa78ac5b501a73502bce8f41516d",
       "scope": [
         "flutter/lib/main.dart",
         "flutter/lib/password_field.dart",
@@ -6459,8 +6485,95 @@
           ]
         }
       ]
+    },
+    "ID-130": {
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "scripts/qualify-testlab-web.sh",
+          1,
+          78
+        ],
+        [
+          ".github/workflows/identity-testlab-web-qualification.yml",
+          1,
+          44
+        ],
+        [
+          ".github/workflows/identity-validation.yml",
+          1,
+          117
+        ],
+        [
+          "scripts/test-native-auth-associations.py",
+          1,
+          88
+        ]
+      ],
+      "integration": [
+        {
+          "end": 44,
+          "path": ".github/workflows/identity-testlab-web-qualification.yml",
+          "start": 19,
+          "symbol": "Read-only downstream job at fixed TestLab and explicit Identity revisions"
+        }
+      ],
+      "qualification": [
+        {
+          "check_id": "native-association-regression",
+          "command": "python3 scripts/test-native-auth-associations.py",
+          "date": "2026-12-03",
+          "evidence": "3 local tests passed against reviewed source. Same command passed in exact-main Flutter CI https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47215408139/job/144643491527. Not a signed-device test.",
+          "exit_code": 0,
+          "revision": "a92a98d42c59fa78ac5b501a73502bce8f41516d",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity provides pinned Flutter widget and native-association regressions plus a separate exact-SDK downstream web gate. This is regression tooling, not signed-device or hosted product acceptance. A prior exact downstream run at 97cb1318 is retained separately in the build record, not relabeled as a new run.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "a92a98d42c59fa78ac5b501a73502bce8f41516d",
+      "scope": [
+        "scripts/qualify-testlab-web.sh",
+        ".github/workflows/identity-testlab-web-qualification.yml",
+        "scripts/test-native-auth-associations.py",
+        "flutter/lib/**",
+        "flutter/test/**",
+        ".github/workflows/identity-validation.yml"
+      ],
+      "source": [
+        {
+          "end": 75,
+          "path": "scripts/qualify-testlab-web.sh",
+          "start": 47,
+          "symbol": "Verify dependency provenance, run analyzer/widgets and build with Identity enabled"
+        }
+      ],
+      "tests": [
+        {
+          "end": 75,
+          "path": "scripts/qualify-testlab-web.sh",
+          "start": 53,
+          "symbol": "Exact package assertion and executable Flutter checks"
+        },
+        {
+          "end": 84,
+          "path": "scripts/test-native-auth-associations.py",
+          "start": 43,
+          "symbol": "Exact callback paths, platform association metadata and malformed-link/signing denials"
+        },
+        {
+          "end": 91,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 87,
+          "symbol": "Native artifacts exercised in existing Flutter CI"
+        }
+      ]
     }
   },
-  "revision": "a7ccf7300cc7bae57d95ac299b2216152af7b8b9",
+  "revision": "a92a98d42c59fa78ac5b501a73502bce8f41516d",
   "version": 1
 }

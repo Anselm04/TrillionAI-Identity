@@ -15,8 +15,8 @@ For each approved requirement record stable ID, acceptance criteria, source path
 Before changing functional code, cite the requirement and concrete defect (reproduction, failed acceptance test, substantiated vulnerability, impacted dependency or approved scope change). If evidence is absent, investigate rather than rewrite. Reopen only the affected requirement and record why. Reuse proven existing implementations and retain the reference-first rules in AGENTS.md. Require relevant regression tests and existing offline CI; never label an unexecuted test passed. Do not bypass security controls.
 Record engineering completion when applicable source requirements have implementation evidence and required engineering checks pass at the reviewed revision. External provider and customer-flow tests are a separate stage, explicitly pending until authorized. No paid services, deployments or live provider calls under this protocol.
 
-## Initial checkpoint
-The full tracked inventory and feature-by-feature coverage have not yet been produced. No completeness percentage is claimed. Recent GitHub PR metadata identifies #36 as merged (Flutter MFA/session race hardening) and #35 as open draft (passwordless email initiation; full offline qualification pending). These are historical evidence leads, not independent proof of complete features. Check current branch and CI before changing or merging #35. Do not reopen #36 without the change gate above.
+## Checkpoint interpretation
+Use the committed register and current status, not historical PR counts, to decide what work remains. An uninspected requirement is a review task, not evidence of a missing implementation or a reason to rewrite code.
 
 ## Issue #124 workflow
 
@@ -72,7 +72,12 @@ uninspected queue, and qualification pipeline. Record targeted checks in
 execution order. The engineering gate reports unresolved implementation
 states and missing or failing targeted checks independently of TestLab.
 A passing rerun clears a targeted failure for the same command or stable
-check ID. The queue resolves historical paths against the pinned tree and
+check ID. The status includes both the checkpoint revision and current Git
+HEAD. If committed changes intersect a review's scope, it reports the exact
+changed paths and keeps that requirement open until refresh. Unrelated
+changes leave its evidence intact. This look-ahead does not edit or erase
+reviews. Reconcile from the existing evidence before rewriting anything.
+Actual TestLab and outside qualification remain separate from this source gate. The queue resolves historical paths against the pinned tree and
 keeps unresolved references visible. Historical paths remain search leads. A product can reuse the
 index and review model with its own historical mapping. TestLab consumes
 qualification separately from source closure. Audit follows TestLab.
