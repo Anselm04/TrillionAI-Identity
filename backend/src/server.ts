@@ -105,7 +105,11 @@ async function permitAccountAttempt(req:Request,res:Response,scope:AccountRateSc
 
 async function audit(action: string, uid?: string) {
   await requireAudit(async () => {
-    const { error } = await admin.from("identity_audit_log").insert({ user_id: uid ?? null, action });
+    // A timed-out write may have committed. Preserve the unconfirmed outcome
+    // and do not retry here: a retry could duplicate the record.
+    const { error } = await admin.from("identity_audit_log")
+      .insert({ user_id: uid ?? null, action })
+      .abortSignal(AbortSignal.timeout(4_000));
     return { error };
   });
 }

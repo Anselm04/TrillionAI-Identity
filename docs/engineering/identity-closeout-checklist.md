@@ -132,7 +132,7 @@ does not, by itself, prove a specific requirement.
 | 84 | Secret management and rotation | Trace | Current source and tests still need tracing; absence not established. |
 | 85 | Security alerts by email | Trace | Current source and tests still need tracing; absence not established. |
 | 86 | Login history | Trace | Current source and tests still need tracing; absence not established. |
-| 87 | Audit logs | Partial | Transactional audit, concurrent capture and signed checkpoint verification covered. Seven provider cases reconcile offline; configured-provider evidence, cross-system failures and witness operation remain. |
+| 87 | Audit logs | Partial | Transactional audit, concurrent capture and signed checkpoint verification covered. Provider case matching and backend audit outages tested offline. Configured-provider evidence, external outcome reconciliation and witness operation remain. |
 | 88 | SPF DKIM DMARC | Trace | Current source and tests still need tracing; absence not established. |
 | 89 | Email templates | Trace | Current source and tests still need tracing; absence not established. |
 | 90 | Optional SMS provider | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
