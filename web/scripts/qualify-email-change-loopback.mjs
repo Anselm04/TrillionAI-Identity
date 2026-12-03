@@ -16,8 +16,11 @@ const get = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeo
 const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFileSync(process.env.LOCAL_CERT)}, (req,res)=>{
   const url = new URL(req.url, callback);
   if (url.pathname === '/verified' || url.pathname === '/reset') {res.writeHead(200,{'cache-control':'no-store'});res.end('local qualification callback');return;}
-  if (!url.pathname.startsWith('/auth/v1/')) {res.writeHead(404);res.end();return;}
-  const upstream = request({hostname:'127.0.0.1',port:38881,path:req.url.slice('/auth/v1'.length),method:req.method,headers:req.headers}, reply=>{
+  const route = url.pathname.startsWith('/auth/v1/') ? ['/auth/v1', 38881] :
+    process.env.LOCAL_API_SESSIONS === 'true' && url.pathname.startsWith('/rest/v1/') ? ['/rest/v1', 38023] : null;
+  if (!route) {res.writeHead(404);res.end();return;}
+  const [prefix, port] = route;
+  const upstream = request({hostname:'127.0.0.1',port,path:url.pathname.slice(prefix.length)+url.search,method:req.method,headers:req.headers}, reply=>{
     res.writeHead(reply.statusCode,reply.headers);reply.pipe(res);
   });
   upstream.on('error',()=>{res.writeHead(502);res.end();});
@@ -53,20 +56,26 @@ const follow = async (url,target=callback) => {
   assertState(landing.ok,'same-origin HTTPS callback served');
   return destination;
 };
+async function openFixtureIdentityApi() {
+    Object.assign(process.env, {
+      NODE_ENV: 'test', APP_URL: base, SUPABASE_URL: base,
+      SUPABASE_PUBLISHABLE_KEY: 'synthetic-local-publishable-key',
+      SUPABASE_SERVICE_ROLE_KEY: process.env.LOCAL_PGRST_SERVICE_KEY || 'synthetic-unused-fixture-admin-key',
+      IDENTITY_RATE_MODE: 'local', TRUST_PROXY_HOPS: '0',
+    });
+    const { app } = await import('../../backend/dist/server.js');
+    let api;
+    await new Promise((resolve, reject) => {
+      api = app.listen(0, '127.0.0.1', resolve).once('error', reject);
+    });
+    return api;
+}
+
 async function qualifyEmailOtp() {
   let step = 'start disposable Identity API';
   let api;
   try {
-    Object.assign(process.env, {
-      NODE_ENV: 'test', APP_URL: base, SUPABASE_URL: base,
-      SUPABASE_PUBLISHABLE_KEY: 'synthetic-local-publishable-key',
-      SUPABASE_SERVICE_ROLE_KEY: 'synthetic-unused-fixture-admin-key',
-      IDENTITY_RATE_MODE: 'local', TRUST_PROXY_HOPS: '0',
-    });
-    const { app } = await import('../../backend/dist/server.js');
-    await new Promise((resolve, reject) => {
-      api = app.listen(0, '127.0.0.1', resolve).once('error', reject);
-    });
+    api = await openFixtureIdentityApi();
     const apiUrl = `http://127.0.0.1:${api.address().port}`;
     const makeClient = () => createClient(base, 'synthetic-local-publishable-key', {
       auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
@@ -418,6 +427,92 @@ async function qualifySessionScopes() {
   }
 }
 
+async function qualifyApiSessions() {
+  let step = 'start the real Identity API and verify the role boundary';
+  let api;
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const make = () => {
+      const provider = createClient(base, 'synthetic-local-publishable-key', {
+        auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+      });
+      return {provider, flow: createIdentityAuth({supabase:provider, verificationUrl:callback, recoveryUrl:base+'/reset'})};
+    };
+    const createAccount = async () => {
+      const {flow} = make();
+      const email = `api-session-${randomUUID()}@identity.invalid`;
+      const password = randomUUID() + 'F9!';
+      const signup = await flow.signUp(email,password);
+      const uid = signup.data?.user?.id;
+      assertState(!signup.error && uid, 'synthetic signup succeeds');
+      const mail = await localMail([email], 'signup');
+      const confirmed = await follow(mail.get(email));
+      const result = await flow.exchangeCallbackCode(confirmed.searchParams.get('code') ?? '');
+      assertState(!result.error && result.data.session?.user.id === uid, 'synthetic account confirmed');
+      return {email,password,uid};
+    };
+    const signIn = async account => {
+      const client = make();
+      const response = await client.flow.signIn(account.email,account.password);
+      assertState(!response.error && response.data.session?.user.id === account.uid, 'independent session belongs to the intended account');
+      return {...client,session:response.data.session};
+    };
+    const send = (client,path,method='GET') => get(apiUrl+path,{
+      method,headers:{authorization:'Bearer '+client.session.access_token},
+    });
+    const inventory = async client => {
+      const response = await send(client,'/account/sessions');
+      assertState(response.ok, 'Identity API returns the authenticated inventory');
+      const data = (await response.json()).sessions;
+      assertState(Array.isArray(data) && data.filter(row=>row.current_session===true).length===1,
+        'the actual DB has exactly one current session for this view');
+      return data;
+    };
+    const sessionId = rows => rows.find(row=>row.current_session===true).id;
+    const subject = await createAccount();
+    const unrelated = await createAccount();
+    const caller = await signIn(subject);
+    const intended = await signIn(subject);
+    const foreign = await signIn(unrelated);
+    step = 'verify each inventory only contains its own sessions';
+    const calling = await inventory(caller);
+    const targetId = sessionId(await inventory(intended));
+    const foreignId = sessionId(await inventory(foreign));
+    const anonymousRpc = await get(base+'/rest/v1/rpc/identity_list_sessions', {
+      method: 'POST', headers: {'content-type':'application/json'},
+      body: JSON.stringify({p_user:subject.uid,p_current:sessionId(calling)}),
+    });
+    assertState(anonymousRpc.status===401 || anonymousRpc.status===403 || anonymousRpc.status===404,
+      'the anonymous database role cannot call the session inventory RPC');
+    assertState(calling.some(row=>row.id===targetId) && !calling.some(row=>row.id===foreignId),
+      'the first account lists its own other session but not another account');
+    step = 'revoke only the chosen same-account session';
+    assertState((await send(caller,'/account/sessions/'+foreignId,'DELETE')).status===404,
+      'another account is not a valid target');
+    assertState((await send(caller,'/account/sessions/'+targetId,'DELETE')).status===204,
+      'an authenticated caller revokes its own other session');
+    assertState(!(await inventory(caller)).some(row=>row.id===targetId), 'the database no longer lists the revoked session');
+    assertState((await send(intended,'/account/sessions')).status===401, 'the revoked client cannot use the Identity API');
+    assertState(!(await intended.provider.auth.refreshSession(intended.session)).data.session, 'the revoked session cannot refresh with Auth');
+    assertState(sessionId(await inventory(foreign))===foreignId, 'the separate account still has its original session');
+    step = 'verify a single matching audit event';
+    const audit = await get(base+'/rest/v1/identity_audit_log?select=action,user_id&action=eq.session_revoked',{
+      headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+    });
+    assertState(audit.ok, 'the disposable service role can read audit events');
+    const rows = await audit.json();
+    assertState(rows.length===1 && rows[0].user_id===subject.uid, 'only the successful revoke wrote its audit event');
+    console.log('PASS Identity API sessions: real Auth and PostgREST list only own sessions, revoke only selected same-account session, deny stale session, preserve separate account, and record one audit event');
+  } catch (error) {
+    console.error(`FAIL Identity API sessions at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if (api) await new Promise(resolve => api.close(resolve));
+  }
+}
+
 try {
   await oneOrder('old');
   await oneOrder('new');
@@ -426,6 +521,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
+  if (process.env.LOCAL_API_SESSIONS === 'true') await qualifyApiSessions();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
