@@ -72,7 +72,7 @@ void main() {
   testWidgets('late load from former session cannot replace next account', (tester) async {
     final previous = Completer<Map<String, dynamic>>();
     await tester.pumpWidget(view(const ValueKey('old'), (_, [body]) => previous.future));
-    await tester.pumpWidget(view(const ValueKey('new'), (_, [body]) async {'display_name': 'New account'}));
+    await tester.pumpWidget(view(const ValueKey('new'), (_, [body]) async => {'display_name': 'New account'}));
     await tester.pumpAndSettle();
     previous.complete({'display_name': 'Former account'});
     await tester.pumpAndSettle();
