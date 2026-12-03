@@ -295,6 +295,31 @@ async function qualifyPasswordRecovery() {
     const prior = await other.flow.signIn(email, originalPassword);
     assertState(!prior.error && prior.data.session?.user.id === uid && prior.data.session.refresh_token, 'a separate active session exists before recovery');
 
+    const ttl = Number(process.env.LOCAL_RECOVERY_LINK_TTL ?? 0);
+    const verifyDeniedRecoveryLink = async url => {
+      const denied = await follow(url,recoveryUrl);
+      const errorCode = new URLSearchParams(denied.hash.slice(1)).get('error_code') ??
+        denied.searchParams.get('error_code');
+      assertState(errorCode==='otp_expired' && !denied.searchParams.has('code') &&
+        !new URLSearchParams(denied.hash.slice(1)).has('access_token'),'provider denies unavailable link without a recovery credential');
+    };
+    if (ttl > 0) {
+      step = 'wait for configured lifetime of a separate synthetic recovery link';
+      const timed = makeClient();
+      const timedEmail = `recovery-expiry-${randomUUID()}@identity.invalid`;
+      const timedSignup = await initial.flow.signUp(timedEmail,randomUUID()+'R4!');
+      assertState(!timedSignup.error && timedSignup.data?.user?.id,'separate synthetic signup succeeds');
+      const timedSignupMail = await localMail([timedEmail],'signup');
+      const timedLanding = await follow(timedSignupMail.get(timedEmail));
+      const timedConfirmation = await initial.flow.exchangeCallbackCode(timedLanding.searchParams.get('code') ?? '');
+      assertState(!timedConfirmation.error && timedConfirmation.data.session?.user.id===timedSignup.data.user.id,'separate test account is verified');
+      assertState(!(await timed.flow.requestRecovery(timedEmail)).error,'provider accepts the synthetic recovery request');
+      const timedMail = await localMail([timedEmail],'recovery',recoveryUrl);
+      await sleep(ttl * 1000 + 250);
+      await verifyDeniedRecoveryLink(timedMail.get(timedEmail));
+      assertState(!(await timed.flow.getSession()).data.session,'expired recovery creates no session');
+    }
+
     step = 'request and redeem recovery through the exact local HTTPS callback';
     const requested = await recovery.flow.requestRecovery(email);
     assertState(!requested.error && !(await recovery.flow.getSession()).data.session, 'request alone does not create a recovery session');
@@ -303,6 +328,11 @@ async function qualifyPasswordRecovery() {
     const exchanged = await recovery.flow.exchangeCallbackCode(resumed.searchParams.get('code') ?? '');
     assertState(!exchanged.error && exchanged.data.session?.user.id === uid, 'the provider issues a recovery session for the same account');
 
+    if (ttl > 0) {
+      step = 'verify a consumed recovery link is no longer available';
+      await verifyDeniedRecoveryLink(recoveryMail.get(email));
+      console.log('PASS recovery link lifetime: expired unused and previously consumed links produce no recovery credential');
+    }
     step = 'update password and sign out globally';
     const operation = createPasswordRecovery(recovery.provider, exchanged.data.session);
     await operation.updatePassword(newPassword, newPassword);

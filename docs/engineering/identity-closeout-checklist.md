@@ -63,7 +63,7 @@ does not, by itself, prove a specific requirement.
 | 15 | Welcome and onboarding | Trace | Current source and tests still need tracing; absence not established. |
 | 16 | Email verification | Partial | Signup request and validation fixtures; verify configured email journeys. |
 | 17 | Resend verification | Partial | Signup request and validation fixtures; verify configured email journeys. |
-| 18 | Single-use expiring links | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
+| 18 | Single-use expiring links | Partial | Disposable Auth enforces configured recovery-link expiry and single use; [evidence](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59). Other link classes and hosted acceptance remain open. |
 | 19 | Phone SMS OTP | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
 | 20 | Disposable email blocking | Partial | A synthetic configured-deny domain is rejected by the actual disposable Auth signup hook. A maintained domain list and hosted enforcement remain open. |
 | 21 | Duplicate account prevention | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
@@ -104,7 +104,7 @@ does not, by itself, prove a specific requirement.
 | 56 | Password salting | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
 | 57 | Leaked password checks | Trace | Current source and tests still need tracing; absence not established. |
 | 58 | Forgot password | Partial | Disposable Auth issued the recovery session on the exact HTTPS callback; Identity updated the same account and signed out globally. Hosted, browser event and signed-device acceptance remain open. |
-| 59 | Expiring reset links | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
+| 59 | Expiring reset links | Partial | Disposable Auth denies the expired unused link and a previously consumed link, without a recovery credential. [Evidence](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59); hosted and signed-device expiry remain open. |
 | 60 | Current-password change | Partial | Actual local Identity API denied an incorrect current password, then verified the change and prior-session revocation. Confirmation fails closed; hosted and device acceptance remain open. |
 | 61 | Password history | Trace | Current source and tests still need tracing; absence not established. |
 | 62 | Optional enterprise password expiry | Trace | Current source and tests still need tracing; absence not established. |
