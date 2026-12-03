@@ -7,11 +7,13 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 otp_mode=false
 totp_mode=false
 recovery_mode=false
+domain_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
     --include-backup-totp) totp_mode=true ;;
     --include-password-recovery) recovery_mode=true ;;
+    --include-signup-domains) domain_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -61,6 +63,19 @@ openssl rand -hex 32 >"$run/pg-password"
 "$PG_BIN/initdb" --auth-local=trust --auth-host=scram-sha-256 --pwfile="$run/pg-password" \
   --username=postgres --locale=C -D "$run/pg" >"$run/init.log"
 printf 'CREATE SCHEMA auth;\n' | "$PG_BIN/postgres" --single -D "$run/pg" postgres >"$run/bootstrap.log" 2>&1
+domain_config=()
+if "$domain_mode"; then
+  {
+    printf 'BEGIN; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE supabase_auth_admin;\n'
+    cat "$root/supabase/migrations/20261130000005_identity_signup_domain_policy.sql"
+    printf "INSERT INTO public.identity_signup_domains (domain, policy) VALUES ('identity.invalid', 'allow'), ('denied.identity.invalid', 'deny'); COMMIT;\n\n"
+  } | "$PG_BIN/postgres" --single -j -D "$run/pg" postgres >"$run/domains.log" 2>&1
+  if grep -Eq 'ERROR:|FATAL:' "$run/domains.log"; then
+    echo 'Disposable signup-domain policy did not install.' >&2
+    exit 1
+  fi
+  domain_config=(GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED=true GOTRUE_HOOK_BEFORE_USER_CREATED_URI=pg-functions://postgres/public/identity_before_user_created)
+fi
 "$PG_BIN/pg_ctl" -D "$run/pg" -l "$run/postgres.log" -o "-p 38432 -h 127.0.0.1 -c unix_socket_directories=''" -w start >/dev/null
 pg_started=true
 "$MAILPIT_BIN" --listen 127.0.0.1:38025 --smtp 127.0.0.1:38026 --smtp-disable-rdns \
@@ -91,7 +106,7 @@ env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPAC
   GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify GOTRUE_MAILER_URLPATHS_RECOVERY=/auth/v1/verify \
   GOTRUE_SMTP_HOST=127.0.0.1 GOTRUE_SMTP_PORT=38026 GOTRUE_SMTP_ADMIN_EMAIL=local@identity.invalid \
   GOTRUE_SMTP_SENDER_NAME='Identity qualification' GOTRUE_SMTP_MAX_FREQUENCY=0s GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
-  "${template_config[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
+  "${template_config[@]}" "${domain_config[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
 auth_pid=$!
 ready=false
 for ((i=0; i<120; i++)); do
@@ -102,5 +117,5 @@ for ((i=0; i<120; i++)); do
 done
 "$ready" || { echo 'Disposable Auth or Mailpit did not start. Check local binary compatibility and loopback ports.' >&2; exit 1; }
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"

@@ -65,11 +65,11 @@ does not, by itself, prove a specific requirement.
 | 17 | Resend verification | Partial | Signup request and validation fixtures; verify configured email journeys. |
 | 18 | Single-use expiring links | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
 | 19 | Phone SMS OTP | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
-| 20 | Disposable email blocking | Partial | Domain hook tested; disposable-domain input and hosted enforcement remain separate. |
+| 20 | Disposable email blocking | Partial | A synthetic configured-deny domain is rejected by the actual disposable Auth signup hook. A maintained domain list and hosted enforcement remain open. |
 | 21 | Duplicate account prevention | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
 | 22 | CAPTCHA | Trace | Current source and tests still need tracing; absence not established. |
 | 23 | Optional KYC | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
-| 24 | Domain restrictions | Partial | Domain hook tested; disposable-domain input and hosted enforcement remain separate. |
+| 24 | Domain restrictions | Partial | Disposable Auth denied configured-deny and unlisted domains and confirmed signup only for the configured allow domain. Hosted enforcement remains open. |
 | 25 | Email/password login | Partial | Signup request and validation fixtures; verify configured email journeys. |
 | 26 | Username phone social magic link passkey login | Partial | Passwordless initiation tested; separately verify provider redemption and enabled login modes. |
 | 27 | Generic credential errors | Partial | Generic credential errors tested on embedded password clients; other paths require trace. |
