@@ -29,7 +29,10 @@ void main() {
         expect(request.url.path, '/auth/v1/user');
         expect(request.url.queryParameters['redirect_to'], callback);
         expect(request.headers['authorization'], 'Bearer $token');
-        expect(jsonDecode(request.body), {'email': 'next@example.test'});
+        expect(jsonDecode(request.body), {
+          'email': 'next@example.test',
+          'code_challenge': null, 'code_challenge_method': null,
+        });
         if (outcome == 'denied') {
           return http.Response('{"msg":"private provider detail"}', 503,
             headers: {'content-type': 'application/json'});
