@@ -7,6 +7,69 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trillionai_identity/trillionai_identity.dart';
 
 void main() {
+  test('requests verification without replacing the current email in the SDK', () async {
+    const callback = 'https://product.example/verified';
+    const user = {
+      'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      'aud': 'authenticated', 'created_at': '2026-01-01T00:00:00Z',
+      'email': 'current@example.test', 'app_metadata': <String, dynamic>{},
+    };
+    final claims = base64Url.encode(utf8.encode(jsonEncode({
+      'session_id': 'e652e70c-d543-4222-a4fd-c68869ed6150',
+      'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
+    }))).replaceAll('=', '');
+    final token = 'e30.$claims.fixture';
+    var calls = 0;
+    var outcome = 'pending';
+    final provider = SupabaseClient('https://identity.example', 'public-key',
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
+      httpClient: MockClient((request) async {
+        calls++;
+        expect(request.method, 'PUT');
+        expect(request.url.path, '/auth/v1/user');
+        expect(request.url.queryParameters['redirect_to'], callback);
+        expect(request.headers['authorization'], 'Bearer $token');
+        expect(jsonDecode(request.body), {'email': 'next@example.test'});
+        if (outcome == 'denied') {
+          return http.Response('{"msg":"private provider detail"}', 503,
+            headers: {'content-type': 'application/json'});
+        }
+        final result = {...user, if (outcome == 'unexpected') 'email': 'next@example.test'};
+        return http.Response(jsonEncode(result), 200,
+          headers: {'content-type': 'application/json'});
+      }),
+    );
+    addTearDown(provider.dispose);
+    final auth = IdentityAuth(supabase: provider, verificationUrl: callback);
+    await expectLater(auth.requestEmailChange('next@example.test'), throwsStateError);
+    await provider.auth.recoverSession(jsonEncode({
+      'access_token': token, 'token_type': 'bearer',
+      'refresh_token': 'test-refresh-token', 'user': user,
+    }));
+    for (final invalid in ['not an email', 'CURRENT@example.test']) {
+      await expectLater(auth.requestEmailChange(invalid), throwsArgumentError);
+    }
+    final invalidCallback = IdentityAuth(supabase: provider,
+      verificationUrl: '$callback?other=route');
+    await expectLater(invalidCallback.requestEmailChange('next@example.test'), throwsArgumentError);
+    expect(calls, 0);
+
+    await auth.requestEmailChange('   next@example.test   ');
+    expect(provider.auth.currentUser?.email, 'current@example.test');
+    expect(calls, 1);
+
+    outcome = 'denied';
+    await expectLater(auth.requestEmailChange('next@example.test'), throwsA(
+      isA<StateError>().having((error) => error.message, 'message',
+        'Could not request the email change. Please retry.')));
+    outcome = 'unexpected';
+    await expectLater(auth.requestEmailChange('next@example.test'), throwsA(
+      isA<StateError>().having((error) => error.message, 'message',
+        contains('pending confirmation'))));
+    expect(calls, 3);
+  });
+
+
   test('builds social sign-in URLs only for enabled providers', () async {
     const callback = 'https://product.example/social/callback';
     final provider = SupabaseClient('https://identity.example', 'public-key',

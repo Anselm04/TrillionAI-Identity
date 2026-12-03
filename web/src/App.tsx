@@ -330,10 +330,10 @@ export default function App(){
       </section>}
       <ProfileEditor key={session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
       <section><h2>Change email</h2><p>New email must be verified.</p>
-        <button onClick={()=>submit(async()=>{
-          const next=window.prompt("New email");if(!next)return;
-          const {error}=await supabase.auth.updateUser({email:next},{emailRedirectTo:window.location.origin+"/verified"});
-          if(error)throw Error(error.message);setMessage("Check verification emails to complete change.");
+        <button disabled={busy} onClick={()=>void submit(async(current)=>{
+          const next=window.prompt("New email");if(!next||!current())return;
+          await embeddedAuth.requestEmailChange(next,session);
+          if(current())setMessage("Email change requested. Follow the provider’s verification instructions to complete it.");
         })}>Change email</button></section>
       <section><h2>Change password</h2><form onSubmit={updatePassword}>
         <PasswordField label="Current password" autoComplete="current-password" required maxLength={128} value={currentPassword} onChange={event=>setCurrentPassword(event.target.value)}/>

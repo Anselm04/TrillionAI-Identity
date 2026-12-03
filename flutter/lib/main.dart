@@ -92,6 +92,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
         busy = false;
         subscriptions = null;
         accountSessions = null;
+        newEmail.clear();
       }
       if (state.event == AuthChangeEvent.signedIn ||
           state.event == AuthChangeEvent.signedOut ||
@@ -278,11 +279,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
   });
 
   Future<void> changeEmail() => perform(() async {
-    final address = newEmail.text.trim();
-    if (!address.contains('@')) throw StateError('Enter a valid new email.');
-    await supabase.auth.updateUser(UserAttributes(email: address),
-      emailRedirectTo: auth.verificationUrl);
-    setState(() => message = 'Confirm the change using your verification emails.');
+    final ticket = operationTicket!;
+    await auth.requestEmailChange(newEmail.text);
+    if (mounted && accountOperations.isCurrent(ticket)) {
+      newEmail.clear();
+      setState(() => message = 'Email change requested. Follow the provider’s verification instructions to complete it.');
+    }
   });
 
   Future<void> disableMfa() => perform(() async {
