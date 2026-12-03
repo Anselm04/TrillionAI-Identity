@@ -30,3 +30,29 @@ dependency still pins an older Identity commit. The current candidate's
 Flutter compatibility, rendered browser, signed devices, configured product
 callbacks and real product acceptance remain open. No real product access,
 tenancy, provider or infrastructure was changed.
+
+## Embedded TestLab web build: exact Identity candidate
+
+The TestLab platform workflow at TestLab
+`9ebf3f01949926a23ebe6a69f3129ff8324349cb` compiles its committed SDK pin and does
+not turn on `TESTLAB_IDENTITY_ENABLED` during that build. Neither it nor the
+server-side test above qualifies a newer embedded Flutter candidate.
+
+The optional Identity workflow **Identity in TestLab web** is a separate
+qualification on a standard public GitHub-hosted runner with read-only
+contents, no hosted secrets and blocked runner link-local egress. It checks
+out that exact TestLab source without editing TestLab or AppForge. The existing
+[Identity Flutter CI](../../.github/workflows/identity-validation.yml) pins the
+runner toolchain; the TestLab
+[platform workflow](https://github.com/Anselm04/TrillionAI-TestLab/blob/9ebf3f01949926a23ebe6a69f3129ff8324349cb/.github/workflows/platform-builds.yml)
+is the source reference for disposable scaffold-and-copy qualification.
+
+The run constructs a scratch app and verifies that the resolver uses the
+nominated Identity checkout, not TestLab's committed pin. It logs both source
+revisions, the dependency lockfile digest, and the compile output digest. It
+runs analysis/widgets and compiles web with Identity explicitly enabled and
+synthetic settings. There is no artifact publication or live Auth access.
+A passing run proves this exact source pair builds on the stated qualification
+toolchain. It does not establish parity with TestLab's older Flutter CI pin,
+real login or email delivery, signed Android/iOS callbacks, or deployment
+readiness. Those remain separate acceptance items.
