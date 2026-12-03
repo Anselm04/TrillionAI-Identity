@@ -1,0 +1,24 @@
+# Profile editing (requirement 91)
+
+Baseline `cf48fcead93981ab3cda232e2f132327f6af17bb`. Compared the owner's
+commercially evidenced Appwrite reference
+`9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d` (BSD-3-Clause, license and paying
+customer in AGENTS.md): `src/Appwrite/Platform/Modules/Account/Http/Account/Get.php`
+blob `ebfce0fbf1fd8b7ad9ef5b57c573d88e14573707` and
+`src/Appwrite/Platform/Modules/Account/Http/Account/Name/Update.php` blob
+`f41665ddfb9c718cf18fa64383969de5e0c1a81c`. Both operate on the authenticated
+user rather than a client-provided target. Identity's existing API already
+does that; no upstream source was copied and the server auth model is unchanged.
+
+The web and Flutter editors now load the saved display name before editing.
+Failed/malformed reads cannot enable Save. A save uses the current provider
+session and sends only the normalized display name. An intentional clear is
+distinct from a failed read. Late results cannot replace a new session's
+editor. Existing server tests verify caller-scoped GET/PATCH, including a
+submitted unrelated user ID and revoked sessions.
+
+Exact-head qualification uses the Identity validation workflow: web state
+tests, build and typecheck, disposable backend account HTTP tests and Flutter
+widget cases for load gating, intentional clear, retry, rejected writes and
+late previous-session responses. The native widget fixture does not certify
+a signed production build or deployed product. AppForge was not changed.

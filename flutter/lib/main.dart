@@ -13,6 +13,7 @@ import 'organisation_invitations.dart';
 import 'trillionai_identity.dart';
 import 'mfa_factor_selection.dart';
 import 'session_continuity.dart';
+import 'profile_editor.dart';
 import 'password_field.dart';
 import 'recovery_approval.dart';
 
@@ -50,7 +51,6 @@ class _IdentityScreenState extends State<IdentityScreen> {
   final currentPassword = TextEditingController();
   final confirm = TextEditingController();
   final code = TextEditingController();
-  final displayName = TextEditingController();
   final newEmail = TextEditingController();
   final deletePassword = TextEditingController();
   final deleteConfirmation = TextEditingController();
@@ -111,7 +111,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
       if (state.event == AuthChangeEvent.signedOut) {
         page = 'signin'; needsMfa = false; factorId = null; verifiedFactorIds = []; accountRole = null;
         enrollId = null; qr = null; secret = null; subscriptions = null; accountSessions = null; passwordlessEmail=null; passwordlessCode.clear();
-        for (final controller in [password,currentPassword,confirm,code,displayName,newEmail,deletePassword,deleteConfirmation]) { controller.clear(); }
+        for (final controller in [password,currentPassword,confirm,code,newEmail,deletePassword,deleteConfirmation]) { controller.clear(); }
       }
       if (mounted) setState(() {});
       if (state.event == AuthChangeEvent.signedIn ||
@@ -319,14 +319,24 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (current()) await checkMfa();
   });
 
-  Future<void> saveProfile() => perform(() async {
-    final ticket = operationTicket!;
-    final name = displayName.text.trim();
-    await api.request('PATCH', '/account/profile', {'display_name': name});
-    if (mounted && accountOperations.isCurrent(ticket)) {
-      setState(() => message = 'Profile saved.');
-    }
-  });
+  Widget profileEditor() {
+    final started = supabase.auth.currentSession;
+    if (started == null) return const SizedBox.shrink();
+    final sessionId = clientSessionId(started.accessToken);
+    if (sessionId == null) return const Text('Profile requires a verified session.');
+    return ProfileEditor(
+      key: ValueKey('profile:${started.user.id}:$sessionId'),
+      accountBusy: busy,
+      request: (method, [body]) {
+        final current = supabase.auth.currentSession;
+        if (!sameIdentitySession(started.accessToken, started.user.id,
+            current?.accessToken, current?.user.id)) {
+          return Future.error(StateError('Session changed. Please retry.'));
+        }
+        return api.request(method, '/account/profile', body);
+      },
+    );
+  }
 
   Future<void> listSubscriptions() => perform(() async {
     final ticket = operationTicket!;
@@ -595,8 +605,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
         child: const Text('Verify owner access')),
     ],
     const Divider(),
-    field('Display name', displayName),
-    FilledButton(onPressed: busy ? null : saveProfile, child: const Text('Save profile')),
+    profileEditor(),
     const Divider(),
     field('New email', newEmail),
     FilledButton(onPressed: busy ? null : changeEmail, child: const Text('Change email')),
@@ -675,7 +684,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     operationTicket = null;
     changes.cancel();
     passwordlessCode.dispose();
-    for (final c in [email, password, currentPassword, confirm, code, displayName, newEmail, deletePassword, deleteConfirmation]) {
+    for (final c in [email, password, currentPassword, confirm, code, newEmail, deletePassword, deleteConfirmation]) {
       c.dispose();
     }
     super.dispose();

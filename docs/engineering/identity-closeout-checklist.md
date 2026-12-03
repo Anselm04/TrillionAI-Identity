@@ -136,7 +136,7 @@ does not, by itself, prove a specific requirement.
 | 88 | SPF DKIM DMARC | Trace | Current source and tests still need tracing; absence not established. |
 | 89 | Email templates | Trace | Current source and tests still need tracing; absence not established. |
 | 90 | Optional SMS provider | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
-| 91 | Profile editing | Trace | Historical source located; refresh exact implementation and qualification evidence. |
+| 91 | Profile editing | Partial | Identity web and Flutter load and save the authenticated profile with offline coverage. Hosted and signed product checks remain separate. |
 | 92 | Change email with confirmation | Trace | Historical source located; refresh exact implementation and qualification evidence. |
 | 93 | Change phone with verification | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
 | 94 | Change username | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |

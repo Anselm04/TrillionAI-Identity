@@ -5,6 +5,7 @@ import { OAuthConsent } from "./OAuthConsent";
 import { clientSessionId, sameClientSession } from "./session-continuity";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
 import { RecoveryReview } from "./RecoveryReview";
+import { ProfileEditor } from "./ProfileEditor";
 import { chooseVerifiedTotpFactor, mayEnrollBackupTotp, verifiedTotpFactorIds } from "./mfa-factor-selection";
 import { DeveloperApplications } from "./DeveloperApplications";
 import { SessionInventory } from "./SessionInventory";
@@ -56,7 +57,6 @@ export default function App(){
   const [enrolling,setEnrolling]=useState<{id:string;qr:string;secret:string}|null>(null);
   const [subscriptions,setSubscriptions]=useState<Subscription[]|null>(null);
   const [sessionInventoryRevision,setSessionInventoryRevision]=useState(0);
-  const [name,setName]=useState("");
   const accountReload=useRef(new RequestGeneration());
   const accountOperations=useRef(new AccountOperationGate());
   const subscriptionsReload=useRef(new RequestGeneration());
@@ -78,7 +78,7 @@ export default function App(){
         setMode("recover");
       }
       if(event==="SIGNED_OUT")setRecovery(null);
-      if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setName("");setCode("");setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
+      if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setCode("");setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
     });
     void supabase.auth.getSession().then(({data})=>{if(active){setSession(data.session);setReady(true);}});
     return ()=>{active=false;accountReload.current.invalidate();accountOperations.current.invalidate();subscriptionsReload.current.invalidate();subscription.unsubscribe();};
@@ -328,14 +328,7 @@ export default function App(){
           <button disabled={busy}>Verify private owner access</button>
         </form>
       </section>}
-      <section><h2>Profile</h2><Field label="Display name" value={name} onChange={setName}/>
-        <button onClick={()=>void submit(async(current)=>{
-          const displayName=name;
-          const r=await api("/account/profile","PATCH",{display_name:displayName});
-          if(!current())return;
-          if(!r.ok)throw Error(r.error);
-          setMessage("Profile saved");
-        })}>Save profile</button></section>
+      <ProfileEditor key={session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
       <section><h2>Change email</h2><p>New email must be verified.</p>
         <button onClick={()=>submit(async()=>{
           const next=window.prompt("New email");if(!next)return;
