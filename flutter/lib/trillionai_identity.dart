@@ -61,6 +61,11 @@ class SocialSignInConfiguration {
   final String redirectTo;
 }
 
+/// Fixed display categories only. Never expose provider metadata or account IDs.
+enum ConnectedAccountProvider {
+  email, phone, google, apple, facebook, other
+}
+
 /// Product-embedded authentication using the product's configured Supabase client.
 class IdentityAuth {
   const IdentityAuth({
@@ -152,6 +157,51 @@ class IdentityAuth {
 
   Future<AuthResponse> verifySmsCode(String phone, String code) =>
       _supabase.auth.verifyOTP(phone: _internationalPhone(phone), token: _smsCode(code), type: OtpType.sms);
+
+  /// Read-only inventory from Auth for the same active session.
+  Future<List<ConnectedAccountProvider>> listConnectedAccounts({
+    Session? expectedSession,
+  }) async {
+    final captured = _supabase.auth.currentSession;
+    final expected = expectedSession ?? captured;
+    if (captured == null || !sameIdentitySession(
+        expected?.accessToken, expected?.user.id, captured.accessToken,
+        captured.user.id)) {
+      throw StateError('The authentication session changed.');
+    }
+    User? user;
+    try {
+      user = (await _supabase.auth.getUser(captured.accessToken)).user;
+    } catch (_) {
+      // A provider error cannot be reported as an empty inventory.
+    }
+    final current = _supabase.auth.currentSession;
+    if (!sameIdentitySession(captured.accessToken, captured.user.id,
+        current?.accessToken, current?.user.id)) {
+      throw StateError('The authentication session changed.');
+    }
+    final rows = user?.identities;
+    if (user?.id != captured.user.id || rows == null || rows.length > 64) {
+      throw StateError('Could not verify connected accounts.');
+    }
+    final present = <ConnectedAccountProvider>{};
+    for (final row in rows) {
+      if (row.userId != captured.user.id || row.provider.trim().isEmpty) {
+        throw StateError('Could not verify connected accounts.');
+      }
+      present.add(switch (row.provider) {
+        'email' => ConnectedAccountProvider.email,
+        'phone' => ConnectedAccountProvider.phone,
+        'google' => ConnectedAccountProvider.google,
+        'apple' => ConnectedAccountProvider.apple,
+        'facebook' => ConnectedAccountProvider.facebook,
+        _ => ConnectedAccountProvider.other,
+      });
+    }
+    return List<ConnectedAccountProvider>.unmodifiable(
+      ConnectedAccountProvider.values.where(present.contains),
+    );
+  }
 
   /// Ask Supabase to send email-change instructions. A successful request
   /// is pending; only the configured provider can complete confirmation.

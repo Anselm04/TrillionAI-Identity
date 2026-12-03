@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'identity_api.dart';
+import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
 import 'mfa_check_generation.dart';
 import 'organisation_invitations.dart';
@@ -321,6 +322,17 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (current()) await checkMfa();
   });
 
+  Widget connectedAccounts() {
+    final session = auth.session;
+    if (session == null) return const SizedBox.shrink();
+    final id = clientSessionId(session.accessToken);
+    if (id == null) return const SizedBox.shrink();
+    return ConnectedAccounts(
+      key: ValueKey('connected:${session.user.id}:$id'),
+      load: () => auth.listConnectedAccounts(expectedSession: session),
+    );
+  }
+
   Widget profileEditor() {
     final started = supabase.auth.currentSession;
     if (started == null) return const SizedBox.shrink();
@@ -607,6 +619,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
         child: const Text('Verify owner access')),
     ],
     const Divider(),
+    connectedAccounts(),
     profileEditor(),
     const Divider(),
     field('New email', newEmail),
