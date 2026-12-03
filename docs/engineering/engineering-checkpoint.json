@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "f1251a042a59fe29b6e366c6eb073afd8797d872"
+      "oid": "85b10db18713bf78783b7be4e8229a93e521c9f7"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "720fd3629c4d772123ed685a7f52a4b9f6786243"
+      "oid": "c5539320bd274cb98f72864f5d65b35cf7ec43bb"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -1998,13 +1998,25 @@
         ],
         [
           6561,
-          6579
+          6720
+        ],
+        [
+          6721,
+          6880
+        ],
+        [
+          6881,
+          7040
+        ],
+        [
+          7041,
+          7128
         ]
       ],
       "kind": "blob",
-      "lines": 6579,
+      "lines": 7128,
       "mode": "100644",
-      "oid": "3c388bb184e971d822c7f2f10dcf00b14856bd1d"
+      "oid": "2d8fb25f8fd2a04fc62379e2d34ae863ac0af84e"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -5307,6 +5319,263 @@
         }
       ]
     },
+    "ID-006": {
+      "dependencies": [
+        {
+          "end": 21,
+          "path": "backend/src/passwordless.ts",
+          "start": 8,
+          "symbol": "no implicit registration and safe redirect"
+        },
+        {
+          "end": 4,
+          "path": "supabase/templates/numeric-email-sign-in.html",
+          "start": 1,
+          "symbol": "numeric email template"
+        },
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/passwordless.ts",
+          1,
+          28
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "supabase/templates/numeric-email-sign-in.html",
+          1,
+          4
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          161,
+          320
+        ],
+        [
+          "web/src/PasswordlessSignIn.tsx",
+          1,
+          10
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-6",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-email-otp --include-recovery-link-lifecycle --include-session-scopes",
+          "date": "2026-12-03",
+          "evidence": "PASS numeric email OTP via actual Identity API and provider: neutral for unregistered address, mail only for existing account, same principal signed in. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Only the provider issues and verifies the numeric email code. Identity does not allow OTP to create an account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/otp.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/verify.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/passwordless.ts",
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "flutter/lib/main.dart",
+        "scripts/qualify-email-change-loopback.sh",
+        "supabase/templates/numeric-email-sign-in.html",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/PasswordlessSignIn.tsx"
+      ],
+      "source": [
+        {
+          "end": 178,
+          "path": "backend/src/server.ts",
+          "start": 170,
+          "symbol": "begin existing-account email OTP"
+        },
+        {
+          "end": 8,
+          "path": "web/src/PasswordlessSignIn.tsx",
+          "start": 4,
+          "symbol": "email OTP request and redemption"
+        },
+        {
+          "end": 459,
+          "path": "flutter/lib/main.dart",
+          "start": 434,
+          "symbol": "Flutter email OTP request and redemption"
+        }
+      ],
+      "tests": [
+        {
+          "end": 247,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 196,
+          "symbol": "real numeric delivery and provider redemption"
+        }
+      ]
+    },
+    "ID-016": {
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          321,
+          395
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1121,
+          1280
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1281,
+          1440
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          161,
+          298
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-16",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+          "date": "2026-12-03",
+          "evidence": "PASS Identity registration and resend: cooldown preserves neutral response, fresh email verifies the account, duplicate preserves original identity. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity registers a provider-owned confirmation and denies API sign-in before provider verification. The embedded clients bind email links to the signup purpose. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/signup.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/verify.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "flutter/lib/trillionai_identity.dart",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 153,
+          "path": "backend/src/server.ts",
+          "start": 144,
+          "symbol": "signup and verification callback"
+        },
+        {
+          "end": 210,
+          "path": "backend/src/server.ts",
+          "start": 193,
+          "symbol": "confirmed email before issuing login tokens"
+        },
+        {
+          "end": 272,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 263,
+          "symbol": "typed web confirmation"
+        },
+        {
+          "end": 336,
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 318,
+          "symbol": "typed Flutter confirmation"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1316,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1278,
+          "symbol": "verification before API login"
+        }
+      ]
+    },
     "ID-017": {
       "implementation": "provider-delegated",
       "inspected": [
@@ -5385,6 +5654,100 @@
         }
       ]
     },
+    "ID-021": {
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1281,
+          1440
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-21",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+          "date": "2026-12-03",
+          "evidence": "PASS Identity registration and resend: cooldown preserves neutral response, fresh email verifies the account, duplicate preserves original identity. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The provider keeps the existing confirmed principal and credential when signup is repeated for the same email. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/signup.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 153,
+          "path": "backend/src/server.ts",
+          "start": 144,
+          "symbol": "neutral registration response"
+        },
+        {
+          "end": 140,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 137,
+          "symbol": "embedded provider signup"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1328,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1303,
+          "symbol": "original principal and password remain after duplicate signup"
+        }
+      ]
+    },
     "ID-023": {
       "implementation": "uninspected",
       "rationale": "Provider integration and configuration still need tracing.",
@@ -5426,6 +5789,112 @@
               "path": "web/package-lock.json"
             }
           ]
+        }
+      ]
+    },
+    "ID-025": {
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          1,
+          160
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1281,
+          1440
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-25",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+          "date": "2026-12-03",
+          "evidence": "PASS Identity registration and resend: cooldown preserves neutral response, fresh email verifies the account, duplicate preserves original identity. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "All email/password sign-in paths delegate to Auth; the Identity endpoint requires a confirmed email and audits before returning credentials. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/token.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "flutter/lib/trillionai_identity.dart",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 210,
+          "path": "backend/src/server.ts",
+          "start": 193,
+          "symbol": "provider password login and audit"
+        },
+        {
+          "end": 138,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 137,
+          "symbol": "embedded web password sign-in"
+        },
+        {
+          "end": 124,
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 111,
+          "symbol": "Flutter email/password adapter"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1326,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1303,
+          "symbol": "valid and invalid password responses with verified provider identity"
         }
       ]
     },
@@ -5942,6 +6411,248 @@
         }
       ]
     },
+    "ID-044": {
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "flutter/lib/main.dart",
+          641,
+          707
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          481,
+          640
+        ],
+        [
+          "web/src/App.tsx",
+          1,
+          160
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          161,
+          298
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-44",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-email-otp --include-recovery-link-lifecycle --include-session-scopes",
+          "date": "2026-12-03",
+          "evidence": "PASS scoped sign-out: local affects only current session; others affects only other sessions of the same account; separate account remains active. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Explicit local sign-out clears only the requesting session and does not affect other sessions for the same or a different account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "flutter/lib/main.dart",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/App.tsx",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 252,
+          "path": "backend/src/server.ts",
+          "start": 243,
+          "symbol": "local-by-default API scope"
+        },
+        {
+          "end": 296,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 294,
+          "symbol": "explicit SDK scope"
+        },
+        {
+          "end": 136,
+          "path": "web/src/App.tsx",
+          "start": 131,
+          "symbol": "local-by-default web signout"
+        },
+        {
+          "end": 686,
+          "path": "flutter/lib/main.dart",
+          "start": 679,
+          "symbol": "explicit Flutter local signout"
+        }
+      ],
+      "tests": [
+        {
+          "end": 639,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 581,
+          "symbol": "explicit local and others scopes"
+        }
+      ]
+    },
+    "ID-045": {
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "flutter/lib/main.dart",
+          481,
+          640
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          481,
+          640
+        ],
+        [
+          "web/src/App.tsx",
+          161,
+          320
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-45",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-email-otp --include-recovery-link-lifecycle --include-session-scopes",
+          "date": "2026-12-03",
+          "evidence": "PASS standard password recovery: same account on HTTPS callback, new password works, old password and prior session refresh are denied. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity exposes explicit global scope and uses it during ordinary password recovery. This proves revoked renewal, not immediate rejection of every previously issued bearer by every relying product. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "flutter/lib/main.dart",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/App.tsx",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 252,
+          "path": "backend/src/server.ts",
+          "start": 243,
+          "symbol": "global API scope"
+        },
+        {
+          "end": 64,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 53,
+          "symbol": "global after recovery"
+        },
+        {
+          "end": 309,
+          "path": "web/src/App.tsx",
+          "start": 303,
+          "symbol": "web global signout control"
+        },
+        {
+          "end": 537,
+          "path": "flutter/lib/main.dart",
+          "start": 523,
+          "symbol": "Flutter explicit device scope"
+        },
+        {
+          "end": 587,
+          "path": "flutter/lib/main.dart",
+          "start": 584,
+          "symbol": "Flutter device sign-out controls"
+        }
+      ],
+      "tests": [
+        {
+          "end": 536,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 520,
+          "symbol": "ordinary recovery clears current session and prior renewal"
+        }
+      ]
+    },
     "ID-046": {
       "dependencies": [
         {
@@ -6027,7 +6738,7 @@
           "status": "external pending"
         }
       ],
-      "rationale": "Identity web and Flutter display the current account’s sessions and can revoke another selected session. The backend checks the active caller and both records belong to the account, with an audit insert in the same transaction. Native and hosted results remain separate.",
+      "rationale": "Identity web and Flutter display the current account\u2019s sessions and can revoke another selected session. The backend checks the active caller and both records belong to the account, with an audit insert in the same transaction. Native and hosted results remain separate.",
       "reviewed_at": "2026-12-03",
       "reviewer": "Echo",
       "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
@@ -6476,6 +7187,562 @@
           "path": "flutter/test/password_field_test.dart",
           "start": 16,
           "symbol": "new password autofill assertion"
+        }
+      ]
+    },
+    "ID-055": {
+      "dependencies": [
+        {
+          "end": 13,
+          "path": "scripts/test-password-storage.sql",
+          "start": 1,
+          "symbol": "boolean-only bcrypt verification and salts"
+        },
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "scripts/test-password-storage.sql",
+          1,
+          13
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          321,
+          480
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-55",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
+          "date": "2026-12-03",
+          "evidence": "PASS disposable Auth stores independently salted one-way password verifiers. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity has no separate credential store. Supabase Auth produces a one-way bcrypt verifier; disposable SQL checked only a boolean. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/crypto/password.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/user.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "scripts/test-password-storage.sql",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 153,
+          "path": "backend/src/server.ts",
+          "start": 144,
+          "symbol": "backend delegates password storage"
+        },
+        {
+          "end": 140,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 137,
+          "symbol": "embedded provider signup"
+        }
+      ],
+      "tests": [
+        {
+          "end": 452,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 407,
+          "symbol": "synthetic signups and password verification"
+        }
+      ]
+    },
+    "ID-056": {
+      "dependencies": [
+        {
+          "end": 13,
+          "path": "scripts/test-password-storage.sql",
+          "start": 1,
+          "symbol": "boolean-only bcrypt verification and salts"
+        },
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "scripts/test-password-storage.sql",
+          1,
+          13
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          321,
+          480
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-56",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
+          "date": "2026-12-03",
+          "evidence": "PASS disposable Auth stores independently salted one-way password verifiers. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Supabase Auth independently salts each bcrypt verifier; equal synthetic passwords produce different salts. The database exposes only the fixture boolean. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/crypto/password.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/user.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "scripts/test-password-storage.sql",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 153,
+          "path": "backend/src/server.ts",
+          "start": 144,
+          "symbol": "backend delegates password storage"
+        },
+        {
+          "end": 140,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 137,
+          "symbol": "embedded provider signup"
+        }
+      ],
+      "tests": [
+        {
+          "end": 452,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 407,
+          "symbol": "synthetic signups and password verification"
+        }
+      ]
+    },
+    "ID-058": {
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          321,
+          395
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          321,
+          480
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          481,
+          640
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          161,
+          298
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-58",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-email-otp --include-recovery-link-lifecycle --include-session-scopes",
+          "date": "2026-12-03",
+          "evidence": "PASS standard password recovery: same account on HTTPS callback, new password works, old password and prior session refresh are denied. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The ordinary recovery route delegates to Auth with a reset callback. The embedded clients require the matching current recovery session before changing the password. This does not replace owner MFA. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/recover.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/verify.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/user.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "flutter/lib/trillionai_identity.dart",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 191,
+          "path": "backend/src/server.ts",
+          "start": 180,
+          "symbol": "public ordinary recovery request"
+        },
+        {
+          "end": 65,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 21,
+          "symbol": "session-bound web recovery"
+        },
+        {
+          "end": 265,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 259,
+          "symbol": "embedded recovery request and callback"
+        },
+        {
+          "end": 373,
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 311,
+          "symbol": "Flutter recovery request and session gate"
+        }
+      ],
+      "tests": [
+        {
+          "end": 536,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 458,
+          "symbol": "standard recovery with intended session and password replacement"
+        }
+      ]
+    },
+    "ID-059": {
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          321,
+          395
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          481,
+          640
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          161,
+          298
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-59",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-email-otp --include-recovery-link-lifecycle --include-session-scopes",
+          "date": "2026-12-03",
+          "evidence": "PASS recovery link lifetime: expired unused and previously consumed links produce no recovery credential. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Supabase Auth owns lifetime and consumption of ordinary password reset links. Identity hands off to that verification boundary; live policy is not inferred from the disposable fixture. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/recover.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/verify.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/conf/configuration.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "flutter/lib/trillionai_identity.dart",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/identity-auth-client.ts"
+      ],
+      "source": [
+        {
+          "end": 191,
+          "path": "backend/src/server.ts",
+          "start": 180,
+          "symbol": "request provider-owned reset link"
+        },
+        {
+          "end": 272,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 259,
+          "symbol": "redeem only the provider callback"
+        },
+        {
+          "end": 336,
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 311,
+          "symbol": "mobile provider callback adapters"
+        }
+      ],
+      "tests": [
+        {
+          "end": 520,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 484,
+          "symbol": "expired unused and previously consumed recovery links"
+        }
+      ]
+    },
+    "ID-060": {
+      "dependencies": [
+        {
+          "end": 14,
+          "path": "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+          "start": 4,
+          "symbol": "service-only session revocation confirmation"
+        },
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "isolated fixture flags and execution"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+          1,
+          15
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          641,
+          800
+        ],
+        [
+          "web/src/App.tsx",
+          161,
+          320
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Supabase Auth SDK clients"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "auth-family-60",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-password-change",
+          "date": "2026-12-03",
+          "evidence": "PASS authenticated password change: incorrect current password denied, new password verified for the same account, old sessions revoked, and one audit event. Exact checked-out source; disposable loopback Auth, PostgreSQL and captured synthetic mail, not hosted or signed-device acceptance.",
+          "exit_code": 0,
+          "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The API changes only the authenticated principal after verifying the old password. Success requires confirmed global session revocation and an audit record. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/token.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/user.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Echo",
+      "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+        "web/scripts/qualify-email-change-loopback.mjs",
+        "web/src/App.tsx"
+      ],
+      "source": [
+        {
+          "end": 297,
+          "path": "backend/src/server.ts",
+          "start": 254,
+          "symbol": "verify current credential, update same subject, confirm global revocation"
+        },
+        {
+          "end": 204,
+          "path": "web/src/App.tsx",
+          "start": 191,
+          "symbol": "web authenticated password update"
+        }
+      ],
+      "tests": [
+        {
+          "end": 786,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 732,
+          "symbol": "actual API password change and session revocation"
         }
       ]
     },
@@ -7123,6 +8390,6 @@
       ]
     }
   },
-  "revision": "a888b268fffeeb328e381e91e39d51c303a9d480",
+  "revision": "ee37aa12bd258f61fa13d99025fc5d7bd99fc0fd",
   "version": 1
 }
