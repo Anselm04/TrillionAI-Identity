@@ -237,3 +237,25 @@ Sources: Supabase Auth MIT revision
 Identity combines these provider database operations with its existing approval
 check in one transaction. The migration is prepared for a separate approved
 rollout. Disposable SQL tests exercise a provider-shaped schema.
+
+## Owner lockout: proof verification only
+
+The ordinary lost-factor reset still rejects owner claimants; it has not been
+relaxed. Requirements 70 and 101 now have an offline proof verifier for a
+future separately governed owner recovery operation. It does not replace
+Supabase Auth or add an endpoint, an operator reset, or an emergency bypass.
+
+The verifier takes a trusted stored challenge and two pre-enrolled public
+keys: one for the owner, and one held independently by the approver. Each
+signs a purpose- and role-specific transcript binding the exact Auth issuer,
+owner account, challenge ID, validity window, and accepted evidence digest.
+A valid pair returns only a transcript digest. It does not enroll anyone,
+record approval, change authenticators, issue a session, or prevent a second
+call to the verifier with the same input.
+
+Before any operational use, independently establish the authorized approver
+and enrollment/change process. The executor must recheck both enrollments
+and the current owner under lock, consume the challenge exactly once,
+execute only the narrow provider-supported reset, and commit tamper-evident
+audit evidence. Until that path is built and qualified, a successful
+preflight must never be treated as permission to reset.
