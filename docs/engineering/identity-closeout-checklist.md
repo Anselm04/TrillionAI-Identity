@@ -113,7 +113,7 @@ does not, by itself, prove a specific requirement.
 | 65 | TOTP | Partial | Primary and backup TOTP verified against disposable Auth. Hosted provider and signed-device acceptance remain open. |
 | 66 | Push approval | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 67 | Hardware security keys | Trace | Current source and tests still need tracing; absence not established. |
-| 68 | Backup codes | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 68 | Backup codes | Partial | Identity offers independently verified backup TOTP, not recovery codes. [Default and privilege tests](backup-totp-qualification.md#provider-code-capability-versus-identity-policy-68); hosted provider settings and all-factor loss remain open. |
 | 69 | MFA enrollment/removal | Partial | Disposable Auth denied AAL1 add/remove and preserved the verified backup after AAL2 primary removal. Hosted and signed-device acceptance remain open. |
 | 70 | Lost factor recovery | Open engineering | Owner recovery proof and single-use receipts merged in #79–#81. Safe replacement and enrollment still open; independent authority required for activation. |
 | 71 | Step-up authentication | Partial | Disposable Auth proved backup MFA and Identity’s actual owner route enforced fresh TOTP plus the database owner role. Hosted and signed-device acceptance remain open. |

@@ -385,6 +385,13 @@ async function qualifyBackupTotp() {
     await assurance(fresh, 'aal2');
     const after = await fresh.getSession();
     assertState(!after.error && after.data.session?.user.id === uid, 'AAL2 session still belongs to the original account');
+    step = 'verify the provider default keeps code enrollment off';
+    const codeEnrollment = await get(base+'/auth/v1/factors/recovery-codes',{
+      method:'POST',headers:{authorization:'Bearer '+after.data.session.access_token,'content-type':'application/json'},body:'{}',
+    });
+    const codePolicy = await codeEnrollment.json();
+    assertState(codeEnrollment.status===422 && codePolicy.error_code==='mfa_recovery_codes_enroll_not_enabled' &&
+      !Object.hasOwn(codePolicy,'codes'),'no recovery codes are issued by this disposable configuration');
     step = 'remove primary after backup step-up';
     await fresh.mfa.unenrollFactor(primary.id);
     const remaining = await fresh.mfa.listFactors();
