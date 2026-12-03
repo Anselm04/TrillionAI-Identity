@@ -108,7 +108,7 @@ test("phone verification delegates a signed-in phone change to Supabase", async 
   const auth = createIdentityAuth({ supabase: { auth: {
     getSession: async () => ({ data: { session: current }, error: null }),
     updateUser: async input => { calls.push(input); return { error: null }; },
-    verifyOtp: async input => { calls.push(input); return { error: null }; },
+    verifyOtp: async input => { calls.push(input); return { data: { user: null, session: null }, error: null }; },
   } }, verificationUrl: "https://product.example/verified", recoveryUrl: "https://product.example/reset" });
 
   await assert.rejects(auth.requestPhoneVerification("5551234567"), /country code/);
@@ -128,6 +128,50 @@ test("phone verification delegates a signed-in phone change to Supabase", async 
     { phone: "+15551234567" },
     { phone: "+15551234567", token: "012345", type: "phone_change" },
   ]);
+});
+
+test("phone confirmation binds provider proof to the intended account and number", async () => {
+  const user = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", phone: "15550000000" };
+  const session = (subject, sid) => ({ user: subject, access_token: "hdr." +
+    Buffer.from(JSON.stringify({ session_id: sid })).toString("base64url") + ".sig" });
+  const start = session(user, "e652e70c-d543-4222-a4fd-c68869ed6150");
+  const other = session({ ...user, id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" }, "6c511ff5-8c23-4fcc-94a2-0c8f4dc649f0");
+  const confirmedUser = { ...user, phone: "15551234567", phone_confirmed_at: "2026-01-01T00:00:00Z" };
+  const confirmedSession = session(confirmedUser, "ebd351a4-127b-409c-b7f5-cfc630e5076d");
+  let current = start;
+  let mode = "stale-request";
+  let calls = 0;
+  let settle;
+  const sdk = createIdentityAuth({ supabase: { auth: {
+    getSession: async () => ({ data: { session: current }, error: null }),
+    updateUser: async () => {
+      if (mode === "stale-request") current = other;
+      return { error: null };
+    },
+    verifyOtp: async () => {
+      calls++;
+      if (mode === "wrong-contact") return { data: { user, session: start }, error: null };
+      await new Promise(resolve => { settle = resolve; });
+      current = confirmedSession;
+      return { data: { user: confirmedUser, session: confirmedSession }, error: null };
+    },
+  } }, verificationUrl: "https://product.example/verified", recoveryUrl: "https://product.example/reset" });
+  await assert.rejects(sdk.requestPhoneVerification("+15551234567"), /session changed/);
+  assert.equal(calls, 0);
+  current = start;
+  mode = "wrong-contact";
+  const rejected = await sdk.requestPhoneVerification("+15551234567");
+  await assert.rejects(rejected("012345"), /not confirmed/);
+
+  mode = "valid";
+  const confirm = await sdk.requestPhoneVerification("+15551234567");
+  const inFlight = confirm("012345");
+  await assert.rejects(confirm("012345"), /in progress/);
+  assert.equal(calls, 2);
+  settle();
+  assert.equal((await inFlight).data.user.phone, "15551234567");
+  await assert.rejects(confirm("012345"), /already completed/);
+  assert.equal(calls, 2);
 });
 
 test("phone signup and sign-in use the provider's SMS and password flows", async () => {

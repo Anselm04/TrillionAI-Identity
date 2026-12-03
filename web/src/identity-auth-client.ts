@@ -177,17 +177,54 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
       const phone = internationalPhone(phoneNumber);
       const { data, error } = await auth.getSession();
       if (error) throw error;
-      const session = data.session;
-      if (!session) throw Error("Sign in to verify a phone number.");
+      const started = data.session;
+      if (!started) throw Error("Sign in to verify a phone number.");
+      if (!sameClientSession(started, started)) throw Error("The authentication session changed.");
+      const phoneDigits = phone.slice(1);
+      if (started.user.phone?.replace(/^\+/, "") === phoneDigits) {
+        throw Error("Enter a different phone number.");
+      }
       const requested = await auth.updateUser({ phone });
       if (requested.error) throw requested.error;
-
+      const latest = await auth.getSession();
+      if (latest.error || !sameClientSession(started, latest.data.session)) {
+        throw Error("The authentication session changed.");
+      }
+      let verifying = false;
+      let completed = false;
       return async (code: string) => {
         const token = smsCode(code);
-        const current = await auth.getSession();
-        if (current.error) throw current.error;
-        if (!sameClientSession(session, current.data.session)) throw Error("The authentication session changed.");
-        return auth.verifyOtp({ phone, token, type: "phone_change" });
+        if (completed) throw Error("Phone verification is already completed.");
+        if (verifying) throw Error("Phone verification is already in progress.");
+        verifying = true;
+        try {
+          const current = await auth.getSession();
+          if (current.error || !sameClientSession(started, current.data.session)) {
+            throw Error("The authentication session changed.");
+          }
+          const result = await auth.verifyOtp({ phone, token, type: "phone_change" });
+          if (result.error) return result;
+          const after = await auth.getSession();
+          const { session, user } = result.data;
+          if (!session && !user) {
+            if (after.error || !sameClientSession(started, after.data.session)) {
+              throw Error("The authentication session changed.");
+            }
+            return result;
+          }
+          // The provider can issue a fresh session on successful verification.
+          // It must still be the same account and the verified destination.
+          if (!session || !user || user.id !== started.user.id || session.user.id !== started.user.id ||
+              user.phone?.replace(/^\+/, "") !== phoneDigits ||
+              !Number.isFinite(Date.parse(user.phone_confirmed_at ?? "")) ||
+              after.error || !sameClientSession(session, after.data.session)) {
+            throw Error("The requested phone change was not confirmed.");
+          }
+          completed = true;
+          return result;
+        } finally {
+          verifying = false;
+        }
       };
     },
     requestRecovery: (email: string) =>
