@@ -220,3 +220,38 @@ lazy-loaded. `web/test/password-strength.test.mjs` and
 `flutter/test/password_field_test.dart` cover predictable passwords and
 passphrases. The Flutter widget test also exercises its accessibility label
 and removal of the meter when the password is cleared.
+
+### Independent audit checkpoint verification (requirement 87)
+
+Identity can verify a bounded, independently signed audit export offline. A
+trusted witness must retain the previous checkpoint digest and last event ID
+separately from the export bundle and supply both in the trust file. Use an
+explicit null anchor only when independently establishing a new genesis.
+
+The checkpoint is a compact UTF-8 JSON array in this exact order: protocol
+`trillionai.identity.audit-checkpoint.v1`, exact HTTPS Auth issuer, previous
+checkpoint digest (null at genesis), previous last event ID (string `"0"` at
+genesis), current last event ID (decimal string), count, and SHA-256 of the
+exact export bytes. Its detached raw Ed25519 signature is 64 bytes. The export
+is a JSON array of events containing decimal string `id` and string `action`
+fields. Event IDs strictly increase but can have legitimate sequence gaps.
+The offline verifier takes at most 10,000 events or 4 MiB per checkpoint.
+
+From `backend`, using the checked-in dependency lock:
+
+```sh
+node --import tsx scripts/verify-audit-checkpoint.ts trusted.json checkpoint.json signature.bin events.json
+```
+
+The trust JSON supplies `issuer`, `publicKeyPem`, and `anchor` with
+`checkpointSha256` and `lastEventId` (or an explicitly approved null genesis).
+Source files and trust anchors are not secrets, but actual audit exports can
+contain private data and must stay in the authorized evidence store.
+The command prints only the new digest, boundary and count.
+
+Tests exercise changed bytes, wrong keys or issuer, broken predecessor,
+reorder and replay, count/end mismatches, and the offline command without
+provider credentials. This detects changes after independent sealing. It
+does not prove the collector captured every event, that every required
+action is audited, or that an independently operated witness exists.
+Do not advance an export watermark past transactions that have not committed.
