@@ -13,7 +13,7 @@ For each approved requirement record stable ID, acceptance criteria, source path
 
 ## Change and completion gate
 Before changing functional code, cite the requirement and concrete defect (reproduction, failed acceptance test, substantiated vulnerability, impacted dependency or approved scope change). If evidence is absent, investigate rather than rewrite. Reopen only the affected requirement and record why. Reuse proven existing implementations and retain the reference-first rules in AGENTS.md. Require relevant regression tests and existing offline CI; never label an unexecuted test passed. Do not bypass security controls.
-When all approved source requirements are implemented and offline qualification passes at the reviewed revision, record engineering complete and stop adding speculative fixes. External provider and customer-flow tests are a separate stage, explicitly pending until authorized. No paid services, deployments or live provider calls under this protocol.
+Record engineering completion when applicable source requirements have implementation evidence and required engineering checks pass at the reviewed revision. External provider and customer-flow tests are a separate stage, explicitly pending until authorized. No paid services, deployments or live provider calls under this protocol.
 
 ## Initial checkpoint
 The full tracked inventory and feature-by-feature coverage have not yet been produced. No completeness percentage is claimed. Recent GitHub PR metadata identifies #36 as merged (Flutter MFA/session race hardening) and #35 as open draft (passwordless email initiation; full offline qualification pending). These are historical evidence leads, not independent proof of complete features. Check current branch and CI before changing or merging #35. Do not reopen #36 without the change gate above.
@@ -33,6 +33,7 @@ Use Python 3 and Git from a complete clone of Identity:
 ```sh
 python3 scripts/engineering-evidence.py validate
 python3 scripts/engineering-evidence.py status
+python3 scripts/engineering-evidence.py queue
 python3 scripts/engineering-evidence.py search 'identity_record_owner_recovery_proof|proof_receipts' backend supabase
 python3 scripts/engineering-evidence.py refresh <reviewed-commit>
 ```
@@ -67,6 +68,11 @@ provenance. Reviewers establish whether the cited evidence actually proves
 the requirement and whether the declared dependency scope is complete.
 
 Use the machine-readable status output for the engineering backlog,
-uninspected queue, and qualification pipeline. A product can reuse the
+uninspected queue, and qualification pipeline. Record targeted checks in
+execution order. The engineering gate reports unresolved implementation
+states and missing or failing targeted checks independently of TestLab.
+A passing rerun clears a targeted failure for the same command or stable
+check ID. The queue resolves historical paths against the pinned tree and
+keeps unresolved references visible. Historical paths remain search leads. A product can reuse the
 index and review model with its own historical mapping. TestLab consumes
 qualification separately from source closure. Audit follows TestLab.
