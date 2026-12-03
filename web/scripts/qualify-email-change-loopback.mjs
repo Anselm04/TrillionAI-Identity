@@ -971,6 +971,94 @@ async function qualifyApiTenant() {
   }
 }
 
+async function qualifyApiDeletion() {
+  let step = 'create verified synthetic accounts and start the disposable API';
+  let api, hooks;
+  try {
+    api = await openFixtureIdentityApi();
+    ({hooks} = await import('../../backend/dist/hooks.js'));
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const createAccount = async () => {
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const auth = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `deletion-${randomUUID()}@identity.invalid`;
+      const password = randomUUID()+'D8!';
+      const signup = await auth.signUp(email,password);
+      const uid = signup.data?.user?.id;
+      assertState(!signup.error && uid,'synthetic account registered');
+      const mail = await localMail([email],'signup');
+      const landing = await follow(mail.get(email));
+      const confirmed = await auth.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===uid,'expected synthetic account confirmed');
+      return {provider,uid,email,password,session:confirmed.data.session};
+    };
+    const pending = await createAccount();
+    const clear = await createAccount();
+    const call = (account,method,path,body) => get(apiUrl+path,{
+      method,headers:{authorization:'Bearer '+account.session.access_token,'content-type':'application/json'},
+      body:JSON.stringify(body),
+    });
+    const attempt = (account,password=account.password) =>
+      call(account,'DELETE','/account',{password,confirm:'DELETE'});
+    const checkError = async (response,status,error) =>
+      assertState(response.status===status && (await response.json()).error===error,
+        `deletion returns expected HTTP ${status} ${error} (actual ${response.status})`);
+
+    step = 'deny deletion when host lifecycle hooks are absent';
+    await checkError(await attempt(pending),501,'account_deletion_not_configured');
+    const hookCalls = [];
+    hooks.listSubscriptions = async uid => { hookCalls.push(['billing',uid]); return []; };
+    hooks.cancelSubscription = async () => { throw Error('fixture has no subscriptions'); };
+    hooks.deleteUserData = async uid => { hookCalls.push(['cleanup',uid]); };
+
+    step = 'deny incorrect password, ownership conflict and pending product dependency';
+    await checkError(await attempt(pending,'not-the-fixture-password'),401,'reauthentication_failed');
+    const org = await call(pending,'POST','/v1/organisations',{name:'Synthetic deletion ownership check'});
+    assertState(org.status===201,'pending account owns a synthetic organisation');
+    await checkError(await attempt(pending),409,'transfer_organisation_ownership');
+    // Seed only the disposable DB; the account API cannot release this row.
+    const rest = (path,options={}) => get(base+'/rest/v1/'+path,{
+      ...options,headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY,...options.headers},
+    });
+    const blocked = await createAccount();
+    const seeded = await rest('identity_product_erasure_dependencies',{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({user_id:blocked.uid,product:'fixture-product'}),
+    });
+    assertState(seeded.ok,'the disposable registry contains an unresolved product dependency');
+    await checkError(await attempt(blocked),409,'product_cleanup_pending');
+    assertState(hookCalls.length===0,'no billing or cleanup executes for any denied request');
+
+    step = 'delete only the independent eligible synthetic account';
+    const deleted = await attempt(clear);
+    assertState(deleted.ok && (await deleted.json()).deleted===true,'Identity confirms hard deletion of the eligible account');
+    const old = await clear.provider.auth.signInWithPassword({email:clear.email,password:clear.password});
+    assertState(old.error && !old.data.session,'provider no longer signs in the deleted synthetic identity');
+    assertState((await call(pending,'GET','/account/sessions')).ok && (await call(blocked,'GET','/account/sessions')).ok,
+      'both ineligible accounts retain their active sessions');
+    assertState(hookCalls.length===3 && hookCalls[0][0]==='billing' &&
+      hookCalls[1][0]==='billing' && hookCalls[2][0]==='cleanup' &&
+      hookCalls.every(item=>item[1]===clear.uid),'only the eligible account reaches billing and cleanup');
+    const audit = await rest('identity_audit_log?select=user_id&action=eq.account_deleted');
+    const entries = await audit.json();
+    assertState(audit.ok && entries.length===1 && entries[0].user_id===null,'only completed deletion produces anonymized audit');
+    console.log('PASS Identity API deletion: missing hooks, wrong password, last owner and pending product prevented; only eligible synthetic identity removed');
+  } catch (error) {
+    console.error(`FAIL Identity API deletion at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    if (hooks) {
+      delete hooks.listSubscriptions;
+      delete hooks.cancelSubscription;
+      delete hooks.deleteUserData;
+    }
+    api?.closeAllConnections();
+    if (api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 async function qualifyManagedOAuth() {
   let step = 'create a verified synthetic product operator and a public client';
   let api;
@@ -1264,6 +1352,7 @@ try {
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();
   if (process.env.LOCAL_API_TENANT === 'true') await qualifyApiTenant();
   if (process.env.LOCAL_MANAGED_OAUTH === 'true') await qualifyManagedOAuth();
+  if (process.env.LOCAL_API_DELETION === 'true') await qualifyApiDeletion();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));

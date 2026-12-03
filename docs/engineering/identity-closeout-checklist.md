@@ -145,7 +145,7 @@ does not, by itself, prove a specific requirement.
 | 97 | Communication preferences | Trace | Current source and tests still need tracing; absence not established. |
 | 98 | Deactivate account | Trace | Current source and tests still need tracing; absence not established. |
 | 99 | Reactivate account | Trace | Current source and tests still need tracing; absence not established. |
-| 100 | Permanent deletion | Partial | Erasure, inventory and signed receipts tested; authoritative product-owned cleanup, retention and billing still require acceptance. |
+| 100 | Permanent deletion | Partial | [Disposable Identity API](api-account-deletion-qualification.md) verifies ownership and erasure holds, and hard deletion only for the eligible synthetic account. Authoritative product cleanup, retention and billing remain open. |
 | 101 | Support-assisted recovery | Open engineering | Disposable owner-assisted customer recovery verified. [Evidence](password-recovery-qualification.md#owner-assisted-customer-email-101-106). Owner all-factor loss remains separate: safe replacement and independent enrollment are open. |
 | 102 | Account states | Trace | Current source and tests still need tracing; absence not established. |
 | 103 | User search | Trace | Current source and tests still need tracing; absence not established. |
@@ -167,8 +167,8 @@ does not, by itself, prove a specific requirement.
 | 119 | Terms reacceptance | Trace | Current source and tests still need tracing; absence not established. |
 | 120 | Nonessential cookie consent | Trace | Current source and tests still need tracing; absence not established. |
 | 121 | Data export | Partial | Actual local Identity API exported the caller’s profile and all 205 own memberships across pages, excluding unrelated data. Product-owned and hosted export remain open. |
-| 122 | Erasure | Partial | Erasure, inventory and signed receipts tested; authoritative product-owned cleanup, retention and billing still require acceptance. |
-| 123 | Retention | Partial | Erasure, inventory and signed receipts tested; authoritative product-owned cleanup, retention and billing still require acceptance. |
+| 122 | Erasure | Partial | Signed receipt and inventory fixtures plus the [disposable API erasure hold](api-account-deletion-qualification.md) passed. Authoritative product cleanup, retention and billing remain open. |
+| 123 | Retention | Partial | [Disposable Identity API](api-account-deletion-qualification.md) verifies ownership and erasure holds, and hard deletion only for the eligible synthetic account. Authoritative product cleanup, retention and billing remain open. |
 | 124 | Child protection | Trace | Current source and tests still need tracing; absence not established. |
 | 125 | Accessibility | Trace | Current source and tests still need tracing; absence not established. |
 | 126 | User database | Trace | Historical source located; refresh exact implementation and qualification evidence. |
