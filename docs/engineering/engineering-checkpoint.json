@@ -4,25 +4,25 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "2256730d15fc043fb01bf66d97883cffdeaf5aed"
+      "oid": "6376473b3a3a7e94cbb751af398412d6bdf3015f"
     },
     ".github/workflows": {
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "eb3e01754d842a96f92fb4437aae293c48bd16b4"
+      "oid": "d112a46e6922b643546cfd9f2750808c491a68f3"
     },
     ".github/workflows/identity-acceptance-inventory.yml": {
       "chunks": [
         [
           1,
-          21
+          27
         ]
       ],
       "kind": "blob",
-      "lines": 21,
+      "lines": 27,
       "mode": "100644",
-      "oid": "581e9852d5e29f8474dc45a3076e80b7299d21c2"
+      "oid": "b445b1ce5c6fee6272d68f381403f41ab73b1370"
     },
     ".github/workflows/identity-isolated-postgres.yml": {
       "chunks": [
@@ -108,13 +108,13 @@
         ],
         [
           321,
-          386
+          400
         ]
       ],
       "kind": "blob",
-      "lines": 386,
+      "lines": 400,
       "mode": "100644",
-      "oid": "a00b5fb5f49e56a215c9ce97cc38dafc6b69edb0"
+      "oid": "0c8c20a9e14da1509db019a2c8456306102e6b6c"
     },
     "README.md": {
       "chunks": [
@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "0357348a18b2f7a14e45cf2d6eb20cb51c768bb3"
+      "oid": "df3aa3881ed8c8e8647d98a0e58a468a9ed7761b"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "29c55c45644a189fb24f6a8c59857dd935eed719"
+      "oid": "d8618b0f7fe0a3d77f9d8e3b2f763a1e5bef15ea"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -1678,13 +1678,13 @@
       "chunks": [
         [
           1,
-          19
+          72
         ]
       ],
       "kind": "blob",
-      "lines": 19,
+      "lines": 72,
       "mode": "100644",
-      "oid": "c33527c3f062ef0e05393fa9c6b5a6199a1b6237"
+      "oid": "c2ffeb61a41961ec4634c0e1fc7737015e92a921"
     },
     "docs/engineering/connected-accounts.md": {
       "chunks": [
@@ -1709,6 +1709,82 @@
       "lines": 42,
       "mode": "100644",
       "oid": "5dbc1f7b21fac430a7265f5af3e5deb7274903e0"
+    },
+    "docs/engineering/current-requirements.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1280
+        ],
+        [
+          1281,
+          1440
+        ],
+        [
+          1441,
+          1600
+        ],
+        [
+          1601,
+          1760
+        ],
+        [
+          1761,
+          1920
+        ],
+        [
+          1921,
+          2080
+        ],
+        [
+          2081,
+          2240
+        ],
+        [
+          2241,
+          2400
+        ],
+        [
+          2401,
+          2560
+        ],
+        [
+          2561,
+          2638
+        ]
+      ],
+      "kind": "blob",
+      "lines": 2638,
+      "mode": "100644",
+      "oid": "29f3ecfc6314bfaa2607ebac412a9a209c451834"
     },
     "docs/engineering/definitive-audit-ledger-2026-11-25.md": {
       "chunks": [
@@ -1753,6 +1829,138 @@
       "lines": 41,
       "mode": "100644",
       "oid": "9a29608b71b6fc8af5d67354842bb2c3688d24df"
+    },
+    "docs/engineering/engineering-checkpoint.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1280
+        ],
+        [
+          1281,
+          1440
+        ],
+        [
+          1441,
+          1600
+        ],
+        [
+          1601,
+          1760
+        ],
+        [
+          1761,
+          1920
+        ],
+        [
+          1921,
+          2080
+        ],
+        [
+          2081,
+          2240
+        ],
+        [
+          2241,
+          2400
+        ],
+        [
+          2401,
+          2560
+        ],
+        [
+          2561,
+          2720
+        ],
+        [
+          2721,
+          2880
+        ],
+        [
+          2881,
+          3040
+        ],
+        [
+          3041,
+          3200
+        ],
+        [
+          3201,
+          3360
+        ],
+        [
+          3361,
+          3520
+        ],
+        [
+          3521,
+          3680
+        ],
+        [
+          3681,
+          3840
+        ],
+        [
+          3841,
+          4000
+        ],
+        [
+          4001,
+          4160
+        ],
+        [
+          4161,
+          4320
+        ],
+        [
+          4321,
+          4480
+        ],
+        [
+          4481,
+          4640
+        ],
+        [
+          4641,
+          4800
+        ],
+        [
+          4801,
+          4821
+        ]
+      ],
+      "kind": "blob",
+      "lines": 4821,
+      "mode": "100644",
+      "oid": "ab6b3df7b41c7cc88f4a0043904fc1f12b770d7b"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -1910,13 +2118,13 @@
         ],
         [
           161,
-          183
+          186
         ]
       ],
       "kind": "blob",
-      "lines": 183,
+      "lines": 186,
       "mode": "100644",
-      "oid": "09f9d5f48e5eabcf0b18fbf2038fcb8f98fe617d"
+      "oid": "9a1979fbbc6feb2d8fcb022e7912e700f7cfe544"
     },
     "docs/engineering/inventory-153-file-evidence-ledger.csv": {
       "chunks": [
@@ -2584,7 +2792,27 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "da61c2146ce5c747defa83791366ce8f6f91b5f1"
+      "oid": "d7cb83814033728c3b307784d41c33ce0e679a4c"
+    },
+    "scripts/engineering-evidence.py": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          364
+        ]
+      ],
+      "kind": "blob",
+      "lines": 364,
+      "mode": "100644",
+      "oid": "10f9bbe5714aa19660dde1efb352da5850137f16"
     },
     "scripts/generate-native-auth-associations.py": {
       "chunks": [
@@ -2737,6 +2965,18 @@
       "lines": 33,
       "mode": "100644",
       "oid": "6b2d87ecde7f53d1ce896fe1a8e779472318ae5f"
+    },
+    "scripts/test-engineering-evidence.py": {
+      "chunks": [
+        [
+          1,
+          93
+        ]
+      ],
+      "kind": "blob",
+      "lines": 93,
+      "mode": "100644",
+      "oid": "459d2ac4f35066de7cff6948cb1334b2aced2025"
     },
     "scripts/test-invitation-atomic-audit.sql": {
       "chunks": [
@@ -4641,8 +4881,786 @@
       "oid": "e8f77bd7fb89893aad13caa4795979bd179de08b"
     }
   },
-  "invalidated": [],
+  "invalidated": [
+    {
+      "changed": [
+        ".github/workflows/identity-acceptance-inventory.yml",
+        "AGENTS.md"
+      ],
+      "id": "ID-070",
+      "review": {
+        "blockers": [
+          "Owner approval of custodian and enrollment is required before activation.",
+          "Provider-backed factor replacement requires a verified authorization and enrollment design that retains MFA assurance."
+        ],
+        "dependencies": [
+          {
+            "end": 90,
+            "path": "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql",
+            "start": 48,
+            "symbol": "identity_record_owner_recovery_proof"
+          }
+        ],
+        "gap": "Independent enrollment and safe factor replacement remain open after the current receipt-only operator boundary.",
+        "implementation": "partial",
+        "inspected": [
+          [
+            "backend/src/owner-recovery-proof.test.ts",
+            1,
+            84
+          ],
+          [
+            "backend/src/owner-recovery-proof.ts",
+            1,
+            82
+          ],
+          [
+            "backend/src/owner-recovery-record.test.ts",
+            1,
+            83
+          ],
+          [
+            "backend/src/owner-recovery-record.ts",
+            1,
+            96
+          ],
+          [
+            "backend/src/server.ts",
+            801,
+            960
+          ],
+          [
+            "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql",
+            1,
+            93
+          ]
+        ],
+        "qualification": [
+          {
+            "command": "cd backend && npm exec -- vitest run src/owner-recovery-proof.test.ts src/owner-recovery-record.test.ts",
+            "date": "2026-12-03",
+            "evidence": "Vitest 3.2.4 on Node 24.22.3: 14 tests passed across 2 files.",
+            "exit_code": 0,
+            "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The locked operator transaction verifies independent proof and records a receipt. The receipt provides no authorization to alter authentication.",
+        "reviewed_at": "2026-12-03",
+        "reviewer": "Codex",
+        "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+        "scope": [
+          "backend/src/owner-recovery-proof.ts",
+          "backend/src/owner-recovery-record.ts",
+          "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql",
+          "backend/src/server.ts",
+          "backend/src/owner-recovery-*.test.ts"
+        ],
+        "source": [
+          {
+            "end": 81,
+            "path": "backend/src/owner-recovery-proof.ts",
+            "start": 49,
+            "symbol": "verifyOwnerRecoveryProof"
+          },
+          {
+            "end": 95,
+            "path": "backend/src/owner-recovery-record.ts",
+            "start": 43,
+            "symbol": "recordVerifiedOwnerRecoveryProof"
+          }
+        ],
+        "tests": [
+          {
+            "end": 81,
+            "path": "backend/src/owner-recovery-proof.test.ts",
+            "start": 28,
+            "symbol": "verifyOwnerRecoveryProof acceptance and rejection"
+          },
+          {
+            "end": 83,
+            "path": "backend/src/owner-recovery-record.test.ts",
+            "start": 43,
+            "symbol": "trusted transaction and receipt tests"
+          }
+        ]
+      },
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e"
+    },
+    {
+      "changed": [
+        ".github/workflows/identity-acceptance-inventory.yml",
+        "AGENTS.md"
+      ],
+      "id": "ID-101",
+      "review": {
+        "blockers": [
+          "Owner approval of custodian and enrollment is required before activation.",
+          "Provider-backed factor replacement requires a verified authorization and enrollment design that retains MFA assurance."
+        ],
+        "dependencies": [
+          {
+            "end": 44,
+            "path": "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+            "start": 3,
+            "symbol": "identity_authorize_customer_password_recovery"
+          }
+        ],
+        "gap": "The outstanding owner all-factor-loss case is tracked jointly under ID-070.",
+        "implementation": "partial",
+        "inspected": [
+          [
+            "backend/src/owner-recovery-record.ts",
+            1,
+            96
+          ],
+          [
+            "backend/src/server.ts",
+            801,
+            960
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            1,
+            160
+          ],
+          [
+            "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+            1,
+            47
+          ]
+        ],
+        "qualification": [
+          {
+            "status": "full offline pending"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Customer email assistance uses guarded authorization and the provider mail call. Prior disposable acceptance is a historical lead. The owner all-factor-loss case uses the separate proof recorder.",
+        "reviewed_at": "2026-12-03",
+        "reviewer": "Codex",
+        "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+        "scope": [
+          "backend/src/server.ts",
+          "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+          "backend/src/owner-recovery-record.ts",
+          "scripts/qualify-email-change-loopback.sh"
+        ],
+        "source": [
+          {
+            "end": 955,
+            "path": "backend/src/server.ts",
+            "start": 921,
+            "symbol": "POST /owner/customers/:id/password-recovery"
+          }
+        ],
+        "tests": [
+          {
+            "end": 49,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 49,
+            "symbol": "--include-api-assisted-email"
+          }
+        ]
+      },
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e"
+    }
+  ],
   "reviews": {
+    "ID-002": {
+      "implementation": "uninspected",
+      "rationale": "URL username checks and browser autofill hints do not establish first-class username registration.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "backend/*",
+        "web/*",
+        "flutter/*",
+        "sdk/*",
+        "supabase/*"
+      ],
+      "searches": [
+        {
+          "command": [
+            "git",
+            "grep",
+            "-inI",
+            "-E",
+            "-e",
+            "username|user_handle|screen_name|login_name",
+            "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+            "--",
+            "backend",
+            "web",
+            "flutter",
+            "sdk",
+            "supabase"
+          ],
+          "exit_code": 0,
+          "matches": [
+            {
+              "line": 11,
+              "path": "backend/src/developer-client.ts"
+            },
+            {
+              "line": 11,
+              "path": "backend/src/managed-oauth-provider.ts"
+            },
+            {
+              "line": 31,
+              "path": "backend/src/oauth-client-reconciliation.ts"
+            },
+            {
+              "line": 13,
+              "path": "backend/src/owner-recovery-proof.ts"
+            },
+            {
+              "line": 14,
+              "path": "backend/src/passwordless.ts"
+            },
+            {
+              "line": 17,
+              "path": "backend/src/stripe-checkout.ts"
+            },
+            {
+              "line": 40,
+              "path": "backend/src/stripe-checkout.ts"
+            },
+            {
+              "line": 40,
+              "path": "sdk/typescript/oauth.ts"
+            },
+            {
+              "line": 53,
+              "path": "sdk/typescript/oauth.ts"
+            },
+            {
+              "line": 152,
+              "path": "sdk/typescript/oauth.ts"
+            },
+            {
+              "line": 53,
+              "path": "web/scripts/qualify-email-change-loopback.mjs"
+            },
+            {
+              "line": 71,
+              "path": "web/scripts/qualify-email-change-loopback.mjs"
+            },
+            {
+              "line": 947,
+              "path": "web/scripts/qualify-email-change-loopback.mjs"
+            },
+            {
+              "line": 30,
+              "path": "web/src/BillingCheckout.tsx"
+            },
+            {
+              "line": 9,
+              "path": "web/src/api.ts"
+            },
+            {
+              "line": 104,
+              "path": "web/src/identity-auth-client.ts"
+            },
+            {
+              "line": 15,
+              "path": "web/src/oauth-consent.ts"
+            },
+            {
+              "line": 44,
+              "path": "web/src/oauth-consent.ts"
+            },
+            {
+              "line": 35,
+              "path": "web/src/vendor/supabase/login-form.tsx"
+            }
+          ]
+        }
+      ]
+    },
+    "ID-023": {
+      "implementation": "uninspected",
+      "rationale": "Provider integration and configuration still need tracing.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "backend/*",
+        "web/*",
+        "flutter/*",
+        "sdk/*",
+        "supabase/*"
+      ],
+      "searches": [
+        {
+          "command": [
+            "git",
+            "grep",
+            "-inI",
+            "-E",
+            "-e",
+            "kyc|know.your.customer|identity.verification|verification.session",
+            "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+            "--",
+            "backend",
+            "web",
+            "flutter",
+            "sdk",
+            "supabase"
+          ],
+          "exit_code": 0,
+          "matches": [
+            {
+              "line": 895,
+              "path": "backend/package-lock.json"
+            },
+            {
+              "line": 1147,
+              "path": "web/package-lock.json"
+            }
+          ]
+        }
+      ]
+    },
+    "ID-031": {
+      "implementation": "uninspected",
+      "rationale": "Authenticator enrollment QR codes are a separate flow from cross-device QR login.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "backend/*",
+        "web/*",
+        "flutter/*",
+        "sdk/*",
+        "supabase/*"
+      ],
+      "searches": [
+        {
+          "command": [
+            "git",
+            "grep",
+            "-inI",
+            "-E",
+            "-e",
+            "qr.code|qrcode|device.code|device.authorization",
+            "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+            "--",
+            "backend",
+            "web",
+            "flutter",
+            "sdk",
+            "supabase"
+          ],
+          "exit_code": 0,
+          "matches": [
+            {
+              "line": 157,
+              "path": "web/src/App.tsx"
+            },
+            {
+              "line": 158,
+              "path": "web/src/App.tsx"
+            },
+            {
+              "line": 318,
+              "path": "web/src/App.tsx"
+            }
+          ]
+        }
+      ]
+    },
+    "ID-033": {
+      "implementation": "uninspected",
+      "rationale": "Supabase SAML adapters are concrete federation leads. Trace Entra metadata and LDAP policy separately.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "backend/*",
+        "web/*",
+        "flutter/*",
+        "sdk/*",
+        "supabase/*"
+      ],
+      "searches": [
+        {
+          "command": [
+            "git",
+            "grep",
+            "-inI",
+            "-E",
+            "-e",
+            "entra|azure.ad|active.directory|ldap|signInWithSso|getSSOSignInUrl",
+            "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+            "--",
+            "backend",
+            "web",
+            "flutter",
+            "sdk",
+            "supabase"
+          ],
+          "exit_code": 0,
+          "matches": [
+            {
+              "line": 93,
+              "path": "flutter/lib/trillionai_identity.dart"
+            },
+            {
+              "line": 132,
+              "path": "web/src/identity-auth-client.ts"
+            },
+            {
+              "line": 208,
+              "path": "web/test/identity-auth-client.test.mjs"
+            }
+          ]
+        }
+      ]
+    },
+    "ID-052": {
+      "dependencies": [
+        {
+          "end": 18,
+          "path": "web/package.json",
+          "start": 18,
+          "symbol": "zxcvbn"
+        },
+        {
+          "end": 11,
+          "path": "flutter/pubspec.yaml",
+          "start": 11,
+          "symbol": "zxcvbnm"
+        },
+        {
+          "end": 59,
+          "path": "web/src/vendor/supabase/sign-up-form.tsx",
+          "start": 58,
+          "symbol": "PasswordField showStrength"
+        },
+        {
+          "end": 468,
+          "path": "flutter/lib/main.dart",
+          "start": 424,
+          "symbol": "field and authForm"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/password_field.dart",
+          1,
+          72
+        ],
+        [
+          "flutter/pubspec.yaml",
+          1,
+          19
+        ],
+        [
+          "flutter/test/password_field_test.dart",
+          1,
+          52
+        ],
+        [
+          "web/package.json",
+          1,
+          37
+        ],
+        [
+          "web/src/vendor/supabase/password-field.tsx",
+          1,
+          41
+        ],
+        [
+          "web/src/vendor/supabase/sign-up-form.tsx",
+          1,
+          67
+        ],
+        [
+          "web/test/password-strength.test.mjs",
+          1,
+          13
+        ]
+      ],
+      "qualification": [
+        {
+          "command": "node --experimental-strip-types --test test/password-strength.test.mjs (web)",
+          "date": "2026-12-03",
+          "evidence": "One Web estimator test passed with Node 24.22.3; Flutter widget source also traced.",
+          "exit_code": 0,
+          "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Web and Flutter render local advisory strength feedback on signup password fields.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "flutter/lib/main.dart",
+        "flutter/lib/password_field.dart",
+        "flutter/pubspec.yaml",
+        "flutter/test/password_field_test.dart",
+        "web/package.json",
+        "web/src/vendor/supabase/password-field.tsx",
+        "web/src/vendor/supabase/sign-up-form.tsx",
+        "web/test/password-strength.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 40,
+          "path": "web/src/vendor/supabase/password-field.tsx",
+          "start": 12,
+          "symbol": "PasswordField"
+        },
+        {
+          "end": 67,
+          "path": "flutter/lib/password_field.dart",
+          "start": 48,
+          "symbol": "_PasswordFieldState.build"
+        }
+      ],
+      "tests": [
+        {
+          "end": 13,
+          "path": "web/test/password-strength.test.mjs",
+          "start": 5,
+          "symbol": "strength feedback comparison"
+        },
+        {
+          "end": 50,
+          "path": "flutter/test/password_field_test.dart",
+          "start": 28,
+          "symbol": "strength feedback updates for new passwords"
+        }
+      ]
+    },
+    "ID-053": {
+      "dependencies": [
+        {
+          "end": 59,
+          "path": "web/src/vendor/supabase/sign-up-form.tsx",
+          "start": 58,
+          "symbol": "PasswordField"
+        },
+        {
+          "end": 468,
+          "path": "flutter/lib/main.dart",
+          "start": 424,
+          "symbol": "field and authForm"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/password_field.dart",
+          1,
+          72
+        ],
+        [
+          "flutter/test/password_field_test.dart",
+          1,
+          52
+        ],
+        [
+          "web/src/vendor/supabase/password-field.tsx",
+          1,
+          41
+        ],
+        [
+          "web/src/vendor/supabase/sign-up-form.tsx",
+          1,
+          67
+        ]
+      ],
+      "qualification": [
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Embedded Web and Flutter password fields start masked and expose user-operated toggles.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "flutter/lib/main.dart",
+        "flutter/lib/password_field.dart",
+        "flutter/test/password_field_test.dart",
+        "web/src/vendor/supabase/password-field.tsx",
+        "web/src/vendor/supabase/sign-up-form.tsx"
+      ],
+      "source": [
+        {
+          "end": 34,
+          "path": "web/src/vendor/supabase/password-field.tsx",
+          "start": 28,
+          "symbol": "PasswordField visibility"
+        },
+        {
+          "end": 45,
+          "path": "flutter/lib/password_field.dart",
+          "start": 32,
+          "symbol": "_PasswordFieldState visibility"
+        }
+      ],
+      "tests": [
+        {
+          "end": 26,
+          "path": "flutter/test/password_field_test.dart",
+          "start": 6,
+          "symbol": "password starts masked and retains its value when revealed"
+        }
+      ]
+    },
+    "ID-054": {
+      "dependencies": [
+        {
+          "end": 29,
+          "path": "web/src/vendor/supabase/password-field.tsx",
+          "start": 29,
+          "symbol": "native input properties"
+        },
+        {
+          "end": 468,
+          "path": "flutter/lib/main.dart",
+          "start": 424,
+          "symbol": "field and authForm"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/password_field.dart",
+          1,
+          72
+        ],
+        [
+          "flutter/test/password_field_test.dart",
+          1,
+          52
+        ],
+        [
+          "web/src/vendor/supabase/login-form.tsx",
+          1,
+          43
+        ],
+        [
+          "web/src/vendor/supabase/password-field.tsx",
+          1,
+          41
+        ],
+        [
+          "web/src/vendor/supabase/sign-up-form.tsx",
+          1,
+          67
+        ]
+      ],
+      "qualification": [
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Embedded Web and Flutter provide standard current and new password autofill hints. Native password-manager interactions remain in TestLab.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "flutter/lib/main.dart",
+        "flutter/lib/password_field.dart",
+        "flutter/test/password_field_test.dart",
+        "web/src/vendor/supabase/login-form.tsx",
+        "web/src/vendor/supabase/password-field.tsx",
+        "web/src/vendor/supabase/sign-up-form.tsx"
+      ],
+      "source": [
+        {
+          "end": 36,
+          "path": "web/src/vendor/supabase/login-form.tsx",
+          "start": 35,
+          "symbol": "current-password autocomplete"
+        },
+        {
+          "end": 59,
+          "path": "web/src/vendor/supabase/sign-up-form.tsx",
+          "start": 58,
+          "symbol": "new-password autocomplete"
+        },
+        {
+          "end": 39,
+          "path": "flutter/lib/password_field.dart",
+          "start": 32,
+          "symbol": "AutofillHints"
+        }
+      ],
+      "tests": [
+        {
+          "end": 26,
+          "path": "flutter/test/password_field_test.dart",
+          "start": 16,
+          "symbol": "new password autofill assertion"
+        }
+      ]
+    },
+    "ID-066": {
+      "implementation": "uninspected",
+      "rationale": "Trace provider factor types and mobile integration before deciding whether development is needed.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "backend/*",
+        "web/*",
+        "flutter/*",
+        "sdk/*",
+        "supabase/*"
+      ],
+      "searches": [
+        {
+          "command": [
+            "git",
+            "grep",
+            "-inI",
+            "-E",
+            "-e",
+            "push.approval|push.mfa|approval.notification|authenticator.push",
+            "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+            "--",
+            "backend",
+            "web",
+            "flutter",
+            "sdk",
+            "supabase"
+          ],
+          "exit_code": 1,
+          "matches": []
+        }
+      ]
+    },
     "ID-070": {
       "blockers": [
         "Owner approval of custodian and enrollment is required before activation.",
@@ -4696,7 +5714,7 @@
           "date": "2026-12-03",
           "evidence": "Vitest 3.2.4 on Node 24.22.3: 14 tests passed across 2 files.",
           "exit_code": 0,
-          "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+          "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
           "status": "targeted pass"
         },
         {
@@ -4706,7 +5724,7 @@
       "rationale": "The locked operator transaction verifies independent proof and records a receipt. The receipt provides no authorization to alter authentication.",
       "reviewed_at": "2026-12-03",
       "reviewer": "Codex",
-      "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
       "scope": [
         "backend/src/owner-recovery-proof.ts",
         "backend/src/owner-recovery-record.ts",
@@ -4740,6 +5758,295 @@
           "path": "backend/src/owner-recovery-record.test.ts",
           "start": 43,
           "symbol": "trusted transaction and receipt tests"
+        }
+      ]
+    },
+    "ID-081": {
+      "dependencies": [],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/test/account-http.test.mjs",
+          1,
+          160
+        ],
+        [
+          "backend/test/browser-origin.test.mjs",
+          1,
+          49
+        ]
+      ],
+      "qualification": [
+        {
+          "command": "node --experimental-strip-types --test test/browser-origin.test.mjs test/account-http.test.mjs (backend)",
+          "date": "2026-12-03",
+          "evidence": "Four tests including nested HTTP regressions passed with loopback enabled.",
+          "exit_code": 0,
+          "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The API installs Helmet and sets no-store before routing.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/test/account-http.test.mjs",
+        "backend/test/browser-origin.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 45,
+          "path": "backend/src/server.ts",
+          "start": 35,
+          "symbol": "Express security and origin middleware"
+        }
+      ],
+      "tests": [
+        {
+          "end": 144,
+          "path": "backend/test/account-http.test.mjs",
+          "start": 138,
+          "symbol": "HTTP security header assertions"
+        },
+        {
+          "end": 39,
+          "path": "backend/test/browser-origin.test.mjs",
+          "start": 30,
+          "symbol": "origin response cache policy"
+        }
+      ]
+    },
+    "ID-094": {
+      "implementation": "uninspected",
+      "rationale": "Profile display names and auth username changes need separate acceptance evidence.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "backend/*",
+        "web/*",
+        "flutter/*",
+        "sdk/*",
+        "supabase/*"
+      ],
+      "searches": [
+        {
+          "command": [
+            "git",
+            "grep",
+            "-inI",
+            "-E",
+            "-e",
+            "username|user_handle|screen_name|login_name|display_name",
+            "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+            "--",
+            "backend",
+            "web",
+            "flutter",
+            "sdk",
+            "supabase"
+          ],
+          "exit_code": 0,
+          "matches": [
+            {
+              "line": 11,
+              "path": "backend/src/developer-client.ts"
+            },
+            {
+              "line": 11,
+              "path": "backend/src/managed-oauth-provider.ts"
+            },
+            {
+              "line": 31,
+              "path": "backend/src/oauth-client-reconciliation.ts"
+            },
+            {
+              "line": 13,
+              "path": "backend/src/owner-recovery-proof.ts"
+            },
+            {
+              "line": 14,
+              "path": "backend/src/passwordless.ts"
+            },
+            {
+              "line": 342,
+              "path": "backend/src/server.ts"
+            },
+            {
+              "line": 344,
+              "path": "backend/src/server.ts"
+            },
+            {
+              "line": 347,
+              "path": "backend/src/server.ts"
+            },
+            {
+              "line": 349,
+              "path": "backend/src/server.ts"
+            },
+            {
+              "line": 431,
+              "path": "backend/src/server.ts"
+            },
+            {
+              "line": 17,
+              "path": "backend/src/stripe-checkout.ts"
+            },
+            {
+              "line": 40,
+              "path": "backend/src/stripe-checkout.ts"
+            },
+            {
+              "line": 78,
+              "path": "backend/test/account-http.test.mjs"
+            },
+            {
+              "line": 154,
+              "path": "backend/test/account-http.test.mjs"
+            },
+            {
+              "line": 156,
+              "path": "backend/test/account-http.test.mjs"
+            },
+            {
+              "line": 160,
+              "path": "backend/test/account-http.test.mjs"
+            },
+            {
+              "line": 35,
+              "path": "flutter/lib/profile_editor.dart"
+            },
+            {
+              "line": 56,
+              "path": "flutter/lib/profile_editor.dart"
+            },
+            {
+              "line": 24,
+              "path": "flutter/test/profile_editor_test.dart"
+            },
+            {
+              "line": 33,
+              "path": "flutter/test/profile_editor_test.dart"
+            },
+            {
+              "line": 42,
+              "path": "flutter/test/profile_editor_test.dart"
+            },
+            {
+              "line": 56,
+              "path": "flutter/test/profile_editor_test.dart"
+            },
+            {
+              "line": 58,
+              "path": "flutter/test/profile_editor_test.dart"
+            },
+            {
+              "line": 79,
+              "path": "flutter/test/profile_editor_test.dart"
+            },
+            {
+              "line": 81,
+              "path": "flutter/test/profile_editor_test.dart"
+            },
+            {
+              "line": 40,
+              "path": "sdk/typescript/oauth.ts"
+            },
+            {
+              "line": 53,
+              "path": "sdk/typescript/oauth.ts"
+            },
+            {
+              "line": 152,
+              "path": "sdk/typescript/oauth.ts"
+            },
+            {
+              "line": 22,
+              "path": "supabase/migrations/20261113000000_identity_core.sql"
+            },
+            {
+              "line": 53,
+              "path": "web/scripts/qualify-email-change-loopback.mjs"
+            },
+            {
+              "line": 71,
+              "path": "web/scripts/qualify-email-change-loopback.mjs"
+            },
+            {
+              "line": 835,
+              "path": "web/scripts/qualify-email-change-loopback.mjs"
+            },
+            {
+              "line": 836,
+              "path": "web/scripts/qualify-email-change-loopback.mjs"
+            },
+            {
+              "line": 847,
+              "path": "web/scripts/qualify-email-change-loopback.mjs"
+            },
+            {
+              "line": 947,
+              "path": "web/scripts/qualify-email-change-loopback.mjs"
+            },
+            {
+              "line": 30,
+              "path": "web/src/BillingCheckout.tsx"
+            },
+            {
+              "line": 45,
+              "path": "web/src/ProfileEditor.tsx"
+            },
+            {
+              "line": 9,
+              "path": "web/src/api.ts"
+            },
+            {
+              "line": 104,
+              "path": "web/src/identity-auth-client.ts"
+            },
+            {
+              "line": 15,
+              "path": "web/src/oauth-consent.ts"
+            },
+            {
+              "line": 44,
+              "path": "web/src/oauth-consent.ts"
+            },
+            {
+              "line": 4,
+              "path": "web/src/profile-editor-state.ts"
+            },
+            {
+              "line": 5,
+              "path": "web/src/profile-editor-state.ts"
+            },
+            {
+              "line": 35,
+              "path": "web/src/vendor/supabase/login-form.tsx"
+            },
+            {
+              "line": 6,
+              "path": "web/test/profile-editor-state.test.mjs"
+            },
+            {
+              "line": 7,
+              "path": "web/test/profile-editor-state.test.mjs"
+            },
+            {
+              "line": 8,
+              "path": "web/test/profile-editor-state.test.mjs"
+            }
+          ]
         }
       ]
     },
@@ -4791,7 +6098,7 @@
       "rationale": "Customer email assistance uses guarded authorization and the provider mail call. Prior disposable acceptance is a historical lead. The owner all-factor-loss case uses the separate proof recorder.",
       "reviewed_at": "2026-12-03",
       "reviewer": "Codex",
-      "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
       "scope": [
         "backend/src/server.ts",
         "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
@@ -4814,8 +6121,68 @@
           "symbol": "--include-api-assisted-email"
         }
       ]
+    },
+    "ID-115": {
+      "implementation": "uninspected",
+      "rationale": "Trace provider provisioning and lifecycle hooks before deciding whether development is needed.",
+      "reviewed_at": "2026-12-03",
+      "reviewer": "Codex",
+      "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+      "scope": [
+        "backend/*",
+        "web/*",
+        "flutter/*",
+        "sdk/*",
+        "supabase/*"
+      ],
+      "searches": [
+        {
+          "command": [
+            "git",
+            "grep",
+            "-inI",
+            "-E",
+            "-e",
+            "scim|system.for.cross.domain|/Users|/Groups",
+            "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
+            "--",
+            "backend",
+            "web",
+            "flutter",
+            "sdk",
+            "supabase"
+          ],
+          "exit_code": 0,
+          "matches": [
+            {
+              "line": 38,
+              "path": "backend/src/mfa-recovery-reset-preview.test.ts"
+            },
+            {
+              "line": 98,
+              "path": "backend/test/account-http.test.mjs"
+            },
+            {
+              "line": 172,
+              "path": "backend/test/account-http.test.mjs"
+            },
+            {
+              "line": 181,
+              "path": "backend/test/account-http.test.mjs"
+            },
+            {
+              "line": 184,
+              "path": "backend/test/account-http.test.mjs"
+            },
+            {
+              "line": 231,
+              "path": "backend/test/account-http.test.mjs"
+            }
+          ]
+        }
+      ]
     }
   },
-  "revision": "7bfd5947fd3d176aaf797a646c6f9378b80f76d9",
+  "revision": "c81e2cb825dd9249ce9e8c777da3b94020fb005e",
   "version": 1
 }
