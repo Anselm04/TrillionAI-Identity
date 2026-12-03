@@ -175,7 +175,7 @@ does not, by itself, prove a specific requirement.
 | 127 | Redirect allowlist | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 128 | Environment separation | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 129 | Errors/loading | Trace | Historical partial coverage; identify remaining behavior and test it. |
-| 130 | Flow regression tests | Partial | Native association generation and flow regressions tested; signed product device runs remain. |
+| 130 | Flow regression tests | Partial | Native association and flow regressions tested; [exact TestLab server authorization](testlab-identity-boundary.md) passed with real disposable provider MFA. Flutter, signed devices and configured product callbacks remain open. |
 | 131 | Monitoring/alerts | Partial | Readiness boundaries tested; real provider alerts not exercised. |
 | 132 | Provider selection | Trace | Current source and tests still need tracing; absence not established. |
 | 133 | Authorization and permissions | Partial | Tenant and invitation fixtures remain. Actual local owner route denied AAL1 and non-owners even with MFA. Hosted and product tenancy acceptance remain open. |
