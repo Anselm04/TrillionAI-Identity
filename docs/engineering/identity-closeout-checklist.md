@@ -74,10 +74,10 @@ does not, by itself, prove a specific requirement.
 | 26 | Username phone social magic link passkey login | Partial | Passwordless initiation tested; separately verify provider redemption and enabled login modes. |
 | 27 | Generic credential errors | Partial | Generic credential errors tested on embedded password clients; other paths require trace. |
 | 28 | Remember me | Trace | Current source and tests still need tracing; absence not established. |
-| 29 | Safe redirects | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested; qualify configured callbacks and federation. |
+| 29 | Safe redirects | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 30 | Protected pages | Trace | Historical source located; refresh exact implementation and qualification evidence. |
 | 31 | QR login | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
-| 32 | OIDC/SAML SSO | Partial | [Local managed OAuth registration and revocation](managed-oauth-local-qualification.md) passed with the real provider. Existing consent and PKCE fixtures remain; actual product callbacks and federation still need applicable acceptance. |
+| 32 | OIDC/SAML SSO | Partial | [Local managed OAuth registration and revocation](managed-oauth-local-qualification.md) passed with the real provider. [Disposable consent and PKCE](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) passed; ID tokens, actual product callbacks and applicable federation remain open. |
 | 33 | Entra ID and LDAP integration | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 34 | Session records | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
 | 35 | JWT access tokens | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
@@ -128,7 +128,7 @@ does not, by itself, prove a specific requirement.
 | 80 | Breach monitoring | Trace | Current source and tests still need tracing; absence not established. |
 | 81 | Security headers | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 82 | Injection protection | Trace | Current source and tests still need tracing; absence not established. |
-| 83 | One-time code/link security | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested; qualify configured callbacks and federation. |
+| 83 | One-time code/link security | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 84 | Secret management and rotation | Trace | Current source and tests still need tracing; absence not established. |
 | 85 | Security alerts by email | Trace | Current source and tests still need tracing; absence not established. |
 | 86 | Login history | Trace | Current source and tests still need tracing; absence not established. |
@@ -172,7 +172,7 @@ does not, by itself, prove a specific requirement.
 | 124 | Child protection | Trace | Current source and tests still need tracing; absence not established. |
 | 125 | Accessibility | Trace | Current source and tests still need tracing; absence not established. |
 | 126 | User database | Trace | Historical source located; refresh exact implementation and qualification evidence. |
-| 127 | Redirect allowlist | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested; qualify configured callbacks and federation. |
+| 127 | Redirect allowlist | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 128 | Environment separation | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 129 | Errors/loading | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 130 | Flow regression tests | Partial | Native association generation and flow regressions tested; signed product device runs remain. |
