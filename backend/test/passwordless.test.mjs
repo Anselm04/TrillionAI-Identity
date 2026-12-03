@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { passwordlessRequestOptions } from "../src/passwordless.ts";
+import { passwordlessRequestOptions, verificationResendIsNeutral } from "../src/passwordless.ts";
 
 test("passwordless initiation never auto-registers an unknown email", () => {
   assert.deepEqual(passwordlessRequestOptions("https://identity.example/verified"), {
@@ -46,4 +46,13 @@ test("passwordless callback policy rejects alternate schemes and ambiguous URLs"
     passwordlessRequestOptions("http://127.0.0.1:3000/verified").emailRedirectTo,
     "http://127.0.0.1:3000/verified"
   );
+});
+
+test("verification resend keeps provider address-specific outcomes neutral", () => {
+  for (const code of ["user_not_found", "email_not_found", "email_already_confirmed", "over_email_send_rate_limit"]) {
+    assert.equal(verificationResendIsNeutral(code), true);
+  }
+  for (const code of [undefined, "over_request_rate_limit", "unexpected_failure"]) {
+    assert.equal(verificationResendIsNeutral(code), false);
+  }
 });

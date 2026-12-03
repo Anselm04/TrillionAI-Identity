@@ -46,7 +46,7 @@ does not, by itself, prove a specific requirement.
 
 | ID | Requirement | Status | Next evidence or action |
 | --- | --- | --- | --- |
-| 1 | Email/password signup | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 1 | Email/password signup | Partial | Actual disposable registration and verified login passed. [Evidence](api-signup-resend-qualification.md); hosted and signed-device journeys remain open. |
 | 2 | Username signup | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 3 | Phone signup with SMS verification | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
 | 4 | Social signup Google Apple Facebook | Partial | Social initiation tested; provider consent, linking and callback not fully qualified. |
@@ -61,12 +61,12 @@ does not, by itself, prove a specific requirement.
 | 13 | Versioned terms/privacy consent | Trace | Current source and tests still need tracing; absence not established. |
 | 14 | Age and parental consent | Trace | Current source and tests still need tracing; absence not established. |
 | 15 | Welcome and onboarding | Trace | Current source and tests still need tracing; absence not established. |
-| 16 | Email verification | Partial | Signup request and validation fixtures; verify configured email journeys. |
-| 17 | Resend verification | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 16 | Email verification | Partial | Disposable API rejects sign-in until a synthetic email verification reaches the exact HTTPS landing. [Evidence](api-signup-resend-qualification.md); hosted and rendered callbacks remain open. |
+| 17 | Resend verification | Partial | Disposable API keeps resend cooldown and eligible delivery responses neutral, verifies link delivery after cooldown. [Evidence](api-signup-resend-qualification.md); hosted mail remains open. |
 | 18 | Single-use expiring links | Partial | Disposable Auth enforces configured recovery-link expiry and single use; [evidence](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59). Other link classes and hosted acceptance remain open. |
 | 19 | Phone SMS OTP | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
 | 20 | Disposable email blocking | Partial | A synthetic configured-deny domain is rejected by the actual disposable Auth signup hook. A maintained domain list and hosted enforcement remain open. |
-| 21 | Duplicate account prevention | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
+| 21 | Duplicate account prevention | Partial | Disposable confirmed account rejects replacement via duplicate signup and preserves the original principal. [Evidence](api-signup-resend-qualification.md); configured production policy and other account types remain open. |
 | 22 | CAPTCHA | Trace | Current source and tests still need tracing; absence not established. |
 | 23 | Optional KYC | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 24 | Domain restrictions | Partial | Disposable Auth denied configured-deny and unlisted domains and confirmed signup only for the configured allow domain. Hosted enforcement remains open. |

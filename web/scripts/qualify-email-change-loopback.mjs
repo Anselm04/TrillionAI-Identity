@@ -34,7 +34,7 @@ const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFi
 });
 await new Promise((resolve,reject)=>server.listen(38444,'127.0.0.1',resolve).once('error',reject));
 const assertState = (v,label) => assert.ok(v,label);
-const localMail = async (addresses,purpose,target=callback) => {
+const localMail = async (addresses,purpose,target=callback,excludedUrl) => {
     const urls = new Map();
     for(let i=0;i<60 && urls.size<addresses.length;i++){
       const listing = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
@@ -46,7 +46,7 @@ const localMail = async (addresses,purpose,target=callback) => {
           .map((m)=>new URL(m[1].replaceAll('&amp;','&')))
           .filter((url)=>url.origin === base && !url.username && !url.password && url.pathname === '/auth/v1/verify' && url.searchParams.get('type') === purpose && url.searchParams.get('redirect_to') === target);
         assertState(found.length === 1,'each synthetic inbox carries one provider verification link to the exact local callback');
-        urls.set(address,found[0]);
+        if (found[0].href!==excludedUrl) urls.set(address,found[0]);
       }
       if(urls.size<addresses.length) await sleep(200);
     }
@@ -971,6 +971,78 @@ async function qualifyApiTenant() {
   }
 }
 
+async function qualifyApiSignupResend() {
+  let step = 'start the local API and register a synthetic account';
+  let api;
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const email = `resend-${randomUUID()}@identity.invalid`;
+    const password = randomUUID()+'F7!';
+    const duplicatePassword = randomUUID()+'S3!';
+    const post = (path,body) => get(apiUrl+path,{
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),
+    });
+    const signup = await post('/auth/register',{email,password});
+    const registeredAt = Date.now();
+    const neutral = await signup.text();
+    assertState(signup.status===202,'registration returns neutral acceptance');
+    const first = (await localMail([email],'signup')).get(email);
+    const unconfirmed = await post('/auth/login',{email,password});
+    const unconfirmedData = await unconfirmed.json();
+    assertState(unconfirmed.status===403 && unconfirmedData.error==='email_not_confirmed' &&
+      !Object.hasOwn(unconfirmedData,'access_token'),'unconfirmed sign-in does not return a token');
+
+    step = 'verify the provider cooldown preserves the ordinary response without sending extra mail';
+    assertState(Date.now()-registeredAt<3500,'fixture remains within the provider resend cooldown');
+    const existing = await post('/auth/resend',{email});
+    assertState(existing.status===202 && await existing.text()===neutral,
+      'a resend during provider cooldown keeps the ordinary public reply');
+    const duringCooldown = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+    assertState(duringCooldown.messages.filter(message=>message.To?.some(to=>to.Address===email)).length===1,
+      'neutral cooldown response does not deliver a second message');
+    await sleep(Math.max(0,registeredAt+4300-Date.now()));
+    const afterCooldown = await post('/auth/resend',{email});
+    assertState(afterCooldown.status===202 && await afterCooldown.text()===neutral,'an allowed resend keeps the same public reply');
+    const fresh = (await localMail([email],'signup',callback,first.href)).get(email);
+    assertState(fresh.href!==first.href,'a fresh verification email was issued for the pending account');
+    await follow(fresh);
+
+    step = 'sign in after verification and retry confirmed account registration';
+    const provider = createClient(base,'synthetic-local-publishable-key',{
+      auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+    });
+    const signIn = async secret => {
+      const response = await post('/auth/login',{email,password:secret});
+      const data = await response.json();
+      return {response,data};
+    };
+    const active = await signIn(password);
+    assertState(active.response.ok && typeof active.data.access_token==='string','official API sign-in works once email is verified');
+    const firstUser = await provider.auth.getUser(active.data.access_token);
+    assertState(!firstUser.error && firstUser.data.user?.email===email &&
+      firstUser.data.user?.email_confirmed_at,'provider identifies the intended verified account');
+
+    const duplicate = await post('/auth/register',{email,password:duplicatePassword});
+    assertState(duplicate.status===202 && await duplicate.text()===neutral,'duplicate confirmed signup is neutral');
+    const wrong = await signIn(duplicatePassword);
+    const stillActive = await signIn(password);
+    assertState(wrong.response.status===401 && wrong.data.error==='invalid_credentials' &&
+      !Object.hasOwn(wrong.data,'access_token'),'duplicate signup does not replace the valid credential');
+    assertState(stillActive.response.ok && stillActive.data.access_token,'original account remains usable');
+    const finalUser = await provider.auth.getUser(stillActive.data.access_token);
+    assertState(!finalUser.error && finalUser.data.user?.id===firstUser.data.user.id,
+      'no duplicate identity or replacement principal was created');
+    console.log('PASS Identity registration and resend: cooldown preserves neutral response, fresh email verifies the account, duplicate preserves original identity');
+  } catch(error) {
+    console.error(`FAIL Identity signup/resend at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if (api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 async function qualifyTestLabBoundary(checkout) {
   let step = 'prepare verified synthetic product identities';
   try {
@@ -1410,6 +1482,7 @@ try {
   if (process.env.LOCAL_MANAGED_OAUTH === 'true') await qualifyManagedOAuth();
   if (process.env.LOCAL_API_DELETION === 'true') await qualifyApiDeletion();
   if (process.env.LOCAL_TESTLAB_CHECKOUT) await qualifyTestLabBoundary(process.env.LOCAL_TESTLAB_CHECKOUT);
+  if (process.env.LOCAL_API_SIGNUP_RESEND === 'true') await qualifyApiSignupResend();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
