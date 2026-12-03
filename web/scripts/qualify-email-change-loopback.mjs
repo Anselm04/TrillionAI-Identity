@@ -966,9 +966,69 @@ async function qualifyApiTenant() {
   }
 }
 
+async function qualifySessionExpiry(mode) {
+  let step = 'create verified synthetic sessions';
+  try {
+    const makeProvider = () => createClient(base,'synthetic-local-publishable-key',{
+      auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+    });
+    const primary = makeProvider();
+    const auth = createIdentityAuth({supabase:primary,verificationUrl:callback,recoveryUrl:base+'/reset'});
+    const email = `session-expiry-${randomUUID()}@identity.invalid`;
+    const password = randomUUID()+'I6!';
+    const signup = await auth.signUp(email,password);
+    assertState(!signup.error && signup.data.user?.id,'synthetic account registered');
+    const inbox = await localMail([email],'signup');
+    const landing = await follow(inbox.get(email));
+    const confirmed = await auth.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+    assertState(!confirmed.error && confirmed.data.user?.id===signup.data.user.id,'expected synthetic account confirmed');
+    const uid = signup.data.user.id;
+    const first = await primary.auth.signInWithPassword({email,password});
+    assertState(!first.error && first.data.session?.user.id===uid,'first test session starts');
+    const started = Date.now();
+
+    const control = makeProvider();
+    const signInControl = async () => {
+      const result = await control.auth.signInWithPassword({email,password});
+      assertState(!result.error && result.data.session?.user.id===uid,'independent control session starts');
+      return result.data.session;
+    };
+    let liveSession = mode==='idle' ? await signInControl() : null;
+
+    step = 'verify provider refresh within the configured window';
+    await sleep(Math.max(0,started+6_000-Date.now()));
+    let older = first.data.session;
+    if (mode==='timebox') {
+      const refreshed = await primary.auth.refreshSession(older);
+      assertState(!refreshed.error && refreshed.data.session?.user.id===uid,'older session can refresh before the timebox closes');
+      older = refreshed.data.session;
+      liveSession = await signInControl();
+    } else {
+      const refreshed = await control.auth.refreshSession(liveSession);
+      assertState(!refreshed.error && refreshed.data.session?.user.id===uid,'the control session refreshes before its idle deadline');
+      liveSession = refreshed.data.session;
+    }
+
+    step = 'verify that expiry denies one session and preserves the active control';
+    await sleep(Math.max(0,started+10_500-Date.now()));
+    const expired = await primary.auth.refreshSession(older);
+    const live = await control.auth.refreshSession(liveSession);
+    assertState(expired.error?.code==='session_expired' && !expired.data.session,'expired provider session cannot refresh');
+    assertState(!live.error && live.data.session?.user.id===uid,'the in-window session still refreshes');
+    console.log(`PASS session ${mode}: provider denies the expired refresh and preserves the in-window control`);
+  } catch (error) {
+    console.error(`FAIL session ${mode} at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  }
+}
+
 try {
-  await oneOrder('old');
-  await oneOrder('new');
+  if (['timebox','idle'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
+    await qualifySessionExpiry(process.env.LOCAL_SESSION_EXPIRY);
+  } else {
+    await oneOrder('old');
+    await oneOrder('new');
+  }
   if (process.env.LOCAL_EMAIL_OTP === 'true') await qualifyEmailOtp();
   if (process.env.LOCAL_BACKUP_TOTP === 'true') await qualifyBackupTotp();
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();

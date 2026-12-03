@@ -16,6 +16,7 @@ api_export_mode=false
 api_owner_mode=false
 api_owner_revoke_mode=false
 api_assisted_mode=false
+session_expiry_mode=none
 api_tenant_mode=false
 for option in "$@"; do
   case "$option" in
@@ -32,9 +33,15 @@ for option in "$@"; do
     --include-api-owner-revoke) api_session_mode=true; api_owner_mode=true; api_owner_revoke_mode=true ;;
     --include-api-tenant) api_session_mode=true; api_tenant_mode=true ;;
     --include-api-assisted-email) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true ;;
+    --qualify-session-timebox) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=timebox ;;
+    --qualify-session-idle) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=idle ;;
     *) exit 2 ;;
   esac
 done
+if [[ "$session_expiry_mode" != none && "$#" != 1 ]]; then
+  echo 'Run the disposable session expiry policy on its own.' >&2
+  exit 2
+fi
 if { "$otp_mode" || "$api_session_mode"; } && [[ ! -f "$root/backend/dist/server.js" ]]; then
   echo 'Build the local Identity backend before API qualification.' >&2
   exit 2
@@ -134,6 +141,9 @@ JS
 fi
 allow_redirects=https://127.0.0.1:38444/verified,https://127.0.0.1:38444/reset
 if "$api_assisted_mode"; then allow_redirects+=,https://127.0.0.1:38444/reset/assisted; fi
+session_policy=()
+if [[ "$session_expiry_mode" = timebox ]]; then session_policy=(GOTRUE_SESSIONS_TIMEBOX=10s); fi
+if [[ "$session_expiry_mode" = idle ]]; then session_policy=(GOTRUE_SESSIONS_INACTIVITY_TIMEOUT=10s); fi
 auth_secret="$(openssl rand -hex 32)"
 env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
   DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic" \
@@ -144,7 +154,7 @@ env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPAC
   GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify GOTRUE_MAILER_URLPATHS_RECOVERY=/auth/v1/verify \
   GOTRUE_SMTP_HOST=127.0.0.1 GOTRUE_SMTP_PORT=38026 GOTRUE_SMTP_ADMIN_EMAIL=local@identity.invalid \
   GOTRUE_SMTP_SENDER_NAME='Identity qualification' GOTRUE_SMTP_MAX_FREQUENCY=0s GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
-  "${template_config[@]}" "${domain_config[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
+  "${template_config[@]}" "${domain_config[@]}" "${session_policy[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
 auth_pid=$!
 ready=false
 for ((i=0; i<120; i++)); do
@@ -209,5 +219,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
