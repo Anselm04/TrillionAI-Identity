@@ -166,7 +166,7 @@ does not, by itself, prove a specific requirement.
 | 118 | Consent records | Trace | Current source and tests still need tracing; absence not established. |
 | 119 | Terms reacceptance | Trace | Current source and tests still need tracing; absence not established. |
 | 120 | Nonessential cookie consent | Trace | Current source and tests still need tracing; absence not established. |
-| 121 | Data export | Partial | Pagination is tested; complete real product export remains separate. |
+| 121 | Data export | Partial | Actual local Identity API exported the caller’s profile and all 205 own memberships across pages, excluding unrelated data. Product-owned and hosted export remain open. |
 | 122 | Erasure | Partial | Erasure, inventory and signed receipts tested; authoritative product-owned cleanup, retention and billing still require acceptance. |
 | 123 | Retention | Partial | Erasure, inventory and signed receipts tested; authoritative product-owned cleanup, retention and billing still require acceptance. |
 | 124 | Child protection | Trace | Current source and tests still need tracing; absence not established. |

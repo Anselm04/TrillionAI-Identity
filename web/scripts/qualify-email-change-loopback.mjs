@@ -577,6 +577,77 @@ async function qualifyApiPasswordChange() {
   }
 }
 
+async function qualifyApiExport() {
+  let step = 'start disposable Identity API and create synthetic accounts';
+  let api;
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const createAccount = async () => {
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `export-${randomUUID()}@identity.invalid`;
+      const signup = await flow.signUp(email,randomUUID()+'E3!');
+      const uid = signup.data?.user?.id;
+      assertState(!signup.error && uid,'synthetic signup succeeds');
+      const mail = await localMail([email],'signup');
+      const landing = await follow(mail.get(email));
+      const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===uid,'expected synthetic account confirmed');
+      return {email,uid,token:confirmed.data.session.access_token};
+    };
+    const subject = await createAccount();
+    const unrelated = await createAccount();
+    const rest = (path,options={}) => get(base+'/rest/v1/'+path,{
+      ...options, headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY,...options.headers},
+    });
+    const insert = async (table,body) => {
+      const response = await rest(table,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+      assertState(response.ok,'service role seeds only disposable fixtures');
+    };
+    step = 'seed enough Identity memberships for multiple pages plus a separate account';
+    const ownIds = Array.from({length:205},()=>randomUUID());
+    const foreignId = randomUUID();
+    await insert('identity_organisations',[...ownIds,foreignId].map(id=>({id,name:'Synthetic organisation'})));
+    await insert('identity_memberships',[
+      ...ownIds.map(organisation_id=>({organisation_id,user_id:subject.uid,role:'customer',status:'active'})),
+      {organisation_id:foreignId,user_id:unrelated.uid,role:'staff',status:'active'},
+    ]);
+    await insert('identity_profiles',[
+      {user_id:subject.uid,display_name:'Export Fixture Subject'},
+      {user_id:unrelated.uid,display_name:'Unrelated Fixture Profile'},
+    ]);
+    step = 'export only the authenticated Identity data across pages';
+    const endpoint = apiUrl+'/account/export';
+    const missing = await get(endpoint);
+    assertState(missing.status===401 && !missing.headers.has('content-disposition'),'unauthenticated export is denied');
+    const result = await get(endpoint,{headers:{authorization:'Bearer '+subject.token}});
+    assertState(result.ok && result.headers.get('content-disposition')==='attachment; filename="my-data.json"' &&
+      result.headers.get('cache-control')==='no-store','export is delivered only as a no-store download');
+    const data = await result.json();
+    assertState(data.account?.id===subject.uid && data.account.email===subject.email &&
+      data.profile?.display_name==='Export Fixture Subject','export returns only the authenticated account and profile');
+    assertState(Array.isArray(data.memberships) && data.memberships.length===ownIds.length &&
+      new Set(data.memberships.map(row=>row.organisation_id)).size===ownIds.length &&
+      ownIds.every(id=>data.memberships.some(row=>row.organisation_id===id)) &&
+      !data.memberships.some(row=>row.organisation_id===foreignId),'complete paginated memberships exclude the separate account');
+    assertState(data.app && Object.keys(data.app).length===0,'no product-owned export is claimed without a configured hook');
+    step = 'check the successful export is audited';
+    const audit = await rest('identity_audit_log?select=user_id&action=eq.data_exported');
+    const entries = await audit.json();
+    assertState(audit.ok && entries.length===1 && entries[0].user_id===subject.uid,'only the completed authorized export is audited');
+    console.log('PASS Identity API export: 205 own memberships across pages, no unrelated account data, no-store attachment, one audit event');
+  } catch (error) {
+    console.error(`FAIL Identity API export at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if(api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 try {
   await oneOrder('old');
   await oneOrder('new');
@@ -587,6 +658,7 @@ try {
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
   if (process.env.LOCAL_API_SESSIONS === 'true') await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
+  if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));

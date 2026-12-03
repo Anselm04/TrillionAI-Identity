@@ -1,0 +1,28 @@
+# Identity-owned data export (requirement 121)
+
+On 3 December 2026, exercised the existing Identity API from
+`f31046309d5df047667f09b1aa48798caaed2c39` using the
+[pinned disposable Auth and PostgREST stack](api-session-inventory-qualification.md).
+Inspected Supabase Auth MIT `de07a71a7245e11076c5cc385afd6cd55b71ef76`
+(commercial reference in AGENTS.md), authenticated user endpoint
+`internal/api/user.go` blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`
+and provider identity model `internal/models/user.go` blob
+`661c206670d4d62f3092c513282b695faa7a1926`. No upstream code was copied.
+Used the existing organisations migration (blob
+`59d76037fc6979706efdd9f3a14e3bab22b6169b`) and the existing keyset
+pagination helper (blob `6c318e44e901688418da8232a50445b0e1600365`).
+
+The authenticated `/account/export` responded as a no-store downloadable
+JSON file. It contained the caller's account, profile and all 205 seeded
+memberships across more than one page. The separate account's profile
+and membership were not disclosed. An unauthenticated request received
+no download. PostgreSQL recorded exactly one export event for the
+authorized caller. Without a product hook, the export correctly
+contained no product-owned data.
+
+Replay with the session-inventory setup and
+`bash scripts/qualify-email-change-loopback.sh --include-api-export`.
+Only synthetic records and a disposable stack are used. This is evidence
+for the Identity-owned part of the export, not product-specific exports,
+production storage/retention guarantees or compliance certification.
+No operating service, product or live migration was changed.
