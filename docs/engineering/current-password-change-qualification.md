@@ -1,0 +1,42 @@
+# Authenticated password change (requirement 60)
+
+On 3 December 2026, tested the signed-in Identity API password change
+against the pinned disposable Auth, PostgREST, and PostgreSQL stack from
+Identity base `5d0d0f37ed70f2b60ca8fdf0a36b818a7fe807c7`. The baseline
+returned `502 password_changed_session_revoke_unconfirmed` for a valid
+change after the provider's admin update had already revoked its sessions.
+
+Reviewed Supabase Auth MIT `de07a71a7245e11076c5cc385afd6cd55b71ef76`
+(commercial reference in AGENTS.md): `internal/api/admin.go` blob
+`b141ebee71ac438c46e4f8847f311701e497a13f`, `internal/models/user.go` blob
+`661c206670d4d62f3092c513282b695faa7a1926`, and `internal/api/logout.go`
+blob `310b7c0d60688fff3d62ca73b2c71b616c88b882`. At this revision
+the admin password update terminates the account's existing sessions
+in its database transaction. An additional logout can no longer be
+authorized by the former bearer. No upstream implementation was copied.
+
+The API still verifies the current password and principal, cleans up
+the temporary reauthentication session before changing the password,
+and requests global sign-out. If that logout is unconfirmed, a bounded,
+service-role-only **read** confirms an existing authenticated account
+has no remaining session rows in the authoritative Auth store.
+An error, existing session or missing account never confirms sign-out;
+the API still records the required audit and returns the unconfirmed
+outcome. This read creates no sessions, grants no client role, and
+does not alter recovery or MFA. Apply the migration before enabling
+the fallback in an approved hosted rollout; no rollout was performed.
+
+The real loopback replay denied an incorrect current password without
+revoking a prior session, then accepted the authenticated password
+change, rejected the old password and prior refresh, accepted the new
+password for the same account, and recorded one audit event. HTTP
+fixtures cover active sessions and a failed confirmation read; SQL
+tests cover a missing/null account, positive no-sessions proof, and
+restricted execute permission.
+
+Replay from the [pinned setup](api-session-inventory-qualification.md)
+with `bash scripts/qualify-email-change-loopback.sh --include-api-password-change`.
+The shared signing setup is generated only in the disposable stack;
+no live key, customer data, hosted configuration or signed device is
+used. This does not promise the expiry of already-issued credentials
+accepted outside Identity.

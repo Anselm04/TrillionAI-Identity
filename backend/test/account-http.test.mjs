@@ -36,6 +36,7 @@ test("account HTTP routes enforce session scope, security headers and password p
   let active = true;
   let localLogoutAllowed = true;
   let globalLogoutAllowed = true;
+  let sessionConfirmation = false;
   let auditState = "available";
   let auditAborted = false;
   globalThis.fetch = async (input, options) => {
@@ -51,6 +52,13 @@ test("account HTTP routes enforce session scope, security headers and password p
       case "/rest/v1/rpc/identity_session_active":
         assert.deepEqual(body, { p_user: uid, p_session: session });
         return Response.json(active);
+      case "/rest/v1/rpc/identity_confirm_no_sessions":
+        assert.equal(authorization, "Bearer offline-service-role-key");
+        assert.deepEqual(body, { p_user: uid });
+        assert.ok(options.signal, "confirmation read must be bounded");
+        return sessionConfirmation === null
+          ? Response.json({ message: "private provider detail" }, { status: 503 })
+          : Response.json(sessionConfirmation);
       case "/rest/v1/identity_global_roles":
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         return Response.json(role ? [{ role }] : []);
@@ -169,13 +177,23 @@ test("account HTTP routes enforce session scope, security headers and password p
   const unconfirmed = await update("current valid password");
   assert.equal(unconfirmed.status, 502);
   assert.deepEqual(await unconfirmed.json(), { error: "password_changed_session_revoke_unconfirmed" });
-  assert.deepEqual(calls.slice(start).map(call => call.path.split("?")[0]).slice(-5), [
+  assert.deepEqual(calls.slice(start).map(call => call.path.split("?")[0]).slice(-6), [
     "/auth/v1/token", "/auth/v1/logout", "/auth/v1/admin/users/" + uid, "/auth/v1/logout",
-    "/rest/v1/identity_audit_log",
+    "/rest/v1/rpc/identity_confirm_no_sessions", "/rest/v1/identity_audit_log",
   ]);
   assert.deepEqual(calls.find(call => call.path === "/auth/v1/admin/users/" + uid)?.body,
     { password: "replacement password" });
 
+  sessionConfirmation = null;
+  const unavailable = await update("current valid password");
+  assert.equal(unavailable.status, 502);
+  assert.deepEqual(await unavailable.json(), { error: "password_changed_session_revoke_unconfirmed" });
+
+  sessionConfirmation = true;
+  const confirmed = await update("current valid password");
+  assert.equal(confirmed.status, 200);
+  assert.deepEqual(await confirmed.json(), { updated: true, signedOut: true });
+  sessionConfirmation = false;
   globalLogoutAllowed = true;
   const success = await update("current valid password");
   assert.equal(success.status, 200);

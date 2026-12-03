@@ -264,9 +264,19 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
     headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY,
       Authorization: `Bearer ${p.token}` },
     signal: AbortSignal.timeout(8000),
-  });
+  }).catch(() => null);
+  let signedOut = logout?.ok === true;
+  if (!signedOut) {
+    // Auth can revoke all sessions during the admin update. A refused
+    // logout with the former bearer proves nothing by itself.
+    try {
+      const outcome = await admin.rpc("identity_confirm_no_sessions", { p_user: p.uid })
+        .abortSignal(AbortSignal.timeout(4000));
+      signedOut = !outcome.error && outcome.data === true;
+    } catch { /* Leave the sign-out outcome unconfirmed. */ }
+  }
   await audit("password_changed", p.uid);
-  if (!logout.ok) { res.status(502).json({ error: "password_changed_session_revoke_unconfirmed" }); return; }
+  if (!signedOut) { res.status(502).json({ error: "password_changed_session_revoke_unconfirmed" }); return; }
   res.json({ updated: true, signedOut: true });
 }));
 // An authenticated, verified identity at AAL1 can report loss of all MFA

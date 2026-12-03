@@ -513,6 +513,70 @@ async function qualifyApiSessions() {
   }
 }
 
+async function qualifyApiPasswordChange() {
+  let step = 'start Identity API and sign in test sessions';
+  let api;
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const make = () => {
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      return {provider,flow:createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'})};
+    };
+    const first = make();
+    const prior = make();
+    const email = `api-password-${randomUUID()}@identity.invalid`;
+    const current = randomUUID() + 'G7!';
+    const replacement = randomUUID() + 'Z8!';
+    const signup = await first.flow.signUp(email,current);
+    const uid = signup.data?.user?.id;
+    assertState(!signup.error && uid,'synthetic signup succeeds');
+    const signupMail = await localMail([email],'signup');
+    const initial = await follow(signupMail.get(email));
+    const confirmation = await first.flow.exchangeCallbackCode(initial.searchParams.get('code') ?? '');
+    assertState(!confirmation.error && confirmation.data.session?.user.id===uid,'expected account confirmed');
+    const original = await prior.flow.signIn(email,current);
+    assertState(!original.error && original.data.session?.user.id===uid,'separate prior session signed in');
+    const submit = password => get(apiUrl+'/auth/change-password',{
+      method:'POST',headers:{authorization:'Bearer '+confirmation.data.session.access_token,'content-type':'application/json'},
+      body:JSON.stringify({current_password:password,new_password:replacement}),
+    });
+    step = 'reject an incorrect current password without changing the account';
+    const denied = await submit('incorrect synthetic password');
+    assertState(denied.status===401 && (await denied.json()).error==='current_password_invalid',
+      'wrong current password is rejected');
+    const before = await prior.provider.auth.refreshSession();
+    assertState(!before.error && before.data.session?.user.id===uid,'an unrelated action did not revoke the prior session');
+    step = 'accept authenticated password change and confirm global sign-out';
+    const accepted = await submit(current);
+    const result = await accepted.json();
+    assertState(accepted.ok && result.updated===true && result.signedOut===true,
+      `expected confirmation (HTTP ${accepted.status}, ${typeof result.error==='string' && /^[a-z_]+$/.test(result.error) ? result.error : 'no error code'})`);
+    const stale = await prior.provider.auth.refreshSession(before.data.session);
+    assertState(stale.error && !stale.data.session,'the existing session cannot refresh after password change');
+    const fresh = make();
+    const oldAttempt = await fresh.flow.signIn(email,current);
+    assertState(oldAttempt.error && !oldAttempt.data.session,'old password no longer signs in');
+    const newAttempt = await fresh.flow.signIn(email,replacement);
+    assertState(!newAttempt.error && newAttempt.data.session?.user.id===uid,'new password signs in the same account');
+    step = 'verify one corresponding audit action';
+    const audit = await get(base+'/rest/v1/identity_audit_log?select=user_id&action=eq.password_changed',{
+      headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+    });
+    const entries = await audit.json();
+    assertState(audit.ok && entries.length===1 && entries[0].user_id===uid,'successful password change is audited once');
+    console.log('PASS authenticated password change: incorrect current password denied, new password verified for the same account, old sessions revoked, and one audit event');
+  } catch (error) {
+    console.error(`FAIL authenticated password change at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if(api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 try {
   await oneOrder('old');
   await oneOrder('new');
@@ -522,6 +586,7 @@ try {
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
   if (process.env.LOCAL_API_SESSIONS === 'true') await qualifyApiSessions();
+  if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));

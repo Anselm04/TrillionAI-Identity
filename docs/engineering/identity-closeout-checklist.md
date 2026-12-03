@@ -105,7 +105,7 @@ does not, by itself, prove a specific requirement.
 | 57 | Leaked password checks | Trace | Current source and tests still need tracing; absence not established. |
 | 58 | Forgot password | Partial | Disposable Auth issued the recovery session on the exact HTTPS callback; Identity updated the same account and signed out globally. Hosted, browser event and signed-device acceptance remain open. |
 | 59 | Expiring reset links | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
-| 60 | Current-password change | Trace | Historical source located; refresh exact implementation and qualification evidence. |
+| 60 | Current-password change | Partial | Actual local Identity API denied an incorrect current password, then verified the change and prior-session revocation. Confirmation fails closed; hosted and device acceptance remain open. |
 | 61 | Password history | Trace | Current source and tests still need tracing; absence not established. |
 | 62 | Optional enterprise password expiry | Trace | Current source and tests still need tracing; absence not established. |
 | 63 | SMS MFA | Trace | Current source and tests still need tracing; absence not established. |
