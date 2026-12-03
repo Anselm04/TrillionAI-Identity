@@ -323,3 +323,21 @@ GHSA-mrhx-c7xc-m3w5. Existing backend typecheck, 65 offline checks, 106 unit
 tests, and build passed without application source changes. A fresh
 `npm audit --omit=dev` reported zero known advisories for each updated
 lockfile.
+
+## Owner lockout recovery proof preflight
+
+- Baseline `39ec839a52d2b3b5d46d96fff2c03f453dfc5a44`. Inspected the
+  owner Appwrite reference at `9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d`,
+  MFA challenge update blob `1f6e8744717780b4fbacf3b3022798b08307f921`,
+  and BSD-3-Clause license blob `8dcd0631cf592479fc40d7bec6203e84b2a31a9f`
+  (commercial case recorded above). Reuse the principle of checking current
+  factor policy and fresh, purpose-bound proof before state changes. Reuse
+  Identity's existing Ed25519 evidence pattern; no upstream code copied.
+- `backend/src/owner-recovery-proof.ts` verifies distinct enrolled claimant
+  and independent approver proofs over a short-lived, exact owner/issuer/
+  challenge/evidence transcript. This module performs no Auth or database
+  operations, does not consume challenges, and cannot grant access.
+  Enrollment, transactional single-use consumption and audit, and the
+  provider execution boundary must qualify before enabling any reset.
+- Pinned Node 22.23.5/npm 10.9.9: 65 offline checks and 116 unit/contract
+  tests passed; TypeScript check and build passed. No live provider used.
