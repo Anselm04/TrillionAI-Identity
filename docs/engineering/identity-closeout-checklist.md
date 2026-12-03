@@ -1,0 +1,183 @@
+# Identity engineering and qualification checklist
+
+Evidence baseline: [`b7ad8af`](https://github.com/Anselm04/TrillionAI-Identity/commit/b7ad8af39f01c5f8fa9d7fd96f180278e4d2a5e9);
+[merged-main offline CI](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47011620145)
+passed. This is a working checklist, not a production-readiness claim. It
+tracks the original 135 IDs in the [capability register](../authentication-capability-register.md).
+Use the [historical evidence ledger](requirements-135-evidence-ledger.csv) and
+[current fixture evidence](identity-acceptance-evidence.md) for code and test leads.
+An unchecked row is not a claim that the feature is absent. Broad CI passing
+does not, by itself, prove a specific requirement.
+
+- **Trace**: verify scope, current source and specific tests at the reviewed revision.
+- **Partial**: preserve exercised behavior and resolve the stated open coverage.
+- **Open engineering**: verified work remains in approved scope.
+- **Scope hold**: no new implementation without a change to approved scope.
+- **Qualified**: mark only with revision, code location, exact test result and
+  evidence for every applicable boundary. Keep live acceptance separately explicit.
+
+## Work order and closure rules
+
+1. Work unblocked, in-scope source and offline verification first. If a PR is
+   waiting for CI, advance another unblocked trace; do not reopen completed work.
+2. Merge only qualified changes. Check exact-head CI, final main CI and the
+   affected rows. Continue to the next open requirement.
+3. Close only when every approved source requirement and applicable
+   qualification is accounted for with evidence. Record scope exclusions and
+   genuine external blockers distinctly. Do not infer a production pass.
+4. No AppForge changes, scope expansion, expenditure or infrastructure
+   deployment. Do not mutate a live provider to establish offline evidence.
+
+## External acceptance, separate from source engineering
+
+- **Independent owner recovery authority** (70, 101): owner-approved custody and
+  enrollment are required for activation. Do not invent a custodian or accept
+  owner-only approval. The merged recorder does not change MFA factors or sessions.
+- **Provider mail, SMS, redirects and federation**: use only authorized test
+  configuration; record provider and host evidence rather than counting fixtures as live.
+- **Signed device and hosted product callbacks** (127, 130): require approved
+  signed Android/iOS builds and matching hosted link associations. Do not modify AppForge.
+- **Authoritative product lifecycle evidence** (100, 121–123, 135): mapping,
+  erasure, export, retention and billing need verified product-owned artifacts.
+- **Provider/host operating evidence** (128, 131): actual environment and alert
+  delivery must be verified separately; offline readiness is not a live check.
+
+## Requirement-by-requirement queue
+
+| ID | Requirement | Status | Next evidence or action |
+| --- | --- | --- | --- |
+| 1 | Email/password signup | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 2 | Username signup | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
+| 3 | Phone signup with SMS verification | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
+| 4 | Social signup Google Apple Facebook | Partial | Social initiation tested; provider consent, linking and callback not fully qualified. |
+| 5 | Magic link | Partial | Passwordless initiation tested; separately verify provider redemption and enabled login modes. |
+| 6 | Email OTP | Partial | Passwordless initiation tested; separately verify provider redemption and enabled login modes. |
+| 7 | Passkeys | Trace | Current source and tests still need tracing; absence not established. |
+| 8 | Local biometric unlock | Trace | Current source and tests still need tracing; absence not established. |
+| 9 | Anonymous account and conversion | Trace | Current source and tests still need tracing; absence not established. |
+| 10 | Invite-only signup and waitlists | Trace | Current source and tests still need tracing; absence not established. |
+| 11 | Availability checks without enumeration | Trace | Current source and tests still need tracing; absence not established. |
+| 12 | Input validation | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 13 | Versioned terms/privacy consent | Trace | Current source and tests still need tracing; absence not established. |
+| 14 | Age and parental consent | Trace | Current source and tests still need tracing; absence not established. |
+| 15 | Welcome and onboarding | Trace | Current source and tests still need tracing; absence not established. |
+| 16 | Email verification | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 17 | Resend verification | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 18 | Single-use expiring links | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
+| 19 | Phone SMS OTP | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
+| 20 | Disposable email blocking | Partial | Domain hook tested; disposable-domain input and hosted enforcement remain separate. |
+| 21 | Duplicate account prevention | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
+| 22 | CAPTCHA | Trace | Current source and tests still need tracing; absence not established. |
+| 23 | Optional KYC | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
+| 24 | Domain restrictions | Partial | Domain hook tested; disposable-domain input and hosted enforcement remain separate. |
+| 25 | Email/password login | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 26 | Username phone social magic link passkey login | Partial | Passwordless initiation tested; separately verify provider redemption and enabled login modes. |
+| 27 | Generic credential errors | Partial | Generic credential errors tested on embedded password clients; other paths require trace. |
+| 28 | Remember me | Trace | Current source and tests still need tracing; absence not established. |
+| 29 | Safe redirects | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested; qualify configured callbacks and federation. |
+| 30 | Protected pages | Trace | Historical source located; refresh exact implementation and qualification evidence. |
+| 31 | QR login | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
+| 32 | OIDC/SAML SSO | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested; qualify configured callbacks and federation. |
+| 33 | Entra ID and LDAP integration | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
+| 34 | Session records | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 35 | JWT access tokens | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 36 | Access and refresh tokens | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 37 | Refresh flow | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 38 | Absolute and idle expiry | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 39 | Secure HttpOnly SameSite cookies | Trace | Current source and tests still need tracing; absence not established. |
+| 40 | HTTPS | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 41 | CSRF | Trace | Current source and tests still need tracing; absence not established. |
+| 42 | XSS | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 43 | Session fixation prevention | Trace | Current source and tests still need tracing; absence not established. |
+| 44 | Logout | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 45 | Global logout | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 46 | Device inventory and revocation | Partial | Session binding, inventory, refresh and revocation exercised; real cross-device behavior remains. |
+| 47 | Trusted devices | Trace | Current source and tests still need tracing; absence not established. |
+| 48 | Concurrent session caps | Trace | Current source and tests still need tracing; absence not established. |
+| 49 | Mobile Keychain/Keystore | Trace | Current source and tests still need tracing; absence not established. |
+| 50 | Multi-tab sync | Trace | Current source and tests still need tracing; absence not established. |
+| 51 | Password rules | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 52 | Strength meter | Partial | Embedded password feedback tested; browser/device acceptance remains. |
+| 53 | Show/hide password | Partial | Embedded password feedback tested; browser/device acceptance remains. |
+| 54 | Password manager support | Partial | Embedded password feedback tested; browser/device acceptance remains. |
+| 55 | One-way password hashing | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
+| 56 | Password salting | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
+| 57 | Leaked password checks | Trace | Current source and tests still need tracing; absence not established. |
+| 58 | Forgot password | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 59 | Expiring reset links | Trace | Separate Identity code gap from provider-owned behavior and configured acceptance. |
+| 60 | Current-password change | Trace | Historical source located; refresh exact implementation and qualification evidence. |
+| 61 | Password history | Trace | Current source and tests still need tracing; absence not established. |
+| 62 | Optional enterprise password expiry | Trace | Current source and tests still need tracing; absence not established. |
+| 63 | SMS MFA | Trace | Current source and tests still need tracing; absence not established. |
+| 64 | Email MFA | Trace | Current source and tests still need tracing; absence not established. |
+| 65 | TOTP | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
+| 66 | Push approval | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
+| 67 | Hardware security keys | Trace | Current source and tests still need tracing; absence not established. |
+| 68 | Backup codes | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 69 | MFA enrollment/removal | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
+| 70 | Lost factor recovery | Open engineering | Owner recovery proof and single-use receipts merged in #79–#81. Safe replacement and enrollment still open; independent authority required for activation. |
+| 71 | Step-up authentication | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
+| 72 | Reauthentication | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
+| 73 | Rate limits | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
+| 74 | Account lockout | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
+| 75 | Brute-force protection | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
+| 76 | Credential stuffing protection | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
+| 77 | Suspicious login detection | Trace | Current source and tests still need tracing; absence not established. |
+| 78 | IP restrictions | Trace | Current source and tests still need tracing; absence not established. |
+| 79 | Bot detection | Trace | Current source and tests still need tracing; absence not established. |
+| 80 | Breach monitoring | Trace | Current source and tests still need tracing; absence not established. |
+| 81 | Security headers | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 82 | Injection protection | Trace | Current source and tests still need tracing; absence not established. |
+| 83 | One-time code/link security | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested; qualify configured callbacks and federation. |
+| 84 | Secret management and rotation | Trace | Current source and tests still need tracing; absence not established. |
+| 85 | Security alerts by email | Trace | Current source and tests still need tracing; absence not established. |
+| 86 | Login history | Trace | Current source and tests still need tracing; absence not established. |
+| 87 | Audit logs | Partial | Transactional audit in tested flows; complete action inventory and independent integrity verification remain. |
+| 88 | SPF DKIM DMARC | Trace | Current source and tests still need tracing; absence not established. |
+| 89 | Email templates | Trace | Current source and tests still need tracing; absence not established. |
+| 90 | Optional SMS provider | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
+| 91 | Profile editing | Trace | Historical source located; refresh exact implementation and qualification evidence. |
+| 92 | Change email with confirmation | Trace | Historical source located; refresh exact implementation and qualification evidence. |
+| 93 | Change phone with verification | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
+| 94 | Change username | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
+| 95 | Recovery contacts | Trace | Current source and tests still need tracing; absence not established. |
+| 96 | Connected accounts | Trace | Current source and tests still need tracing; absence not established. |
+| 97 | Communication preferences | Trace | Current source and tests still need tracing; absence not established. |
+| 98 | Deactivate account | Trace | Current source and tests still need tracing; absence not established. |
+| 99 | Reactivate account | Trace | Current source and tests still need tracing; absence not established. |
+| 100 | Permanent deletion | Partial | Erasure, inventory and signed receipts tested; authoritative product-owned cleanup, retention and billing still require acceptance. |
+| 101 | Support-assisted recovery | Open engineering | Owner recovery proof and single-use receipts merged in #79–#81. Safe replacement and enrollment still open; independent authority required for activation. |
+| 102 | Account states | Trace | Current source and tests still need tracing; absence not established. |
+| 103 | User search | Trace | Current source and tests still need tracing; absence not established. |
+| 104 | Suspend/ban | Trace | Current source and tests still need tracing; absence not established. |
+| 105 | Admin deletion | Trace | Current source and tests still need tracing; absence not established. |
+| 106 | Force reset/logout | Partial | Customer reset/force-logout boundaries exercised; distinguish from owner recovery and broader admin authority. |
+| 107 | Audited constrained support impersonation | Trace | Current source and tests still need tracing; absence not established. |
+| 108 | Bulk migration | Trace | Current source and tests still need tracing; absence not established. |
+| 109 | Soft/hard deletion | Trace | Current source and tests still need tracing; absence not established. |
+| 110 | Account linking | Trace | Current source and tests still need tracing; absence not established. |
+| 111 | Safe unlinking | Trace | Current source and tests still need tracing; absence not established. |
+| 112 | Organisations and teams | Partial | Tenant permissions, invitations and cross-tenant denial tested for exercised flows; product tenancy acceptance remains. |
+| 113 | Team invites | Partial | Tenant permissions, invitations and cross-tenant denial tested for exercised flows; product tenancy acceptance remains. |
+| 114 | Domain joining | Trace | Current source and tests still need tracing; absence not established. |
+| 115 | SCIM provisioning | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
+| 116 | Tenant isolation | Partial | Tenant permissions, invitations and cross-tenant denial tested for exercised flows; product tenancy acceptance remains. |
+| 117 | Account switching | Trace | Current source and tests still need tracing; absence not established. |
+| 118 | Consent records | Trace | Current source and tests still need tracing; absence not established. |
+| 119 | Terms reacceptance | Trace | Current source and tests still need tracing; absence not established. |
+| 120 | Nonessential cookie consent | Trace | Current source and tests still need tracing; absence not established. |
+| 121 | Data export | Partial | Pagination is tested; complete real product export remains separate. |
+| 122 | Erasure | Partial | Erasure, inventory and signed receipts tested; authoritative product-owned cleanup, retention and billing still require acceptance. |
+| 123 | Retention | Partial | Erasure, inventory and signed receipts tested; authoritative product-owned cleanup, retention and billing still require acceptance. |
+| 124 | Child protection | Trace | Current source and tests still need tracing; absence not established. |
+| 125 | Accessibility | Trace | Current source and tests still need tracing; absence not established. |
+| 126 | User database | Trace | Historical source located; refresh exact implementation and qualification evidence. |
+| 127 | Redirect allowlist | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested; qualify configured callbacks and federation. |
+| 128 | Environment separation | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 129 | Errors/loading | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 130 | Flow regression tests | Partial | Native association generation and flow regressions tested; signed product device runs remain. |
+| 131 | Monitoring/alerts | Partial | Readiness boundaries tested; real provider alerts not exercised. |
+| 132 | Provider selection | Trace | Current source and tests still need tracing; absence not established. |
+| 133 | Authorization and permissions | Partial | Tenant permissions, invitations and cross-tenant denial tested for exercised flows; product tenancy acceptance remains. |
+| 134 | API keys and service accounts | Partial | Scoped credentials and billing contracts tested; configured entitlement coverage remains. |
+| 135 | Subscription entitlements | Partial | Scoped credentials and billing contracts tested; configured entitlement coverage remains. |
