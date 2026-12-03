@@ -359,13 +359,19 @@ def trace_queue(checkpoint, register):
         if reviews.get(requirement, {}).get("implementation", "uninspected") != "uninspected":
             continue
         lead = row.get("historical_lead", {})
-        paths = lead.get("paths", [])
+        paths = {}
+        for reference in lead.get("paths", []):
+            path = reference if reference in files else re.sub(r":\d+(?:-\d+)?$", "", reference)
+            paths[reference] = path
         queue[requirement] = {
             "title": row["title"],
             "historical_status": lead.get("status"),
             "next_action": lead.get("action"),
-            "pinned_paths": {path: files[path]["oid"] for path in paths if path in files},
-            "unresolved_historical_paths": [path for path in paths if path not in files],
+            "pinned_paths": {path: files[path]["oid"] for path in sorted(set(paths.values())) if path in files},
+            "historical_locations": {
+                reference: path for reference, path in paths.items() if reference != path
+            },
+            "unresolved_historical_paths": [reference for reference, path in paths.items() if path not in files],
             "saved_searches": reviews.get(requirement, {}).get("searches", []),
         }
     return queue

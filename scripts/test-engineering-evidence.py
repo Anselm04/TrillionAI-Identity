@@ -99,6 +99,18 @@ class EngineeringEvidence(unittest.TestCase):
             {"ID-001": "targeted fail", "ID-002": "uninspected"},
         )
 
+    def test_trace_queue_resolves_historical_path_and_line(self):
+        register = {"requirements": [
+            {"id": "ID-001", "title": "Reviewed"},
+            {"id": "ID-002", "title": "Queued",
+             "historical_lead": {"paths": ["src/b.ts:2-3", "src/removed.ts:1"]}},
+        ]}
+        queue = tool["trace_queue"](self.old, register)
+        self.assertEqual(set(queue), {"ID-002"})
+        self.assertEqual(queue["ID-002"]["pinned_paths"], {"src/b.ts": self.old["files"]["src/b.ts"]["oid"]})
+        self.assertEqual(queue["ID-002"]["historical_locations"]["src/b.ts:2-3"], "src/b.ts")
+        self.assertEqual(queue["ID-002"]["unresolved_historical_paths"], ["src/removed.ts:1"])
+
     def test_manifest_and_qualification_validation(self):
         self.review["qualification"] = [{"status": "targeted pass"}]
         with self.assertRaisesRegex(ValueError, "Unsubstantiated qualification"):
