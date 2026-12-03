@@ -38,3 +38,60 @@ open, both rows recovered in order after commit, rollback gaps, page bounds,
 unsafe sequence settings, stale/same-writer transactions and application role
 denial. The existing repository CI also runs the regression on PostgreSQL 16.
 No live migration or deployed collector was used.
+
+## Disconnected witness and archive restore
+
+Reference-first baseline: Identity
+`bf56e1cfd5bcf48cdf2791c19046561c48d2c0f0`. Rechecked the bounded Appwrite audit
+record reader `app/controllers/api/databases.php`, BSD-3-Clause reference above.
+Rekor `14138ac688c766d278a24ab90af7600369a2696c`,
+`pkg/util/checkpoint.go` blob `fe304f1e8e532585d6a5bfaec596f85fb7866c7e`
+and Apache-2.0 LICENSE blob `d645695673349e3947e8e5ae42332d0ac3164cd7` separate
+canonical checkpoint bytes from the signer. See the supported commercial
+[Red Hat Trusted Artifact Signer](https://docs.redhat.com/en/documentation/red_hat_trusted_artifact_signer/1.5/secure-verifying_red_hat_signatures)
+implementation for that pattern. Identity uses the established v1 compact
+format and linked pages, not a Merkle tree or Sigstore service. No code was
+copied and no package or external dependency was added.
+
+1. Use the operator capture boundary documented under requirement 87. Keep the
+   exact ordered JSON export in the approved private evidence store.
+2. On the witness side, use the retained trust file (issuer, Ed25519 **public**
+   key in SPKI PEM and preceding anchor). Approve an explicit null anchor only
+   for a deliberate genesis. Review the provenance and capture boundary before
+   preparing the manifest. From `backend`:
+
+   ```sh
+   node --import tsx scripts/prepare-audit-checkpoint.ts retained-start.json events.json > checkpoint.json
+   ```
+
+   Use a fresh output slot and require successful exit. Preparation writes
+   canonical unsigned bytes without a trailing newline. Never pass a private
+   key to any Identity command. The independent witness signs **those exact
+   bytes** using its own approved Ed25519 tooling, producing a detached raw
+   64-byte signature. Independently verify the bundle before advancing the
+   cursor. Do not treat signing as evidence of capture completeness.
+3. Retain the start trust file and terminal record outside the restored archive.
+   The terminal record has `issuer`, `pageCount` (1 through 64), and
+   `terminal` containing the previously verified `checkpointSha256` and
+   `lastEventId` (decimal string). The archive uses consecutive directories
+   `001`, `002`, etc., each containing `events.json`, `checkpoint.json`,
+   and `signature.bin`. Use an operator-controlled directory containing
+   reviewed regular files, not an untrusted extracted bundle. For larger
+   archives, retain explicit start and terminal anchors for each segment.
+4. Verify every page by restoring to a disposable location, operating only on
+   approved local evidence:
+
+   ```sh
+   node --import tsx scripts/verify-audit-archive.ts retained-start.json retained-terminal.json archive
+   ```
+
+   The verifier reads one bounded page at a time. It produces no success
+   summary unless signatures, succession, and both terminal fields match. It
+   reports only page/event totals and terminal data. Restore validation does
+   not write to the database or prove a remote store has kept enough history.
+
+Offline qualification covers two pages prepared, signed by a disposable
+external key, retained and restored, plus malformed input, a private-key
+input rejection, repeated/reordered/changed pages and truncated archives.
+This does not enroll a witness, operate a retention store, or prove provider
+logging or actual independent custody. Keep those separate acceptance gates.
