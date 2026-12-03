@@ -89,6 +89,77 @@ async function openFixtureIdentityApi() {
     return api;
 }
 
+async function qualifyApiAccountState() {
+  let api;
+  let step = 'prepare two synthetic accounts';
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const authConfig = {flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false};
+    const publicClient = () => createClient(base,'synthetic-local-publishable-key',{auth:authConfig});
+    const makeAccount = async () => {
+      const flow = createIdentityAuth({supabase:publicClient(),verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `account-state-${randomUUID()}@identity.invalid`;
+      const password = randomUUID()+'A8!';
+      const signup = await flow.signUp(email,password);
+      assertState(!signup.error && signup.data.user?.id,'synthetic signup succeeds');
+      const landing = await follow((await localMail([email],'signup')).get(email));
+      const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      const session = confirmed.data.session;
+      assertState(!confirmed.error && session?.user.id===signup.data.user.id,'requested synthetic account confirmed');
+      return {email,password,session,id:session.user.id};
+    };
+    const login = (account,password=account.password) => get(apiUrl+'/auth/login',{
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:account.email,password}),
+    });
+    const refresh = token => get(apiUrl+'/auth/refresh',{
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({refresh_token:token}),
+    });
+    const scope = token => get(apiUrl+'/account/sessions',{headers:{authorization:'Bearer '+token}});
+    const denied = async (response,error) => {
+      const body = await response.json();
+      assertState(response.status===401 && Object.keys(body).join()==='error' && body.error===error,
+        'denial is bounded and reveals neither account data nor credentials');
+    };
+    const subject=await makeAccount();
+    const unrelated=await makeAccount();
+    assertState((await scope(subject.session.access_token)).ok && (await scope(unrelated.session.access_token)).ok,
+      'both verified fixture accounts start active');
+
+    step = 'apply the provider state only to the target fixture account';
+    const operator=createClient(base,process.env.LOCAL_PGRST_SERVICE_KEY,{auth:authConfig});
+    const setState=duration=>operator.auth.admin.updateUserById(subject.id,{ban_duration:duration});
+    const suspended=await setState('1h');
+    assertState(!suspended.error && suspended.data.user?.id===subject.id &&
+      Date.parse(suspended.data.user.banned_until)>Date.now(),'provider sets expiration on only the selected synthetic account');
+
+    step = 'verify sign-in and active-session boundaries with suspension applied';
+    await denied(await login(subject),'invalid_credentials');
+    await denied(await login(subject,randomUUID()+'A8!'),'invalid_credentials');
+    await denied(await scope(subject.session.access_token),'unauthenticated');
+    await denied(await refresh(subject.session.refresh_token),'session_expired');
+    assertState((await scope(unrelated.session.access_token)).ok &&
+      (await refresh(unrelated.session.refresh_token)).ok,'the unaffected account stays usable');
+
+    step = 'confirm the same account can start a fresh session after release';
+    const restored=await setState('none');
+    assertState(!restored.error && restored.data.user?.id===subject.id,'provider clears only the selected fixture account state');
+    const authenticated=await login(subject);
+    assertState(authenticated.ok,'ordinary sign-in can start a new session after the provider clears the restriction');
+    const fresh=await authenticated.json();
+    assertState(fresh.access_token!==subject.session.access_token && (await scope(fresh.access_token)).ok,'fresh access is usable');
+    const resolved=await publicClient().auth.getUser(fresh.access_token);
+    assertState(!resolved.error && resolved.data.user?.id===subject.id,'fresh access stays on the same verified account');
+    console.log('PASS disposable account state: provider suspension blocks sign-in, prior bearer and renewal; unrelated account and fresh reactivation work');
+  } catch (error) {
+    console.error(`FAIL Identity account state during ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode=1;
+  } finally {
+    api?.closeAllConnections();
+    if(api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 async function qualifyApiReadiness() {
   let api;
   let step = 'connect to both disposable provider dependencies';
@@ -1757,7 +1828,9 @@ async function qualifySessionExpiry(mode) {
 }
 
 try {
-  if (process.env.LOCAL_API_READINESS === 'true') {
+  if (process.env.LOCAL_API_ACCOUNT_STATE === 'true') {
+    await qualifyApiAccountState();
+  } else if (process.env.LOCAL_API_READINESS === 'true') {
     await qualifyApiReadiness();
   } else if (['access','access-modern'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
     await qualifyApiAccessExpiry(process.env.LOCAL_SESSION_EXPIRY);
@@ -1775,7 +1848,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();

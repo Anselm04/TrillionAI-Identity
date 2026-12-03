@@ -147,9 +147,9 @@ does not, by itself, prove a specific requirement.
 | 99 | Reactivate account | Trace | Current source and tests still need tracing; absence not established. |
 | 100 | Permanent deletion | Partial | [Disposable Identity API](api-account-deletion-qualification.md) verifies ownership and erasure holds, and hard deletion only for the eligible synthetic account. Authoritative product cleanup, retention and billing remain open. |
 | 101 | Support-assisted recovery | Open engineering | Disposable owner-assisted customer recovery verified. [Evidence](password-recovery-qualification.md#owner-assisted-customer-email-101-106). Owner all-factor loss remains separate: safe replacement and independent enrollment are open. |
-| 102 | Account states | Trace | Current source and tests still need tracing; absence not established. |
+| 102 | Account states | Partial | Disposable auth verified active, provider-suspended and freshly restored account behavior. [Evidence](account-state-qualification.md); hosted and other states remain open. |
 | 103 | User search | Trace | Current source and tests still need tracing; absence not established. |
-| 104 | Suspend/ban | Trace | Current source and tests still need tracing; absence not established. |
+| 104 | Suspend/ban | Partial | Disposable provider suspension denies sign-in, protected access and renewal for the selected account. [Evidence](account-state-qualification.md); hosted operator approvals and workflow remain open. |
 | 105 | Admin deletion | Trace | Current source and tests still need tracing; absence not established. |
 | 106 | Force reset/logout | Partial | Disposable Identity API verifies fresh owner MFA, scoped customer force-logout with an audit record, and unaffected accounts. [Evidence](api-owner-stepup-qualification.md#owner-initiated-customer-session-revocation-106). Disposable [assisted email](password-recovery-qualification.md#owner-assisted-customer-email-101-106) also passed; hosted and signed-device acceptance remain open. |
 | 107 | Audited constrained support impersonation | Trace | Current source and tests still need tracing; absence not established. |
