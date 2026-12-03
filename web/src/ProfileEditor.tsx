@@ -1,0 +1,69 @@
+import { useEffect, useRef, useState } from "react";
+import { api } from "./api";
+import { pendingProfileName, profileNameLimit, savedProfileName } from "./profile-editor-state";
+import { RequestGeneration } from "./request-generation";
+import type { ClientSessionSnapshot } from "./session-continuity";
+
+/** Parent keys this by Auth session, not rotating access token. */
+export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
+  const [saved, setSaved] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [working, setWorking] = useState(true);
+  const [message, setMessage] = useState("");
+  const generation = useRef(new RequestGeneration());
+  const saving = useRef(false);
+  const initialSession = useRef(session);
+
+  async function load(snapshot: ClientSessionSnapshot) {
+    const ticket = generation.current.begin();
+    setWorking(true);
+    setMessage("");
+    const result = await api("/account/profile", "GET", undefined, snapshot);
+    if (!generation.current.isCurrent(ticket)) return;
+    const name = result.ok ? savedProfileName(result.data) : null;
+    if (name === null) {
+      setMessage("Could not load your profile.");
+    } else {
+      setSaved(name);
+      setDraft(name);
+    }
+    setWorking(false);
+  }
+
+  useEffect(() => {
+    void load(initialSession.current);
+    return () => generation.current.invalidate();
+  }, []);
+
+  async function save() {
+    const next = pendingProfileName(saved, draft);
+    if (working || saving.current || next === undefined) return;
+    saving.current = true;
+    setWorking(true);
+    setMessage("");
+    const ticket = generation.current.begin();
+    const result = await api("/account/profile", "PATCH", { display_name: next }, session);
+    if (!generation.current.isCurrent(ticket)) return;
+    if (result.ok) {
+      setSaved(next);
+      setDraft(next);
+      setMessage("Profile saved.");
+    } else {
+      setMessage("Could not save your profile. Please retry.");
+    }
+    saving.current = false;
+    setWorking(false);
+  }
+
+  return <section>
+    <h2>Profile</h2>
+    <label>Display name
+      <input value={draft} maxLength={profileNameLimit} disabled={saved === null || working}
+        onChange={event => setDraft(event.target.value)}/>
+    </label>
+    <button type="button" disabled={working || pendingProfileName(saved, draft) === undefined}
+      onClick={() => void save()}>Save profile</button>
+    {saved === null && !working && <button type="button" onClick={() => void load(session)}>Retry profile load</button>}
+    {(working || message) && <p role="status">{working ? (saved === null ? "Loading profile…" : "Saving profile…") : message}</p>}
+  </section>;
+}

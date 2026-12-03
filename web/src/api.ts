@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { sameClientSession } from "./session-continuity";
+import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity";
 const apiUrl = import.meta.env.VITE_IDENTITY_API_URL ?? "http://localhost:3000";
 function endpoint(path: string): URL {
   const base = new URL(apiUrl);
@@ -12,10 +12,14 @@ function endpoint(path: string): URL {
   return target;
 }
 export type ApiResult<T=unknown> = { ok: true; data: T } | { ok: false; status: number; error: string; data?: unknown };
-export async function api<T=unknown>(path: string, method="GET", body?: unknown): Promise<ApiResult<T>> {
+export async function api<T=unknown>(path: string, method="GET", body?: unknown,
+  expectedSession?: ClientSessionSnapshot): Promise<ApiResult<T>> {
   try {
     const { data: session } = await supabase.auth.getSession();
     if (!session.session?.access_token) return { ok: false, status: 401, error: "Please sign in" };
+    if (expectedSession && !sameClientSession(expectedSession, session.session)) {
+      return { ok: false, status: 401, error: "Session changed. Please retry." };
+    }
     const response = await fetch(endpoint(path), {
       redirect: "error",
       cache: "no-store",
