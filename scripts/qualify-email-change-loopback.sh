@@ -22,6 +22,7 @@ managed_oauth_mode=false
 oauth_consent_mode=false
 oidc_claims_mode=false
 api_deletion_mode=false
+testlab_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -45,6 +46,7 @@ for option in "$@"; do
     --include-oauth-consent) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true ;;
     --include-oidc-claims) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true; oidc_claims_mode=true ;;
     --include-api-deletion) api_session_mode=true; api_deletion_mode=true ;;
+    --include-testlab-boundary) testlab_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -55,6 +57,21 @@ fi
 if { "$otp_mode" || "$api_session_mode"; } && [[ ! -f "$root/backend/dist/server.js" ]]; then
   echo 'Build the local Identity backend before API qualification.' >&2
   exit 2
+fi
+testlab_checkout=''
+if "$testlab_mode"; then
+  if [[ "$#" != 1 ]]; then
+    echo 'Run the read-only TestLab boundary fixture separately.' >&2
+    exit 2
+  fi
+  : "${TESTLAB_FIXTURE_ROOT:?set TESTLAB_FIXTURE_ROOT to the read-only TestLab checkout}"
+  testlab_checkout="$(cd -- "$TESTLAB_FIXTURE_ROOT" && pwd)"
+  testlab_revision=9ebf3f01949926a23ebe6a69f3129ff8324349cb
+  if [[ "$(git -C "$testlab_checkout" rev-parse HEAD)" != "$testlab_revision" ]] ||
+     ! git -C "$testlab_checkout" diff --quiet "$testlab_revision" -- backend/src/api-access.js; then
+    echo 'The TestLab authorization module must match the verified source revision.' >&2
+    exit 2
+  fi
 fi
 : "${PG_BIN:?set PG_BIN to the disposable PostgreSQL bin directory}"
 : "${AUTH_BIN:?set AUTH_BIN to the pinned GoTrue executable}"
@@ -160,6 +177,7 @@ oauth_config=()
 if "$managed_oauth_mode"; then oauth_config=(GOTRUE_OAUTH_SERVER_ENABLED=true GOTRUE_OAUTH_SERVER_AUTHORIZATION_PATH=/oauth/consent); fi
 auth_secret="$(openssl rand -hex 32)"
 jwt_fixture=()
+if "$testlab_mode"; then jwt_fixture=(GOTRUE_JWT_ISSUER=https://127.0.0.1:38444/auth/v1 GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated); fi
 if "$oidc_claims_mode"; then
   # New loopback-only key for this process; keep all private material in memory
   # and never print or export it as test evidence.
@@ -255,5 +273,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"

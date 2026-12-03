@@ -5,7 +5,7 @@ import { request } from 'node:http';
 import { createHmac, createPublicKey, randomUUID, verify as verifySignature } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
 import { createIdentityAuth, createPasswordRecovery } from '../src/identity-auth-client.ts';
@@ -971,6 +971,62 @@ async function qualifyApiTenant() {
   }
 }
 
+async function qualifyTestLabBoundary(checkout) {
+  let step = 'prepare verified synthetic product identities';
+  try {
+    const {createApiAccess,requirePermission} = await import(pathToFileURL(checkout+'/backend/src/api-access.js').href);
+    const publishableKey = 'synthetic-local-publishable-key';
+    async function createAccount() {
+      const provider = createClient(base,publishableKey,{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const auth = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `testlab-fixture-${randomUUID()}@identity.invalid`;
+      const result = await auth.signUp(email,randomUUID()+'B7!');
+      const uid = result.data?.user?.id;
+      assertState(!result.error && uid,'synthetic account created');
+      const mail = await localMail([email],'signup');
+      const landing = await follow(mail.get(email));
+      const confirmed = await auth.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      const session = confirmed.data?.session;
+      assertState(!confirmed.error && session?.user.id===uid,'expected synthetic account verified');
+      return {auth,uid,session};
+    }
+    const member = await createAccount();
+    const unrelated = await createAccount();
+    const access = createApiAccess({
+      mode:'identity',identityOrigin:base,publishableKey,
+      grants:[{userId:member.uid,tenantId:'fixture-tenant',projects:['fixture-project'],
+        permissions:['runs:read'],requireMfa:true}],
+      request:(target, options) => {
+        assertState(target===base+'/auth/v1/user','TestLab verifies at the exact disposable provider');
+        return get(target,options);
+      },
+    });
+    const authenticate = token => access.authenticate('Bearer '+token);
+    step = 'deny product access without the grant or verified TOTP';
+    await assert.rejects(authenticate(member.session.access_token),e=>e?.status===403 && e?.code==='ACCESS_DENIED');
+    await assert.rejects(authenticate(unrelated.session.access_token),e=>e?.status===403 && e?.code==='ACCESS_DENIED');
+    step = 'verify genuine step-up and use the scoped TestLab grant';
+    const factor = await member.auth.mfa.enrollTotp('Synthetic TestLab authenticator');
+    assertState(!factor.error && factor.data?.type==='totp','provider returns synthetic enrollment');
+    const totp = fixtureAuthenticatorCode(factor.data.totp.secret,Math.floor(Date.now()/30_000));
+    const stepped = await member.auth.mfa.verifyTotp(factor.data.id,totp);
+    assertState(!stepped.error,'provider verifies synthetic TOTP');
+    const updated = await member.auth.getSession();
+    assertState(!updated.error && updated.data.session?.user.id===member.uid,'step-up is for the same fixture account');
+    const principal = await authenticate(updated.data.session.access_token);
+    assertState(principal.userId===member.uid && principal.tenantId==='fixture-tenant','TestLab returns only the configured product principal');
+    requirePermission(principal,'runs:read','fixture-project');
+    assert.throws(()=>requirePermission(principal,'runs:read','foreign-fixture-project'),e=>e?.status===403);
+    assert.throws(()=>requirePermission(principal,'runs:submit','fixture-project'),e=>e?.status===403);
+    console.log('PASS TestLab authorization with real Identity provider: verified MFA, product grant, scoped project and permission');
+  } catch(error) {
+    console.error(`FAIL TestLab Identity boundary at ${step}: ${error instanceof assert.AssertionError ? 'acceptance assertion did not pass' : 'request failed'}`);
+    process.exitCode = 1;
+  }
+}
+
 async function qualifyApiDeletion() {
   let step = 'create verified synthetic accounts and start the disposable API';
   let api, hooks;
@@ -1353,6 +1409,7 @@ try {
   if (process.env.LOCAL_API_TENANT === 'true') await qualifyApiTenant();
   if (process.env.LOCAL_MANAGED_OAUTH === 'true') await qualifyManagedOAuth();
   if (process.env.LOCAL_API_DELETION === 'true') await qualifyApiDeletion();
+  if (process.env.LOCAL_TESTLAB_CHECKOUT) await qualifyTestLabBoundary(process.env.LOCAL_TESTLAB_CHECKOUT);
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
