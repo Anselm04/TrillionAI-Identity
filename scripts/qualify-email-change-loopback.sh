@@ -5,6 +5,7 @@ umask 077
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NODE_USE_ENV_PROXY
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 otp_mode=false
+email_templates_mode=false
 totp_mode=false
 recovery_mode=false
 recovery_link_ttl=0
@@ -28,6 +29,7 @@ service_credentials_mode=false
 password_storage_mode=false
 for option in "$@"; do
   case "$option" in
+    --include-email-templates) email_templates_mode=true; otp_mode=true; recovery_mode=true ;;
     --include-email-otp) otp_mode=true ;;
     --include-backup-totp) totp_mode=true ;;
     --include-password-recovery) recovery_mode=true ;;
@@ -58,6 +60,10 @@ for option in "$@"; do
     *) exit 2 ;;
   esac
 done
+if "$email_templates_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run tracked email templates separately from other qualification modes.' >&2
+  exit 2
+fi
 if [[ "$session_expiry_mode" != none && "$#" != 1 ]]; then
   echo 'Run a disposable session policy on its own.' >&2
   exit 2
@@ -167,10 +173,18 @@ pg_started=true
 mail_pid=$!
 template_config=()
 if "$otp_mode" || "$api_assisted_mode"; then
-  node --input-type=module >"$run/template.log" 2>&1 <<'JS' &
+  IDENTITY_TEMPLATE_DIRECTORY="$root/supabase/templates" node --input-type=module >"$run/template.log" 2>&1 <<'JS' &
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+const tracked = new Map([
+  ['/numeric-email-otp', 'numeric-email-sign-in.html'],
+  ['/confirmation', 'signup-confirmation.html'],
+  ['/recovery', 'standard-password-recovery.html'],
+  ['/email-change', 'email-address-change.html'],
+].map(([path, file]) => [path, readFileSync(join(process.env.IDENTITY_TEMPLATE_DIRECTORY, file), 'utf8')]));
 createServer((req, res) => {
-  if (req.method !== 'GET' || !['/numeric-email-otp','/owner-assisted'].includes(req.url)) {
+  if (req.method !== 'GET' || !(tracked.has(req.url) || req.url === '/owner-assisted')) {
     res.writeHead(404).end();
     return;
   }
@@ -178,12 +192,17 @@ createServer((req, res) => {
   if (req.url === '/owner-assisted') {
     res.end('{{ if eq .RedirectTo "https://127.0.0.1:38444/reset/assisted" }}<a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}">Reset password</a>{{ else }}<a href="{{ .ConfirmationURL }}">Reset password</a>{{ end }}');
   } else {
-    res.end('<p>Local fixture sign-in code: <strong>{{ .Token }}</strong></p>');
+    res.end(tracked.get(req.url));
   }
 }).listen(38020, '127.0.0.1');
 JS
   template_pid=$!
   if "$otp_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/numeric-email-otp); fi
+  if "$email_templates_mode"; then
+    template_config+=(GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://127.0.0.1:38020/confirmation
+      GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/recovery
+      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE=http://127.0.0.1:38020/email-change)
+  fi
   if "$api_assisted_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/owner-assisted); fi
 fi
 allow_redirects=https://127.0.0.1:38444/verified,https://127.0.0.1:38444/reset
@@ -300,7 +319,7 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
 
 if "$password_storage_mode"; then

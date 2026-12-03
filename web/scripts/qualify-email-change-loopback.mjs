@@ -42,10 +42,16 @@ const localMail = async (addresses,purpose,target=callback,excludedUrl) => {
         const address = msg.To?.[0]?.Address;
         if(!addresses.includes(address) || urls.has(address)) continue;
         const detail=await (await get(`http://127.0.0.1:38025/api/v1/message/${encodeURIComponent(msg.ID)}`)).json();
-        const found=[...(detail.HTML??'').matchAll(/href="([^"]+)"/g)]
+        const html = detail.HTML ?? '';
+        const found=[...html.matchAll(/href="([^"]+)"/g)]
           .map((m)=>new URL(m[1].replaceAll('&amp;','&')))
           .filter((url)=>url.origin === base && !url.username && !url.password && url.pathname === '/auth/v1/verify' && url.searchParams.get('type') === purpose && url.searchParams.get('redirect_to') === target);
         assertState(found.length === 1,'each synthetic inbox carries one provider verification link to the exact local callback');
+        if (process.env.LOCAL_TRACKED_EMAIL_TEMPLATES === 'true') {
+          const template = {signup:'signup', recovery:'recovery', email_change:'email_change'}[purpose];
+          assertState(template && html.includes(`data-identity-template="${template}"`),
+            'provider rendered the tracked link template, not a default fallback');
+        }
         if (found[0].href!==excludedUrl) urls.set(address,found[0]);
       }
       if(urls.size<addresses.length) await sleep(200);
@@ -113,7 +119,13 @@ async function qualifyEmailOtp() {
       assertState(!inbox.messages.some(msg => msg.To?.some(to => to.Address === unknown)), 'unknown account receives no mail');
       for (const msg of inbox.messages.filter(row => row.To?.some(to => to.Address === email))) {
         const detail = await (await get(`http://127.0.0.1:38025/api/v1/message/${encodeURIComponent(msg.ID)}`)).json();
-        numeric ??= /Local fixture sign-in code: <strong>([0-9]{6,10})<\/strong>/.exec(detail.HTML ?? '')?.[1];
+        const html = detail.HTML ?? '';
+        const code = /<p data-identity-template="email-otp"><strong>([0-9]{6,10})<\/strong><\/p>/.exec(html)?.[1];
+        if (code) {
+          assertState(!/<a(?:\s|>)/i.test(html) && !/https?:\/\//i.test(html),
+            'tracked numeric sign-in messages contain a code and no links');
+          numeric ??= code;
+        }
       }
       if (!numeric) await sleep(200);
     }
