@@ -21,6 +21,7 @@ api_tenant_mode=false
 managed_oauth_mode=false
 oauth_consent_mode=false
 oidc_claims_mode=false
+api_deletion_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -43,6 +44,7 @@ for option in "$@"; do
     --include-managed-oauth) api_session_mode=true; managed_oauth_mode=true ;;
     --include-oauth-consent) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true ;;
     --include-oidc-claims) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true; oidc_claims_mode=true ;;
+    --include-api-deletion) api_session_mode=true; api_deletion_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -198,7 +200,7 @@ if "$api_session_mode"; then
   # These credentials and roles are created only in this temporary database.
   rest_password="$(openssl rand -hex 32)"
   rest_secret="$(openssl rand -hex 32)"
-  if "$api_password_mode" || "$managed_oauth_mode"; then rest_secret="$auth_secret"; fi
+  if "$api_password_mode" || "$managed_oauth_mode" || "$api_deletion_mode"; then rest_secret="$auth_secret"; fi
   {
     printf "CREATE ROLE fixture_authenticator LOGIN NOINHERIT PASSWORD '%s';\n" "$rest_password"
     printf '%s\n' 'GRANT anon, service_role TO fixture_authenticator;'
@@ -212,17 +214,18 @@ if "$api_session_mode"; then
     fi
     if "$api_assisted_mode"; then cat "$root/supabase/migrations/20261202000002_identity_owner_password_recovery.sql"; fi
     if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
-    if "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode"; then
+    if "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode" || "$api_deletion_mode"; then
       cat "$root/supabase/migrations/20261113000001_identity_organisations.sql"
     fi
     if "$managed_oauth_mode"; then
       cat "$root/supabase/migrations/20261120000003_identity_developer_client_registry.sql" \
           "$root/supabase/migrations/20261130000001_identity_managed_oauth.sql"
     fi
-    if "$api_tenant_mode"; then
+    if "$api_tenant_mode" || "$api_deletion_mode"; then
       cat "$root/supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql" \
           "$root/supabase/migrations/20261128000001_identity_invitation_audit.sql"
     fi
+    if "$api_deletion_mode"; then cat "$root/supabase/migrations/20261130000002_identity_product_erasure_barrier.sql"; fi
   } | env -i PATH="$PATH" HOME="$run" PGPASSWORD="$(cat "$run/pg-password")" \
     "$PSQL_BIN" -h 127.0.0.1 -p 38432 -U postgres -d postgres -X -v ON_ERROR_STOP=1 >"$run/install-sessions.log" 2>&1 || {
     echo 'Could not install Identity session migrations in the disposable database.' >&2
@@ -252,5 +255,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
