@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { request } from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
 import { createIdentityAuth } from '../src/identity-auth-client.ts';
@@ -164,4 +164,108 @@ const oneOrder = async (first) => {
     process.exitCode=1;
   }
 };
-try { await oneOrder('old'); await oneOrder('new'); if (process.env.LOCAL_EMAIL_OTP === 'true') await qualifyEmailOtp(); } finally {server.closeAllConnections(); await new Promise(r=>server.close(r));}
+// Test authenticator only. The two secrets come from provider enrollment of
+// the synthetic account, are never printed, and live only in process memory.
+function fixtureAuthenticatorCode(secret, period) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const encoded = secret.replace(/=+$/, '').toUpperCase();
+  assertState(/^[A-Z2-7]{16,128}$/.test(encoded), 'provider returned a synthetic authenticator secret');
+  let bits = 0;
+  let buffer = 0;
+  const bytes = [];
+  for (const char of encoded) {
+    buffer = (buffer << 5) | alphabet.indexOf(char);
+    bits += 5;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((buffer >>> bits) & 255);
+    }
+  }
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(period));
+  const mac = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
+  const offset = mac.at(-1) & 15;
+  return String((mac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+
+async function qualifyBackupTotp() {
+  let step = 'confirm synthetic sign-up';
+  try {
+    const client = () => createIdentityAuth({
+      supabase: createClient(base, 'synthetic-local-publishable-key', {
+        auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+      }),
+      verificationUrl: callback,
+      recoveryUrl: base + '/reset',
+    });
+    const identity = client();
+    const email = `backup-${randomUUID()}@identity.invalid`;
+    const password = randomUUID() + 'F9!';
+    const signup = await identity.signUp(email, password);
+    const uid = signup.data?.user?.id;
+    assertState(!signup.error && uid, 'synthetic registration succeeds');
+    const signupMail = await localMail([email], 'signup');
+    const landing = await follow(signupMail.get(email));
+    const confirmed = await identity.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+    assertState(!confirmed.error && confirmed.data.user?.id === uid, 'confirmed expected synthetic account');
+    const period = () => Math.floor(Date.now() / 30_000);
+    const enroll = async label => {
+      const { data, error } = await identity.mfa.enrollTotp(label);
+      assertState(!error && data?.type === 'totp' && typeof data.totp?.secret === 'string', 'provider enrollment succeeds');
+      const window = period();
+      const verified = await identity.mfa.verifyTotp(data.id, fixtureAuthenticatorCode(data.totp.secret, window));
+      assertState(!verified.error, 'provider verifies the enrolled factor');
+      return { id: data.id, secret: data.totp.secret, window };
+    };
+    const assurance = async (flow, level) => {
+      const { data, error } = await flow.mfa.assurance();
+      assertState(!error && data?.currentLevel === level, 'provider reports expected session assurance');
+    };
+    step = 'enroll primary then distinct backup';
+    await assurance(identity, 'aal1');
+    const primary = await enroll('Synthetic primary');
+    await assurance(identity, 'aal2');
+    const backup = await enroll('Synthetic independent backup');
+    assertState(primary.id !== backup.id && primary.secret !== backup.secret, 'backup is independent of primary');
+    step = 'verify a fresh password sign-in remains AAL1';
+    const fresh = client();
+    const freshSignIn = await fresh.signIn(email, password);
+    assertState(!freshSignIn.error && freshSignIn.data.user?.id === uid, 'fresh sign-in is the same account');
+    await assurance(fresh, 'aal1');
+    const denied = await fresh.mfa.enrollTotp('Must require step-up');
+    assertState(denied.error?.status === 403 && denied.error?.code === 'insufficient_aal', 'provider requires AAL2 before adding another factor');
+    await assert.rejects(fresh.mfa.unenrollFactor(primary.id),
+      error => error?.code === 'insufficient_aal',
+      'provider also requires AAL2 to remove an existing verified factor');
+    const factors = await fresh.mfa.listFactors();
+    assertState(!factors.error && factors.data.totp.length === 2 &&
+      factors.data.totp.some(item => item.id === primary.id) &&
+      factors.data.totp.some(item => item.id === backup.id), 'only the two verified factors appear');
+    step = 'step up using a fresh backup authenticator code';
+    if (period() === backup.window) await sleep((backup.window + 1) * 30_000 - Date.now() + 150);
+    const backupVerify = await fresh.mfa.verifyTotp(backup.id, fixtureAuthenticatorCode(backup.secret, period()));
+    assertState(!backupVerify.error, 'provider accepts the independently enrolled backup');
+    await assurance(fresh, 'aal2');
+    const after = await fresh.getSession();
+    assertState(!after.error && after.data.session?.user.id === uid, 'AAL2 session still belongs to the original account');
+    step = 'remove primary after backup step-up';
+    await fresh.mfa.unenrollFactor(primary.id);
+    const remaining = await fresh.mfa.listFactors();
+    assertState(!remaining.error && remaining.data.totp.length === 1 &&
+      remaining.data.totp[0].id === backup.id, 'only the verified backup remains');
+    console.log('PASS backup authenticator: separate factors, AAL1 cannot add or remove verified factors, backup grants AAL2 and remains verified after primary removal');
+  } catch (error) {
+    console.error(`FAIL backup authenticator at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  }
+}
+
+try {
+  await oneOrder('old');
+  await oneOrder('new');
+  if (process.env.LOCAL_EMAIL_OTP === 'true') await qualifyEmailOtp();
+  if (process.env.LOCAL_BACKUP_TOTP === 'true') await qualifyBackupTotp();
+} finally {
+  server.closeAllConnections();
+  await new Promise(resolve => server.close(resolve));
+}

@@ -110,13 +110,13 @@ does not, by itself, prove a specific requirement.
 | 62 | Optional enterprise password expiry | Trace | Current source and tests still need tracing; absence not established. |
 | 63 | SMS MFA | Trace | Current source and tests still need tracing; absence not established. |
 | 64 | Email MFA | Trace | Current source and tests still need tracing; absence not established. |
-| 65 | TOTP | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
+| 65 | TOTP | Partial | Primary and backup TOTP verified against disposable Auth. Hosted provider and signed-device acceptance remain open. |
 | 66 | Push approval | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 67 | Hardware security keys | Trace | Current source and tests still need tracing; absence not established. |
 | 68 | Backup codes | Trace | Historical partial coverage; identify remaining behavior and test it. |
-| 69 | MFA enrollment/removal | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
+| 69 | MFA enrollment/removal | Partial | Disposable Auth denied AAL1 add/remove and preserved the verified backup after AAL2 primary removal. Hosted and signed-device acceptance remain open. |
 | 70 | Lost factor recovery | Open engineering | Owner recovery proof and single-use receipts merged in #79–#81. Safe replacement and enrollment still open; independent authority required for activation. |
-| 71 | Step-up authentication | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
+| 71 | Step-up authentication | Partial | Fresh password session stayed AAL1 and verified backup raised the same account to AAL2 against disposable Auth. Hosted and signed-device acceptance remain open. |
 | 72 | Reauthentication | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
 | 73 | Rate limits | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
 | 74 | Account lockout | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
