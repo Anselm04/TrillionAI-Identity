@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { request } from 'node:http';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHmac, createPublicKey, randomUUID, verify as verifySignature } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -1019,6 +1019,7 @@ async function qualifyManagedOAuth() {
       'provision retry and checked configuration return the same provider registration');
 
     if (process.env.LOCAL_OAUTH_CONSENT === 'true') {
+      const oidc = process.env.LOCAL_OIDC_CLAIMS === 'true';
       const registration = {issuer:provisioned.issuer,clientId:provisioned.clientId,redirectUri:callbackUri};
       const selected = new Map();
       const storage = {
@@ -1030,7 +1031,7 @@ async function qualifyManagedOAuth() {
       const token = confirmed.data.session.access_token;
       const storageKey = 'fixture:oauth';
       const openConsent = async () => {
-        const {authorizationUrl} = await beginStoredAuthorization({registration,storage,storageKey,scope:'email'});
+        const {authorizationUrl} = await beginStoredAuthorization({registration,storage,storageKey,scope:oidc ? 'openid email' : 'email'});
         const reply = await get(authorizationUrl,{redirect:'manual'});
         assertState(reply.status===302 || reply.status===303,'provider sends the public client to consent');
         const destination = new URL(reply.headers.get('location'));
@@ -1062,6 +1063,35 @@ async function qualifyManagedOAuth() {
       const tokens = await exchange(accepted);
       assertState(typeof tokens.access_token==='string' && exchanges===1 && storage.getItem(storageKey)===null,
         'the SDK exchanges the approved code exactly once using its saved verifier');
+      if (oidc) {
+        step = 'verify the signed ID token using the pinned local issuer key';
+        const discovery = await get(registration.issuer+'/.well-known/openid-configuration',{redirect:'error'});
+        const metadata = await discovery.json();
+        const jwksUri = registration.issuer+'/.well-known/jwks.json';
+        assertState(discovery.ok && metadata.issuer===registration.issuer && metadata.jwks_uri===jwksUri &&
+          metadata.token_endpoint===registration.issuer+'/oauth/token','discovery keeps the configured issuer endpoints');
+        const keysResponse = await get(jwksUri,{redirect:'error'});
+        const {keys} = await keysResponse.json();
+        const parts = tokens.id_token?.split('.');
+        assertState(keysResponse.ok && Array.isArray(keys) && parts?.length===3,'provider returns keys and a signed ID token');
+        const [headerBytes,claimsBytes,signatureBytes] = parts;
+        const read = bytes => JSON.parse(Buffer.from(bytes,'base64url').toString('utf8'));
+        const header = read(headerBytes);
+        const key = keys.find(candidate=>candidate.kid===header.kid);
+        assertState(header.alg==='ES256' && key?.kty==='EC' && key.crv==='P-256' &&
+          !Object.hasOwn(key,'d'),'public provider key matches the fixture algorithm');
+        assertState(verifySignature('sha256',Buffer.from(headerBytes+'.'+claimsBytes),
+          {key:createPublicKey({key,format:'jwk'}),dsaEncoding:'ieee-p1363'},
+          Buffer.from(signatureBytes,'base64url')),'ID token signature verifies with the issuer public key');
+        const claims = read(claimsBytes);
+        const audiences = typeof claims.aud==='string' ? [claims.aud] : claims.aud;
+        assertState(claims.iss===registration.issuer && Array.isArray(audiences) &&
+          audiences.length===1 && audiences[0]===registration.clientId &&
+          claims.sub===signup.data.user.id && claims.email===email &&
+          claims.email_verified===true && Number.isSafeInteger(claims.exp) && claims.exp>Date.now()/1000,
+          'signed ID token binds issuer, exact client, verified account and future expiry');
+        console.log('PASS OpenID ID token: pinned discovery, ES256 signature, issuer, audience, subject and expiry verified');
+      }
       step = 'read the legitimate OAuth UserInfo response';
       const productUser = await get(base+'/auth/v1/oauth/userinfo',{headers:{authorization:'Bearer '+tokens.access_token}});
       const details = await productUser.json();

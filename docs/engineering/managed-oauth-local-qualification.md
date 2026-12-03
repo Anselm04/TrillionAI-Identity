@@ -48,3 +48,24 @@ provider here uses symmetric signing, while the pinned provider requires
 asymmetric signing for ID tokens. It neither validates OIDC ID tokens nor
 changes the SDK's default scopes. No rendered browser, signed device,
 live hosting, or actual product callback was qualified.
+
+## Disposable OpenID signature and claims
+
+The pinned provider's discovery and key publication are implemented in
+`internal/api/jwks.go` (blob `0ca0bb4b65b74fe90eb3f07b25ac2d359b117d86`),
+with key parsing in `internal/conf/jwk.go` (blob
+`cb74b343f31d29dc69f3efc576d536cfa8459704`) and ID-token signing in
+`internal/tokens/service.go` (blob `6cf445cf119011a036cf8e3166329918aa91cceb`).
+No upstream implementation was copied.
+
+Run `bash scripts/qualify-email-change-loopback.sh --include-oidc-claims`.
+This mode generates a fresh, disposable ES256 signing key for the local
+provider and asks for `openid email`. The existing consent/PKCE flow
+receives an ID token. The fixture, not the application SDK, verifies the
+signature against discovery from the exact configured local issuer and
+checks the issuer, OAuth client audience, synthetic subject, verified
+email, and expiry. No keys or credentials become test artifacts.
+
+This is a provider interoperability check. It does not add a production
+ID-token verifier, check a product's nonce policy, or establish hosted
+issuance, real browser or device callbacks, or federation acceptance.
