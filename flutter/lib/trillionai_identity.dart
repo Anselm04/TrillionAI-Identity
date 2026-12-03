@@ -199,18 +199,54 @@ class IdentityAuth {
     final phone = _internationalPhone(phoneNumber);
     final started = session;
     if (started == null) throw StateError('Sign in to verify a phone number.');
+    bool isCurrent(Session expected) {
+      final current = session;
+      return sameIdentitySession(expected.accessToken, expected.user.id,
+        current?.accessToken, current?.user.id);
+    }
+    if (!isCurrent(started)) throw StateError('The authentication session changed.');
+    final digits = phone.substring(1);
+    final plus = RegExp(r'^\+');
+    if (started.user.phone?.replaceFirst(plus, '') == digits) {
+      throw ArgumentError('Enter a different phone number.');
+    }
     await _supabase.auth.updateUser(UserAttributes(phone: phone));
+    if (!isCurrent(started)) throw StateError('The authentication session changed.');
+
+    var verifying = false;
+    var completed = false;
+    Future<AuthResponse> verify(String token) async {
+      try {
+        final result = await _supabase.auth.verifyOTP(
+          phone: phone, token: token, type: OtpType.phoneChange,
+        );
+        final confirmedSession = result.session;
+        final confirmedUser = result.user;
+        if (confirmedSession == null && confirmedUser == null) {
+          if (!isCurrent(started)) throw StateError('The authentication session changed.');
+          return result;
+        }
+        if (confirmedSession == null || confirmedUser == null ||
+            confirmedUser.id != started.user.id || confirmedSession.user.id != started.user.id ||
+            confirmedUser.phone?.replaceFirst(plus, '') != digits ||
+            DateTime.tryParse(confirmedUser.phoneConfirmedAt ?? '') == null ||
+            !isCurrent(confirmedSession)) {
+          throw StateError('The requested phone change was not confirmed.');
+        }
+        completed = true;
+        return result;
+      } finally {
+        verifying = false;
+      }
+    }
 
     return (String code) {
       final token = _smsCode(code);
-      final current = session;
-      if (!sameIdentitySession(started.accessToken, started.user.id,
-          current?.accessToken, current?.user.id)) {
-        throw StateError('The authentication session changed.');
-      }
-      return _supabase.auth.verifyOTP(
-        phone: phone, token: token, type: OtpType.phoneChange,
-      );
+      if (completed) throw StateError('Phone verification is already completed.');
+      if (verifying) throw StateError('Phone verification is already in progress.');
+      if (!isCurrent(started)) throw StateError('The authentication session changed.');
+      verifying = true;
+      return verify(token);
     };
   }
 

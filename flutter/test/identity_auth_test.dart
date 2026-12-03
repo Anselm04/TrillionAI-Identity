@@ -193,7 +193,7 @@ void main() {
     final calls = <String>[];
     var verificationRequests = 0;
 
-    Map<String, dynamic> sessionData(String id) {
+    Map<String, dynamic> sessionData(String id, {bool confirmed = false}) {
       final claims = base64Url.encode(utf8.encode(jsonEncode({
         'session_id': id,
         'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
@@ -201,7 +201,10 @@ void main() {
       return {
         'access_token': 'e30.$claims.fixture',
         'token_type': 'bearer', 'refresh_token': 'test-refresh-token',
-        'user': user,
+        'user': confirmed ? {
+          ...user, 'phone': '15551234567',
+          'phone_confirmed_at': '2026-01-01T00:00:00Z',
+        } : user,
       };
     }
 
@@ -219,7 +222,7 @@ void main() {
           expect(request.url.path, '/auth/v1/verify');
           expect(body['type'], 'phone_change');
           expect(body['token'], '012345');
-          response = ++verificationRequests == 1 ? {'message': 'Additional code required'} : sessionData(initial);
+          response = ++verificationRequests == 1 ? {'message': 'Additional code required'} : sessionData(initial, confirmed: true);
         }
         return http.Response(
           jsonEncode(response),
@@ -249,6 +252,8 @@ void main() {
     expect(pending.session, isNull);
     final result = await confirm('012345');
     expect(result.session?.user.id, user['id']);
+    expect(result.user?.phone, '15551234567');
+    expect(() => confirm('012345'), throwsStateError);
     expect(calls, ['/auth/v1/user', '/auth/v1/verify', '/auth/v1/verify']);
   });
 
