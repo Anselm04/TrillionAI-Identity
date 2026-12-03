@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { request } from 'node:http';
 import { createHmac, randomUUID } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
 import { createIdentityAuth, createPasswordRecovery } from '../src/identity-auth-client.ts';
@@ -966,6 +969,72 @@ async function qualifyApiTenant() {
   }
 }
 
+async function qualifyManagedOAuth() {
+  let step = 'create a verified synthetic product operator and a public client';
+  let api;
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const provider = createClient(base,'synthetic-local-publishable-key',{
+      auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+    });
+    const auth = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+    const email = `registry-${randomUUID()}@identity.invalid`;
+    const signup = await auth.signUp(email,randomUUID()+'O2!');
+    assertState(!signup.error && signup.data.user?.id,'synthetic signup succeeds');
+    const mail = await localMail([email],'signup');
+    const landing = await follow(mail.get(email));
+    const confirmed = await auth.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+    assertState(!confirmed.error && confirmed.data.session?.user.id===signup.data.user.id,'operator verified');
+    const call = (path, body) => get(apiUrl+path,{
+      method:'POST',headers:{authorization:'Bearer '+confirmed.data.session.access_token,'content-type':'application/json'},
+      body:JSON.stringify(body),
+    });
+    const created = await call('/v1/organisations',{name:'Synthetic OAuth Team'});
+    const org = (await created.json()).organisation?.id;
+    assertState(created.status===201 && org,'organisation created');
+    const callbackUri = base+'/fixture-product-callback';
+    const registered = await call('/v1/organisations/'+org+'/clients',{
+      name:'Synthetic OAuth Client',client_type:'public',redirect_uris:[callbackUri],
+    });
+    const client = (await registered.json()).id;
+    assertState(registered.status===201 && client,'public client metadata created');
+
+    const backend = fileURLToPath(new URL('../../backend/',import.meta.url));
+    const command = (verb) => promisify(execFile)(process.execPath,
+      ['--import','tsx','scripts/manage-oauth-client.ts',verb,org,client],
+      {cwd:backend,env:process.env,timeout:10000,maxBuffer:16384});
+    const readOptions = async verb => JSON.parse((await command(verb)).stdout.trim());
+
+    step = 'provision and independently confirm provider registration';
+    const provisioned = await readOptions('provision');
+    assertState(provisioned.issuer===base+'/auth/v1' && typeof provisioned.clientId==='string' &&
+      provisioned.redirectUris?.length===1 && provisioned.redirectUris[0]===callbackUri,
+      'provider registration uses the exact synthetic callback');
+    const repeated = await readOptions('provision');
+    const checked = await readOptions('configuration');
+    assertState(repeated.clientId===provisioned.clientId && checked.clientId===provisioned.clientId,
+      'provision retry and checked configuration return the same provider registration');
+
+    step = 'revoke using the operator command and verify both records';
+    await command('revoke');
+    await command('revoke');
+    const service = {headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY}};
+    const removed = await get(base+'/auth/v1/admin/oauth/clients/'+provisioned.clientId,service);
+    const persisted = await get(base+'/rest/v1/identity_developer_clients?select=oauth_state,revoked_at&id=eq.'+client,service);
+    const entries = await persisted.json();
+    assertState(removed.status===404 && persisted.ok && entries.length===1 &&
+      entries[0].oauth_state==='revoked' && entries[0].revoked_at,'provider client is gone and registry records revocation');
+    console.log('PASS managed OAuth lifecycle: actual registry and provider provision, recheck, retry, and revoke a synthetic public client');
+  } catch (error) {
+    console.error(`FAIL managed OAuth at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request or operator process failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if (api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 async function qualifyApiAccessExpiry(mode) {
   let step = 'confirm a synthetic account and receive an ordinary access token';
   let api;
@@ -1107,6 +1176,7 @@ try {
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();
   if (process.env.LOCAL_API_TENANT === 'true') await qualifyApiTenant();
+  if (process.env.LOCAL_MANAGED_OAUTH === 'true') await qualifyManagedOAuth();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));

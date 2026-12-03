@@ -18,6 +18,7 @@ api_owner_revoke_mode=false
 api_assisted_mode=false
 session_expiry_mode=none
 api_tenant_mode=false
+managed_oauth_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -37,6 +38,7 @@ for option in "$@"; do
     --qualify-session-idle) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=idle ;;
     --qualify-api-access-token) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=access; api_session_mode=true ;;
     --qualify-api-access-token-modern) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=access-modern; api_session_mode=true ;;
+    --include-managed-oauth) api_session_mode=true; managed_oauth_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -148,6 +150,8 @@ if [[ "$session_expiry_mode" = timebox ]]; then session_policy=(GOTRUE_SESSIONS_
 if [[ "$session_expiry_mode" = idle ]]; then session_policy=(GOTRUE_SESSIONS_INACTIVITY_TIMEOUT=10s); fi
 if [[ "$session_expiry_mode" = access ]]; then session_policy=(GOTRUE_JWT_EXP=12 GOTRUE_SECURITY_REFRESH_TOKEN_ALGORITHM_VERSION=1); fi
 if [[ "$session_expiry_mode" = access-modern ]]; then session_policy=(GOTRUE_JWT_EXP=12 GOTRUE_SECURITY_REFRESH_TOKEN_ALGORITHM_VERSION=2); fi
+oauth_config=()
+if "$managed_oauth_mode"; then oauth_config=(GOTRUE_OAUTH_SERVER_ENABLED=true GOTRUE_OAUTH_SERVER_AUTHORIZATION_PATH=/oauth/consent); fi
 auth_secret="$(openssl rand -hex 32)"
 env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
   DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic" \
@@ -158,7 +162,7 @@ env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPAC
   GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify GOTRUE_MAILER_URLPATHS_RECOVERY=/auth/v1/verify \
   GOTRUE_SMTP_HOST=127.0.0.1 GOTRUE_SMTP_PORT=38026 GOTRUE_SMTP_ADMIN_EMAIL=local@identity.invalid \
   GOTRUE_SMTP_SENDER_NAME='Identity qualification' GOTRUE_SMTP_MAX_FREQUENCY=0s GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
-  "${template_config[@]}" "${domain_config[@]}" "${session_policy[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
+  "${template_config[@]}" "${domain_config[@]}" "${session_policy[@]}" "${oauth_config[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
 auth_pid=$!
 ready=false
 for ((i=0; i<120; i++)); do
@@ -173,7 +177,7 @@ if "$api_session_mode"; then
   # These credentials and roles are created only in this temporary database.
   rest_password="$(openssl rand -hex 32)"
   rest_secret="$(openssl rand -hex 32)"
-  if "$api_password_mode"; then rest_secret="$auth_secret"; fi
+  if "$api_password_mode" || "$managed_oauth_mode"; then rest_secret="$auth_secret"; fi
   {
     printf "CREATE ROLE fixture_authenticator LOGIN NOINHERIT PASSWORD '%s';\n" "$rest_password"
     printf '%s\n' 'GRANT anon, service_role TO fixture_authenticator;'
@@ -187,8 +191,12 @@ if "$api_session_mode"; then
     fi
     if "$api_assisted_mode"; then cat "$root/supabase/migrations/20261202000002_identity_owner_password_recovery.sql"; fi
     if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
-    if "$api_export_mode" || "$api_tenant_mode"; then
+    if "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode"; then
       cat "$root/supabase/migrations/20261113000001_identity_organisations.sql"
+    fi
+    if "$managed_oauth_mode"; then
+      cat "$root/supabase/migrations/20261120000003_identity_developer_client_registry.sql" \
+          "$root/supabase/migrations/20261130000001_identity_managed_oauth.sql"
     fi
     if "$api_tenant_mode"; then
       cat "$root/supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql" \
@@ -223,5 +231,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
