@@ -153,6 +153,45 @@ class IdentityAuth {
   Future<AuthResponse> verifySmsCode(String phone, String code) =>
       _supabase.auth.verifyOTP(phone: _internationalPhone(phone), token: _smsCode(code), type: OtpType.sms);
 
+  /// Ask Supabase to send email-change instructions. A successful request
+  /// is pending; only the configured provider can complete confirmation.
+  Future<void> requestEmailChange(String value) async {
+    final email = value.trim();
+    if (email.length > 254 || !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+      throw ArgumentError('Enter a valid new email address.');
+    }
+    final configured = verificationUrl;
+    if (configured == null) throw StateError('Email change verification is not configured.');
+    final redirect = validateAuthCallbackUrl(configured);
+    final started = session;
+    if (started == null) throw StateError('Sign in again to request an email change.');
+    if (!sameIdentitySession(started.accessToken, started.user.id,
+        started.accessToken, started.user.id)) {
+      throw StateError('The authentication session changed.');
+    }
+    final previousEmail = (started.user.email ?? '').toLowerCase();
+    if (email.toLowerCase() == previousEmail) {
+      throw ArgumentError('Enter a different email address.');
+    }
+    late final UserResponse response;
+    try {
+      response = await _supabase.auth.updateUser(UserAttributes(email: email),
+        emailRedirectTo: redirect);
+    } catch (_) {
+      throw StateError('Could not request the email change. Please retry.');
+    }
+    final current = session;
+    if (!sameIdentitySession(started.accessToken, started.user.id,
+        current?.accessToken, current?.user.id)) {
+      throw StateError('The authentication session changed.');
+    }
+    if (response.user?.id != started.user.id ||
+        (response.user?.email ?? '').toLowerCase() != previousEmail ||
+        (current?.user.email ?? '').toLowerCase() != previousEmail) {
+      throw StateError('Could not verify that the email change is pending confirmation.');
+    }
+  }
+
   /// Ask Supabase to verify a phone number for the current account.
   Future<Future<AuthResponse> Function(String)> requestPhoneVerification(
     String phoneNumber,

@@ -208,3 +208,58 @@ test("social sign-in delegates only enabled providers with the exact callback", 
     provider, options: { redirectTo, skipBrowserRedirect: true },
   })));
 });
+
+test("email change delegates only the normalized address and exact callback, and remains pending", async () => {
+  const user = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", email: "current@example.test" };
+  const active = { user, access_token: "hdr." + Buffer.from(JSON.stringify({
+    session_id: "e652e70c-d543-4222-a4fd-c68869ed6150",
+  })).toString("base64url") + ".sig" };
+  const calls = [];
+  const provider = {
+    getSession: async () => ({ data: { session: active }, error: null }),
+    updateUser: async (...args) => { calls.push(args); return { data: { user }, error: null }; },
+  };
+  const verificationUrl = "https://product.example/verified";
+  const client = createIdentityAuth({ supabase: { auth: provider }, verificationUrl, recoveryUrl: "https://product.example/reset" });
+  for (const invalid of ["a@x", "bad space@example.test", "CURRENT@example.test", "a".repeat(250) + "@x.test"]) {
+    await assert.rejects(client.requestEmailChange(invalid, active), /valid|different/i);
+  }
+  const invalidCallback = createIdentityAuth({ supabase: { auth: provider },
+    verificationUrl: verificationUrl + "?other=route", recoveryUrl: "https://product.example/reset" });
+  await assert.rejects(invalidCallback.requestEmailChange("next@example.test", active), /exact HTTPS/);
+  assert.equal(calls.length, 0);
+  assert.deepEqual(await client.requestEmailChange("  next@example.test  ", active), { pending: true });
+  assert.deepEqual(calls, [[{ email: "next@example.test" }, { emailRedirectTo: verificationUrl }]]);
+  assert.equal(user.email, "current@example.test");
+});
+
+test("email change checks session continuity, redacts provider failures and refuses unexpected completion", async () => {
+  const user = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", email: "current@example.test" };
+  const session = id => ({ user, access_token: "hdr." + Buffer.from(JSON.stringify({ session_id: id })).toString("base64url") + ".sig" });
+  const active = session("e652e70c-d543-4222-a4fd-c68869ed6150");
+  const other = session("6c511ff5-8c23-4fcc-94a2-0c8f4dc649f0");
+  let current = other;
+  let outcome = "stale";
+  let writes = 0;
+  const client = createIdentityAuth({ supabase: { auth: {
+    getSession: async () => ({ data: { session: current }, error: null }),
+    updateUser: async () => {
+      writes++;
+      if (outcome === "stale") current = other;
+      if (outcome === "error") throw Error("private provider diagnosis");
+      return { data: { user: { ...user, email: outcome === "unexpected" ? "next@example.test" : user.email } }, error: null };
+    },
+  } }, verificationUrl: "https://product.example/verified", recoveryUrl: "https://product.example/reset" });
+  await assert.rejects(client.requestEmailChange("next@example.test", active), /session changed/);
+  assert.equal(writes, 0);
+  current = active;
+  await assert.rejects(client.requestEmailChange("next@example.test", active), /session changed/);
+  assert.equal(writes, 1);
+  current = active;
+  outcome = "error";
+  await assert.rejects(client.requestEmailChange("next@example.test", active),
+    { message: "Could not request the email change. Please retry." });
+  current = active;
+  outcome = "unexpected";
+  await assert.rejects(client.requestEmailChange("next@example.test", active), /pending confirmation/);
+});

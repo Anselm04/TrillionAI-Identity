@@ -144,6 +144,35 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
       auth.signInWithOtp({ phone: internationalPhone(phone), options: { channel: "sms", shouldCreateUser: false } }),
     verifySmsCode: (phone: string, code: string) =>
       auth.verifyOtp({ phone: internationalPhone(phone), token: smsCode(code), type: "sms" }),
+    /** Ask the existing provider to initiate verification, not update the
+     * app's accepted contact. The provider owns mail and link redemption. */
+    async requestEmailChange(value: string, expectedSession?: ClientSessionSnapshot) {
+      const email = value.trim();
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw Error("Enter a valid new email address.");
+      }
+      const redirect = authCallback(verificationUrl);
+      const captured = await auth.getSession().catch(() => null);
+      const started = captured?.data.session;
+      if (!captured || captured.error || !started) throw Error("Sign in again to request an email change.");
+      if (!sameClientSession(expectedSession ?? started, started)) {
+        throw Error("The authentication session changed.");
+      }
+      const previousEmail = (started.user.email ?? "").toLowerCase();
+      if (email.toLowerCase() === previousEmail) throw Error("Enter a different email address.");
+      const response = await auth.updateUser({ email }, { emailRedirectTo: redirect }).catch(() => null);
+      if (!response || response.error) throw Error("Could not request the email change. Please retry.");
+      const current = await auth.getSession().catch(() => null);
+      if (!current || current.error || !sameClientSession(started, current.data.session)) {
+        throw Error("The authentication session changed.");
+      }
+      if (response.data.user?.id !== started.user.id ||
+          (response.data.user.email ?? "").toLowerCase() !== previousEmail ||
+          (current.data.session?.user.email ?? "").toLowerCase() !== previousEmail) {
+        throw Error("Could not verify that the email change is pending confirmation.");
+      }
+      return { pending: true } as const;
+    },
     async requestPhoneVerification(phoneNumber: string) {
       const phone = internationalPhone(phoneNumber);
       const { data, error } = await auth.getSession();
