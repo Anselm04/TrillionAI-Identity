@@ -1,0 +1,82 @@
+# Provider audit fixture reconciliation (requirement 87)
+
+Identity's own audit ledger and Supabase Auth's ledger cover different events.
+Reconcile a minimal, **disposable-test-only** provider database projection
+against independently recorded test outcomes. This offline check does not query
+a provider, verify the authenticity of input files, or mark a passing synthetic
+run as configured-provider acceptance.
+
+Use three separate JSON files:
+
+- `trust.json`: `issuer` (exact HTTPS Auth URL ending in `/auth/v1`),
+  `runId` (UUID), and `evidenceMode` (`synthetic` or `configured_test`),
+  established by the operator before running the test.
+- `observations.json`: the same binding, `version: 1`, and `cases`. Each case
+  has `scenario`, `outcome`, `actorId` (a separate disposable user per case),
+  and `fromMs`, `toMs` (UTC epoch milliseconds, half-open interval, at most
+  10 minutes). Register the time window before the action and capture the
+  actual outcome in the test harness, not from the provider log. Complete
+  case setup before the window. Reuse of a fixture actor is rejected.
+- `provider-projection.json`: the same binding, `version: 1`,
+  `source: "provider_database_projection"`, and `rows`. From committed
+  `auth.audit_log_entries` for the fixture actors only, project `id`,
+  `payload.actor_id` as `actorId`, `created_at` in UTC epoch milliseconds as
+  `createdMs`, and `payload.action` as `action`. Use the union of the case
+  windows. Do not accept a capped or partial database extraction; the tool
+  accepts at most 1,000 rows. Do not provide raw provider request logs, names,
+  email addresses, IP addresses, user agents, traits, tokens, or credentials.
+
+| Scenario | Independently observed outcome | Expected provider event |
+| --- | --- | --- |
+| `verified_email_signup` | `email_confirmed` | `user_signedup` |
+| `password_login` | `session_issued` | `login` |
+| `password_update` | `password_changed` | `user_updated_password` |
+| `recovery_requested` | `request_observed` | `user_recovery_requested` |
+| `totp_enrollment` | `pending_factor_created` | `factor_in_progress` |
+| `totp_verification` | `aal2_observed` | `verification_attempted` |
+| `logout` | `session_revoked` | `logout` |
+
+The harness must observe provider state appropriate to each case: for example,
+confirm the newly created session on login, inspect AAL2 after TOTP, check
+provider session invalidation after logout (not merely removal on the client),
+and confirm a password change using provider state or a later fresh sign-in.
+Perform any later corroboration outside the recorded action window. A recovery
+request is not delivery or a completed password reset. A verification event by
+itself is not evidence of AAL2. An external provider log emitted before commit
+is not a committed row and cannot substitute for the projection.
+
+From `backend`, using the checked-in dependency lock:
+
+```sh
+node --import tsx scripts/reconcile-provider-audit.ts trust.json observations.json provider-projection.json
+```
+
+The report includes only evidence class and case statuses. It exits nonzero
+on missing, ambiguous or invalid evidence. Before relying on a configured-test
+result, independently establish where both artifacts came from and preserve the
+original evidence in the authorized store. If the configured provider does
+not expose committed fixtures with these semantics, keep that gate open; do
+not relabel external logs, enable database storage, or switch providers to
+satisfy the script. This does not cover rejected actions, password reset
+completion, refresh, passkeys, cross-product outcomes, or witness operation.
+
+## Reference and qualification
+
+Target baseline `d5f7423854347ad0d2f72e610f51fc9a20e686c6`. Inspected
+Supabase Auth commit `de07a71a7245e11076c5cc385afd6cd55b71ef76`
+(`LICENSE` MIT blob `56e5196da51c5c380aaf322bba4bc853e8b68805`;
+commercial evidence tracked in AGENTS.md). Exact source:
+
+- `internal/models/audit_log_entry.go` blob `bf4f2754314a32c2bf06db90c1af1298294408b1`:
+  event names, actor projection, separate external logging and optional database storage.
+- `internal/api/verify.go` `90708b9efd374de55dca7c11c6e0727f8bd12afd` and
+  `internal/api/mail.go` `c29f62e18c4123e5860cf063dfe30149b21c2987`:
+  confirmation and recovery semantics.
+- `internal/api/token.go` `2ce8ddc4c16df482dcda6b43f4c9c8e65a358b35`,
+  `internal/api/user.go` `f96b174ef7fcc1df90660aed9eb7ada6858840f8`,
+  `internal/api/mfa.go` `ff1264c21aed0d227227ed72fc86e4b3c998f87d`, and
+  `internal/api/logout.go` `310b7c0d60688fff3d62ca73b2c71b616c88b882`:
+  audited provider operations.
+
+Identity consumes the contract, not upstream source code. No live provider
+settings, credentials, deployment, or database writes are involved.
