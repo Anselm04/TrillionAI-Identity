@@ -10,6 +10,7 @@ recovery_mode=false
 domain_mode=false
 scope_mode=false
 api_session_mode=false
+api_password_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -18,6 +19,7 @@ for option in "$@"; do
     --include-signup-domains) domain_mode=true ;;
     --include-session-scopes) scope_mode=true ;;
     --include-api-sessions) api_session_mode=true ;;
+    --include-api-password-change) api_session_mode=true; api_password_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -113,10 +115,11 @@ JS
   template_pid=$!
   template_config=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/numeric-email-otp)
 fi
+auth_secret="$(openssl rand -hex 32)"
 env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
   DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic" \
   API_EXTERNAL_URL=https://127.0.0.1:38444/auth/v1 GOTRUE_SITE_URL=https://127.0.0.1:38444 \
-  GOTRUE_URI_ALLOW_LIST=https://127.0.0.1:38444/verified,https://127.0.0.1:38444/reset GOTRUE_JWT_SECRET="$(openssl rand -hex 32)" \
+  GOTRUE_URI_ALLOW_LIST=https://127.0.0.1:38444/verified,https://127.0.0.1:38444/reset GOTRUE_JWT_SECRET="$auth_secret" GOTRUE_JWT_ADMIN_ROLES=service_role \
   GOTRUE_JWT_AUD=authenticated GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_DISABLE_SIGNUP=false \
   GOTRUE_MAILER_AUTOCONFIRM=false GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED=true \
   GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify GOTRUE_MAILER_URLPATHS_RECOVERY=/auth/v1/verify \
@@ -137,13 +140,16 @@ if "$api_session_mode"; then
   # These credentials and roles are created only in this temporary database.
   rest_password="$(openssl rand -hex 32)"
   rest_secret="$(openssl rand -hex 32)"
+  if "$api_password_mode"; then rest_secret="$auth_secret"; fi
   {
     printf "CREATE ROLE fixture_authenticator LOGIN NOINHERIT PASSWORD '%s';\n" "$rest_password"
     printf '%s\n' 'GRANT anon, service_role TO fixture_authenticator;'
     cat "$root/supabase/migrations/20261113000000_identity_core.sql" \
         "$root/supabase/migrations/20261120000002_identity_session_inventory.sql" \
         "$root/supabase/migrations/20261123000005_identity_session_inventory_hardening.sql" \
-        "$root/supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql"
+        "$root/supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql" \
+        "$root/supabase/migrations/20261203000003_identity_confirm_session_revocation.sql"
+    if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
   } | env -i PATH="$PATH" HOME="$run" PGPASSWORD="$(cat "$run/pg-password")" \
     "$PSQL_BIN" -h 127.0.0.1 -p 38432 -U postgres -d postgres -X -v ON_ERROR_STOP=1 >"$run/install-sessions.log" 2>&1 || {
     echo 'Could not install Identity session migrations in the disposable database.' >&2
@@ -173,5 +179,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"

@@ -63,3 +63,6 @@ psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-recovery-ceremony.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000002_identity_audit_capture.sql
 bash scripts/qualify-audit-capture.sh
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000003_identity_confirm_session_revocation.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-confirm-session-revocation.sql
