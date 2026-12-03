@@ -19,6 +19,7 @@ api_owner_revoke_mode=false
 api_assisted_mode=false
 session_expiry_mode=none
 api_tenant_mode=false
+api_readiness_mode=false
 managed_oauth_mode=false
 oauth_consent_mode=false
 oidc_claims_mode=false
@@ -41,6 +42,7 @@ for option in "$@"; do
     --include-api-export) api_session_mode=true; api_export_mode=true ;;
     --include-api-owner-stepup) api_session_mode=true; api_owner_mode=true ;;
     --include-api-owner-revoke) api_session_mode=true; api_owner_mode=true; api_owner_revoke_mode=true ;;
+    --qualify-api-readiness) api_session_mode=true; api_readiness_mode=true ;;
     --include-api-tenant) api_session_mode=true; api_tenant_mode=true ;;
     --include-api-assisted-email) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true ;;
     --qualify-session-timebox) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=timebox ;;
@@ -60,6 +62,10 @@ for option in "$@"; do
     *) exit 2 ;;
   esac
 done
+if "$api_readiness_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run disposable readiness separately from other qualification modes.' >&2
+  exit 2
+fi
 if "$email_templates_mode" && [[ "$#" != 1 ]]; then
   echo 'Run tracked email templates separately from other qualification modes.' >&2
   exit 2
@@ -319,7 +325,7 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
 
 if "$password_storage_mode"; then

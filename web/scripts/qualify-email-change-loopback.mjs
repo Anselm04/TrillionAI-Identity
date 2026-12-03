@@ -19,8 +19,13 @@ import { beginStoredAuthorization, exchangeStoredCallback } from '../../sdk/type
 const base = 'https://127.0.0.1:38444';
 const callback = base + '/verified';
 const get = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
+let readinessUnavailablePath = '';
 const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFileSync(process.env.LOCAL_CERT)}, (req,res)=>{
   const url = new URL(req.url, callback);
+  if (process.env.LOCAL_API_READINESS === 'true' && url.pathname===readinessUnavailablePath) {
+    res.writeHead(503,{'content-type':'application/json'}).end('{"message":"disposable dependency interruption"}');
+    return;
+  }
   if (url.pathname === '/verified' || url.pathname === '/reset' || (process.env.LOCAL_API_ASSISTED === 'true' && url.pathname === '/reset/assisted')) {res.writeHead(200,{'cache-control':'no-store'});res.end('local qualification callback');return;}
   const route = url.pathname.startsWith('/auth/v1/') ? ['/auth/v1', 38881] :
     process.env.LOCAL_API_SESSIONS === 'true' && url.pathname.startsWith('/rest/v1/') ? ['/rest/v1', 38023] : null;
@@ -82,6 +87,39 @@ async function openFixtureIdentityApi() {
       api = app.listen(0, '127.0.0.1', resolve).once('error', reject);
     });
     return api;
+}
+
+async function qualifyApiReadiness() {
+  let api;
+  let step = 'connect to both disposable provider dependencies';
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const status = async (path, code, expected) => {
+      const response = await get(apiUrl+path);
+      const body=await response.json();
+      assertState(response.status===code && response.headers.get('cache-control')==='no-store' &&
+        body && Object.keys(body).join() === 'status' && body.status===expected,
+        'the API reports only the expected bounded status');
+    };
+    await status('/ready',200,'ready');
+    for (const path of ['/auth/v1/health','/rest/v1/identity_global_roles']) {
+      step = path === '/auth/v1/health' ? 'interrupt only the Auth listener' : 'interrupt only the role-store probe';
+      readinessUnavailablePath = path;
+      await status('/ready',503,'not_ready');
+      await status('/health',200,'ok');
+      readinessUnavailablePath = '';
+      await status('/ready',200,'ready');
+    }
+    console.log('PASS readiness requires disposable Auth and role store; liveness and recovery remain independent');
+  } catch (error) {
+    console.error(`FAIL Identity readiness during ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode=1;
+  } finally {
+    readinessUnavailablePath = '';
+    api?.closeAllConnections();
+    if (api) await new Promise(resolve=>api.close(resolve));
+  }
 }
 
 async function qualifyEmailOtp() {
@@ -1719,7 +1757,9 @@ async function qualifySessionExpiry(mode) {
 }
 
 try {
-  if (['access','access-modern'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
+  if (process.env.LOCAL_API_READINESS === 'true') {
+    await qualifyApiReadiness();
+  } else if (['access','access-modern'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
     await qualifyApiAccessExpiry(process.env.LOCAL_SESSION_EXPIRY);
   } else if (['single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
     await qualifyConcurrentSessions(process.env.LOCAL_SESSION_EXPIRY);
@@ -1735,7 +1775,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();

@@ -118,11 +118,24 @@ async function audit(action: string, uid?: string) {
 }
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
-// A bounded read of the role authority checks the configured PostgREST path.
-// An empty role table is valid; no rows or provider errors leave this endpoint.
+// Both provider paths are needed for authentication. Neither response is
+// exposed by this endpoint; the Auth listener uses only the publishable key.
+const authHealthURL=config.SUPABASE_URL.replace(/\/+$/,"")+"/auth/v1/health";
 const checkReadiness=createReadinessCheck(async signal=>{
- const {data,error}=await admin.from("identity_global_roles").select("user_id").limit(1).abortSignal(signal);
- return !error&&Array.isArray(data);
+ const authProbe=async()=>{
+  const response=await fetch(authHealthURL,{
+   headers:{apikey:config.SUPABASE_PUBLISHABLE_KEY},signal,redirect:"error",cache:"no-store",
+  });
+  await response.body?.cancel();
+  return response.ok;
+ };
+ // Do not release the single-flight slot while a sibling probe still runs.
+ const [auth,roles]=await Promise.allSettled([
+  authProbe(),
+  admin.from("identity_global_roles").select("user_id").limit(1).abortSignal(signal),
+ ]);
+ return auth.status==="fulfilled"&&auth.value&&roles.status==="fulfilled"&&
+  !roles.value.error&&Array.isArray(roles.value.data);
 });
 app.get("/ready",wrap(async(_req,res)=>{
  const ready=await checkReadiness();
