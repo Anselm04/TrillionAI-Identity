@@ -23,6 +23,7 @@ oauth_consent_mode=false
 oidc_claims_mode=false
 api_deletion_mode=false
 testlab_mode=false
+signup_resend_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -47,6 +48,7 @@ for option in "$@"; do
     --include-oidc-claims) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true; oidc_claims_mode=true ;;
     --include-api-deletion) api_session_mode=true; api_deletion_mode=true ;;
     --include-testlab-boundary) testlab_mode=true ;;
+    --include-api-signup-resend) api_session_mode=true; signup_resend_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -175,6 +177,8 @@ if [[ "$session_expiry_mode" = access ]]; then session_policy=(GOTRUE_JWT_EXP=12
 if [[ "$session_expiry_mode" = access-modern ]]; then session_policy=(GOTRUE_JWT_EXP=12 GOTRUE_SECURITY_REFRESH_TOKEN_ALGORITHM_VERSION=2); fi
 oauth_config=()
 if "$managed_oauth_mode"; then oauth_config=(GOTRUE_OAUTH_SERVER_ENABLED=true GOTRUE_OAUTH_SERVER_AUTHORIZATION_PATH=/oauth/consent); fi
+smtp_frequency=0s
+if "$signup_resend_mode"; then smtp_frequency=4s; fi
 auth_secret="$(openssl rand -hex 32)"
 jwt_fixture=()
 if "$testlab_mode"; then jwt_fixture=(GOTRUE_JWT_ISSUER=https://127.0.0.1:38444/auth/v1 GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated); fi
@@ -201,7 +205,7 @@ env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPAC
   GOTRUE_MAILER_AUTOCONFIRM=false GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED=true GOTRUE_MAILER_OTP_EXP="$recovery_link_ttl" \
   GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify GOTRUE_MAILER_URLPATHS_RECOVERY=/auth/v1/verify \
   GOTRUE_SMTP_HOST=127.0.0.1 GOTRUE_SMTP_PORT=38026 GOTRUE_SMTP_ADMIN_EMAIL=local@identity.invalid \
-  GOTRUE_SMTP_SENDER_NAME='Identity qualification' GOTRUE_SMTP_MAX_FREQUENCY=0s GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
+  GOTRUE_SMTP_SENDER_NAME='Identity qualification' GOTRUE_SMTP_MAX_FREQUENCY="$smtp_frequency" GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
   "${template_config[@]}" "${domain_config[@]}" "${session_policy[@]}" "${oauth_config[@]}" "${jwt_fixture[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
 auth_pid=$!
 unset jwt_fixture
@@ -273,5 +277,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_RECOVERY_LINK_TTL="$recovery_link_ttl" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"

@@ -20,3 +20,9 @@ export function passwordlessRequestOptions(redirectUrl: string) {
     emailRedirectTo: callback.href,
   } as const;
 }
+
+/** Address-specific provider outcomes must not change the resend reply. */
+export function verificationResendIsNeutral(code: string | undefined): boolean {
+  return code === "user_not_found" || code === "email_not_found" ||
+    code === "email_already_confirmed" || code === "over_email_send_rate_limit";
+}

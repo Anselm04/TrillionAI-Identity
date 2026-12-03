@@ -1,6 +1,6 @@
 import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
-import { passwordlessRequestOptions } from "./passwordless.js";
+import { passwordlessRequestOptions, verificationResendIsNeutral } from "./passwordless.js";
 import { requireAudit, AuditUnavailableError } from "./required-audit.js";
 import { credentialIssueInput, issueServiceKey, digestServiceKey } from "./service-credentials.js";
 import { developerClientInput } from "./developer-client.js";
@@ -143,7 +143,7 @@ app.post("/auth/resend", limiter, wrap(async (req, res) => {
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
   const { error } = await publicAuthClient().auth.resend({ email: v.data.email, type: "signup", options: { emailRedirectTo: new URL("/verified", config.APP_URL).href } });
   if (error) {
-    if (["user_not_found", "email_not_found", "email_already_confirmed"].includes(error.code ?? "")) {
+    if (verificationResendIsNeutral(error.code)) {
       res.status(202).json(neutral); return;
     }
     res.status(error.status === 429 ? 429 : 503).json({ error: "verification_delivery_unavailable" }); return;
