@@ -302,6 +302,25 @@ async function qualifyPasswordStorage() {
       const right = await independent.auth.signInWithPassword({email,password:sharedSyntheticPassword});
       assertState(!right.error && right.data.session?.user.id===uid,'matching password authenticates only the expected account');
     }
+    step = 'check the disposable provider password byte boundary';
+    for (const [suffix,tail] of [['ascii','x'.repeat(36)], ['utf8','é'.repeat(18)]]) {
+      const allowed = randomUUID()+tail;
+      const client = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const result = await client.auth.signUp({
+        email:`password-limit-${suffix}@identity.invalid`,password:allowed,
+        options:{emailRedirectTo:callback},
+      });
+      assertState(!result.error && result.data.user?.id && !result.data.session,'provider accepts a 72-byte new password at signup');
+      const rejected = await client.auth.signUp({
+        email:`password-over-${suffix}@identity.invalid`,password:allowed+'x',
+        options:{emailRedirectTo:callback},
+      });
+      assertState(rejected.error?.code==='validation_failed' && !rejected.data.user && !rejected.data.session,
+        'provider rejects a 73-byte new password without creating a user');
+    }
+    console.log('PASS disposable Auth matches 72/73-byte new-password limits for ASCII and UTF-8');
     console.log('PASS disposable Auth password validation for two confirmed synthetic accounts');
   } catch (err) {
     throw Error('Password storage qualification failed during '+step+': '+(err?.code==='ERR_ASSERTION'?err.message:err?.name));

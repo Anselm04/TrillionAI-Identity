@@ -85,7 +85,8 @@ function distributedLimiter(req:Request,res:Response,next:NextFunction){
 }
 const limiter=[localLimiter,distributedLimiter];
 const email = z.string().trim().email().max(254).transform(v => v.toLowerCase());
-const password = z.string().min(12).max(128);
+// Supabase Auth bcrypt accepts no more than 72 UTF-8 bytes for a new password.
+const newPassword = z.string().min(12).refine(value => Buffer.byteLength(value,"utf8") <= 72);
 function wrap(fn: (req: Request, res: Response) => Promise<unknown>) {
   return (req: Request, res: Response, next: NextFunction) => { Promise.resolve(fn(req, res)).catch(next); };
 }
@@ -126,8 +127,8 @@ app.get("/ready",wrap(async(_req,res)=>{
  res.status(ready?200:503).json({status:ready?"ready":"not_ready"});
 }));
 app.post("/auth/register", limiter, wrap(async (req, res) => {
-  const v = z.object({ email, password }).safeParse(req.body);
-  if (!v.success) { res.status(400).json({ error: "Use a valid email and password of at least 12 characters." }); return; }
+  const v = z.object({ email, password: newPassword }).safeParse(req.body);
+  if (!v.success) { res.status(400).json({ error: "Use a valid email and a password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
   const { error } = await publicAuthClient().auth.signUp({ ...v.data, options: { emailRedirectTo: new URL("/verified", config.APP_URL).href } });
   if (error) {
@@ -237,8 +238,8 @@ app.post("/auth/logout", guard("customer", true), wrap(async (req, res) => {
 }));
 app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
   const valid = z.object({ current_password: z.string().min(1).max(128),
-    new_password: password }).safeParse(req.body);
-  if (!valid.success) { res.status(400).json({ error: "A current password and a new 12+ character password are required" }); return; }
+    new_password: newPassword }).safeParse(req.body);
+  if (!valid.success) { res.status(400).json({ error: "Enter your current password and a new password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   const p = principal(req);
   const temporary = await publicAuthClient().auth.signInWithPassword({
     ...p.contact, password: valid.data.current_password,
