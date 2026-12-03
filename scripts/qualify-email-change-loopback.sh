@@ -13,6 +13,7 @@ api_session_mode=false
 api_password_mode=false
 api_export_mode=false
 api_owner_mode=false
+api_tenant_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-otp) otp_mode=true ;;
@@ -24,6 +25,7 @@ for option in "$@"; do
     --include-api-password-change) api_session_mode=true; api_password_mode=true ;;
     --include-api-export) api_session_mode=true; api_export_mode=true ;;
     --include-api-owner-stepup) api_session_mode=true; api_owner_mode=true ;;
+    --include-api-tenant) api_session_mode=true; api_tenant_mode=true ;;
     *) exit 2 ;;
   esac
 done
@@ -154,7 +156,13 @@ if "$api_session_mode"; then
         "$root/supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql" \
         "$root/supabase/migrations/20261203000003_identity_confirm_session_revocation.sql"
     if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
-    if "$api_export_mode"; then cat "$root/supabase/migrations/20261113000001_identity_organisations.sql"; fi
+    if "$api_export_mode" || "$api_tenant_mode"; then
+      cat "$root/supabase/migrations/20261113000001_identity_organisations.sql"
+    fi
+    if "$api_tenant_mode"; then
+      cat "$root/supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql" \
+          "$root/supabase/migrations/20261128000001_identity_invitation_audit.sql"
+    fi
   } | env -i PATH="$PATH" HOME="$run" PGPASSWORD="$(cat "$run/pg-password")" \
     "$PSQL_BIN" -h 127.0.0.1 -p 38432 -U postgres -d postgres -X -v ON_ERROR_STOP=1 >"$run/install-sessions.log" 2>&1 || {
     echo 'Could not install Identity session migrations in the disposable database.' >&2
@@ -184,5 +192,5 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
