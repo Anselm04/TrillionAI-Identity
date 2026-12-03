@@ -1,6 +1,7 @@
 // Derived from Supabase UpdatePasswordForm, Apache-2.0. Modified for validation and global session revocation.
 import { useState } from 'react'
 import { PasswordField } from './password-field'
+import { validateNewPassword } from '../../validation'
 
 import type { PasswordRecovery } from '../../identity-auth-client'
 
@@ -14,8 +15,9 @@ export function UpdatePasswordForm({ recovery, onComplete }: { recovery: Passwor
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault()
     if (isLoading) return
-    if (!updated && (password.length < 12 || password.length > 128 || password !== confirmation)) {
-      setError('Passwords must match and contain 12–128 characters')
+    const validation = updated ? null : validateNewPassword(password, confirmation)
+    if (validation) {
+      setError(validation)
       return
     }
     setIsLoading(true)

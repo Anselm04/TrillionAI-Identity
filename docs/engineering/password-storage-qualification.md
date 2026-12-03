@@ -21,3 +21,15 @@ existing two-address email-change qualification.
 
 This does not attest to a hosted provider's configuration, production password
 policy, leaked-password detection, or the handling of real customer accounts.
+
+## New-password boundary
+
+The same pinned provider's `internal/api/password.go` (blob
+`8939915932cd32a7c1fbe3af36e036357b8b81f4`) checks the byte length before hashing.
+The published limit is 72 UTF-8 bytes, not 72 characters. Disposable signup
+accepted exactly 72 bytes and rejected 73 bytes with both ASCII and multibyte
+inputs. Identity's new-password API and web/Flutter forms match that boundary
+without trimming or truncating passwords. Existing minimum-length, sign-in and
+current-password proof behavior is unchanged. The headless provider paths remain
+subject to the provider's own validation. No changes to the provider algorithm,
+configuration, or user data.

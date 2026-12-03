@@ -1,3 +1,4 @@
+import { validateNewPassword } from "./validation";
 import { PasswordField } from "./vendor/supabase/password-field";
 import { createIdentityAuth, createPasswordRecovery, type PasswordRecovery } from "./identity-auth-client";
 import { IdentityAuth, IdentityPasswordRecovery } from "./IdentityAuth";
@@ -188,7 +189,8 @@ export default function App(){
     });
   }
   async function updatePassword(e:FormEvent){e.preventDefault();await submit(async()=>{
-    if(password.length<12||password.length>128||password!==confirm)throw Error("New passwords must match and be at least 12 characters");
+    const validation=validateNewPassword(password,confirm);
+    if(validation)throw Error(validation);
     {
       if(!currentPassword)throw Error("Enter your current password");
       const r=await api<{updated:boolean}>("/auth/change-password","POST",{

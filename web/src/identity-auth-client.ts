@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { validateNewPassword } from "./validation.ts";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity.ts";
 
 /** Do not display provider errors that identify an account or enrollment state. */
@@ -37,9 +38,8 @@ export function createPasswordRecovery(
   return {
     async updatePassword(password, confirmation) {
       if (inProgress || updated) throw Error("The password update is already in progress or complete.");
-      if (password.length < 12 || password.length > 128 || password !== confirmation) {
-        throw Error("Passwords must match and contain 12–128 characters.");
-      }
+      const validation = validateNewPassword(password, confirmation);
+      if (validation) throw Error(validation);
       inProgress = true;
       try {
         await requireRecoverySession();

@@ -57,7 +57,7 @@ does not, by itself, prove a specific requirement.
 | 9 | Anonymous account and conversion | Trace | Current source and tests still need tracing; absence not established. |
 | 10 | Invite-only signup and waitlists | Trace | Current source and tests still need tracing; absence not established. |
 | 11 | Availability checks without enumeration | Trace | Current source and tests still need tracing; absence not established. |
-| 12 | Input validation | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 12 | Input validation | Partial | New-password validation matches disposable Auth at the UTF-8 byte boundary. [Evidence](password-storage-qualification.md#new-password-boundary); configured email journeys remain open. |
 | 13 | Versioned terms/privacy consent | Trace | Current source and tests still need tracing; absence not established. |
 | 14 | Age and parental consent | Trace | Current source and tests still need tracing; absence not established. |
 | 15 | Welcome and onboarding | Trace | Current source and tests still need tracing; absence not established. |
@@ -96,7 +96,7 @@ does not, by itself, prove a specific requirement.
 | 48 | Concurrent session caps | Trace | Current source and tests still need tracing; absence not established. |
 | 49 | Mobile Keychain/Keystore | Trace | Current source and tests still need tracing; absence not established. |
 | 50 | Multi-tab sync | Trace | Current source and tests still need tracing; absence not established. |
-| 51 | Password rules | Partial | Signup request and validation fixtures; verify configured email journeys. |
+| 51 | Password rules | Partial | New passwords retain the existing minimum and enforce the same maximum as disposable Auth. [Evidence](password-storage-qualification.md#new-password-boundary); hosted policies remain open. |
 | 52 | Strength meter | Partial | Embedded password feedback tested; browser/device acceptance remains. |
 | 53 | Show/hide password | Partial | Embedded password feedback tested; browser/device acceptance remains. |
 | 54 | Password manager support | Partial | Embedded password feedback tested; browser/device acceptance remains. |

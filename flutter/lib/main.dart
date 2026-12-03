@@ -16,6 +16,7 @@ import 'mfa_factor_selection.dart';
 import 'session_continuity.dart';
 import 'profile_editor.dart';
 import 'password_field.dart';
+import 'validation.dart';
 import 'recovery_approval.dart';
 
 const redirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
@@ -228,9 +229,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
   });
 
   Future<void> savePassword() => perform(() async {
-    if (password.text.length < 12 || password.text.length > 128 || password.text != confirm.text) {
-      throw StateError('Passwords must match and contain 12 or more characters.');
-    }
+    final validation = newPasswordValidation(password.text, confirm.text);
+    if (validation != null) throw StateError(validation);
     if (page == 'reset') {
       final recovery = recoveryEvent;
       if (recovery == null) throw StateError('Start password recovery again.');

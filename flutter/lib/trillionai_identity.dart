@@ -364,11 +364,8 @@ class IdentityAuth {
         !matchesRecoverySession()) {
       throw StateError('A current password recovery session is required.');
     }
-    if (password.length < 12 ||
-        password.length > 128 ||
-        password != confirmation) {
-      throw ArgumentError('Passwords must match and contain 12–128 characters.');
-    }
+    final validation = newPasswordValidation(password, confirmation);
+    if (validation != null) throw ArgumentError(validation);
     await _supabase.auth.updateUser(UserAttributes(password: password));
     if (!matchesRecoverySession()) {
       throw StateError('Password updated; session revocation was not confirmed.');
