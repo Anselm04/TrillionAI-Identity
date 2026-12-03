@@ -141,7 +141,7 @@ does not, by itself, prove a specific requirement.
 | 93 | Change phone with verification | Partial | SDK confirmation requires the intended account and number; offline pending and replay tests. Configured SMS delivery and device acceptance remain open. |
 | 94 | Change username | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 95 | Recovery contacts | Trace | Current source and tests still need tracing; absence not established. |
-| 96 | Connected accounts | Trace | Current source and tests still need tracing; absence not established. |
+| 96 | Connected accounts | Partial | Web and Flutter display provider-reported connected methods for the verified active session, without metadata or mutations. Hosted Google/Apple and signed-device acceptance remain open. |
 | 97 | Communication preferences | Trace | Current source and tests still need tracing; absence not established. |
 | 98 | Deactivate account | Trace | Current source and tests still need tracing; absence not established. |
 | 99 | Reactivate account | Trace | Current source and tests still need tracing; absence not established. |

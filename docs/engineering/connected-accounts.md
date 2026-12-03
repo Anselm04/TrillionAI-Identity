@@ -1,0 +1,34 @@
+# Read-only connected accounts (requirement 96)
+
+Identity baseline `313ca490229ea885604beef354da684a7d7c995f`.
+Inspected Supabase Auth `de07a71a7245e11076c5cc385afd6cd55b71ef76` (MIT;
+commercial evidence in AGENTS.md): authenticated endpoint
+`internal/api/user.go` blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`,
+user field in `internal/models/user.go` blob
+`661c206670d4d62f3092c513282b695faa7a1926`, and identity ownership/metadata
+fields in `internal/models/identity.go` blob
+`1f5ee5f853828e7dde741b308167b53c15d17f57`. The authenticated endpoint
+checks the request audience and returns the current account. No upstream
+code was copied. Reviewed installed Auth JS 2.71.1 and the lockfile-pinned
+GoTrue 2.27.3 `getUser` and `UserIdentity` contract.
+
+The web and Flutter SDKs read `getUser` with the captured session's
+access token, check session continuity after the read, and require the
+returned user and every listed identity to belong to that same user. They
+project a bounded list into fixed categories: Email, Phone, Google, Apple,
+Facebook, or Other provider. Only labels are shown; identity identifiers,
+contact addresses and provider metadata are not passed to these views.
+A failed, malformed or unverifiable response is unavailable, not an empty
+list. An empty list is reported as no connections reported by the provider,
+not as evidence that no sign-in method exists. Session replacement discards
+the previous view. No new account linking, unlinking, social sign-in
+configuration, or external provider provisioning is included.
+
+Five deterministic web SDK tests were first observed failing on the
+unchanged baseline and then passed after implementation, including
+same-session token rotation, account replacement during fetch, missing or
+oversized data, identity ownership, and sanitized provider failures. The
+web build and type check passed. Native SDK HTTP fixture and widget coverage
+are included in the Flutter validation job. This is read-only source and
+offline qualification, not acceptance against linked Google or Apple
+identities in a hosted application, nor signed Android or iOS acceptance.

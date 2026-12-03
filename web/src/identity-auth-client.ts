@@ -67,6 +67,8 @@ export function createPasswordRecovery(
 }
 
 export type SocialProvider = "google" | "apple" | "facebook";
+const connectedProviders = ["email", "phone", "google", "apple", "facebook", "other"] as const;
+export type ConnectedAccountProvider = typeof connectedProviders[number];
 
 type Options = {
   supabase: SupabaseClient;
@@ -172,6 +174,33 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
         throw Error("Could not verify that the email change is pending confirmation.");
       }
       return { pending: true } as const;
+    },
+    /** Read-only provider inventory. Do not project private identity metadata. */
+    async listConnectedAccounts(expectedSession?: ClientSessionSnapshot): Promise<ConnectedAccountProvider[]> {
+      const initial = await auth.getSession().catch(() => null);
+      const captured = initial?.data.session;
+      if (!initial || initial.error || !captured || !sameClientSession(expectedSession ?? captured, captured)) {
+        throw Error("The authentication session changed.");
+      }
+      const result = await auth.getUser(captured.access_token).catch(() => null);
+      const current = await auth.getSession().catch(() => null);
+      if (!current || current.error || !sameClientSession(captured, current.data.session)) {
+        throw Error("The authentication session changed.");
+      }
+      const user = result?.data?.user;
+      const rows = user?.identities;
+      const unavailable = () => Error("Could not verify connected accounts.");
+      if (!result || result.error || user?.id !== captured.user.id || !Array.isArray(rows) || rows.length > 64) {
+        throw unavailable();
+      }
+      const present = new Set<string>();
+      for (const row of rows) {
+        if (!row || row.user_id !== user.id || typeof row.provider !== "string" || !row.provider.trim()) {
+          throw unavailable();
+        }
+        present.add(connectedProviders.some(provider => provider === row.provider) ? row.provider : "other");
+      }
+      return connectedProviders.filter(provider => present.has(provider));
     },
     async requestPhoneVerification(phoneNumber: string) {
       const phone = internationalPhone(phoneNumber);

@@ -6,6 +6,7 @@ import { clientSessionId, sameClientSession } from "./session-continuity";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
 import { RecoveryReview } from "./RecoveryReview";
 import { ProfileEditor } from "./ProfileEditor";
+import { ConnectedAccounts } from "./ConnectedAccounts";
 import { chooseVerifiedTotpFactor, mayEnrollBackupTotp, verifiedTotpFactorIds } from "./mfa-factor-selection";
 import { DeveloperApplications } from "./DeveloperApplications";
 import { SessionInventory } from "./SessionInventory";
@@ -13,7 +14,7 @@ import { DeletionReadiness } from "./DeletionReadiness";
 import { BillingCheckout } from "./BillingCheckout";
 import { TeamAdministration } from "./TeamAdministration";
 import { OrganisationInvitations } from "./OrganisationInvitations";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { api } from "./api";
@@ -37,6 +38,11 @@ function Field({label,type="text",value,onChange}:{label:string;type?:string;val
 }
 export default function App(){
   const [session,setSession]=useState<Session|null>(null);
+  const connectedAccountKey = session && clientSessionId(session.access_token);
+  const loadConnectedAccounts = useCallback(() => {
+    if (!session) return Promise.reject(Error("The authentication session changed."));
+    return embeddedAuth.listConnectedAccounts(session);
+  }, [session]);
   const [ready,setReady]=useState(false);
   const [showRecoveryLink, setShowRecoveryLink] = useState(Boolean(recoveryCallback));
   const [openingRecovery, setOpeningRecovery] = useState(false);
@@ -328,6 +334,7 @@ export default function App(){
           <button disabled={busy}>Verify private owner access</button>
         </form>
       </section>}
+      {connectedAccountKey && <ConnectedAccounts key={session.user.id + ":" + connectedAccountKey} load={loadConnectedAccounts}/>}
       <ProfileEditor key={session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
       <section><h2>Change email</h2><p>New email must be verified.</p>
         <button disabled={busy} onClick={()=>void submit(async(current)=>{
