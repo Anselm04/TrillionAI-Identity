@@ -648,6 +648,68 @@ async function qualifyApiExport() {
   }
 }
 
+async function qualifyOwnerStepup() {
+  let step = 'start disposable Identity API and make synthetic identities';
+  let api;
+  try {
+    api = await openFixtureIdentityApi();
+    const apiUrl = `http://127.0.0.1:${api.address().port}/owner/ping`;
+    const createFixtureAccount = async () => {
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `stepup-${randomUUID()}@identity.invalid`;
+      const signup = await flow.signUp(email,randomUUID()+'E3!');
+      const uid = signup.data?.user?.id;
+      assertState(!signup.error && uid,'synthetic signup succeeds');
+      const mail = await localMail([email],'signup');
+      const landing = await follow(mail.get(email));
+      const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===uid,'expected synthetic account confirmed');
+      return {uid,flow,session:confirmed.data.session};
+    };
+    const owner = await createFixtureAccount();
+    const ordinary = await createFixtureAccount();
+    const makeOwner = await get(base+'/rest/v1/identity_global_roles',{
+      method:'POST',headers:{
+        authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY,
+        'content-type':'application/json',
+      },body:JSON.stringify({user_id:owner.uid,role:'owner'}),
+    });
+    assertState(makeOwner.ok,'sole synthetic owner role exists only in a disposable database');
+    const ping = token => get(apiUrl, token ? {headers:{authorization:'Bearer '+token}} : {});
+    step = 'confirm the owner route requires both a session and step-up';
+    assertState((await ping()).status===401,'unauthenticated caller cannot use owner-only route');
+    const initialOwner = await ping(owner.session.access_token);
+    assertState(initialOwner.status===401 && (await initialOwner.json()).error==='mfa_required',
+      'even a database owner cannot use the route with only AAL1');
+    const stepUp = async account => {
+      const factor = await account.flow.mfa.enrollTotp('Synthetic fixture authenticator');
+      assertState(!factor.error && factor.data?.type==='totp','provider returns test-only enrollment');
+      const totp = fixtureAuthenticatorCode(factor.data.totp.secret, Math.floor(Date.now()/30_000));
+      const stepped = await account.flow.mfa.verifyTotp(factor.data.id,totp);
+      assertState(!stepped.error,'provider verifies synthetic TOTP');
+      const {data,error} = await account.flow.getSession();
+      assertState(!error && data.session?.user.id===account.uid,'fresh session stays bound to the correct account');
+      return data.session.access_token;
+    };
+    step = 'use a genuine fresh TOTP session for the owner';
+    const accepted = await ping(await stepUp(owner));
+    assertState(accepted.ok && (await accepted.json()).ok===true,'owner with fresh provider-verified TOTP can use the owner route');
+    step = 'verify genuine TOTP does not grant owner privileges to a customer';
+    const denied = await ping(await stepUp(ordinary));
+    assertState(denied.status===403 && (await denied.json()).error==='forbidden','fresh MFA alone does not change role');
+    console.log('PASS Identity API owner guard: no bearer or AAL1 denied, fresh verified TOTP admits only the synthetic database owner');
+  } catch (error) {
+    console.error(`FAIL owner step-up at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if(api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 try {
   await oneOrder('old');
   await oneOrder('new');
@@ -659,6 +721,7 @@ try {
   if (process.env.LOCAL_API_SESSIONS === 'true') await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
+  if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();
 } finally {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));

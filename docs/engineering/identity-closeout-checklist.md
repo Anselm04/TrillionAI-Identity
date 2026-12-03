@@ -116,7 +116,7 @@ does not, by itself, prove a specific requirement.
 | 68 | Backup codes | Trace | Historical partial coverage; identify remaining behavior and test it. |
 | 69 | MFA enrollment/removal | Partial | Disposable Auth denied AAL1 add/remove and preserved the verified backup after AAL2 primary removal. Hosted and signed-device acceptance remain open. |
 | 70 | Lost factor recovery | Open engineering | Owner recovery proof and single-use receipts merged in #79–#81. Safe replacement and enrollment still open; independent authority required for activation. |
-| 71 | Step-up authentication | Partial | Fresh password session stayed AAL1 and verified backup raised the same account to AAL2 against disposable Auth. Hosted and signed-device acceptance remain open. |
+| 71 | Step-up authentication | Partial | Disposable Auth proved backup MFA and Identity’s actual owner route enforced fresh TOTP plus the database owner role. Hosted and signed-device acceptance remain open. |
 | 72 | Reauthentication | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
 | 73 | Rate limits | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
 | 74 | Account lockout | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
@@ -178,6 +178,6 @@ does not, by itself, prove a specific requirement.
 | 130 | Flow regression tests | Partial | Native association generation and flow regressions tested; signed product device runs remain. |
 | 131 | Monitoring/alerts | Partial | Readiness boundaries tested; real provider alerts not exercised. |
 | 132 | Provider selection | Trace | Current source and tests still need tracing; absence not established. |
-| 133 | Authorization and permissions | Partial | Tenant permissions, invitations and cross-tenant denial tested for exercised flows; product tenancy acceptance remains. |
+| 133 | Authorization and permissions | Partial | Tenant and invitation fixtures remain. Actual local owner route denied AAL1 and non-owners even with MFA. Hosted and product tenancy acceptance remain open. |
 | 134 | API keys and service accounts | Partial | Scoped credentials and billing contracts tested; configured entitlement coverage remains. |
 | 135 | Subscription entitlements | Partial | Scoped credentials and billing contracts tested; configured entitlement coverage remains. |
