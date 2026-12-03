@@ -690,14 +690,15 @@ async function qualifyOwnerStepup() {
       });
       const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
       const email = `stepup-${randomUUID()}@identity.invalid`;
-      const signup = await flow.signUp(email,randomUUID()+'E3!');
+      const password = randomUUID()+'E3!';
+      const signup = await flow.signUp(email,password);
       const uid = signup.data?.user?.id;
       assertState(!signup.error && uid,'synthetic signup succeeds');
       const mail = await localMail([email],'signup');
       const landing = await follow(mail.get(email));
       const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
       assertState(!confirmed.error && confirmed.data.session?.user.id===uid,'expected synthetic account confirmed');
-      return {uid,flow,session:confirmed.data.session};
+      return {uid,flow,provider,email,password,session:confirmed.data.session};
     };
     const owner = await createFixtureAccount();
     const ordinary = await createFixtureAccount();
@@ -725,12 +726,54 @@ async function qualifyOwnerStepup() {
       return data.session.access_token;
     };
     step = 'use a genuine fresh TOTP session for the owner';
-    const accepted = await ping(await stepUp(owner));
+    const ownerToken = await stepUp(owner);
+    const accepted = await ping(ownerToken);
     assertState(accepted.ok && (await accepted.json()).ok===true,'owner with fresh provider-verified TOTP can use the owner route');
     step = 'verify genuine TOTP does not grant owner privileges to a customer';
-    const denied = await ping(await stepUp(ordinary));
+    const ordinaryToken = await stepUp(ordinary);
+    const denied = await ping(ordinaryToken);
     assertState(denied.status===403 && (await denied.json()).error==='forbidden','fresh MFA alone does not change role');
     console.log('PASS Identity API owner guard: no bearer or AAL1 denied, fresh verified TOTP admits only the synthetic database owner');
+    if (process.env.LOCAL_API_OWNER_REVOKE === 'true') {
+      step = 'create customer sessions and a separate control account';
+      const customer = await createFixtureAccount();
+      const secondProvider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const second = await secondProvider.auth.signInWithPassword({email:customer.email,password:customer.password});
+      assertState(!second.error && second.data.user?.id===customer.uid &&
+        second.data.session?.refresh_token,'second active session belongs to the target customer');
+
+      step = 'enforce owner and fresh MFA for customer-session revocation';
+      const revoke = (token,uid) => get(apiUrl.replace(/\/ping$/, '/customers/'+uid+'/sessions'),{
+        method:'DELETE',headers:{authorization:'Bearer '+token},
+      });
+      assertState((await revoke(owner.session.access_token,customer.uid)).status===401,
+        'the owner still requires step-up for revocation');
+      assertState((await revoke(ordinaryToken,customer.uid)).status===403,
+        'a customer at AAL2 cannot revoke another customer');
+      assertState((await revoke(ownerToken,owner.uid)).status===404,
+        'the customer operation cannot revoke the owner');
+      assertState((await revoke(ownerToken,customer.uid)).status===204,'the stepped-up owner can revoke this customer’s sessions');
+
+      step = 'verify provider session revocation and the audit subject';
+      for (const [provider, session] of [[customer.provider,customer.session],[secondProvider,second.data.session]]) {
+        const refreshed = await provider.auth.refreshSession(session);
+        assertState(refreshed.error && !refreshed.data.session,'each target session can no longer refresh');
+      }
+      const unaffected = await ordinary.flow.getSession();
+      const valid = await ordinary.provider.auth.refreshSession(unaffected.data.session);
+      assertState(!valid.error && valid.data.session?.user.id===ordinary.uid,
+        'a separate customer can still refresh');
+      assertState((await ping(ownerToken)).ok,'the owner session is unaffected');
+      const recorded = await get(base+'/rest/v1/identity_audit_log?select=user_id,subject_user_id&action=eq.customer_sessions_revoked',{
+        headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+      });
+      const audit = await recorded.json();
+      assertState(recorded.ok && audit.length===1 && audit[0].user_id===owner.uid &&
+        audit[0].subject_user_id===customer.uid,'one audit event identifies the authorized owner and exact customer');
+      console.log('PASS owner customer-session revocation: genuine step-up, both target sessions ended, other customer and owner preserved, one audit event');
+    }
   } catch (error) {
     console.error(`FAIL owner step-up at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;

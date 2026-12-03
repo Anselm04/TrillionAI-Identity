@@ -22,3 +22,21 @@ with it. The stale-TOTP cutoff remains covered by separate HTTP and unit
 fixtures. This replay did not create any real owner role, recovery authority,
 deployment, or hosted/signed-device acceptance, and did not exercise a
 privileged mutation.
+
+## Owner-initiated customer session revocation (106)
+
+Reinspected Supabase Auth MIT `de07a71a7245e11076c5cc385afd6cd55b71ef76`,
+`internal/api/logout.go` blob `310b7c0d60688fff3d62ca73b2c71b616c88b882`
+and `internal/models/sessions.go` blob `73211613e5be4436fa4ab8b2fb690f19021f8f60`
+for the session boundary (license and commercial evidence above and in
+AGENTS.md). No upstream or Identity runtime code changes.
+
+With the pinned disposable session-inventory setup, run
+`bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke`.
+The actual Identity route denies the owner without MFA and a customer with
+fresh MFA, and cannot be used on the owner. Fresh TOTP on the owner lets
+the selected customer's two sessions be revoked: both provider refreshes
+fail, another customer still refreshes, the owner stays signed in, and the
+single audit event names the exact actor and subject. This test exercises
+neither assisted email delivery nor lost-factor recovery, and no real
+account or linked product was affected.

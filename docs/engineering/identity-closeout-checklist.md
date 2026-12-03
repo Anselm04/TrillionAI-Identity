@@ -151,7 +151,7 @@ does not, by itself, prove a specific requirement.
 | 103 | User search | Trace | Current source and tests still need tracing; absence not established. |
 | 104 | Suspend/ban | Trace | Current source and tests still need tracing; absence not established. |
 | 105 | Admin deletion | Trace | Current source and tests still need tracing; absence not established. |
-| 106 | Force reset/logout | Partial | Customer reset/force-logout boundaries exercised; distinguish from owner recovery and broader admin authority. |
+| 106 | Force reset/logout | Partial | Disposable Identity API verifies fresh owner MFA, scoped customer force-logout with an audit record, and unaffected accounts. [Evidence](api-owner-stepup-qualification.md#owner-initiated-customer-session-revocation-106). Assisted delivery and hosted acceptance remain open. |
 | 107 | Audited constrained support impersonation | Trace | Current source and tests still need tracing; absence not established. |
 | 108 | Bulk migration | Trace | Current source and tests still need tracing; absence not established. |
 | 109 | Soft/hard deletion | Trace | Current source and tests still need tracing; absence not established. |
