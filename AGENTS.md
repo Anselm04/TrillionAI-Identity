@@ -341,3 +341,18 @@ lockfile.
   provider execution boundary must qualify before enabling any reset.
 - Pinned Node 22.23.5/npm 10.9.9: 65 offline checks and 116 unit/contract
   tests passed; TypeScript check and build passed. No live provider used.
+
+## Owner lockout recovery ceremony storage
+
+- Baseline `51259fc7c432612e938bf7f21142c259abe36f3c`. Inspected
+  `Anselm04/Appwrite-Source-Code-Reference` at
+  `9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d`, MFA challenge update
+  blob `1f6e8744717780b4fbacf3b3022798b08307f921` and BSD-3-Clause
+  license blob `8dcd0631cf592479fc40d7bec6203e84b2a31a9f`. Adapted
+  consumption under a row lock; no upstream copied. Reused Identity's existing
+  atomic audit and owner role checks without modifying its non-owner reset.
+- `20261203000001_identity_owner_recovery_ceremony.sql` and
+  `scripts/test-owner-recovery-ceremony.sql`: isolated PostgreSQL engine
+  passed privilege, enrollment, expiry, replay, owner/rotation and audit
+  rollback checks. The existing hosted PostgreSQL job will run the same SQL.
+  No provider calls, live migration, application role grant or reset.
