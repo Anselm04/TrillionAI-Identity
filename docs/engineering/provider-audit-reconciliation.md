@@ -102,3 +102,22 @@ The actual Express routes are tested with a disposable loopback server and
 fixture provider: audit rejection withholds tokens/export, and a stalled
 write after password change observes an actual abort and emits one sanitized
 503 without retry.
+
+## CI fixture process bounds
+
+The source-only merge of #142 exposed a test-runner timeout, not a provider
+reconciliation result mismatch: the three CLI fixture launches shared the
+default five-second Vitest budget in a busy CI job. The same unchanged branch
+passed on rerun. This test now awaits each bounded child and checks actual CLI
+exit status and sanitized output. A timeout, killed process, overflow or
+failed launch cannot count as an expected negative result. The longer test
+budget is confined to this one three-command CLI test.
+
+Reference-first: examined Node.js v22.23.5 `lib/child_process.js` (SHA-256
+`77f27adef6b921c2986dfc45680b824e8ddf4664ad2c6bcf1fcca07c66f2f74c`)
+and LICENSE (SHA-256
+`c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4`).
+Use the official async `execFile` timeout and process/error result instead of
+copying its implementation. This is the Node runtime already used by the
+repository's commercially operated GitHub Actions runner. Only synthetic test
+fixtures and no runtime Identity or provider settings changed.

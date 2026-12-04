@@ -1438,7 +1438,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "1080c15672825f38b23ea7e2d07ab094f4e846cb"
+      "oid": "6d6f5e501d4acda47639a847ad4ef699d935c898"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1564,7 +1564,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "21fbf6088c909adf7388877781cc4741472668ee"
+      "oid": "058b0f70a02b383b6dd61f3e5718b4f9515c7373"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -1686,17 +1686,29 @@
       "mode": "100644",
       "oid": "7e25f13a9feddd35fa771ea6a9cbe04f431ce3f4"
     },
+    "docs/engineering/browser-tab-sync.md": {
+      "chunks": [
+        [
+          1,
+          27
+        ]
+      ],
+      "kind": "blob",
+      "lines": 27,
+      "mode": "100644",
+      "oid": "116c5d06a2f318ad65268532d1401c573d6c2ed8"
+    },
     "docs/engineering/completion-protocol.md": {
       "chunks": [
         [
           1,
-          83
+          104
         ]
       ],
       "kind": "blob",
-      "lines": 83,
+      "lines": 104,
       "mode": "100644",
-      "oid": "5d2e12b356b61ecfe93e989c7c3b3e8840cdd34e"
+      "oid": "e601bb4da0681feb3111af5aab723b17ea82887c"
     },
     "docs/engineering/connected-accounts.md": {
       "chunks": [
@@ -2270,13 +2282,113 @@
         ],
         [
           16961,
-          16966
+          17120
+        ],
+        [
+          17121,
+          17280
+        ],
+        [
+          17281,
+          17440
+        ],
+        [
+          17441,
+          17600
+        ],
+        [
+          17601,
+          17760
+        ],
+        [
+          17761,
+          17920
+        ],
+        [
+          17921,
+          18080
+        ],
+        [
+          18081,
+          18240
+        ],
+        [
+          18241,
+          18400
+        ],
+        [
+          18401,
+          18560
+        ],
+        [
+          18561,
+          18720
+        ],
+        [
+          18721,
+          18880
+        ],
+        [
+          18881,
+          19040
+        ],
+        [
+          19041,
+          19200
+        ],
+        [
+          19201,
+          19360
+        ],
+        [
+          19361,
+          19520
+        ],
+        [
+          19521,
+          19680
+        ],
+        [
+          19681,
+          19840
+        ],
+        [
+          19841,
+          20000
+        ],
+        [
+          20001,
+          20160
+        ],
+        [
+          20161,
+          20320
+        ],
+        [
+          20321,
+          20480
+        ],
+        [
+          20481,
+          20640
+        ],
+        [
+          20641,
+          20800
+        ],
+        [
+          20801,
+          20960
+        ],
+        [
+          20961,
+          21058
         ]
       ],
       "kind": "blob",
-      "lines": 16966,
+      "lines": 21058,
       "mode": "100644",
-      "oid": "6c11bce56c0ea9146883e271c7fb371f39380b59"
+      "oid": "b40cb87e3bbaeb00b6fccfd796fff96707135b84"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -3148,7 +3260,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "78b598617c57a33f605d2a34bc256968128737c5"
+      "oid": "fd3a2568d283b6e70d75a867d0cc0026d4321e69"
     },
     "scripts/engineering-evidence.py": {
       "chunks": [
@@ -3162,13 +3274,17 @@
         ],
         [
           321,
-          448
+          480
+        ],
+        [
+          481,
+          488
         ]
       ],
       "kind": "blob",
-      "lines": 448,
+      "lines": 488,
       "mode": "100644",
-      "oid": "f02bac56f5a535eb86625c7e55d892fa9d6d6403"
+      "oid": "27d2b2363f4c3d7b9eb9d13559726dd609a673f2"
     },
     "scripts/generate-native-auth-associations.py": {
       "chunks": [
@@ -3326,13 +3442,17 @@
       "chunks": [
         [
           1,
-          151
+          160
+        ],
+        [
+          161,
+          192
         ]
       ],
       "kind": "blob",
-      "lines": 151,
+      "lines": 192,
       "mode": "100644",
-      "oid": "24dc11f4465bfb54c811f7466bfbd7438a4790e2"
+      "oid": "865e7e429ab0ef6dd5d90b6a0c39de2941601bad"
     },
     "scripts/test-invitation-atomic-audit.sql": {
       "chunks": [
@@ -4372,7 +4492,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "8f7686c583d3eb8cbe4e722a587ef85f612a5f26"
+      "oid": "56a1214c01b90d39a5ded3e8944856f496974698"
     },
     "web/.env.example": {
       "chunks": [
@@ -5026,7 +5146,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "35ee28dc2321401a344876c5a46ec225a80b0c8e"
+      "oid": "10cbcd5809b757fe1d2a707b467e369f3baf49f8"
     },
     "web/test/account-lifecycle-concurrency.test.mjs": {
       "chunks": [
@@ -5139,6 +5259,18 @@
       "lines": 18,
       "mode": "100644",
       "oid": "43e078f1f73063da288afd9651ecca11eaa57e7b"
+    },
+    "web/test/provider-tab-sync.test.mjs": {
+      "chunks": [
+        [
+          1,
+          79
+        ]
+      ],
+      "kind": "blob",
+      "lines": 79,
+      "mode": "100644",
+      "oid": "409afea73782c68ffe05380bea8b9b8492eb36f6"
     },
     "web/test/recovery-callback.test.mjs": {
       "chunks": [
@@ -17033,6 +17165,94 @@
         }
       ]
     },
+    "ID-050": {
+      "dependencies": [
+        {
+          "end": 1098,
+          "path": "web/package-lock.json",
+          "start": 1093,
+          "symbol": "locked Auth JS and exact package integrity"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "web/package-lock.json",
+          961,
+          1120
+        ],
+        [
+          "web/src/App.tsx",
+          1,
+          160
+        ],
+        [
+          "web/src/supabase.ts",
+          1,
+          7
+        ],
+        [
+          "web/test/provider-tab-sync.test.mjs",
+          1,
+          79
+        ]
+      ],
+      "integration": [
+        {
+          "end": 7,
+          "path": "web/src/supabase.ts",
+          "start": 5,
+          "symbol": "browser provider session synchronization integration"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "identity-source-50",
+          "command": "npm test (web job, provider-tab-sync.test.mjs named case)",
+          "date": "2026-12-04",
+          "evidence": "Passed using the pinned npm Supabase Auth SDK at the PR head with the exact same Git tree as reviewed main. Simulated tabs only; isolated local storage double, Node BroadcastChannel and no provider I/O. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47277909030/job/144856092578",
+          "exit_code": 0,
+          "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The pinned browser Auth SDK broadcasts session events within its provider storage key. Identity subscribes and clears outstanding account context across sign-in and sign-out. A real browser and hosted relying-product qualification are separate. Pinned MIT provider source details and exact package integrity are documented in browser-tab-sync.md.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
+      "scope": [
+        "web/package-lock.json",
+        "web/src/App.tsx",
+        "web/src/supabase.ts",
+        "web/test/provider-tab-sync.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 7,
+          "path": "web/src/supabase.ts",
+          "start": 1,
+          "symbol": "provider client persistent browser session"
+        },
+        {
+          "end": 91,
+          "path": "web/src/App.tsx",
+          "start": 69,
+          "symbol": "consume auth events and clear old account state"
+        }
+      ],
+      "tests": [
+        {
+          "end": 79,
+          "path": "web/test/provider-tab-sync.test.mjs",
+          "start": 8,
+          "symbol": "same-project sign-in/out synchronization and separate-project control"
+        }
+      ]
+    },
     "ID-051": {
       "implementation": "implemented",
       "inspected": [
@@ -20961,6 +21181,133 @@
         }
       ]
     },
+    "ID-133": {
+      "dependencies": [
+        {
+          "end": 75,
+          "path": "supabase/migrations/20261113000001_identity_organisations.sql",
+          "start": 41,
+          "symbol": "tenant role and membership mutation constraints"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/authz.test.ts",
+          1,
+          12
+        ],
+        [
+          "backend/src/authz.ts",
+          1,
+          25
+        ],
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/lifecycle.contract.test.ts",
+          1,
+          31
+        ],
+        [
+          "backend/src/organisation.test.ts",
+          1,
+          14
+        ],
+        [
+          "backend/src/organisation.ts",
+          1,
+          15
+        ],
+        [
+          "backend/src/server.ts",
+          481,
+          640
+        ],
+        [
+          "supabase/migrations/20261113000001_identity_organisations.sql",
+          1,
+          75
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "identity-source-133",
+          "command": "npm test (backend named authorization, organisation, and lifecycle contract tests)",
+          "date": "2026-12-04",
+          "evidence": "The exact PR tree identical to reviewed main passed named 6 authorization, 4 organisation and 5 lifecycle contract checks. Disposable team/owner histories remain separate in existing ledger; no actual product tenancy tested. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47277909030/job/144856092274",
+          "exit_code": 0,
+          "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity independently verifies the session, global role and current assurance, then scopes team operations to active membership and permission. Team role in a different organisation cannot authorize access. Relying-product entitlements and tenancy are not implied.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
+      "scope": [
+        "backend/src/authz.test.ts",
+        "backend/src/authz.ts",
+        "backend/src/guards.ts",
+        "backend/src/lifecycle.contract.test.ts",
+        "backend/src/organisation.test.ts",
+        "backend/src/organisation.ts",
+        "backend/src/server.ts",
+        "supabase/migrations/20261113000001_identity_organisations.sql"
+      ],
+      "source": [
+        {
+          "end": 52,
+          "path": "backend/src/guards.ts",
+          "start": 11,
+          "symbol": "verified session and trusted global role"
+        },
+        {
+          "end": 25,
+          "path": "backend/src/authz.ts",
+          "start": 3,
+          "symbol": "global role and fresh assurance policy"
+        },
+        {
+          "end": 15,
+          "path": "backend/src/organisation.ts",
+          "start": 1,
+          "symbol": "tenant roles and active membership"
+        },
+        {
+          "end": 626,
+          "path": "backend/src/server.ts",
+          "start": 545,
+          "symbol": "scoped team membership and invitation routes"
+        }
+      ],
+      "tests": [
+        {
+          "end": 11,
+          "path": "backend/src/authz.test.ts",
+          "start": 5,
+          "symbol": "owner, customer and stale assurance rules"
+        },
+        {
+          "end": 14,
+          "path": "backend/src/organisation.test.ts",
+          "start": 4,
+          "symbol": "active membership and scoped permissions"
+        },
+        {
+          "end": 21,
+          "path": "backend/src/lifecycle.contract.test.ts",
+          "start": 11,
+          "symbol": "tenant and owner authorization contracts"
+        }
+      ]
+    },
     "ID-134": {
       "dependencies": [
         {
@@ -21053,6 +21400,6 @@
       ]
     }
   },
-  "revision": "826594d92526cd69896f65c1260e6590dc293479",
+  "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
   "version": 1
 }
