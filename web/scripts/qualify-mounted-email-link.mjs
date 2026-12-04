@@ -83,6 +83,16 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         const page = await context.newPage();
         page.setDefaultTimeout(10_000);
         await page.goto(SITE);
+        const preference = page.getByRole('checkbox', { name: 'Keep me signed in', exact: true });
+        await preference.waitFor();
+        assert.ok(await preference.isChecked(), 'existing shared-session default is preserved');
+        const reloaded = page.waitForEvent('framenavigated', {
+          predicate: frame => frame === page.mainFrame(), timeout: 10_000,
+        });
+        await preference.uncheck();
+        await reloaded;
+        await preference.waitFor();
+        assert.equal(await preference.isChecked(), false, 'explicit tab preference survives settings reload');
         await page.getByLabel('Email for sign-in link', { exact: true }).fill(email);
         await page.getByRole('button', { name: 'Send sign-in link', exact: true }).click();
         await page.getByText('If eligible, check your email. Open the link in this same browser.', { exact: true }).waitFor();
@@ -96,6 +106,22 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(callback.pathname, '/sign-in/link');
         assert.equal(callback.search, '', 'SDK removes the one-time callback code from navigation');
         assert.equal(callback.hash, '');
+        const otherTab = await context.newPage();
+        try {
+          await otherTab.goto(SITE);
+          const otherPreference = otherTab.getByRole('checkbox', { name: 'Keep me signed in', exact: true });
+          await otherPreference.waitFor();
+          assert.ok(await otherPreference.isChecked(), 'ordinary new tab keeps independent default');
+          assert.equal(await otherTab.getByText('Signed in as ' + email, { exact: true }).count(), 0,
+            'tab session does not sign the independent tab in');
+        } finally { await otherTab.close(); }
+        await page.reload();
+        await page.getByText('Signed in as ' + email, { exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+        await page.getByRole('button', { name: 'Send sign-in link', exact: true }).waitFor();
+        await page.reload();
+        await page.getByRole('button', { name: 'Send sign-in link', exact: true }).waitFor();
+
       } finally {
         await browser.close();
       }

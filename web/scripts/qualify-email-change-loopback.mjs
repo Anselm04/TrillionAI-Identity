@@ -1998,6 +1998,7 @@ async function qualifyMagicLink() {
           capture: async () => (await localMail([address], 'magiclink', linkCallback, undefined, previous)).get(address),
         });
         console.log('PASS mounted Identity email link: delivery control, exact callback, and same account');
+        console.log('PASS browser session preference: unchanged default, selected tab reload, independent tab isolation, and sign-out');
       } finally { mountedEmailLinkFixture = undefined; }
     }
 

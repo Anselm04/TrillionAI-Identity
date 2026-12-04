@@ -15,12 +15,13 @@ const labels = {
   resend: "Resend verification",
 };
 
-export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, passkeyOrigin }: {
+export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, passkeyOrigin, browserSessionPreference }: {
   supabase: SupabaseClient;
   verificationUrl: string;
   recoveryUrl: string;
   passwordless?: ReactNode;
   passkeyOrigin?: string;
+  browserSessionPreference?: ReactNode;
 }) {
   const [page, setPage] = useState<keyof typeof labels>("login");
   const auth = createIdentityAuth({ supabase, verificationUrl, recoveryUrl });
@@ -62,6 +63,7 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
       )}
     </nav>
     {page === "login" ? <>
+      {browserSessionPreference}
       <LoginForm auth={auth} onForgot={() => setPage("forgot")} onSignUp={() => setPage("signup")}/>
       {passkeysAllowed && <section aria-label="Passkey sign-in">
         <button type="button" disabled={intent.active !== null} onClick={() => void signInWithPasskey()}>Sign in with a passkey</button>

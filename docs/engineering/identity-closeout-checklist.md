@@ -81,7 +81,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 25 | Email/password login | Partial | Signup request and validation fixtures; verify configured email journeys. |
 | 26 | Username phone social magic link passkey login | Partial | Passwordless initiation tested; separately verify provider redemption and enabled login modes. |
 | 27 | Generic credential errors | Partial | Embedded password denial remains neutral. [Flutter feedback](api-signup-resend-qualification.md#flutter-password-sign-in-when-the-provider-cannot-be-reached) distinguishes outages and throttling in offline tests; other paths require trace. |
-| 28 | Remember me | Trace | Current source and tests still need tracing; absence not established. |
+| 28 | Remember me | Partial | [Mounted browser preference](browser-session-preference.md) preserves the shared default and supports tab storage; reload, new-tab isolation, and sign-out passed against disposable Auth. Hosted and native device acceptance remain separate. |
 | 29 | Safe redirects | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 30 | Protected pages | Trace | Historical source located; refresh exact implementation and qualification evidence. |
 | 31 | QR login | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
