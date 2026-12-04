@@ -192,18 +192,16 @@ app.post("/auth/forgot", limiter, wrap(async (req, res) => {
 }));
 app.post("/auth/login", limiter, wrap(async (req, res) => {
   const v = z.object({ email, password: z.string().max(128) }).safeParse(req.body);
-  if (!v.success) { res.status(401).json({ error: "Invalid credentials" }); return; }
+  const denied = { error: "invalid_credentials" };
+  if (!v.success) { res.status(401).json(denied); return; }
   if(!await permitAccountAttempt(req,res,"login",v.data.email))return;
   const { data, error } = await publicAuthClient().auth.signInWithPassword(v.data);
   if (error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
   if (error && (error.status ?? 0) >= 500) { res.status(503).json({ error: "authentication_unavailable" }); return; }
-  if (error || !data.session) {
-    res.status(error?.code === "email_not_confirmed" ? 403 : 401).json({
-      error: error?.code === "email_not_confirmed" ? "email_not_confirmed" : "invalid_credentials",
-    }); return;
-  }
-  if (!data.user?.email_confirmed_at) {
-    res.status(403).json({ error: "email_not_confirmed" }); return;
+  // Keep the public credential response uniform without weakening the provider's
+  // verification gate or translating throttling and outages into bad passwords.
+  if (error || !data.session || !data.user?.email_confirmed_at) {
+    res.status(401).json(denied); return;
   }
   await audit("login", data.user.id);
   res.json({ access_token: data.session.access_token, refresh_token: data.session.refresh_token,

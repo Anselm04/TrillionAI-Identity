@@ -1282,8 +1282,8 @@ async function qualifyApiSignupResend() {
     const first = (await localMail([email],'signup')).get(email);
     const unconfirmed = await post('/auth/login',{email,password});
     const unconfirmedData = await unconfirmed.json();
-    assertState(unconfirmed.status===403 && unconfirmedData.error==='email_not_confirmed' &&
-      !Object.hasOwn(unconfirmedData,'access_token'),'unconfirmed sign-in does not return a token');
+    assertState(unconfirmed.status===401 && unconfirmedData.error==='invalid_credentials' &&
+      !Object.hasOwn(unconfirmedData,'access_token'),'unconfirmed sign-in returns the generic denial without a token');
 
     step = 'verify the provider cooldown preserves the ordinary response without sending extra mail';
     assertState(Date.now()-registeredAt<3500,'fixture remains within the provider resend cooldown');

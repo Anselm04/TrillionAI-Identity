@@ -25,3 +25,24 @@ and then accept sign-in with the original credential. A duplicate signup
 for the confirmed account returns neutral acceptance without replacing
 its credential or principal. Hosted mail, rendered browser flow and
 signed-device acceptance are not claimed.
+
+## Uniform API credential denial (27)
+
+Reviewed pinned MIT Supabase Auth
+`de07a71a7245e11076c5cc385afd6cd55b71ef76`,
+`internal/api/token.go` blob `2ce8ddc4c16df482dcda6b43f4c9c8e65a358b35`
+and MIT license blob `56e5196da51c5c380aaf322bba4bc853e8b68805`.
+Commercial reference is recorded in AGENTS.md. The provider retains
+password and email-verification authority. Identity's public API now
+matches its embedded clients' generic sign-in denial: no credentials and
+no account-state detail when verification is incomplete. Before this
+change the API returned `email_not_confirmed` in that case. Rate limits,
+service-unavailable replies, verified success, verification resend and
+the required login audit remain unchanged. No provider code was copied.
+
+The dedicated loopback HTTP regression failed before the change and passed
+afterward. The existing account HTTP suite also passed. On the pinned
+disposable provider, unverified sign-in was denied without credentials,
+then ordinary verification and sign-in succeeded for the same account.
+Resend cooldown and duplicate registration checks still passed. No live
+provider, real inbox, runtime configuration, or deployment was used.
