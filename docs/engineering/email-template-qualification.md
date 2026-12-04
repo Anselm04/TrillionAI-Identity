@@ -39,3 +39,33 @@ crediting provider default fallback, requires exact provider verification URLs,
 and exercises signup, both orders of secure email change, recovery, and numeric
 code sign-in. Hosted email delivery, sender domain, installed templates and
 signed-device callbacks still need independent acceptance.
+
+## Flutter reference verification feedback
+
+Flutter now matches the web reference's bounded feedback for email
+sign-in codes: ordinary rejection remains neutral; a provider limit
+asks the person to wait; and outages, malformed responses, or absence
+of a session do not imply the code was wrong. A late result cannot
+clear a different address or code. A successful result must belong to
+the provider session currently in the app before the UI continues.
+This does not change how the provider sends, verifies, or expires codes.
+
+Reviewed the lock-pinned
+[gotrue 2.27.3 package](https://pub.dev/api/archives/gotrue-2.27.3.tar.gz)
+(archive SHA-256 `cca816226824160e40d149816fd89740cc64dda1eaa3d9161e334330b18bba89`,
+MIT license SHA-256 `334dd6820e2eaeab2064e7c59001b810566728a28a41a7c1dbf69bbee17d0936`).
+In `lib/src/gotrue_client.dart` (SHA-256
+`df85d7f56f64d1384bd41ae29f96050ac6f38f35942f8b4f2ad010dc11e8db14`),
+`verifyOTP` returns an AuthResponse and only installs a session when
+one exists. `lib/src/fetch.dart` (SHA-256
+`91f10515d02dd3187385b264af6df63319da164bf28cfca309475cd8cb7df1f8`)
+and `lib/src/types/auth_exception.dart` (SHA-256
+`43833048e8261a91b10884e61daabd80ba5afe9627015c620da35d16a0b261fa`)
+distinguish HTTP statuses from request failures. The
+[Supabase paid-customer reference](https://supabase.com/customers/shotgun)
+documents commercial use. No provider source was copied.
+
+The pinned Flutter CI fixture covers denial, throttling, outage or
+malformed/sessionless responses, and a synthetic successful result.
+It does not exercise hosted delivery, a mounted device, or any real
+account. The disposable numeric delivery proof above remains separate.
