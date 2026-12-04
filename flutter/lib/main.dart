@@ -15,6 +15,7 @@ import 'organisation_invitations.dart';
 import 'trillionai_identity.dart';
 import 'mfa_factor_selection.dart';
 import 'session_continuity.dart';
+import 'owner_step_up_context.dart';
 import 'profile_editor.dart';
 import 'password_field.dart';
 import 'validation.dart';
@@ -258,12 +259,30 @@ class _IdentityScreenState extends State<IdentityScreen> {
 
   Future<void> stepUpOwner() => perform(() async {
     final id = factorId;
+    final ticket = operationTicket;
+    final started = supabase.auth.currentSession;
     if (id == null || accountRole != 'owner') throw StateError('Owner MFA not configured.');
-    await auth.verifyTotp(id, code.text);
-    code.clear();
-    final verified = await api.request('GET', '/owner/ping');
-    if (verified['ok'] != true) throw StateError('Privileged access not confirmed.');
-    setState(() => message = 'Fresh owner verification accepted.');
+    if (ticket == null || started == null) return;
+
+    bool current() {
+      final latest = supabase.auth.currentSession;
+      return mounted && accountOperations.isCurrent(ticket) && sameIdentitySession(
+        started.accessToken, started.user.id, latest?.accessToken, latest?.user.id);
+    }
+
+    final enteredCode = code.text;
+    final accepted = await confirmOwnerStepUp(
+      isCurrent: current,
+      verifyFactor: () async { await auth.verifyTotp(id, enteredCode); },
+      clearCode: code.clear,
+      confirmWithServer: () async {
+        final verified = await api.request('GET', '/owner/ping');
+        return verified['ok'] == true;
+      },
+    );
+    if (accepted && current()) {
+      setState(() => message = 'Fresh owner verification accepted.');
+    }
   });
 
   Future<void> startMfa() => perform(() async {
