@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { request } from 'node:http';
+import { isAbsolute, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+
+const SITE = 'https://127.0.0.1:38444';
+
+export async function createMountedEmailLinkFixture(identityApiPort) {
+  assert.ok(Number.isInteger(identityApiPort) && identityApiPort > 0 && identityApiPort <= 65535);
+  const tools = process.env.PLAYWRIGHT_CORE_DIR ?? '';
+  const executablePath = process.env.CHROME_BIN ?? '';
+  assert.ok(isAbsolute(tools) && isAbsolute(executablePath));
+  const packageInfo = JSON.parse(readFileSync(join(tools, 'package.json'), 'utf8'));
+  assert.equal(packageInfo.name, 'playwright-core');
+  assert.equal(packageInfo.version, '1.57.0');
+  const { chromium } = await import(pathToFileURL(join(tools, 'index.mjs')));
+  const { outputFiles: [app] } = await build({
+    entryPoints: [fileURLToPath(new URL('./passkey-browser-app-entry.tsx', import.meta.url))],
+    bundle: true, write: false, platform: 'browser', target: 'chrome120',
+    jsx: 'automatic', logLevel: 'silent',
+    define: {
+      'import.meta.env': JSON.stringify({
+        DEV: true, VITE_SUPABASE_URL: SITE, VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-local-publishable-key',
+        VITE_IDENTITY_API_URL: SITE, VITE_IDENTITY_EMAIL_LINK_SIGN_IN: 'true',
+      }),
+    },
+  });
+  const headers = {
+    'content-type': 'text/html; charset=utf-8',
+    'content-security-policy': "default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'",
+    'cache-control': 'no-store',
+  };
+  return {
+    serve(req, res, url) {
+      if (url.origin !== SITE || req.headers.host !== '127.0.0.1:38444') return false;
+      if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/sign-in/link')) {
+        res.writeHead(200, headers)
+          .end('<!doctype html><meta charset="utf-8"><div id="root"></div><script defer src="/app.js"></script>');
+        return true;
+      }
+      if (req.method === 'GET' && url.pathname === '/app.js') {
+        res.writeHead(200, { 'content-type': 'application/javascript', 'cache-control': 'no-store' }).end(app.contents);
+        return true;
+      }
+      if ((req.method === 'POST' && url.pathname === '/auth/passwordless/link') ||
+          (req.method === 'GET' && url.pathname === '/me')) {
+        const upstream = request({
+          hostname: '127.0.0.1', port: identityApiPort, path: url.pathname,
+          method: req.method, headers: req.headers,
+        }, reply => {
+          res.writeHead(reply.statusCode, reply.headers);
+          reply.pipe(res);
+        });
+        upstream.on('error', () => res.writeHead(502).end());
+        req.pipe(upstream);
+        return true;
+      }
+      return false;
+    },
+    async run({ email, capture }) {
+      assert.ok(email.endsWith('@identity.invalid'));
+      // Trust only the fixture's certificate in this disposable browser home.
+      const home = process.env.HOME;
+      const cert = process.env.LOCAL_CERT;
+      assert.ok(isAbsolute(home) && isAbsolute(cert) && cert === join(home, 'cert.pem'));
+      const db = join(home, '.pki', 'nssdb');
+      mkdirSync(db, { recursive: true, mode: 0o700 });
+      const browserEnv = { PATH: process.env.PATH, HOME: home };
+      execFileSync('certutil', ['-N', '-d', 'sql:' + db, '--empty-password'], { env: browserEnv, stdio: 'ignore' });
+      execFileSync('certutil', ['-A', '-d', 'sql:' + db, '-n', 'Disposable Identity', '-t', 'C,,', '-i', cert],
+        { env: browserEnv, stdio: 'ignore' });
+      const browser = await chromium.launch({
+        executablePath, chromiumSandbox: true, env: browserEnv, timeout: 15_000,
+        args: ['--disable-background-networking', '--disable-component-update', '--disable-sync',
+          '--no-first-run', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'],
+      });
+      try {
+        const context = await browser.newContext({ serviceWorkers: 'block' });
+        await context.route('**/*', route => new URL(route.request().url()).origin === SITE ? route.continue() : route.abort());
+        const page = await context.newPage();
+        page.setDefaultTimeout(10_000);
+        await page.goto(SITE);
+        await page.getByLabel('Email for sign-in link', { exact: true }).fill(email);
+        await page.getByRole('button', { name: 'Send sign-in link', exact: true }).click();
+        await page.getByText('If eligible, check your email. Open the link in this same browser.', { exact: true }).waitFor();
+        const link = await capture();
+        assert.ok(link instanceof URL && link.origin === SITE && link.pathname === '/auth/v1/verify');
+        try { await page.goto(link.href); }
+        catch { throw new Error('Disposable link navigation did not reach the callback'); }
+        await page.getByText('Signed in as ' + email, { exact: true }).waitFor();
+        const callback = new URL(page.url());
+        assert.equal(callback.origin, SITE);
+        assert.equal(callback.pathname, '/sign-in/link');
+        assert.equal(callback.search, '', 'SDK removes the one-time callback code from navigation');
+        assert.equal(callback.hash, '');
+      } finally {
+        await browser.close();
+      }
+    },
+  };
+}

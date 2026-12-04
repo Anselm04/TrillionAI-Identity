@@ -40,11 +40,27 @@ The same disposable provider also delivered and redeemed the separate
 numeric code. Ordinary email-change confirmation orders remain
 unchanged.
 
-This qualifies the client transport and Identity API against the
-actual disposable provider and mail fixture. It does not certify
-the hosted provider or its account-level timing, actual email
-delivery, a mounted production screen, signed devices or a second
-browser. The initiating browser retains the verifier.
+The optional mounted qualification uses reviewed Chromium and
+Playwright, plus `certutil` to trust only the disposable fixture
+certificate in an isolated browser home. Supply the same
+`CHROME_BIN` and `PLAYWRIGHT_CORE_DIR` as the browser passkey fixture:
+
+```sh
+bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link
+```
+
+A separate confirmed test account used the mounted “Send sign-in link”
+control in Chromium. The same browser opened the captured link,
+landed on the exact callback, established the same verified account
+through the real Identity API, and removed the one-time code from
+the address bar. The browser test used no shared profile and did not
+disable certificate verification.
+
+This qualifies the mounted reference web app, client transport and
+Identity API against the disposable provider and mail fixture. It
+does not certify the hosted provider or its account-level timing,
+actual email delivery, signed devices or a second browser. The
+initiating browser retains the verifier.
 
 ## Exact upstream basis
 

@@ -58,7 +58,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 2 | Username signup | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 3 | Phone signup with SMS verification | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
 | 4 | Social signup Google Apple Facebook | Partial | Social initiation tested; provider consent, linking and callback not fully qualified. |
-| 5 | Magic link | Partial | [Opt-in email-link flow](email-sign-in-link-qualification.md) passed with disposable Identity API, real Auth and same-client PKCE. Numeric sign-in stayed separate; mounted hosted and device acceptance remain open. |
+| 5 | Magic link | Partial | [Mounted opt-in email-link flow](email-sign-in-link-qualification.md) passed with disposable Identity API, real Auth and same-browser PKCE. Numeric sign-in stayed separate; hosted and device acceptance remain open. |
 | 6 | Email OTP | Partial | Disposable Auth numeric delivery/redemption passed. [Web and Flutter feedback](email-template-qualification.md) have offline tests; hosted delivery, rate behavior, and mounted device journeys remain open. |
 | 7 | Passkeys | Partial | [Mounted web enrollment, sign-in and removal](passkey-browser-qualification.md) passed. The [Flutter host adapter](native-passkey-adapter.md) passed SDK fixtures. Hosted relying party, host wiring and signed-device acceptance remain open. |
 | 8 | Local biometric unlock | Trace | Current source and tests still need tracing; absence not established. |
