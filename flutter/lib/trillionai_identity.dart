@@ -7,6 +7,7 @@ import 'session_continuity.dart';
 import 'validation.dart';
 
 export 'auth_callbacks.dart' show AuthCallbacks;
+export 'identity_native_passkeys.dart';
 
 String _internationalPhone(String value) {
   final phone = value.trim();
