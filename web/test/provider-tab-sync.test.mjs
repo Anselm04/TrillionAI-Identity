@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { createClient } from "@supabase/supabase-js";
+import { browserAuthProjectConfig } from "../src/auth-project-config.ts";
 
 test("the pinned browser auth client synchronizes its own project sign-in and sign-out", { timeout: 5000 }, async (t) => {
   const values = new Map();
@@ -24,9 +25,10 @@ test("the pinned browser auth client synchronizes its own project sign-in and si
   const alice = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", email: "first@example.invalid", role: "authenticated" };
   const calls = [];
   function makeClient(projectUrl) {
-    return createClient(projectUrl, "synthetic-key", {
+    const { providerUrl, storageKey } = browserAuthProjectConfig(projectUrl, false);
+    return createClient(providerUrl, "synthetic-key", {
       auth: {
-        flowType: "pkce", persistSession: true,
+        flowType: "pkce", persistSession: true, storageKey,
         detectSessionInUrl: false, autoRefreshToken: false, storage,
       },
       global: { fetch: async input => {
