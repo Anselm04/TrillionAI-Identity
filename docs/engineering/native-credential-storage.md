@@ -48,3 +48,16 @@ failure/retry, clean logout, captured callback and no restoration of legacy
 preferences on real approved devices. Nothing in this change installs or
 deploys a product, configures a live provider, or replaces a product's native
 build settings.
+
+The resolved lock retains all existing package versions and checksums.
+It records the existing shared_preferences dependency as direct for verified
+legacy cleanup. The iOS bridge resolves flutter_secure_storage_darwin 0.3.2
+(archive SHA-256
+`82329fa5cdf343773b1b6897dea959105a29f092454259edff92f9f6637e8149`).
+Its `FlutterSecureStorage.swift` maps the selected option to
+`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`; the plugin maps the
+synchronization option independently.
+
+Five targeted platform-channel tests passed on the pinned Flutter 3.50.1
+and Dart 3.14.0 toolchain in [the disposable runner](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47266022239).
+No credentials, real accounts or signed devices were used.
