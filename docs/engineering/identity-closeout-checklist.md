@@ -31,6 +31,11 @@ does not, by itself, prove a specific requirement.
 4. No AppForge changes, scope expansion, expenditure or infrastructure
    deployment. Do not mutate a live provider to establish offline evidence.
 
+Exact build inputs are scoped to their independently built component where
+the workflow proves ownership. A change to `web/vite.config.ts` reopens web
+and mixed reviews, plus any uncertain scope. Explicit dependencies, other
+Vite config paths, shared CI, and provider migrations remain conservative.
+
 ## External acceptance, separate from source engineering
 
 - **Independent owner recovery authority** (70, 101): owner-approved custody and

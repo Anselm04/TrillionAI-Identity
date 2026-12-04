@@ -99,6 +99,34 @@ class EngineeringEvidence(unittest.TestCase):
             [],
         )
 
+    def test_reference_vite_config_only_reopens_known_dependents(self):
+        Path("web").mkdir()
+        Path("web/vite.config.ts").write_text("old build config\n")
+        checkpoint = self.commit()
+        scopes = {
+            "ID-001": ["backend/src/server.ts"],
+            "ID-002": ["flutter/lib/main.dart"],
+            "ID-003": ["web/src/App.tsx"],
+            "ID-004": ["sdk/typescript/oauth.ts", "web/src/App.tsx"],
+            "ID-005": ["backend/src/server.ts", "web/vite.config.ts"],
+            "ID-006": ["backend/src/server.ts", "scripts/unknown.sh"],
+            "ID-007": ["*/src/*"],
+            "ID-008": ["scripts/qualify-testlab-web.sh"],
+        }
+        checkpoint.update(reviews={
+            k: {"scope": v, "revision": checkpoint["revision"]}
+            for k, v in scopes.items()
+        }, invalidated=[])
+        Path("web/vite.config.ts").write_text("new build config\n")
+        next_revision = self.commit()
+        expected = {k: ["web/vite.config.ts"] for k in scopes if k not in {"ID-001", "ID-002"}}
+        self.assertEqual(tool["review_drift"](checkpoint, next_revision["revision"]), expected)
+        after = tool["refresh"](checkpoint, next_revision, set(scopes))
+        self.assertEqual(set(after["reviews"]), {"ID-001", "ID-002"})
+        self.assertEqual({x["id"] for x in after["invalidated"]}, set(expected))
+        self.assertTrue(tool["in_scope"]("vite.config.ts", scopes["ID-001"]))
+        self.assertTrue(tool["in_scope"]("web/example/vite.config.ts", scopes["ID-001"]))
+
     def test_shared_inputs_and_unclassified_component_configs_still_reopen(self):
         for path in ("AGENTS.md", ".github/workflows/identity-validation.yml",
                      "supabase/migrations/fixture.sql", "package-lock.json",
