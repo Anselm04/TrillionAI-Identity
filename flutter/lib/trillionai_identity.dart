@@ -120,7 +120,7 @@ class IdentityAuth {
       if (status == 429) {
         throw const AuthException('Too many sign-in attempts. Try again later.', statusCode: '429');
       }
-      if (status == 0 || (status != null && status >= 500)) {
+      if (status == null || status < 400 || status >= 500) {
         throw const AuthException('Sign-in is temporarily unavailable. Try again later.', statusCode: '503');
       }
       throw const AuthException(

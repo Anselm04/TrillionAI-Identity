@@ -69,3 +69,24 @@ The fixture checks the rendered default provider message through local
 capture; it does not qualify a hosted template, real email delivery,
 rendered product callback, or signed device. Recovery-link expiry and
 single use [are tested separately](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59).
+
+## Flutter password sign-in when the provider cannot be reached
+
+The lock-pinned [gotrue 2.27.3 package](https://pub.dev/api/archives/gotrue-2.27.3.tar.gz)
+(SHA-256 `cca816226824160e40d149816fd89740cc64dda1eaa3d9161e334330b18bba89`,
+MIT license SHA-256 `334dd6820e2eaeab2064e7c59001b810566728a28a41a7c1dbf69bbee17d0936`)
+wraps a transport error as an `AuthRetryableFetchException` with no
+HTTP status. See `lib/src/fetch.dart` SHA-256
+`91f10515d02dd3187385b264af6df63319da164bf28cfca309475cd8cb7df1f8`.
+Malformed responses can also lack a trustworthy status. Flutter
+now says sign-in is temporarily unavailable rather than asking the
+person to check their credentials when no rejection status exists.
+The provider's ordinary 4xx responses stay neutral and 429 retains
+specific wait guidance. No credential, token or backend change.
+The [Supabase paying-customer reference](https://supabase.com/customers/shotgun)
+documents commercial usage. No upstream code was copied.
+
+The Flutter CI fixtures use the actual pinned client with mock transport:
+connection error, service outage, invalid error payload, rate limit
+and ordinary denied/ineligible credentials. Hosted-provider behavior
+and signed-device acceptance remain separate.
