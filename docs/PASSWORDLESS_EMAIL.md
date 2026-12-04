@@ -34,3 +34,30 @@ binds only loopback and never replaces a hosted template. Both original
 two-address email-change cases passed again. Hosted delivery, deployed
 throttling, the rendered browser and signed mobile UI are still open; this
 does not qualify magic-link redemption or enable any sign-in mode.
+
+## Browser verification feedback (6, 129)
+
+On baseline `cd6f00bee64866aaad6e75b7d39dc78dd50b0d80`, the
+reference browser view treated returned provider throttling and outages as
+invalid codes, and could clear the form even when no session was returned.
+It now shows a wait message for throttling, an unavailable message on
+provider or SDK failure, and the same generic rejection for unknown-account
+and invalid/expired-code responses. It clears the form only when the SDK
+returns a session. The existing provider owns verification, session
+handling and rate limits. Initiation remains neutral and unchanged.
+
+Inspected the locked MIT Supabase Auth JS 2.71.1 implementation
+(commercial provider reference in AGENTS.md): `src/GoTrueClient.ts`
+SHA-256 `facb89baaca4a4f37bc2618a18b08d0ca5bfbc295aaf87879a33cd3406f0e657`
+for `verifyOtp`, and `src/lib/fetch.ts`
+`6760c295d83ec439fbaa5897bcafa99f1ba64d83f0343ee7b3639ec85f93ff09`
+for status and unavailability semantics. The pinned GoTrue source above
+applies its verify rate limiter before processing the account
+(`internal/api/api.go` blob `2c3541526509817525723ffb6a90f37f05d3ba5c`,
+`internal/api/middleware.go` blob `ee9590ea32b7cadc9f93179f346736f43a90e388`).
+Nothing was copied.
+
+Targeted tests call the exact SDK with synthetic response fixtures. They
+cover ordinary rejection, throttling, offline or failed verification,
+sessionless responses and successful verification. These are not a hosted
+provider or rendered-browser acceptance test.
