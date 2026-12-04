@@ -59,7 +59,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 3 | Phone signup with SMS verification | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
 | 4 | Social signup Google Apple Facebook | Partial | Social initiation tested; provider consent, linking and callback not fully qualified. |
 | 5 | Magic link | Partial | Passwordless initiation tested; separately verify provider redemption and enabled login modes. |
-| 6 | Email OTP | Partial | Real local Identity API and disposable Supabase Auth delivered and redeemed a numeric OTP for an existing account. Hosted delivery, rate behavior, and signed devices remain open. |
+| 6 | Email OTP | Partial | Disposable Auth numeric delivery/redemption passed. [Web and Flutter feedback](email-template-qualification.md) have offline tests; hosted delivery, rate behavior, and mounted device journeys remain open. |
 | 7 | Passkeys | Trace | Current source and tests still need tracing; absence not established. |
 | 8 | Local biometric unlock | Trace | Current source and tests still need tracing; absence not established. |
 | 9 | Anonymous account and conversion | Trace | Current source and tests still need tracing; absence not established. |
