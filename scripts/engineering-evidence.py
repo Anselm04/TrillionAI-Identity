@@ -21,13 +21,14 @@ CHUNK_LINES = 160
 SHARED_LOCKS_AND_CONFIG = {
     "package.json", "package-lock.json", "pubspec.yaml", "pubspec.lock", "AGENTS.md",
 }
-# These manifests each belong to an independently installed package in
+# These inputs belong to independently built components in
 # identity-validation.yml. Never infer ownership from a new nested filename.
-COMPONENT_MANIFESTS = {
+COMPONENT_INPUTS = {
     "backend/package.json": "backend",
     "backend/package-lock.json": "backend",
     "web/package.json": "web",
     "web/package-lock.json": "web",
+    "web/vite.config.ts": "web",
     "flutter/pubspec.yaml": "flutter",
     "flutter/pubspec.lock": "flutter",
 }
@@ -208,8 +209,8 @@ def depends_on_component(owner, scope):
 def in_scope(path, scope):
     if any(fnmatch.fnmatchcase(path, pattern) for pattern in scope):
         return True
-    if path in COMPONENT_MANIFESTS:
-        return depends_on_component(COMPONENT_MANIFESTS[path], scope)
+    if path in COMPONENT_INPUTS:
+        return depends_on_component(COMPONENT_INPUTS[path], scope)
     return dependencies(path)
 
 
