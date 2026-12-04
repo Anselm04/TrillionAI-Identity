@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "7977d5ffb8d2dad84c6e9824d9c8cc0286f97816"
+      "oid": "1618165c84d30602d06e4b80f655895f3be893db"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "1c32beb262fc3da6c13838c626618cf44a584f98"
+      "oid": "8e31c311f5f048f6385742e9353f52f5f9915652"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -2102,13 +2102,21 @@
         ],
         [
           10721,
-          10878
+          10880
+        ],
+        [
+          10881,
+          11040
+        ],
+        [
+          11041,
+          11189
         ]
       ],
       "kind": "blob",
-      "lines": 10878,
+      "lines": 11189,
       "mode": "100644",
-      "oid": "c6f9562d2b34855a82417bbcdc6b631b8a8cfc6f"
+      "oid": "6944ac29c13b40626f2357a9104da3435d3c1d5f"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -6089,6 +6097,89 @@
         }
       ]
     },
+    "ID-027": {
+      "blockers": [],
+      "dependencies": [],
+      "gap": "Bring the backend denied password sign-in response in line with the embedded clients without weakening provider checks, throttling, confirmed-account token gating or diagnostics for outages.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          1,
+          160
+        ],
+        [
+          "flutter/test/identity_auth_test.dart",
+          161,
+          320
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ],
+        [
+          "web/test/identity-auth-client.test.mjs",
+          1,
+          160
+        ]
+      ],
+      "qualification": [
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Embedded web and Flutter password adapters intentionally use a generic credential message. The separate backend password endpoint does not yet apply that same contract to all denied sign-ins.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "1c78c307b29fe39cdbcd1cdc327fe4f05e0cd2f6",
+      "scope": [
+        "backend/src/server.ts",
+        "flutter/lib/trillionai_identity.dart",
+        "flutter/test/identity_auth_test.dart",
+        "web/src/identity-auth-client.ts",
+        "web/test/identity-auth-client.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 210,
+          "path": "backend/src/server.ts",
+          "start": 193,
+          "symbol": "backend public password sign-in mapping"
+        },
+        {
+          "end": 14,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 5,
+          "symbol": "generic web password message"
+        },
+        {
+          "end": 130,
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 112,
+          "symbol": "generic Flutter password message"
+        }
+      ],
+      "tests": [
+        {
+          "end": 77,
+          "path": "web/test/identity-auth-client.test.mjs",
+          "start": 71,
+          "symbol": "generic expected web credential errors"
+        },
+        {
+          "end": 184,
+          "path": "flutter/test/identity_auth_test.dart",
+          "start": 164,
+          "symbol": "generic expected Flutter credential errors"
+        }
+      ]
+    },
     "ID-029": {
       "implementation": "implemented",
       "inspected": [
@@ -8759,6 +8850,118 @@
         }
       ]
     },
+    "ID-072": {
+      "dependencies": [],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/authz.test.ts",
+          1,
+          12
+        ],
+        [
+          "backend/src/authz.ts",
+          1,
+          25
+        ],
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/server.ts",
+          321,
+          480
+        ],
+        [
+          "backend/src/server.ts",
+          801,
+          960
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          801,
+          960
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "owner-source-72",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+          "date": "2026-12-04",
+          "evidence": "PASS owner-assisted customer email: fresh owner MFA, verified inbox only, passive GET preserves redemption, same customer resets password, one authorization audit. Exact app source and pinned disposable provider with synthetic accounts; not a live result.",
+          "exit_code": 0,
+          "revision": "1c78c307b29fe39cdbcd1cdc327fe4f05e0cd2f6",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Privileged customer-support requests require freshly verified TOTP in addition to role and an active session. Account-critical signed-in changes also reconfirm the same principal with the current password, separately from owner lockout recovery.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "1c78c307b29fe39cdbcd1cdc327fe4f05e0cd2f6",
+      "scope": [
+        "backend/src/authz.test.ts",
+        "backend/src/authz.ts",
+        "backend/src/guards.ts",
+        "backend/src/server.ts",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 48,
+          "path": "backend/src/guards.ts",
+          "start": 17,
+          "symbol": "role, verified active session and fresh MFA proof"
+        },
+        {
+          "end": 25,
+          "path": "backend/src/authz.ts",
+          "start": 3,
+          "symbol": "reject absent or stale MFA"
+        },
+        {
+          "end": 273,
+          "path": "backend/src/server.ts",
+          "start": 254,
+          "symbol": "same-principal current-password proof"
+        },
+        {
+          "end": 468,
+          "path": "backend/src/server.ts",
+          "start": 451,
+          "symbol": "same-principal proof for account deletion"
+        },
+        {
+          "end": 936,
+          "path": "backend/src/server.ts",
+          "start": 921,
+          "symbol": "owner-assisted recovery requires owner step-up"
+        }
+      ],
+      "tests": [
+        {
+          "end": 942,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 867,
+          "symbol": "authentic fresh owner TOTP versus AAL1 and non-owner"
+        },
+        {
+          "end": 11,
+          "path": "backend/src/authz.test.ts",
+          "start": 8,
+          "symbol": "fresh and stale privileged MFA"
+        }
+      ]
+    },
     "ID-073": {
       "dependencies": [
         {
@@ -10304,6 +10507,102 @@
         }
       ]
     },
+    "ID-106": {
+      "dependencies": [
+        {
+          "end": 11,
+          "path": "backend/src/config.ts",
+          "start": 9,
+          "symbol": "explicit assisted email enable switch"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/config.ts",
+          1,
+          36
+        ],
+        [
+          "backend/src/server.ts",
+          801,
+          960
+        ],
+        [
+          "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+          1,
+          48
+        ],
+        [
+          "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+          1,
+          47
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          801,
+          960
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          961,
+          1120
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "owner-source-106",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email && bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
+          "date": "2026-12-04",
+          "evidence": "PASS owner-assisted customer email: fresh owner MFA, verified inbox only, passive GET preserves redemption, same customer resets password, one authorization audit; PASS owner customer-session revocation: genuine step-up, both target sessions ended, other customer and owner preserved, one audit event. Exact app source and pinned disposable provider with synthetic accounts; not a live result.",
+          "exit_code": 0,
+          "revision": "1c78c307b29fe39cdbcd1cdc327fe4f05e0cd2f6",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "An authenticated owner with verified recent MFA can independently revoke a customer\u2019s sessions, or initiate a password reset sent only to that customer\u2019s verified inbox. Owner and unrelated customers remain signed in; the operator never chooses or receives the customer password. This is not owner all-factor recovery.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "1c78c307b29fe39cdbcd1cdc327fe4f05e0cd2f6",
+      "scope": [
+        "backend/src/config.ts",
+        "backend/src/server.ts",
+        "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+        "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 955,
+          "path": "backend/src/server.ts",
+          "start": 898,
+          "symbol": "owner-only forced customer logout and customer password reset initiation"
+        },
+        {
+          "end": 48,
+          "path": "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+          "start": 1,
+          "symbol": "scoped audited session removal"
+        },
+        {
+          "end": 47,
+          "path": "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+          "start": 1,
+          "symbol": "same-customer verified inbox and audit"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1024,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 867,
+          "symbol": "disposable independent reset and revocation modes"
+        }
+      ]
+    },
     "ID-112": {
       "dependencies": [
         {
@@ -11092,6 +11391,76 @@
         }
       ]
     },
+    "ID-131": {
+      "blockers": [
+        "Production monitoring and alert destination require separate environment and operational approval. No deployment is authorized."
+      ],
+      "dependencies": [],
+      "gap": "Configured monitoring and alert delivery have not been proven. The repository probe is ready for a designated alert route but does not send operational alerts by itself.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "backend/src/readiness.ts",
+          1,
+          24
+        ],
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          161,
+          320
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "owner-source-131",
+          "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-readiness",
+          "date": "2026-12-04",
+          "evidence": "PASS readiness requires disposable Auth and role store; liveness and recovery remain independent. Exact app source and pinned disposable provider with synthetic accounts; not a live result.",
+          "exit_code": 0,
+          "revision": "1c78c307b29fe39cdbcd1cdc327fe4f05e0cd2f6",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity implements bounded liveness and fail-closed readiness for Auth plus role storage. Alerts are not equivalent to a working readiness endpoint.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "1c78c307b29fe39cdbcd1cdc327fe4f05e0cd2f6",
+      "scope": [
+        "backend/src/readiness.ts",
+        "backend/src/server.ts",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 143,
+          "path": "backend/src/server.ts",
+          "start": 120,
+          "symbol": "independent liveness and two-dependency readiness"
+        },
+        {
+          "end": 24,
+          "path": "backend/src/readiness.ts",
+          "start": 1,
+          "symbol": "bounded single-flight readiness"
+        }
+      ],
+      "tests": [
+        {
+          "end": 185,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 163,
+          "symbol": "both dependency interruption paths and recovery"
+        }
+      ]
+    },
     "ID-134": {
       "dependencies": [
         {
@@ -11184,6 +11553,6 @@
       ]
     }
   },
-  "revision": "0f310f538d5896374e13dbe843d348b152aaf8a7",
+  "revision": "1c78c307b29fe39cdbcd1cdc327fe4f05e0cd2f6",
   "version": 1
 }
