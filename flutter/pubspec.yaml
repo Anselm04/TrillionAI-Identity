@@ -3,7 +3,9 @@ description: Reusable TrillionAI Identity authentication client
 publish_to: none
 version: 0.1.0+1
 environment:
-  sdk: '>=3.5.0 <4.0.0'
+  # Necessary lower bounds from shared_preferences; see the locked CI toolchain.
+  sdk: '>=3.9.0 <4.0.0'
+  flutter: '>=3.35.0'
 dependencies:
   flutter:
     sdk: flutter

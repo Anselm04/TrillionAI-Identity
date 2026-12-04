@@ -56,3 +56,38 @@ A passing run proves this exact source pair builds on the stated qualification
 toolchain. It does not establish parity with TestLab's older Flutter CI pin,
 real login or email delivery, signed Android/iOS callbacks, or deployment
 readiness. Those remain separate acceptance items.
+
+## Handoff preflight after protected storage (#140)
+
+The last enabled web result ([run 47206797987](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47206797987))
+used Identity `97cb1318a73544509d08d7a5c3544cf1507e6e5c`, before the
+protected-storage change. Do not reuse it as a pass for a newer revision.
+
+1. **Toolchain and resolved lock.** TestLab's existing platform CI uses
+   Flutter 3.29.3 (Dart 3.7.2). The current Identity SDK requires
+   [shared_preferences 2.5.5 or later in the 2.x series](https://pub.dev/api/packages/shared_preferences/versions/2.5.5)
+   for legacy-store cleanup. That version needs Flutter 3.35 and Dart 3.9,
+   which the package now declares as necessary lower bounds, not a tested
+   compatibility promise. The Identity reference lock needs Flutter 3.47
+   and Dart 3.13 or newer. Identity CI tests the locked resolution on
+   Flutter 3.50.1 and Dart 3.14.0. A consumer resolves its own lock; changing
+   TestLab's Identity SHA alone on 3.29.3 cannot satisfy the direct dependency.
+   Reuse the read-only workflow for the named candidate. Record both revision
+   SHAs, toolchain, resolved lock digest and exact Supabase Flutter version.
+2. **Host initialization.** At TestLab revision above,
+   [the host manifest](https://github.com/Anselm04/TrillionAI-TestLab/blob/9ebf3f01949926a23ebe6a69f3129ff8324349cb/frontend/pubspec.yaml)
+   pins Supabase Flutter 2.15.4 and [startup](https://github.com/Anselm04/TrillionAI-TestLab/blob/9ebf3f01949926a23ebe6a69f3129ff8324349cb/frontend/lib/main.dart#L28)
+   constructs Supabase with PKCE but default storage. An SDK pin update does
+   not configure native protected storage. Verify the signed host initializes
+   Supabase with `identityFlutterAuthOptions` or an equivalent for both
+   session and verifier storage. The adapter's offline evidence used
+   Supabase Flutter 2.18.3; qualify the actual resolved version.
+3. **Native acceptance.** Confirm Android package/signing fingerprint, iOS
+   team/bundle identifiers and associated-domain entitlements against the
+   hosted association files. Exercise exact verification and recovery links
+   from a cold and warm start, plus protected-storage upgrade, locked-device
+   behavior, backup exclusions and logout. See [storage qualification](native-credential-storage.md)
+   and the [acceptance runbook](../RUN_AND_ACCEPTANCE.md).
+
+This preflight does not change TestLab or establish an enabled build,
+protected host storage, or signed-device acceptance for the newer revision.
