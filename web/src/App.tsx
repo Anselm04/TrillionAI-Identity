@@ -8,6 +8,7 @@ import { PasswordlessSignIn } from "./PasswordlessSignIn";
 import { RecoveryReview } from "./RecoveryReview";
 import { ProfileEditor } from "./ProfileEditor";
 import { ConnectedAccounts } from "./ConnectedAccounts";
+import { readAuthenticatorCode } from "./authenticator-code-form";
 import { chooseVerifiedTotpFactor, mayEnrollBackupTotp, verifiedTotpFactorIds } from "./mfa-factor-selection";
 import { DeveloperApplications } from "./DeveloperApplications";
 import { SessionInventory } from "./SessionInventory";
@@ -35,8 +36,9 @@ let pendingRecoveryToken = recoveryCallback?.token ?? null;
 
 type Profile = { id:string; email:string; role:string; mfa_enabled:boolean };
 type Subscription = {id:string;plan:string;amountLabel:string;status:string;renewsAt:string|null;accessUntil:string|null;store:string;manageUrl?:string};
-function Field({label,type="text",value,onChange}:{label:string;type?:string;value:string;onChange:(value:string)=>void}) {
-  return <label>{label}<input type={type} value={value} onChange={e=>onChange(e.target.value)} required/></label>;
+function AuthenticatorCodeInput({label,busy}:{label:string;busy:boolean}) {
+  return <label>{label}<input name="authenticatorCode" type="text" inputMode="numeric"
+    autoComplete="one-time-code" spellCheck={false} disabled={busy} required/></label>;
 }
 export default function App(){
   const [session,setSession]=useState<Session|null>(null);
@@ -52,7 +54,6 @@ export default function App(){
   const [password,setPassword]=useState("");
   const [currentPassword,setCurrentPassword]=useState("");
   const [confirm,setConfirm]=useState("");
-  const [code,setCode]=useState("");
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
   const [recovery,setRecovery]=useState<PasswordRecovery|null>(null);
@@ -88,7 +89,7 @@ export default function App(){
         setMode("recover");
       }
       if(event==="SIGNED_OUT")setRecovery(null);
-      if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setCode("");setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
+      if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
     });
     return ()=>{accountReload.current.invalidate();accountOperations.current.invalidate();subscriptionsReload.current.invalidate();stop();};
   },[]);
@@ -136,20 +137,30 @@ export default function App(){
     if(scope==="others"){setSessionInventoryRevision(n=>n+1);setMessage("Other sessions signed out. This session remains active.");return;}
     setProfile(null);
   });}
-  async function verifyMfa(e:FormEvent){e.preventDefault();if(!factor)return;await submit(async()=>{
-    const {error}=await embeddedAuth.mfa.verifyTotp(factor, code);
-    if(error)throw Error(error.message);
-    setCode("");setEnrolling(null);await reload();
-  });}
-  async function verifyOwnerStepUp(e:FormEvent){e.preventDefault();await submit(async()=>{
-    if(!factor)throw Error("Enroll an authenticator before owner access");
-    const {error}=await embeddedAuth.mfa.verifyTotp(factor, code);
-    if(error)throw Error(error.message);
-    setCode("");
-    const approved=await api<{ok:boolean}>("/owner/ping");
-    if(!approved.ok)throw Error(approved.error);
-    setMessage("Owner MFA verified. Server-side privileged access is active for this session.");
-  });}
+  async function verifyMfa(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    const form=e.currentTarget,code=readAuthenticatorCode(new FormData(form));
+    if(!factor||code===null)return;
+    await submit(async()=>{
+      const {error}=await embeddedAuth.mfa.verifyTotp(factor, code);
+      if(error)throw Error(error.message);
+      form.reset();setEnrolling(null);await reload();
+    });
+  }
+  async function verifyOwnerStepUp(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    const form=e.currentTarget,code=readAuthenticatorCode(new FormData(form));
+    if(code===null)return;
+    await submit(async()=>{
+      if(!factor)throw Error("Enroll an authenticator before owner access");
+      const {error}=await embeddedAuth.mfa.verifyTotp(factor, code);
+      if(error)throw Error(error.message);
+      form.reset();
+      const approved=await api<{ok:boolean}>("/owner/ping");
+      if(!approved.ok)throw Error(approved.error);
+      setMessage("Owner MFA verified. Server-side privileged access is active for this session.");
+    });
+  }
   async function setupMfa(){await submit(async()=>{
     if(!mayEnrollBackupTotp(factorIds.length > 0, assurance)){
       throw Error("Verify an existing authenticator before enrolling a backup.");
@@ -159,11 +170,16 @@ export default function App(){
     if(!data.totp?.qr_code || !data.totp.secret)throw Error("Authenticator setup did not return enrollment details");
     setEnrolling({id:data.id,qr:data.totp.qr_code,secret:data.totp.secret});
   });}
-  async function confirmMfa(e:FormEvent){e.preventDefault();if(!enrolling)return;await submit(async()=>{
-    const {error}=await embeddedAuth.mfa.verifyTotp(enrolling.id, code);
-    if(error)throw Error(error.message);
-    setCode("");setEnrolling(null);await reload();
-  });}
+  async function confirmMfa(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    const form=e.currentTarget,code=readAuthenticatorCode(new FormData(form));
+    if(!enrolling||code===null)return;
+    await submit(async()=>{
+      const {error}=await embeddedAuth.mfa.verifyTotp(enrolling.id, code);
+      if(error)throw Error(error.message);
+      form.reset();setEnrolling(null);await reload();
+    });
+  }
   async function removeAuthenticator(factorId: string) {
     const started = session;
     if (!started || !window.confirm("Remove this authenticator? This reduces your account protection.")) return;
@@ -286,12 +302,12 @@ export default function App(){
       passwordless={<PasswordlessSignIn/>}/>:
     mfaPending?<section><h2>Two-step verification required</h2>
       {factorIds.length>1&&<label>Choose authenticator
-        <select value={factor ?? ""} onChange={e=>{setFactor(e.target.value);setCode("");}}>
+        <select value={factor ?? ""} onChange={e=>setFactor(e.target.value)}>
           {factorIds.map((id,index)=><option key={id} value={id}>Authenticator {index+1}</option>)}
         </select>
       </label>}
-      <form onSubmit={verifyMfa}>
-      <Field label="Six-digit authenticator code" value={code} onChange={setCode}/>
+      <form key={JSON.stringify(["sign-in",session.user.id,connectedAccountKey,factor])} onSubmit={verifyMfa}>
+      <AuthenticatorCodeInput label="Six-digit authenticator code" busy={busy}/>
       <button disabled={busy}>Verify</button></form>
       <p className="muted">Use a backup authenticator if your primary device is unavailable. Password recovery does not disable MFA.</p>
       <button disabled={busy} className="secondary" onClick={()=>void submit(async()=>{
@@ -317,9 +333,9 @@ export default function App(){
       <section><h2>Account security</h2><p>Role: {profile?.role ?? "customer"}</p>
         {!enrolling && mayEnrollBackupTotp(factorIds.length>0,assurance) &&
           <button disabled={busy} onClick={setupMfa}>{factorIds.length>0?"Enroll backup authenticator":"Enable authenticator MFA"}</button>}
-        {enrolling && <form onSubmit={confirmMfa}><p>Scan this QR code in your authenticator app or enter the key:</p>
+        {enrolling && <form key={JSON.stringify(["enrollment",session.user.id,connectedAccountKey,enrolling.id])} onSubmit={confirmMfa}><p>Scan this QR code in your authenticator app or enter the key:</p>
           <img className="qr" src={enrolling.qr} alt="MFA enrollment QR"/><p><code>{enrolling.secret}</code></p>
-          <Field label="Six-digit code" value={code} onChange={setCode}/><button disabled={busy}>Confirm MFA</button></form>}
+          <AuthenticatorCodeInput label="Six-digit code" busy={busy}/><button disabled={busy}>Confirm MFA</button></form>}
         {factor&&<><p className="good">{factorIds.length} verified authenticator{factorIds.length===1?"":"s"} enrolled</p>
           {factorIds.length===1&&<p className="muted">Enroll a backup authenticator on a separate device before losing access to this one. Identity does not offer recovery codes.</p>}
           {factorIds.length>1&&<p className="muted">You can choose either verified authenticator at sign-in. Keep the devices separate and secure.</p>}
@@ -333,8 +349,8 @@ export default function App(){
       {(profile?.role==="owner"||profile?.role==="admin")&&<RecoveryReview isOwner={profile.role==="owner"}/>}
       {profile?.role==="owner"&&<section><h2>Private owner verification</h2>
         <p>The server requires a fresh authenticator challenge for privileged operations.</p>
-        <form onSubmit={verifyOwnerStepUp}>
-          <Field label="Fresh six-digit code" value={code} onChange={setCode}/>
+        <form key={JSON.stringify(["owner",session.user.id,connectedAccountKey,factor])} onSubmit={verifyOwnerStepUp}>
+          <AuthenticatorCodeInput label="Fresh six-digit code" busy={busy}/>
           <button disabled={busy}>Verify private owner access</button>
         </form>
       </section>}
