@@ -46,3 +46,26 @@ disposable provider, unverified sign-in was denied without credentials,
 then ordinary verification and sign-in succeeded for the same account.
 Resend cooldown and duplicate registration checks still passed. No live
 provider, real inbox, runtime configuration, or deployment was used.
+
+## Signup confirmation lifetime and single use (18)
+
+On baseline `99d40f59570fdb722b4c7d6ad32383337d03a5d1`, the
+disposable signup-link fixture uses the existing Identity web SDK with
+PKCE and a 15-second mail link lifetime inside the disposable provider only.
+The pinned MIT Supabase Auth revision above owns both checks:
+`internal/api/verify.go` (blob
+`90708b9efd374de55dca7c11c6e0727f8bd12afd`) checks the issue timestamp
+against the provider mailer expiry. `internal/models/user.go` (blob
+`661c206670d4d62f3092c513282b695faa7a1926`) clears the confirmation token
+and verifies the principal in one transaction. No provider code was copied.
+
+Run `bash scripts/qualify-email-change-loopback.sh --include-signup-link-lifecycle`
+on the [pinned local stack](email-change-qualification.md). The expired,
+unused link did not confirm the synthetic account or issue credentials.
+A distinct unexpired link redirected only to the exact loopback HTTPS
+verification route and exchanged for the enrolled account. A second use
+before the configured lifetime elapsed returned no new credentials.
+The fixture checks the rendered default provider message through local
+capture; it does not qualify a hosted template, real email delivery,
+rendered product callback, or signed device. Recovery-link expiry and
+single use [are tested separately](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59).
