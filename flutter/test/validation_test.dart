@@ -11,6 +11,14 @@ void main() {
         expect(registrationValidation('a@example.com', '${input}x', '${input}x'), isNotNull);
       }
     });
+    test('counts supplementary Unicode characters only once at the minimum', () {
+      for (final character in ['x', '🪵']) {
+        final twelve = List.filled(12, character).join();
+        final eleven = List.filled(11, character).join();
+        expect(registrationValidation('a@example.com', twelve, twelve), isNull);
+        expect(registrationValidation('a@example.com', eleven, eleven), contains('12'));
+      }
+    });
     test('accepts a valid account', () => expect(registrationValidation('a@example.com','longpassword123','longpassword123'),isNull));
   });
 }
