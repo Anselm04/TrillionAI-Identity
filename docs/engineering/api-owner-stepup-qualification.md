@@ -65,3 +65,28 @@ context invalidation in both pending phases, and a malformed success
 response. All four cases failed against the old handler. This
 does not change the backend owner/MFA gate or prove a hosted/browser
 or Flutter flow. The disposable backend proof above remains separate.
+
+## Reference Flutter owner verification during a session change
+
+The Flutter page now holds the initiating operation ticket and the
+starting provider session across authenticator verification and the
+owner API acknowledgement. It discards old results before clearing
+the input or contacting the API, and again before reporting success.
+The API continues to independently validate the current request and
+the server continues to enforce the owner role and fresh MFA.
+
+Reviewed the [lock-pinned gotrue 2.27.3 source archive](https://pub.dev/api/archives/gotrue-2.27.3.tar.gz)
+(SHA-256 `cca816226824160e40d149816fd89740cc64dda1eaa3d9161e334330b18bba89`).
+Its `lib/src/gotrue_mfa_api.dart` SHA-256
+`a6014a6eaf8878f1d2c73b630b57e1eb408f0ef07f8f7116c32d3eac19bf6b5e`
+shows that successful verification saves upgraded credentials and emits
+`mfaChallengeVerified`. The MIT license SHA-256 is
+`334dd6820e2eaeab2064e7c59001b810566728a28a41a7c1dbf69bbee17d0936`.
+The [Supabase paying-customer evidence](https://supabase.com/customers/shotgun)
+applies here as for the existing web reference. No provider source was
+copied; normal token rotation in the same session remains permitted.
+
+The pinned Flutter CI suite exercises controlled asynchronous cases for
+an active or closed context, delayed provider or API response, and an
+unconfirmed API result. These tests do not run a signed-device, hosted,
+or mounted end-to-end owner login.
