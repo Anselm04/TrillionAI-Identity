@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "40f1312b76fc259573e42b00176673afa8694ff0"
+      "oid": "7b619e6271c83c2d172303d4a4400bbbe5b29f30"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "357820c935a09dc6896e525473f8bf4bdda241ca"
+      "oid": "f894265bd063d7ddb355cf02b52d7c6f0c9dbd23"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -2058,13 +2058,29 @@
         ],
         [
           8961,
-          9023
+          9120
+        ],
+        [
+          9121,
+          9280
+        ],
+        [
+          9281,
+          9440
+        ],
+        [
+          9441,
+          9600
+        ],
+        [
+          9601,
+          9737
         ]
       ],
       "kind": "blob",
-      "lines": 9023,
+      "lines": 9737,
       "mode": "100644",
-      "oid": "fc4bca41ab52a96124a1d4294df9c6a53433051e"
+      "oid": "af1f960c9942fd8e0d70b7728ef587c1d9efa766"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -6045,6 +6061,135 @@
         }
       ]
     },
+    "ID-029": {
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/developer-client.ts",
+          1,
+          28
+        ],
+        [
+          "flutter/lib/auth_callbacks.dart",
+          1,
+          29
+        ],
+        [
+          "flutter/test/auth_callbacks_test.dart",
+          1,
+          36
+        ],
+        [
+          "sdk/test/oauth.test.mts",
+          1,
+          160
+        ],
+        [
+          "sdk/test/oauth.test.mts",
+          161,
+          320
+        ],
+        [
+          "sdk/typescript/oauth.ts",
+          1,
+          160
+        ],
+        [
+          "sdk/typescript/oauth.ts",
+          161,
+          320
+        ],
+        [
+          "web/src/vendor/supabase/safe-next-path.ts",
+          1,
+          12
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "redirect-29",
+          "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
+          "date": "2026-12-04",
+          "evidence": "52 targeted SDK cases passed under local Node 24 at the same unchanged app source, including exact registration and safe redirect handling. Exact main also passed the locked Node, web and Flutter suite: https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47232529646. No live provider request.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Registration validates the permitted precise callback; the SDK separately matches the configured origin, path and registered query before exchange. Flutter verification/recovery links are separately constrained. Actual hosted provider registration and signed-device callbacks are not qualified.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        "backend/src/developer-client.ts",
+        "flutter/lib/auth_callbacks.dart",
+        "flutter/test/auth_callbacks_test.dart",
+        "sdk/test/oauth.test.mts",
+        "sdk/typescript/oauth.ts",
+        "web/src/vendor/supabase/safe-next-path.ts"
+      ],
+      "source": [
+        {
+          "end": 97,
+          "path": "sdk/typescript/oauth.ts",
+          "start": 38,
+          "symbol": "exact HTTPS callback and trusted authorization setup"
+        },
+        {
+          "end": 184,
+          "path": "sdk/typescript/oauth.ts",
+          "start": 115,
+          "symbol": "validate callback origin, path and query before token request"
+        },
+        {
+          "end": 275,
+          "path": "sdk/typescript/oauth.ts",
+          "start": 255,
+          "symbol": "trusted explicit registration"
+        },
+        {
+          "end": 23,
+          "path": "backend/src/developer-client.ts",
+          "start": 5,
+          "symbol": "registered callback schema"
+        },
+        {
+          "end": 29,
+          "path": "flutter/lib/auth_callbacks.dart",
+          "start": 1,
+          "symbol": "native verification and reset links"
+        },
+        {
+          "end": 12,
+          "path": "web/src/vendor/supabase/safe-next-path.ts",
+          "start": 1,
+          "symbol": "safe in-app next path"
+        }
+      ],
+      "tests": [
+        {
+          "end": 96,
+          "path": "sdk/test/oauth.test.mts",
+          "start": 41,
+          "symbol": "refuse unsafe and ambiguous callback inputs"
+        },
+        {
+          "end": 182,
+          "path": "sdk/test/oauth.test.mts",
+          "start": 112,
+          "symbol": "exact configured issuer, client, callback and query values"
+        },
+        {
+          "end": 25,
+          "path": "flutter/test/auth_callbacks_test.dart",
+          "start": 5,
+          "symbol": "verify exact native callback route"
+        }
+      ]
+    },
     "ID-031": {
       "implementation": "uninspected",
       "rationale": "Authenticator enrollment QR codes are a separate flow from cross-device QR login.",
@@ -9512,6 +9657,156 @@
         }
       ]
     },
+    "ID-100": {
+      "dependencies": [
+        {
+          "end": 14,
+          "path": "backend/src/required-audit.ts",
+          "start": 1,
+          "symbol": "audit outage is reported without claiming rollback"
+        },
+        {
+          "end": 968,
+          "path": "backend/src/server.ts",
+          "start": 962,
+          "symbol": "unconfirmed audit response"
+        },
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "pinned synthetic loopback runner flags"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/account-lifecycle.ts",
+          1,
+          20
+        ],
+        [
+          "backend/src/required-audit.ts",
+          1,
+          16
+        ],
+        [
+          "backend/src/server.ts",
+          321,
+          480
+        ],
+        [
+          "backend/src/server.ts",
+          481,
+          640
+        ],
+        [
+          "backend/src/server.ts",
+          961,
+          971
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          1,
+          160
+        ],
+        [
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          161,
+          183
+        ],
+        [
+          "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+          1,
+          56
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1281,
+          1440
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1441,
+          1600
+        ]
+      ],
+      "integration": [
+        {
+          "end": 509,
+          "path": "backend/src/server.ts",
+          "start": 505,
+          "symbol": "server-only Supabase hard deletion"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "lifecycle-100",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-deletion",
+          "date": "2026-12-04",
+          "evidence": "PASS Identity API deletion: missing hooks, wrong password, last owner and pending product prevented; only eligible synthetic identity removed. Exact app source plus disposable pinned Auth, PostgreSQL/PostgREST and synthetic data only.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity permanently deletes eligible customer accounts through the pinned Auth admin API, after same-account credential confirmation, last-owner, product and billing checks. Provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/admin.go. An audit timeout after a committed provider deletion is reported as unconfirmed, not as a reversible operation. Product cleanup remains its own gate.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        "backend/src/account-lifecycle.ts",
+        "backend/src/required-audit.ts",
+        "backend/src/server.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+        "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 510,
+          "path": "backend/src/server.ts",
+          "start": 447,
+          "symbol": "eligible same-account hard deletion with prerequisites"
+        },
+        {
+          "end": 9,
+          "path": "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+          "start": 1,
+          "symbol": "database deletion barrier"
+        },
+        {
+          "end": 181,
+          "path": "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          "start": 146,
+          "symbol": "last-owner guard and conflict inventory"
+        },
+        {
+          "end": 20,
+          "path": "backend/src/account-lifecycle.ts",
+          "start": 12,
+          "symbol": "Identity-owned cascade contract"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1467,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1394,
+          "symbol": "real hard-deletion and denial conditions"
+        }
+      ]
+    },
     "ID-101": {
       "blockers": [
         "Owner approval of custodian and enrollment is required before activation.",
@@ -9584,6 +9879,100 @@
         }
       ]
     },
+    "ID-104": {
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "pinned synthetic loopback runner flags"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1,
+          160
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "shared verified Auth sessions"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "lifecycle-104",
+          "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-account-state",
+          "date": "2026-12-04",
+          "evidence": "PASS disposable account state: provider suspension blocks sign-in, prior bearer and renewal; unrelated account and fresh reactivation work. Exact app source plus disposable pinned Auth, PostgreSQL/PostgREST and synthetic data only.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity honors provider-wide suspension on credential issue, protected requests and refresh. Operator provisioning belongs to Supabase and this is not a new Identity admin API. Pinned provider: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/admin.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/auth.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/tokens/service.go.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 241,
+          "path": "backend/src/server.ts",
+          "start": 193,
+          "symbol": "login and refresh defer provider denial"
+        },
+        {
+          "end": 33,
+          "path": "backend/src/guards.ts",
+          "start": 13,
+          "symbol": "provider-valid and active bearer required"
+        }
+      ],
+      "tests": [
+        {
+          "end": 153,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 92,
+          "symbol": "selected synthetic suspension, unaffected separate account and fresh reactivation"
+        }
+      ]
+    },
     "ID-115": {
       "implementation": "uninspected",
       "rationale": "Trace provider provisioning and lifecycle hooks before deciding whether development is needed.",
@@ -9641,6 +10030,354 @@
               "path": "backend/test/account-http.test.mjs"
             }
           ]
+        }
+      ]
+    },
+    "ID-121": {
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "pinned synthetic loopback runner flags"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/account-lifecycle.ts",
+          1,
+          20
+        ],
+        [
+          "backend/src/pagination.ts",
+          1,
+          15
+        ],
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/server.ts",
+          321,
+          480
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          1,
+          160
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          641,
+          800
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          801,
+          960
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "lifecycle-121",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-export",
+          "date": "2026-12-04",
+          "evidence": "PASS Identity API export: 205 own memberships across pages, no unrelated account data, no-store attachment, one audit event. Exact app source plus disposable pinned Auth, PostgreSQL/PostgREST and synthetic data only.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity exports the authenticated principal\u2019s account, profile, ordered paginated memberships and Identity-owned billing-adapter data, then requires an audit. Product-owned records and real provider/billing coverage are separate acceptance.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        "backend/src/account-lifecycle.ts",
+        "backend/src/pagination.ts",
+        "backend/src/server.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 39,
+          "path": "backend/src/server.ts",
+          "start": 39,
+          "symbol": "non-cacheable Identity responses"
+        },
+        {
+          "end": 445,
+          "path": "backend/src/server.ts",
+          "start": 429,
+          "symbol": "identity-owned account record export"
+        },
+        {
+          "end": 11,
+          "path": "backend/src/account-lifecycle.ts",
+          "start": 4,
+          "symbol": "Identity-owned bill export hook"
+        },
+        {
+          "end": 15,
+          "path": "backend/src/pagination.ts",
+          "start": 1,
+          "symbol": "bounded cursor pagination"
+        },
+        {
+          "end": 139,
+          "path": "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          "start": 132,
+          "symbol": "private billing export data"
+        }
+      ],
+      "tests": [
+        {
+          "end": 857,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 796,
+          "symbol": "pagination, scoping, download and audit"
+        }
+      ]
+    },
+    "ID-122": {
+      "blockers": [
+        "Separate product-owned evidence and authoritative integration approval are needed; do not alter AppForge or deploy for this source gate."
+      ],
+      "dependencies": [
+        {
+          "end": 335,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 334,
+          "symbol": "pinned synthetic loopback runner flags"
+        }
+      ],
+      "gap": "Product-owned erasure and dependency registration are not independently established for actual products; no production erasure proof or authoritative receipt inventory yet.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "backend/src/product-lifecycle-evidence.ts",
+          1,
+          103
+        ],
+        [
+          "backend/src/server.ts",
+          321,
+          480
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          321,
+          346
+        ],
+        [
+          "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+          1,
+          56
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1281,
+          1440
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1441,
+          1600
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "lifecycle-122",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-deletion",
+          "date": "2026-12-04",
+          "evidence": "PASS Identity API deletion: missing hooks, wrong password, last owner and pending product prevented; only eligible synthetic identity removed. Exact app source plus disposable pinned Auth, PostgreSQL/PostgREST and synthetic data only.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity blocks hard deletion while product dependencies remain, even at the database boundary. Authorized receipts release only their own dependency. The local qualification covers the hold and eligible account deletion, not product processing.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        "backend/src/product-lifecycle-evidence.ts",
+        "backend/src/server.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 476,
+          "path": "backend/src/server.ts",
+          "start": 468,
+          "symbol": "API product cleanup hold"
+        },
+        {
+          "end": 56,
+          "path": "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+          "start": 1,
+          "symbol": "database hold and auditable receipt"
+        },
+        {
+          "end": 84,
+          "path": "backend/src/product-lifecycle-evidence.ts",
+          "start": 37,
+          "symbol": "signed product evidence and artifact binding"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1467,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1394,
+          "symbol": "pending product holds provider deletion"
+        }
+      ]
+    },
+    "ID-127": {
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/developer-client.ts",
+          1,
+          28
+        ],
+        [
+          "flutter/lib/auth_callbacks.dart",
+          1,
+          29
+        ],
+        [
+          "flutter/test/auth_callbacks_test.dart",
+          1,
+          36
+        ],
+        [
+          "sdk/test/oauth.test.mts",
+          1,
+          160
+        ],
+        [
+          "sdk/test/oauth.test.mts",
+          161,
+          320
+        ],
+        [
+          "sdk/typescript/oauth.ts",
+          1,
+          160
+        ],
+        [
+          "sdk/typescript/oauth.ts",
+          161,
+          320
+        ],
+        [
+          "web/src/vendor/supabase/safe-next-path.ts",
+          1,
+          12
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "redirect-127",
+          "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
+          "date": "2026-12-04",
+          "evidence": "52 targeted SDK cases passed under local Node 24 at the same unchanged app source, including exact registration and safe redirect handling. Exact main also passed the locked Node, web and Flutter suite: https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47232529646. No live provider request.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Registration validates the permitted precise callback; the SDK separately matches the configured origin, path and registered query before exchange. Flutter verification/recovery links are separately constrained. Actual hosted provider registration and signed-device callbacks are not qualified.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        "backend/src/developer-client.ts",
+        "flutter/lib/auth_callbacks.dart",
+        "flutter/test/auth_callbacks_test.dart",
+        "sdk/test/oauth.test.mts",
+        "sdk/typescript/oauth.ts",
+        "web/src/vendor/supabase/safe-next-path.ts"
+      ],
+      "source": [
+        {
+          "end": 97,
+          "path": "sdk/typescript/oauth.ts",
+          "start": 38,
+          "symbol": "exact HTTPS callback and trusted authorization setup"
+        },
+        {
+          "end": 184,
+          "path": "sdk/typescript/oauth.ts",
+          "start": 115,
+          "symbol": "validate callback origin, path and query before token request"
+        },
+        {
+          "end": 275,
+          "path": "sdk/typescript/oauth.ts",
+          "start": 255,
+          "symbol": "trusted explicit registration"
+        },
+        {
+          "end": 23,
+          "path": "backend/src/developer-client.ts",
+          "start": 5,
+          "symbol": "registered callback schema"
+        },
+        {
+          "end": 29,
+          "path": "flutter/lib/auth_callbacks.dart",
+          "start": 1,
+          "symbol": "native verification and reset links"
+        },
+        {
+          "end": 12,
+          "path": "web/src/vendor/supabase/safe-next-path.ts",
+          "start": 1,
+          "symbol": "safe in-app next path"
+        }
+      ],
+      "tests": [
+        {
+          "end": 96,
+          "path": "sdk/test/oauth.test.mts",
+          "start": 41,
+          "symbol": "refuse unsafe and ambiguous callback inputs"
+        },
+        {
+          "end": 182,
+          "path": "sdk/test/oauth.test.mts",
+          "start": 112,
+          "symbol": "exact configured issuer, client, callback and query values"
+        },
+        {
+          "end": 25,
+          "path": "flutter/test/auth_callbacks_test.dart",
+          "start": 5,
+          "symbol": "verify exact native callback route"
         }
       ]
     },
@@ -9732,6 +10469,6 @@
       ]
     }
   },
-  "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+  "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
   "version": 1
 }
