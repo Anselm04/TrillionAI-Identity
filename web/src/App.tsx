@@ -16,8 +16,9 @@ import { BillingCheckout } from "./BillingCheckout";
 import { TeamAdministration } from "./TeamAdministration";
 import { OrganisationInvitations } from "./OrganisationInvitations";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import type { Session } from "@supabase/supabase-js";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import { observeBrowserSession } from "./observe-browser-session";
 import { api } from "./api";
 import { RequestGeneration } from "./request-generation";
 import { readRecoveryCallback } from "./recovery-callback";
@@ -68,9 +69,11 @@ export default function App(){
   const accountOperations=useRef(new AccountOperationGate());
   const subscriptionsReload=useRef(new RequestGeneration());
   useEffect(()=>{
-    let active=true;
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,current)=>{
-      if(!active)return;
+    const stop=observeBrowserSession<AuthChangeEvent, Session>(listener=>{
+      const {data:{subscription}}=supabase.auth.onAuthStateChange(listener);
+      return ()=>subscription.unsubscribe();
+    }, (event,current)=>{
+      setReady(true);
       if(event==="SIGNED_OUT" || event==="SIGNED_IN"){
         accountReload.current.invalidate();
         accountOperations.current.invalidate();
@@ -87,8 +90,7 @@ export default function App(){
       if(event==="SIGNED_OUT")setRecovery(null);
       if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setCode("");setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
     });
-    void supabase.auth.getSession().then(({data})=>{if(active){setSession(data.session);setReady(true);}});
-    return ()=>{active=false;accountReload.current.invalidate();accountOperations.current.invalidate();subscriptionsReload.current.invalidate();subscription.unsubscribe();};
+    return ()=>{accountReload.current.invalidate();accountOperations.current.invalidate();subscriptionsReload.current.invalidate();stop();};
   },[]);
   async function reload(){
     const ticket=accountReload.current.begin();
