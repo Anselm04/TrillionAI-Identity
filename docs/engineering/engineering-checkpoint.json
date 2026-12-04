@@ -132,7 +132,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "2ab71b5ddf04f0e6d997e7d825a9b1cf86234477"
+      "oid": "d6024129f3158fc9549d08ee44ee0765a16b09c4"
     },
     "backend/.env.example": {
       "chunks": [
@@ -1194,7 +1194,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "7d59fbb38df4c1c4d80d813d08ffe9216914e0ec"
+      "oid": "d5c85589504081fd8f38c88b96c9a35d8f993f5b"
     },
     "backend/test/account-http.test.mjs": {
       "chunks": [
@@ -1282,13 +1282,13 @@
       "chunks": [
         [
           1,
-          36
+          39
         ]
       ],
       "kind": "blob",
-      "lines": 36,
+      "lines": 39,
       "mode": "100644",
-      "oid": "e229f90697df2d942872247e2bc644e2ec596aef"
+      "oid": "1abc547ce41f05b83a9c81bdef5ea694d834b34b"
     },
     "backend/test/offline.test.mjs": {
       "chunks": [
@@ -1438,7 +1438,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "8e290ff4e0a9cc5a1ecbe8161cc0fbf4f7177447"
+      "oid": "8f5301cb497dd98695b6919cfd2223af64464caa"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1564,7 +1564,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "1f3aa14c0e3dd2c4f8c46e0b060edc729d7b527f"
+      "oid": "d3d3acd9d2c3acec2d91b2c8dc4080356f2dcbb9"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -2842,13 +2842,53 @@
         ],
         [
           39361,
-          39446
+          39520
+        ],
+        [
+          39521,
+          39680
+        ],
+        [
+          39681,
+          39840
+        ],
+        [
+          39841,
+          40000
+        ],
+        [
+          40001,
+          40160
+        ],
+        [
+          40161,
+          40320
+        ],
+        [
+          40321,
+          40480
+        ],
+        [
+          40481,
+          40640
+        ],
+        [
+          40641,
+          40800
+        ],
+        [
+          40801,
+          40960
+        ],
+        [
+          40961,
+          41014
         ]
       ],
       "kind": "blob",
-      "lines": 39446,
+      "lines": 41014,
       "mode": "100644",
-      "oid": "0541a7f25d879a9b82faf2137625e13b7f6f59cf"
+      "oid": "c88dc7a017185e6e88b18e1e2c92e02b7bcb43f1"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -3012,7 +3052,7 @@
       "kind": "blob",
       "lines": 191,
       "mode": "100644",
-      "oid": "977d4f917acbd30f6281ee8df42574c2efe594d2"
+      "oid": "721fde971cf0634a3128ebfe8981b01743fe7cd9"
     },
     "docs/engineering/inventory-153-file-evidence-ledger.csv": {
       "chunks": [
@@ -3106,13 +3146,13 @@
       "chunks": [
         [
           1,
-          35
+          60
         ]
       ],
       "kind": "blob",
-      "lines": 35,
+      "lines": 60,
       "mode": "100644",
-      "oid": "15cfc3d70aa4e37ea0e71bd02463e76b83f926f3"
+      "oid": "f0ba974c0e0f6aab6320b4adb0f18e9fee694d9a"
     },
     "docs/engineering/phone-change-qualification.md": {
       "chunks": [
@@ -3274,13 +3314,13 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "7d69b621b114066780842380fc6d2393a491b03f"
+      "oid": "9c7190510f3e249973267048a3b15ac9078e0e8c"
     },
     "flutter/lib": {
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "4fd626a8ea39994aa8deff1ff889e9da97b09887"
+      "oid": "fc928f01edc5263cb8cb4aa9ce821825807d6320"
     },
     "flutter/lib/account_operation_generation.dart": {
       "chunks": [
@@ -3514,13 +3554,13 @@
       "chunks": [
         [
           1,
-          19
+          20
         ]
       ],
       "kind": "blob",
-      "lines": 19,
+      "lines": 20,
       "mode": "100644",
-      "oid": "a354a2f36115fcf5f18741b71b2d34db442bf7c5"
+      "oid": "1c68cc1f2ea2a62d76cbcc46181c9da6914d0dfe"
     },
     "flutter/pubspec.lock": {
       "chunks": [
@@ -3570,7 +3610,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "a9f4ac2e3fd4078892717960d94e74f779260bf7"
+      "oid": "5af20a0e6649fecfe593f47727c44a3ab4eec40f"
     },
     "flutter/test/account_operation_generation_test.dart": {
       "chunks": [
@@ -3704,13 +3744,13 @@
       "chunks": [
         [
           1,
-          16
+          24
         ]
       ],
       "kind": "blob",
-      "lines": 16,
+      "lines": 24,
       "mode": "100644",
-      "oid": "9cb8708d3ff9bd6d9cc9bf4632149cb5821d72e1"
+      "oid": "4724b8fddef121b991f58fae05d4d36143d24215"
     },
     "flutter/third_party": {
       "excluded": "directory; descendants indexed separately",
@@ -4988,7 +5028,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "63e40409cce360c9aa2cb417eb7324a9762726fd"
+      "oid": "66a5c940a255173c3977e65b49cc27ad5782f40a"
     },
     "web/.env.example": {
       "chunks": [
@@ -5152,7 +5192,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "028f11db2c95021fd5f1341501e9fb2fad7893b1"
+      "oid": "2c9c01c60573b081edfcc0991b8f297898ba9ec2"
     },
     "web/src/App.tsx": {
       "chunks": [
@@ -5534,13 +5574,13 @@
       "chunks": [
         [
           1,
-          14
+          15
         ]
       ],
       "kind": "blob",
-      "lines": 14,
+      "lines": 15,
       "mode": "100644",
-      "oid": "41374463240634118c4ceacffe6c240e5bc5122c"
+      "oid": "4b9761ffe419e2c1554066627f428914b24e081c"
     },
     "web/src/vendor": {
       "excluded": "directory; descendants indexed separately",
@@ -5694,7 +5734,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "dd9cb600f66dd6f38e40a786e2b85838116c02f5"
+      "oid": "d6fd39ada0e94b175b806f13f14e4e2d3972b328"
     },
     "web/test/account-lifecycle-concurrency.test.mjs": {
       "chunks": [
@@ -5944,13 +5984,13 @@
       "chunks": [
         [
           1,
-          8
+          18
         ]
       ],
       "kind": "blob",
-      "lines": 8,
+      "lines": 18,
       "mode": "100644",
-      "oid": "dc9d1c68ab10b3f3a1d18198a9b64570a701a762"
+      "oid": "367613c72ee4f9eb62e5e892a436bf962cef928a"
     },
     "web/test/verify-email-sign-in-code.test.mjs": {
       "chunks": [
@@ -32740,6 +32780,324 @@
         ]
       },
       "revision": "25257afea740af4aefe250e4ee6627682e2ed884"
+    },
+    {
+      "changed": [
+        "backend/test/new-password-boundary.test.mjs"
+      ],
+      "id": "ID-001",
+      "review": {
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/server.ts",
+            1,
+            160
+          ],
+          [
+            "backend/test/new-password-boundary.test.mjs",
+            1,
+            36
+          ],
+          [
+            "flutter/lib/trillionai_identity.dart",
+            1,
+            160
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            1,
+            160
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "integration": [
+          {
+            "end": 140,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 137,
+            "symbol": "createIdentityAuth signUp"
+          },
+          {
+            "end": 147,
+            "path": "flutter/lib/trillionai_identity.dart",
+            "start": 135,
+            "symbol": "IdentityAuth.register"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "API, Web SDK and Flutter SDK expose signup through Supabase Auth with verification callbacks.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          "backend/src/server.ts",
+          "backend/test/new-password-boundary.test.mjs",
+          "flutter/lib/trillionai_identity.dart",
+          "web/src/identity-auth-client.ts",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 155,
+            "path": "backend/src/server.ts",
+            "start": 144,
+            "symbol": "POST /auth/register"
+          }
+        ],
+        "tests": [
+          {
+            "end": 34,
+            "path": "backend/test/new-password-boundary.test.mjs",
+            "start": 6,
+            "symbol": "registration boundary and provider call"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "8dc40488120ac491270cde3531cafe05e01a17fe"
+    },
+    {
+      "changed": [
+        "backend/test/new-password-boundary.test.mjs",
+        "flutter/lib/validation.dart",
+        "flutter/test/validation_test.dart",
+        "web/src/validation.ts"
+      ],
+      "id": "ID-051",
+      "review": {
+        "implementation": "implemented",
+        "inspected": [
+          [
+            "backend/src/server.ts",
+            1,
+            160
+          ],
+          [
+            "backend/test/new-password-boundary.test.mjs",
+            1,
+            36
+          ],
+          [
+            "flutter/lib/validation.dart",
+            1,
+            19
+          ],
+          [
+            "flutter/test/validation_test.dart",
+            1,
+            16
+          ],
+          [
+            "web/src/validation.ts",
+            1,
+            14
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "integration": [],
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "New-password validation enforces the 12-character minimum and Supabase bcrypt's 72 UTF-8 byte maximum across backend, Web and Flutter.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          "backend/src/server.ts",
+          "backend/test/new-password-boundary.test.mjs",
+          "flutter/lib/validation.dart",
+          "flutter/test/validation_test.dart",
+          "web/src/validation.ts",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 92,
+            "path": "backend/src/server.ts",
+            "start": 89,
+            "symbol": "newPassword"
+          },
+          {
+            "end": 8,
+            "path": "web/src/validation.ts",
+            "start": 1,
+            "symbol": "validateNewPassword"
+          },
+          {
+            "end": 11,
+            "path": "flutter/lib/validation.dart",
+            "start": 1,
+            "symbol": "newPasswordValidation"
+          }
+        ],
+        "tests": [
+          {
+            "end": 34,
+            "path": "backend/test/new-password-boundary.test.mjs",
+            "start": 6,
+            "symbol": "actual API UTF-8 boundary"
+          },
+          {
+            "end": 15,
+            "path": "flutter/test/validation_test.dart",
+            "start": 8,
+            "symbol": "Flutter registration UTF-8 boundary"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "8dc40488120ac491270cde3531cafe05e01a17fe"
+    },
+    {
+      "changed": [
+        "flutter/lib/validation.dart",
+        "flutter/test/validation_test.dart"
+      ],
+      "id": "ID-130",
+      "review": {
+        "implementation": "implemented",
+        "inspected": [
+          [
+            ".github/workflows/identity-testlab-web-qualification.yml",
+            1,
+            44
+          ],
+          [
+            ".github/workflows/identity-validation.yml",
+            1,
+            117
+          ],
+          [
+            "scripts/qualify-testlab-web.sh",
+            1,
+            78
+          ],
+          [
+            "scripts/test-native-auth-associations.py",
+            1,
+            88
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "integration": [
+          {
+            "end": 44,
+            "path": ".github/workflows/identity-testlab-web-qualification.yml",
+            "start": 19,
+            "symbol": "Read-only downstream job at fixed TestLab and explicit Identity revisions"
+          }
+        ],
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Identity provides pinned Flutter widget and native-association regressions plus a separate exact-SDK downstream web gate. This is regression tooling, not signed-device or hosted product acceptance. A prior exact downstream run at 97cb1318 is retained separately in the build record, not relabeled as a new run.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          "scripts/qualify-testlab-web.sh",
+          ".github/workflows/identity-testlab-web-qualification.yml",
+          "scripts/test-native-auth-associations.py",
+          "flutter/lib/**",
+          "flutter/test/**",
+          ".github/workflows/identity-validation.yml",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 75,
+            "path": "scripts/qualify-testlab-web.sh",
+            "start": 47,
+            "symbol": "Verify dependency provenance, run analyzer/widgets and build with Identity enabled"
+          }
+        ],
+        "tests": [
+          {
+            "end": 75,
+            "path": "scripts/qualify-testlab-web.sh",
+            "start": 53,
+            "symbol": "Exact package assertion and executable Flutter checks"
+          },
+          {
+            "end": 84,
+            "path": "scripts/test-native-auth-associations.py",
+            "start": 43,
+            "symbol": "Exact callback paths, platform association metadata and malformed-link/signing denials"
+          },
+          {
+            "end": 91,
+            "path": ".github/workflows/identity-validation.yml",
+            "start": 87,
+            "symbol": "Native artifacts exercised in existing Flutter CI"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "8dc40488120ac491270cde3531cafe05e01a17fe"
     }
   ],
   "reviews": {
@@ -32750,11 +33108,6 @@
           "backend/src/server.ts",
           1,
           160
-        ],
-        [
-          "backend/test/new-password-boundary.test.mjs",
-          1,
-          36
         ],
         [
           "flutter/lib/trillionai_identity.dart",
@@ -32770,6 +33123,11 @@
           "web/test/production-web-policy.test.mjs",
           1,
           35
+        ],
+        [
+          "backend/test/new-password-boundary.test.mjs",
+          1,
+          39
         ]
       ],
       "integration": [
@@ -32789,12 +33147,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "unicode-password-input",
+          "command": "Exact main offline CI, selected web, Flutter and API fixtures",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "Exact API loopback registration routed allowed ASCII and supplementary inputs, rejected shorter and over-byte cases before the synthetic provider, and preserved existing signup source. Prior actual disposable provider signup and verification remain archived and were not rerun. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685881",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
           "status": "targeted pass"
         },
         {
@@ -32804,7 +33162,7 @@
       "rationale": "API, Web SDK and Flutter SDK expose signup through Supabase Auth with verification callbacks.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
       "scope": [
         "backend/src/server.ts",
         "backend/test/new-password-boundary.test.mjs",
@@ -32822,16 +33180,16 @@
       ],
       "tests": [
         {
-          "end": 34,
-          "path": "backend/test/new-password-boundary.test.mjs",
-          "start": 6,
-          "symbol": "registration boundary and provider call"
-        },
-        {
           "end": 35,
           "path": "web/test/production-web-policy.test.mjs",
           "start": 9,
           "symbol": "reference HTML production/serve boundary only"
+        },
+        {
+          "end": 39,
+          "path": "backend/test/new-password-boundary.test.mjs",
+          "start": 6,
+          "symbol": "loopback new-password boundaries before synthetic provider"
         }
       ]
     },
@@ -32998,6 +33356,114 @@
           "path": "web/test/production-web-policy.test.mjs",
           "start": 9,
           "symbol": "reference HTML production/serve boundary only"
+        }
+      ]
+    },
+    "ID-012": {
+      "gap": "Input validation outside the examined signup/new-password fields and configured email and product journeys still need coverage; local cases are not an exhaustive API input audit.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "web/src/validation.ts",
+          1,
+          15
+        ],
+        [
+          "flutter/lib/validation.dart",
+          1,
+          20
+        ],
+        [
+          "web/test/validation.test.mjs",
+          1,
+          18
+        ],
+        [
+          "flutter/test/validation_test.dart",
+          1,
+          24
+        ],
+        [
+          "backend/test/new-password-boundary.test.mjs",
+          1,
+          39
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "unicode-password-input",
+          "command": "Exact main offline CI, selected web, Flutter and API fixtures",
+          "date": "2026-12-04",
+          "evidence": "Exact tests cover signup email/password validation, accepted/rejected Unicode length boundary, and API pre-provider rejection. This is targeted local/offline coverage. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685698; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685755; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685881",
+          "exit_code": 0,
+          "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Signup form and API checks cover ordinary email format and new-password bounds. API and both forms now use the same 12-code-point minimum and 72-byte UTF-8 ceiling.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
+      "scope": [
+        "backend/src/server.ts",
+        "web/src/validation.ts",
+        "flutter/lib/validation.dart",
+        "web/test/validation.test.mjs",
+        "flutter/test/validation_test.dart",
+        "backend/test/new-password-boundary.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 91,
+          "path": "backend/src/server.ts",
+          "start": 89,
+          "symbol": "authoritative API email and new-password validation"
+        },
+        {
+          "end": 148,
+          "path": "backend/src/server.ts",
+          "start": 144,
+          "symbol": "invalid input denied before provider signup"
+        },
+        {
+          "end": 15,
+          "path": "web/src/validation.ts",
+          "start": 1,
+          "symbol": "length, byte ceiling and confirmation for web new passwords"
+        },
+        {
+          "end": 20,
+          "path": "flutter/lib/validation.dart",
+          "start": 3,
+          "symbol": "length, byte ceiling and confirmation for Flutter new passwords"
+        }
+      ],
+      "tests": [
+        {
+          "end": 18,
+          "path": "web/test/validation.test.mjs",
+          "start": 4,
+          "symbol": "web signup validation and minimum code-point regression"
+        },
+        {
+          "end": 22,
+          "path": "flutter/test/validation_test.dart",
+          "start": 5,
+          "symbol": "Flutter signup validation and minimum code-point regression"
+        },
+        {
+          "end": 39,
+          "path": "backend/test/new-password-boundary.test.mjs",
+          "start": 6,
+          "symbol": "loopback new-password boundaries before synthetic provider"
         }
       ]
     },
@@ -35835,57 +36301,63 @@
           160
         ],
         [
-          "backend/test/new-password-boundary.test.mjs",
+          "web/test/production-web-policy.test.mjs",
           1,
-          36
-        ],
-        [
-          "flutter/lib/validation.dart",
-          1,
-          19
-        ],
-        [
-          "flutter/test/validation_test.dart",
-          1,
-          16
+          35
         ],
         [
           "web/src/validation.ts",
           1,
-          14
+          15
         ],
         [
-          "web/test/production-web-policy.test.mjs",
+          "flutter/lib/validation.dart",
           1,
-          35
+          20
+        ],
+        [
+          "web/test/validation.test.mjs",
+          1,
+          18
+        ],
+        [
+          "flutter/test/validation_test.dart",
+          1,
+          24
+        ],
+        [
+          "backend/test/new-password-boundary.test.mjs",
+          1,
+          39
         ]
       ],
       "integration": [],
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "unicode-password-input",
+          "command": "Exact main offline CI, selected web, Flutter and API fixtures",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "Exact Web and exact main Flutter tests passed the 11/12 ASCII and supplementary cases. Exact main loopback API fixture allowed in-bounds values only and retained 72/73-byte coverage. No hosted configuration proof; earlier disposable storage and byte-limit runs remain in archive. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685698; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685755; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685881",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
           "status": "targeted pass"
         },
         {
           "status": "external pending"
         }
       ],
-      "rationale": "New-password validation enforces the 12-character minimum and Supabase bcrypt's 72 UTF-8 byte maximum across backend, Web and Flutter.",
+      "rationale": "New-password validation enforces the 12-code-point Identity minimum and the 72-byte UTF-8 maximum across the backend, Web and Flutter. Passwords are not normalized, trimmed or truncated.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
       "scope": [
         "backend/src/server.ts",
         "backend/test/new-password-boundary.test.mjs",
         "flutter/lib/validation.dart",
         "flutter/test/validation_test.dart",
         "web/src/validation.ts",
-        "web/test/production-web-policy.test.mjs"
+        "web/test/production-web-policy.test.mjs",
+        "web/test/validation.test.mjs"
       ],
       "source": [
         {
@@ -35895,36 +36367,42 @@
           "symbol": "newPassword"
         },
         {
-          "end": 8,
+          "end": 15,
           "path": "web/src/validation.ts",
           "start": 1,
-          "symbol": "validateNewPassword"
+          "symbol": "length, byte ceiling and confirmation for web new passwords"
         },
         {
-          "end": 11,
+          "end": 20,
           "path": "flutter/lib/validation.dart",
-          "start": 1,
-          "symbol": "newPasswordValidation"
+          "start": 3,
+          "symbol": "length, byte ceiling and confirmation for Flutter new passwords"
         }
       ],
       "tests": [
-        {
-          "end": 34,
-          "path": "backend/test/new-password-boundary.test.mjs",
-          "start": 6,
-          "symbol": "actual API UTF-8 boundary"
-        },
-        {
-          "end": 15,
-          "path": "flutter/test/validation_test.dart",
-          "start": 8,
-          "symbol": "Flutter registration UTF-8 boundary"
-        },
         {
           "end": 35,
           "path": "web/test/production-web-policy.test.mjs",
           "start": 9,
           "symbol": "reference HTML production/serve boundary only"
+        },
+        {
+          "end": 18,
+          "path": "web/test/validation.test.mjs",
+          "start": 4,
+          "symbol": "web signup validation and minimum code-point regression"
+        },
+        {
+          "end": 22,
+          "path": "flutter/test/validation_test.dart",
+          "start": 5,
+          "symbol": "Flutter signup validation and minimum code-point regression"
+        },
+        {
+          "end": 39,
+          "path": "backend/test/new-password-boundary.test.mjs",
+          "start": 6,
+          "symbol": "loopback new-password boundaries before synthetic provider"
         }
       ]
     },
@@ -40640,6 +41118,11 @@
           "web/test/production-web-policy.test.mjs",
           1,
           35
+        ],
+        [
+          "flutter/test/validation_test.dart",
+          1,
+          24
         ]
       ],
       "integration": [
@@ -40652,12 +41135,12 @@
       ],
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "unicode-password-input",
+          "command": "Exact main offline CI, selected web, Flutter and API fixtures",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "The exact merge tree passed named Flutter registration tests (11/12 code points, 72/73 bytes) on its pinned main runner. No downstream rerun, native hardware or device claim. Earlier exact Flutter package/consumer evidence retained in archive. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685755",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
           "status": "targeted pass"
         },
         {
@@ -40667,7 +41150,7 @@
       "rationale": "Identity provides pinned Flutter widget and native-association regressions plus a separate exact-SDK downstream web gate. This is regression tooling, not signed-device or hosted product acceptance. A prior exact downstream run at 97cb1318 is retained separately in the build record, not relabeled as a new run.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
       "scope": [
         "scripts/qualify-testlab-web.sh",
         ".github/workflows/identity-testlab-web-qualification.yml",
@@ -40675,7 +41158,8 @@
         "flutter/lib/**",
         "flutter/test/**",
         ".github/workflows/identity-validation.yml",
-        "web/test/production-web-policy.test.mjs"
+        "web/test/production-web-policy.test.mjs",
+        "flutter/test/validation_test.dart"
       ],
       "source": [
         {
@@ -40709,6 +41193,12 @@
           "path": "web/test/production-web-policy.test.mjs",
           "start": 9,
           "symbol": "reference HTML production/serve boundary only"
+        },
+        {
+          "end": 22,
+          "path": "flutter/test/validation_test.dart",
+          "start": 8,
+          "symbol": "pinned Flutter signup min/max validation regression"
         }
       ]
     },
@@ -41009,6 +41499,6 @@
       ]
     }
   },
-  "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+  "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
   "version": 1
 }
