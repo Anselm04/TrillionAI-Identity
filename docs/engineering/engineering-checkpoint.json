@@ -1438,7 +1438,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "bf0970391b22a60b9bff83434f187c01d11ae949"
+      "oid": "e58d6d3e6ed67b63e0fe83da10d271a025c035e2"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1564,7 +1564,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "9e84e0a3824ab400c4202f961ad5e0abedbf60db"
+      "oid": "d012e2b54ddf9b7fbcbb5f1ac402c3e6b7762f82"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -2646,13 +2646,201 @@
         ],
         [
           31521,
-          31599
+          31680
+        ],
+        [
+          31681,
+          31840
+        ],
+        [
+          31841,
+          32000
+        ],
+        [
+          32001,
+          32160
+        ],
+        [
+          32161,
+          32320
+        ],
+        [
+          32321,
+          32480
+        ],
+        [
+          32481,
+          32640
+        ],
+        [
+          32641,
+          32800
+        ],
+        [
+          32801,
+          32960
+        ],
+        [
+          32961,
+          33120
+        ],
+        [
+          33121,
+          33280
+        ],
+        [
+          33281,
+          33440
+        ],
+        [
+          33441,
+          33600
+        ],
+        [
+          33601,
+          33760
+        ],
+        [
+          33761,
+          33920
+        ],
+        [
+          33921,
+          34080
+        ],
+        [
+          34081,
+          34240
+        ],
+        [
+          34241,
+          34400
+        ],
+        [
+          34401,
+          34560
+        ],
+        [
+          34561,
+          34720
+        ],
+        [
+          34721,
+          34880
+        ],
+        [
+          34881,
+          35040
+        ],
+        [
+          35041,
+          35200
+        ],
+        [
+          35201,
+          35360
+        ],
+        [
+          35361,
+          35520
+        ],
+        [
+          35521,
+          35680
+        ],
+        [
+          35681,
+          35840
+        ],
+        [
+          35841,
+          36000
+        ],
+        [
+          36001,
+          36160
+        ],
+        [
+          36161,
+          36320
+        ],
+        [
+          36321,
+          36480
+        ],
+        [
+          36481,
+          36640
+        ],
+        [
+          36641,
+          36800
+        ],
+        [
+          36801,
+          36960
+        ],
+        [
+          36961,
+          37120
+        ],
+        [
+          37121,
+          37280
+        ],
+        [
+          37281,
+          37440
+        ],
+        [
+          37441,
+          37600
+        ],
+        [
+          37601,
+          37760
+        ],
+        [
+          37761,
+          37920
+        ],
+        [
+          37921,
+          38080
+        ],
+        [
+          38081,
+          38240
+        ],
+        [
+          38241,
+          38400
+        ],
+        [
+          38401,
+          38560
+        ],
+        [
+          38561,
+          38720
+        ],
+        [
+          38721,
+          38880
+        ],
+        [
+          38881,
+          39040
+        ],
+        [
+          39041,
+          39156
         ]
       ],
       "kind": "blob",
-      "lines": 31599,
+      "lines": 39156,
       "mode": "100644",
-      "oid": "06376330aa490b1580050b9b7a7b353ef16aa13d"
+      "oid": "9a0277834b8f59324db63190ce33b11c52a3a2d1"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -2816,7 +3004,7 @@
       "kind": "blob",
       "lines": 191,
       "mode": "100644",
-      "oid": "34108c75872a64144e0db553095c3c8c5508fa33"
+      "oid": "d81e120bd17440453f3383e8969d4543d1a325ae"
     },
     "docs/engineering/inventory-153-file-evidence-ledger.csv": {
       "chunks": [
@@ -2970,13 +3158,13 @@
       "chunks": [
         [
           1,
-          42
+          63
         ]
       ],
       "kind": "blob",
-      "lines": 42,
+      "lines": 63,
       "mode": "100644",
-      "oid": "60a753f7d637611a335cffe3df319a049cd68e35"
+      "oid": "f277762f712ba43ace622d8141ca86a8bae16774"
     },
     "docs/engineering/requirements-135-evidence-ledger.csv": {
       "chunks": [
@@ -3049,6 +3237,18 @@
       "lines": 93,
       "mode": "100644",
       "oid": "355a68e2fc49784d8a9bb5163a82e0fee66e8cda"
+    },
+    "docs/engineering/web-keyboard-focus.md": {
+      "chunks": [
+        [
+          1,
+          29
+        ]
+      ],
+      "kind": "blob",
+      "lines": 29,
+      "mode": "100644",
+      "oid": "3c1984221e04b95a8f20fd0b0255b7679d0ed458"
     },
     "flutter": {
       "excluded": "directory; descendants indexed separately",
@@ -4768,7 +4968,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "f44492e6eeb13aeb439afb87de31ac4c4aef8ab9"
+      "oid": "9baed6726740bee1858ea7f08541714b0f3ca374"
     },
     "web/.env.example": {
       "chunks": [
@@ -4932,7 +5132,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "668c69d94e14b9fedf5bdb5e8bab46ef0c6c6845"
+      "oid": "2ee824b05237792144ae72eeb80b74d6c0ed0d72"
     },
     "web/src/App.tsx": {
       "chunks": [
@@ -5266,13 +5466,13 @@
       "chunks": [
         [
           1,
-          1
+          7
         ]
       ],
       "kind": "blob",
-      "lines": 1,
+      "lines": 7,
       "mode": "100644",
-      "oid": "789a45ffe35a98fa638efa7a8547e19e2deff144"
+      "oid": "b9ed51beee18c9e7bd00f197a23f22957163236b"
     },
     "web/src/supabase.ts": {
       "chunks": [
@@ -5462,7 +5662,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "818eea05e24c833e662867b96e46f13c1bd7b91f"
+      "oid": "76bfa3d2c90d4fcd657f9961a45db726cc41bbd2"
     },
     "web/test/account-lifecycle-concurrency.test.mjs": {
       "chunks": [
@@ -5527,6 +5727,18 @@
       "lines": 309,
       "mode": "100644",
       "oid": "539c1110f7e5a53a23cef4612d874b45e03a8ee5"
+    },
+    "web/test/keyboard-focus-policy.test.mjs": {
+      "chunks": [
+        [
+          1,
+          43
+        ]
+      ],
+      "kind": "blob",
+      "lines": 43,
+      "mode": "100644",
+      "oid": "4b4ecceab7646a37d895fb66a930b5bd944f3bb7"
     },
     "web/test/mfa-factor-selection.test.mjs": {
       "chunks": [
@@ -38404,6 +38616,84 @@
         }
       ]
     },
+    "ID-125": {
+      "gap": "Mounted keyboard focus order and obstruction, forced-colours, screen-reader, touch and native/product host acceptance remain unverified. This is not component-wide accessibility conformance.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "web/src/style.css",
+          1,
+          7
+        ],
+        [
+          "web/src/vendor/supabase/password-field.tsx",
+          1,
+          41
+        ],
+        [
+          "flutter/lib/profile_editor.dart",
+          1,
+          101
+        ],
+        [
+          "web/test/keyboard-focus-policy.test.mjs",
+          1,
+          43
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "reference-web-visible-focus",
+          "command": "npm test (exact main web CI)",
+          "date": "2026-12-04",
+          "evidence": "Actual Vite output met at least 3:1 contrast at the examined light page, panel and inset-box surfaces and covered links, buttons, inputs, selects, textareas and summaries. The regression failed against the old focus ring before the change. No mounted or assistive-technology execution is claimed. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47343893126/job/145078444811",
+          "exit_code": 0,
+          "revision": "e4dfaa5d9ddabd2530000264a28948963304ee63",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The reference web build emits a contrasting native-control keyboard outline. Web password controls carry labels and the Flutter profile editor includes a live status region.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "e4dfaa5d9ddabd2530000264a28948963304ee63",
+      "scope": [
+        "web/src/style.css",
+        "web/src/vendor/supabase/password-field.tsx",
+        "flutter/lib/profile_editor.dart",
+        "web/test/keyboard-focus-policy.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 7,
+          "path": "web/src/style.css",
+          "start": 1,
+          "symbol": "light surfaces and contrasting offset focus policy"
+        },
+        {
+          "end": 38,
+          "path": "web/src/vendor/supabase/password-field.tsx",
+          "start": 27,
+          "symbol": "password labels, reveal action name and meter semantics"
+        },
+        {
+          "end": 92,
+          "path": "flutter/lib/profile_editor.dart",
+          "start": 73,
+          "symbol": "display-name label and live profile status"
+        }
+      ],
+      "tests": [
+        {
+          "end": 43,
+          "path": "web/test/keyboard-focus-policy.test.mjs",
+          "start": 18,
+          "symbol": "actual built stylesheet contrast and keyboard focus selectors"
+        }
+      ]
+    },
     "ID-127": {
       "implementation": "implemented",
       "inspected": [
@@ -39151,6 +39441,6 @@
       ]
     }
   },
-  "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+  "revision": "e4dfaa5d9ddabd2530000264a28948963304ee63",
   "version": 1
 }
