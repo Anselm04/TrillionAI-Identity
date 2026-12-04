@@ -21,8 +21,10 @@ const base = 'https://127.0.0.1:38444';
 const callback = base + '/verified';
 const get = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
 let readinessUnavailablePath = '';
+let mountedEmailLinkFixture;
 const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFileSync(process.env.LOCAL_CERT)}, (req,res)=>{
   const url = new URL(req.url, callback);
+  if (mountedEmailLinkFixture?.serve(req, res, url)) return;
   if (process.env.LOCAL_API_READINESS === 'true' && url.pathname===readinessUnavailablePath) {
     res.writeHead(503,{'content-type':'application/json'}).end('{"message":"disposable dependency interruption"}');
     return;
@@ -40,13 +42,13 @@ const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFi
 });
 await new Promise((resolve,reject)=>server.listen(38444,'127.0.0.1',resolve).once('error',reject));
 const assertState = (v,label) => assert.ok(v,label);
-const localMail = async (addresses,purpose,target=callback,excludedUrl) => {
+const localMail = async (addresses,purpose,target=callback,excludedUrl,excludedIds=new Set()) => {
     const urls = new Map();
     for(let i=0;i<60 && urls.size<addresses.length;i++){
       const listing = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
       for(const msg of listing.messages ?? []) {
         const address = msg.To?.[0]?.Address;
-        if(!addresses.includes(address) || urls.has(address)) continue;
+        if(!addresses.includes(address) || urls.has(address) || excludedIds.has(msg.ID)) continue;
         const detail=await (await get(`http://127.0.0.1:38025/api/v1/message/${encodeURIComponent(msg.ID)}`)).json();
         const html = detail.HTML ?? '';
         const found=[...html.matchAll(/href="([^"]+)"/g)]
@@ -1976,6 +1978,29 @@ async function qualifyMagicLink() {
     assertState(usedLink.status >= 400 || (afterUse?.origin === base && !afterUse.searchParams.has('code') &&
       !afterUse.hash.includes('access_token')), 'the used email link does not issue another session credential');
     console.log('PASS disposable magic link: neutral API, verified account, same-client PKCE, no bearer in URL, and used link denied');
+    if (process.env.LOCAL_MOUNTED_EMAIL_LINK === 'true') {
+      const { createMountedEmailLinkFixture } = await import('./qualify-mounted-email-link.mjs');
+      mountedEmailLinkFixture = await createMountedEmailLinkFixture(api.address().port);
+      try {
+        const address = `mounted-link-${randomUUID()}@identity.invalid`;
+        const newIdentity = createIdentityAuth({
+          supabase: newClient(), verificationUrl: callback, recoveryUrl: base + '/reset',
+        });
+        const created = await newIdentity.signUp(address, randomUUID() + 'F9!');
+        assertState(!created.error && created.data.user?.id, 'mounted fixture signup succeeds');
+        const confirmationMail = await localMail([address], 'signup');
+        const landed = await follow(confirmationMail.get(address));
+        const verified = await newIdentity.exchangeCallbackCode(landed.searchParams.get('code') ?? '');
+        assertState(!verified.error && verified.data.user?.id === created.data.user?.id, 'mounted fixture account is confirmed');
+        const listed = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+        const previous = new Set((listed.messages ?? []).map(message => message.ID));
+        await mountedEmailLinkFixture.run({ email: address,
+          capture: async () => (await localMail([address], 'magiclink', linkCallback, undefined, previous)).get(address),
+        });
+        console.log('PASS mounted Identity email link: delivery control, exact callback, and same account');
+      } finally { mountedEmailLinkFixture = undefined; }
+    }
+
   } finally {
     api.closeAllConnections();
     await new Promise(resolve => api.close(resolve));
