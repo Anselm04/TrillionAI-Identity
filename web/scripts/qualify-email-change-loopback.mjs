@@ -1896,8 +1896,37 @@ async function qualifySessionExpiry(mode) {
   }
 }
 
+async function qualifyBrowserPasskey() {
+  const prepare = async () => {
+    const identity = createIdentityAuth({
+      supabase: createClient(base, 'synthetic-local-publishable-key', {
+        auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+      }),
+      verificationUrl: callback,
+      recoveryUrl: base + '/reset',
+    });
+    const email = `passkey-${randomUUID()}@identity.invalid`;
+    const password = randomUUID() + 'F9!';
+    const signup = await identity.signUp(email, password);
+    const userId = signup.data?.user?.id;
+    assertState(!signup.error && userId, 'synthetic passkey account registered');
+    const mail = await localMail([email], 'signup');
+    const landing = await follow(mail.get(email));
+    const confirm = await identity.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+    assertState(!confirm.error && confirm.data.user?.id === userId, 'synthetic passkey account confirmed');
+    return { email, password, userId };
+  };
+  const claimant = await prepare();
+  const control = await prepare();
+  const { qualifyPasskeyBrowser } = await import('./qualify-passkey-browser.mjs');
+  await qualifyPasskeyBrowser({ claimant, control });
+  console.log('PASS disposable browser passkey: authenticated registration, scoped inventory, cancellation, and sign-in to the same account');
+}
+
 try {
-  if (process.env.LOCAL_SIGNUP_LINK_LIFECYCLE === 'true') {
+  if (process.env.LOCAL_BROWSER_PASSKEY === 'true') {
+    await qualifyBrowserPasskey();
+  } else if (process.env.LOCAL_SIGNUP_LINK_LIFECYCLE === 'true') {
     await qualifySignupLinkLifecycle();
   } else if (process.env.LOCAL_API_ACCOUNT_STATE === 'true') {
     await qualifyApiAccountState();
