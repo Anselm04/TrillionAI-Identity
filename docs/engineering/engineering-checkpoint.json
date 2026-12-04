@@ -1438,7 +1438,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "5f0a67f3e45465995e619ebbf88073211a0f9d01"
+      "oid": "8ee198a443d125a0165b560139f17c40b7122b86"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1508,13 +1508,13 @@
       "chunks": [
         [
           1,
-          36
+          63
         ]
       ],
       "kind": "blob",
-      "lines": 36,
+      "lines": 63,
       "mode": "100644",
-      "oid": "30218e43612d08a90368e13cc4cab9748606e563"
+      "oid": "6c81970b0f52dd0e2a1f13605e59a9fe154de18d"
     },
     "docs/RUN_AND_ACCEPTANCE.md": {
       "chunks": [
@@ -1564,7 +1564,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "a10182066e630460dccb88852eb41a5fced93867"
+      "oid": "66f25c2cd9d21278a2b0d519c82b53f1a873b781"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -2526,13 +2526,121 @@
         ],
         [
           26721,
-          26737
+          26880
+        ],
+        [
+          26881,
+          27040
+        ],
+        [
+          27041,
+          27200
+        ],
+        [
+          27201,
+          27360
+        ],
+        [
+          27361,
+          27520
+        ],
+        [
+          27521,
+          27680
+        ],
+        [
+          27681,
+          27840
+        ],
+        [
+          27841,
+          28000
+        ],
+        [
+          28001,
+          28160
+        ],
+        [
+          28161,
+          28320
+        ],
+        [
+          28321,
+          28480
+        ],
+        [
+          28481,
+          28640
+        ],
+        [
+          28641,
+          28800
+        ],
+        [
+          28801,
+          28960
+        ],
+        [
+          28961,
+          29120
+        ],
+        [
+          29121,
+          29280
+        ],
+        [
+          29281,
+          29440
+        ],
+        [
+          29441,
+          29600
+        ],
+        [
+          29601,
+          29760
+        ],
+        [
+          29761,
+          29920
+        ],
+        [
+          29921,
+          30080
+        ],
+        [
+          30081,
+          30240
+        ],
+        [
+          30241,
+          30400
+        ],
+        [
+          30401,
+          30560
+        ],
+        [
+          30561,
+          30720
+        ],
+        [
+          30721,
+          30880
+        ],
+        [
+          30881,
+          31040
+        ],
+        [
+          31041,
+          31169
         ]
       ],
       "kind": "blob",
-      "lines": 26737,
+      "lines": 31169,
       "mode": "100644",
-      "oid": "7b83db7bb310d8e22e1a5c8ac6c5db233498977a"
+      "oid": "103c75af63a858fc3e25a55e12bc64f7ba16958f"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -4636,7 +4744,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "57561a069edd59e3f8079649e199ddb366404e88"
+      "oid": "bc2573a98a7ecd0500dcffacd23aa4c4e89af320"
     },
     "web/.env.example": {
       "chunks": [
@@ -4800,7 +4908,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "4ee23207d62265184a6dcf04354d473087654a1d"
+      "oid": "668c69d94e14b9fedf5bdb5e8bab46ef0c6c6845"
     },
     "web/src/App.tsx": {
       "chunks": [
@@ -4910,13 +5018,13 @@
       "chunks": [
         [
           1,
-          10
+          19
         ]
       ],
       "kind": "blob",
-      "lines": 10,
+      "lines": 19,
       "mode": "100644",
-      "oid": "16fc8ffe29729a957ee7f2fa7e81798318a2269d"
+      "oid": "fe05e0ec56c5c166ce414070944ffae6fb515b70"
     },
     "web/src/ProfileEditor.tsx": {
       "chunks": [
@@ -5302,6 +5410,18 @@
       "mode": "100644",
       "oid": "dfa49d784a56977a3af14218b8cdf6e92cb8b207"
     },
+    "web/src/verify-email-sign-in-code.ts": {
+      "chunks": [
+        [
+          1,
+          22
+        ]
+      ],
+      "kind": "blob",
+      "lines": 22,
+      "mode": "100644",
+      "oid": "4aca0b75c9e85a3405b3cae4cd4220f24f2a62ac"
+    },
     "web/src/vite-env.d.ts": {
       "chunks": [
         [
@@ -5318,7 +5438,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "1b515bc645810c877eb2e9bacadd606dbb2910e3"
+      "oid": "39d94c6c7c87642a963f675f57e0f2e793be50e8"
     },
     "web/test/account-lifecycle-concurrency.test.mjs": {
       "chunks": [
@@ -5539,6 +5659,18 @@
       "lines": 8,
       "mode": "100644",
       "oid": "dc9d1c68ab10b3f3a1d18198a9b64570a701a762"
+    },
+    "web/test/verify-email-sign-in-code.test.mjs": {
+      "chunks": [
+        [
+          1,
+          60
+        ]
+      ],
+      "kind": "blob",
+      "lines": 60,
+      "mode": "100644",
+      "oid": "24edc05eb549a42bd12e7b2994fb856fb7611352"
     },
     "web/tsconfig.json": {
       "chunks": [
@@ -23880,6 +24012,244 @@
         ]
       },
       "revision": "8e69f5f4639a7e2350b571e43a09600edfeb1d0a"
+    },
+    {
+      "changed": [
+        "web/src/PasswordlessSignIn.tsx"
+      ],
+      "id": "ID-006",
+      "review": {
+        "dependencies": [
+          {
+            "end": 21,
+            "path": "backend/src/passwordless.ts",
+            "start": 8,
+            "symbol": "no implicit registration and safe redirect"
+          },
+          {
+            "end": 4,
+            "path": "supabase/templates/numeric-email-sign-in.html",
+            "start": 1,
+            "symbol": "numeric email template"
+          },
+          {
+            "end": 341,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 340,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/passwordless.ts",
+            1,
+            28
+          ],
+          [
+            "backend/src/server.ts",
+            161,
+            320
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            321,
+            480
+          ],
+          [
+            "supabase/templates/numeric-email-sign-in.html",
+            1,
+            4
+          ],
+          [
+            "web/src/PasswordlessSignIn.tsx",
+            1,
+            10
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            161,
+            320
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            352
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "signup-link-unchanged-fixture",
+            "command": "compare exact shared fixture blobs against prior main, omitting only isolated mode and paired alias; bash scripts/qualify-email-change-loopback.sh --include-recovery-link-lifecycle",
+            "date": "2026-12-04",
+            "evidence": "Removed only the added opt-in signup branch, its guard, and paired email TTL identifier rename from the exact revised fixture blobs. Both existing fixture scripts then matched the prior version byte-for-byte, with no runtime/provider config change. Exact revised fixture separately passed recovery lifecycle and both secure email-change orders. Prior requirement-specific run remains archived; the rest of the fixture matrix was not re-executed. No hosted acceptance.",
+            "exit_code": 0,
+            "revision": "8e69f5f4639a7e2350b571e43a09600edfeb1d0a",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Only the provider issues and verifies the numeric email code. Identity does not allow OTP to create an account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/otp.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/verify.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "8e69f5f4639a7e2350b571e43a09600edfeb1d0a",
+        "scope": [
+          "backend/src/passwordless.ts",
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "supabase/templates/numeric-email-sign-in.html",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/PasswordlessSignIn.tsx"
+        ],
+        "source": [
+          {
+            "end": 178,
+            "path": "backend/src/server.ts",
+            "start": 170,
+            "symbol": "begin existing-account email OTP"
+          },
+          {
+            "end": 8,
+            "path": "web/src/PasswordlessSignIn.tsx",
+            "start": 4,
+            "symbol": "email OTP request and redemption"
+          },
+          {
+            "end": 468,
+            "path": "flutter/lib/main.dart",
+            "start": 443,
+            "symbol": "Flutter email OTP request and redemption"
+          }
+        ],
+        "tests": [
+          {
+            "end": 247,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 196,
+            "symbol": "real numeric delivery and provider redemption"
+          }
+        ]
+      },
+      "revision": "56d115f03df96f97f0a7c771bc3c65008c4d4a9f"
+    },
+    {
+      "changed": [
+        "web/src/PasswordlessSignIn.tsx",
+        "web/src/verify-email-sign-in-code.ts",
+        "web/test/verify-email-sign-in-code.test.mjs"
+      ],
+      "id": "ID-129",
+      "review": {
+        "blockers": [
+          "Rendered browser/signed native and product-dependent acceptance remain separate; no live provider state changes or deployments are authorized."
+        ],
+        "gap": "A full per-flow error and loading matrix across real browser/native clients and configured provider failure modes has not been verified.",
+        "implementation": "partial",
+        "inspected": [
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/observe-browser-session.ts",
+            1,
+            22
+          ],
+          [
+            "web/src/request-generation.ts",
+            1,
+            12
+          ],
+          [
+            "web/test/observe-browser-session.test.mjs",
+            1,
+            52
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "startup-evidence-129",
+            "command": "npm test (web exact-tree validation)",
+            "date": "2026-12-04",
+            "evidence": "Exact named observer tests exercised initial signed out, fresh event order and cleanup. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026",
+            "exit_code": 0,
+            "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Web startup now uses a single ordered authentication stream and account operations ignore results after account/session transitions. Protected settings have local loading and error states. This does not establish the full UI and HTTP error matrix for every reference and relying-product screen.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
+        "scope": [
+          "web/src/App.tsx",
+          "web/src/observe-browser-session.ts",
+          "web/src/request-generation.ts",
+          "web/test/observe-browser-session.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 94,
+            "path": "web/src/App.tsx",
+            "start": 71,
+            "symbol": "ordered app startup and operations invalidation"
+          },
+          {
+            "end": 305,
+            "path": "web/src/App.tsx",
+            "start": 268,
+            "symbol": "checking, retry and account status UI"
+          },
+          {
+            "end": 22,
+            "path": "web/src/observe-browser-session.ts",
+            "start": 1,
+            "symbol": "discard late startup and unsubscribe"
+          },
+          {
+            "end": 12,
+            "path": "web/src/request-generation.ts",
+            "start": 1,
+            "symbol": "cancel stale account read results"
+          }
+        ],
+        "tests": [
+          {
+            "end": 52,
+            "path": "web/test/observe-browser-session.test.mjs",
+            "start": 16,
+            "symbol": "browser bootstrap and newer auth order"
+          }
+        ]
+      },
+      "revision": "56d115f03df96f97f0a7c771bc3c65008c4d4a9f"
     }
   ],
   "reviews": {
@@ -24012,11 +24382,6 @@
           4
         ],
         [
-          "web/src/PasswordlessSignIn.tsx",
-          1,
-          10
-        ],
-        [
           "web/scripts/qualify-email-change-loopback.mjs",
           161,
           320
@@ -24025,6 +24390,21 @@
           "scripts/qualify-email-change-loopback.sh",
           321,
           352
+        ],
+        [
+          "web/src/PasswordlessSignIn.tsx",
+          1,
+          19
+        ],
+        [
+          "web/src/verify-email-sign-in-code.ts",
+          1,
+          22
+        ],
+        [
+          "web/test/verify-email-sign-in-code.test.mjs",
+          1,
+          60
         ]
       ],
       "integration": [
@@ -24033,17 +24413,23 @@
           "path": "backend/src/supabase.ts",
           "start": 3,
           "symbol": "configured Supabase Auth SDK clients"
+        },
+        {
+          "end": 22,
+          "path": "web/src/verify-email-sign-in-code.ts",
+          "start": 5,
+          "symbol": "delegates existing OTP to same provider and displays only bounded generic outcomes"
         }
       ],
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "signup-link-unchanged-fixture",
-          "command": "compare exact shared fixture blobs against prior main, omitting only isolated mode and paired alias; bash scripts/qualify-email-change-loopback.sh --include-recovery-link-lifecycle",
+          "check_id": "email-otp-feedback",
+          "command": "npm test (exact main web CI)",
           "date": "2026-12-04",
-          "evidence": "Removed only the added opt-in signup branch, its guard, and paired email TTL identifier rename from the exact revised fixture blobs. Both existing fixture scripts then matched the prior version byte-for-byte, with no runtime/provider config change. Exact revised fixture separately passed recovery lifecycle and both secure email-change orders. Prior requirement-specific run remains archived; the rest of the fixture matrix was not re-executed. No hosted acceptance.",
+          "evidence": "Four exact locked SDK fixture checks passed: neutral generic code failure, throttling guidance, transient/provider failure, and a session required before clearing. Prior actual disposable numeric delivery and redemption stays in its archived evidence. No fresh hosted/provider/mail capture run. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47320773941/job/144999401883",
           "exit_code": 0,
-          "revision": "8e69f5f4639a7e2350b571e43a09600edfeb1d0a",
+          "revision": "56d115f03df96f97f0a7c771bc3c65008c4d4a9f",
           "status": "targeted pass"
         },
         {
@@ -24053,7 +24439,7 @@
       "rationale": "Only the provider issues and verifies the numeric email code. Identity does not allow OTP to create an account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/otp.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/verify.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "8e69f5f4639a7e2350b571e43a09600edfeb1d0a",
+      "revision": "56d115f03df96f97f0a7c771bc3c65008c4d4a9f",
       "scope": [
         "backend/src/passwordless.ts",
         "backend/src/server.ts",
@@ -24062,7 +24448,9 @@
         "scripts/qualify-email-change-loopback.sh",
         "supabase/templates/numeric-email-sign-in.html",
         "web/scripts/qualify-email-change-loopback.mjs",
-        "web/src/PasswordlessSignIn.tsx"
+        "web/src/PasswordlessSignIn.tsx",
+        "web/src/verify-email-sign-in-code.ts",
+        "web/test/verify-email-sign-in-code.test.mjs"
       ],
       "source": [
         {
@@ -24072,16 +24460,16 @@
           "symbol": "begin existing-account email OTP"
         },
         {
-          "end": 8,
-          "path": "web/src/PasswordlessSignIn.tsx",
-          "start": 4,
-          "symbol": "email OTP request and redemption"
-        },
-        {
           "end": 468,
           "path": "flutter/lib/main.dart",
           "start": 443,
           "symbol": "Flutter email OTP request and redemption"
+        },
+        {
+          "end": 17,
+          "path": "web/src/PasswordlessSignIn.tsx",
+          "start": 5,
+          "symbol": "numeric email initiation, redemption feedback and preserved pending form"
         }
       ],
       "tests": [
@@ -24090,6 +24478,12 @@
           "path": "web/scripts/qualify-email-change-loopback.mjs",
           "start": 196,
           "symbol": "real numeric delivery and provider redemption"
+        },
+        {
+          "end": 60,
+          "path": "web/test/verify-email-sign-in-code.test.mjs",
+          "start": 26,
+          "symbol": "locked SDK synthetic verification response cases"
         }
       ]
     },
@@ -30731,16 +31125,31 @@
           "web/test/observe-browser-session.test.mjs",
           1,
           52
+        ],
+        [
+          "web/src/PasswordlessSignIn.tsx",
+          1,
+          19
+        ],
+        [
+          "web/src/verify-email-sign-in-code.ts",
+          1,
+          22
+        ],
+        [
+          "web/test/verify-email-sign-in-code.test.mjs",
+          1,
+          60
         ]
       ],
       "qualification": [
         {
-          "check_id": "startup-evidence-129",
-          "command": "npm test (web exact-tree validation)",
+          "check_id": "otp-feedback-and-startup",
+          "command": "npm test (exact main web CI)",
           "date": "2026-12-04",
-          "evidence": "Exact named observer tests exercised initial signed out, fresh event order and cleanup. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026",
+          "evidence": "Named exact web tests passed for browser startup ordering and the email-code throttle, service failure and sessionless cases. Not a mounted or signed-device UI test. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47320773941/job/144999401883",
           "exit_code": 0,
-          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
+          "revision": "56d115f03df96f97f0a7c771bc3c65008c4d4a9f",
           "status": "targeted pass"
         },
         {
@@ -30750,12 +31159,15 @@
       "rationale": "Web startup now uses a single ordered authentication stream and account operations ignore results after account/session transitions. Protected settings have local loading and error states. This does not establish the full UI and HTTP error matrix for every reference and relying-product screen.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
+      "revision": "56d115f03df96f97f0a7c771bc3c65008c4d4a9f",
       "scope": [
         "web/src/App.tsx",
         "web/src/observe-browser-session.ts",
         "web/src/request-generation.ts",
-        "web/test/observe-browser-session.test.mjs"
+        "web/test/observe-browser-session.test.mjs",
+        "web/src/PasswordlessSignIn.tsx",
+        "web/src/verify-email-sign-in-code.ts",
+        "web/test/verify-email-sign-in-code.test.mjs"
       ],
       "source": [
         {
@@ -30781,6 +31193,18 @@
           "path": "web/src/request-generation.ts",
           "start": 1,
           "symbol": "cancel stale account read results"
+        },
+        {
+          "end": 19,
+          "path": "web/src/PasswordlessSignIn.tsx",
+          "start": 9,
+          "symbol": "busy guard, recovery guidance and code input preservation"
+        },
+        {
+          "end": 22,
+          "path": "web/src/verify-email-sign-in-code.ts",
+          "start": 10,
+          "symbol": "availability, throttling and sessionless response feedback"
         }
       ],
       "tests": [
@@ -30789,6 +31213,12 @@
           "path": "web/test/observe-browser-session.test.mjs",
           "start": 16,
           "symbol": "browser bootstrap and newer auth order"
+        },
+        {
+          "end": 60,
+          "path": "web/test/verify-email-sign-in-code.test.mjs",
+          "start": 26,
+          "symbol": "synthetic provider verification feedback"
         }
       ]
     },
@@ -31164,6 +31594,6 @@
       ]
     }
   },
-  "revision": "8e69f5f4639a7e2350b571e43a09600edfeb1d0a",
+  "revision": "56d115f03df96f97f0a7c771bc3c65008c4d4a9f",
   "version": 1
 }
