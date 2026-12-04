@@ -21,6 +21,27 @@ CHUNK_LINES = 160
 SHARED_LOCKS_AND_CONFIG = {
     "package.json", "package-lock.json", "pubspec.yaml", "pubspec.lock", "AGENTS.md",
 }
+# These manifests each belong to an independently installed package in
+# identity-validation.yml. Never infer ownership from a new nested filename.
+COMPONENT_MANIFESTS = {
+    "backend/package.json": "backend",
+    "backend/package-lock.json": "backend",
+    "web/package.json": "web",
+    "web/package-lock.json": "web",
+    "flutter/pubspec.yaml": "flutter",
+    "flutter/pubspec.lock": "flutter",
+}
+COMPONENT_ROOTS = {"backend", "web", "flutter", "sdk"}
+# These reviewed local runners/tests use only the declared component
+# sources plus disposable SQL/Auth. Multi-component or unknown scripts
+# (including qualify-local and qualify-testlab-web) remain conservative.
+COMPONENT_NEUTRAL_FIXTURES = {
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/qualify-recovery-postgres.sh",
+    "scripts/test-password-storage.sql",
+    "scripts/test-session-inventory.sql",
+}
+
 IMPLEMENTATION = {
     "uninspected", "implemented", "partial", "confirmed missing",
     "provider-delegated", "not applicable",
@@ -169,8 +190,27 @@ def dependencies(path):
     )
 
 
+def depends_on_component(owner, scope):
+    roots = set()
+    for pattern in scope:
+        root, separator, rest = pattern.partition("/")
+        if separator and rest and root in COMPONENT_ROOTS:
+            roots.add(root)
+        elif (pattern in COMPONENT_NEUTRAL_FIXTURES
+              or re.fullmatch(r"supabase/(?:migrations|templates)/[A-Za-z0-9_.-]+", pattern)):
+            continue
+        else:
+            # Unknown, aggregate, cross-root glob, or repository-wide input.
+            return True
+    return not roots or owner in roots
+
+
 def in_scope(path, scope):
-    return dependencies(path) or any(fnmatch.fnmatchcase(path, pattern) for pattern in scope)
+    if any(fnmatch.fnmatchcase(path, pattern) for pattern in scope):
+        return True
+    if path in COMPONENT_MANIFESTS:
+        return depends_on_component(COMPONENT_MANIFESTS[path], scope)
+    return dependencies(path)
 
 
 def scope_files(files, scope):

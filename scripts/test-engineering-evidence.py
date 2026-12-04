@@ -68,6 +68,47 @@ class EngineeringEvidence(unittest.TestCase):
         self.assertEqual(refreshed["invalidated"][0]["changed"], ["package-lock.json"])
         self.assertIn("ID-001", tool["summary"](refreshed, self.ids)["implementation"]["uninspected"])
 
+    def test_component_lock_drift_only_reopens_owned_and_unknown_reviews(self):
+        for root, lock in (("backend", "package-lock.json"), ("web", "package-lock.json"),
+                           ("flutter", "pubspec.lock")):
+            Path(root).mkdir()
+            Path(root, lock).write_text("old lock\n")
+            Path(root, "source").write_text("component source\n")
+        checkpoint = self.commit()
+        scopes = {
+            "ID-001": ["backend/source", "web/source", "scripts/qualify-email-change-loopback.sh"],
+            "ID-002": ["flutter/source"],
+            "ID-003": ["backend/source", "flutter/source"],
+            "ID-004": ["backend/source", "scripts/unclassified.sh"],
+            "ID-005": ["*/source"],
+            "ID-006": ["backend/source", "flutter/pubspec.lock"],
+        }
+        checkpoint.update(reviews={
+            k: {"scope": v, "revision": checkpoint["revision"]}
+            for k, v in scopes.items()
+        }, invalidated=[])
+        Path("flutter/pubspec.lock").write_text("new lock\n")
+        next_revision = self.commit()
+        expected = {k: ["flutter/pubspec.lock"] for k in scopes if k != "ID-001"}
+        self.assertEqual(tool["review_drift"](checkpoint, next_revision["revision"]), expected)
+        refreshed = tool["refresh"](checkpoint, next_revision, set(scopes))
+        self.assertEqual(set(refreshed["reviews"]), {"ID-001"})
+        self.assertEqual({r["id"] for r in refreshed["invalidated"]}, set(expected))
+        self.assertEqual(
+            tool["impacted"](checkpoint["files"], next_revision["files"], scopes["ID-001"]),
+            [],
+        )
+
+    def test_shared_inputs_and_unclassified_component_configs_still_reopen(self):
+        for path in ("AGENTS.md", ".github/workflows/identity-validation.yml",
+                     "supabase/migrations/fixture.sql", "package-lock.json",
+                     "flutter/example/pubspec.lock", "flutter/analysis_options.yaml"):
+            self.assertTrue(tool["in_scope"](path, ["backend/src/a.ts"]), path)
+        self.assertTrue(tool["in_scope"]("flutter/pubspec.yaml", ["scripts/only-helper.sh"]))
+        self.assertTrue(tool["in_scope"]("flutter/pubspec.yaml", ["supabase/migrations/fixture.sql"]))
+        self.assertFalse(tool["in_scope"]("backend/package-lock.json", ["flutter/lib/main.dart"]))
+        self.assertTrue(tool["in_scope"]("backend/package-lock.json", ["web/src/a.ts", "backend/*"]))
+
     def test_absence_requires_every_scoped_chunk(self):
         self.review.update(
             implementation="confirmed missing",

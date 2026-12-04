@@ -50,7 +50,13 @@ Add a review under its requirement ID. Use the full reviewed commit, reviewer,
 review date, implementation state, rationale, and repository-relative scope
 globs. Record all transitive dependencies and callers in the scope. The tool
 also conservatively invalidates reviews for shared lockfiles, selected
-configuration, workflows, migrations, and vendored code. Add each inspected
+configuration, workflows, migrations, and vendored code. The six known
+package manifests and locks under `backend/`, `web/` and `flutter/` are
+independent inputs in the pinned validation workflow. Their changes reopen
+reviews that cite or depend on that component, plus reviews with unclassified
+or ambiguous scope. Declare cross-component paths even when they enter through
+an adapter or a test. Unknown or nested lockfiles and aggregate helpers still
+reopen conservatively. Add each inspected
 range as `[path, firstLine, lastLine]` from the index. Cite exact paths,
 ranges, and named symbols in `source`, `dependencies`, `integration`, and
 `tests`. Record any `contradictions` and their resolutions. Re-run validation
@@ -81,3 +87,18 @@ Actual TestLab and outside qualification remain separate from this source gate. 
 keeps unresolved references visible. Historical paths remain search leads. A product can reuse the
 index and review model with its own historical mapping. TestLab consumes
 qualification separately from source closure. Audit follows TestLab.
+
+### Independent package input evidence
+
+Examined GitHub's MIT-licensed `actions/setup-node` at
+`49933ea5288caeca8642d1e84afbd3f7d6820020`, `src/cache-restore.ts`
+(SHA-256 `e1e993651bbc7b4153e451b35eb6fbcfeba7c005ed7426cb2c83bcadaeebf389`)
+and LICENSE (SHA-256
+`7d070f6b64d9bcc530fe99cc21eaaa4b3c364e0b2d367d7735671fa202a03b32`).
+The commercially operated GitHub Actions dependency-cache implementation
+supports an explicit package dependency path, rather than conflating independent
+package locks. No upstream code was copied. Identity's actual validation has
+separate backend, web, SDK and Flutter jobs. In the reviewed source, the named
+disposable database/auth scripts do not install or read Flutter packages.
+The aggregate local and TestLab web scripts do, and remain conservatively
+classified. The same rule runs in status, refresh and historical validation.
