@@ -4,6 +4,7 @@ import { createIdentityAuth, createPasswordRecovery, type PasswordRecovery } fro
 import { IdentityAuth, IdentityPasswordRecovery } from "./IdentityAuth";
 import { OAuthConsent } from "./OAuthConsent";
 import { clientSessionId, sameClientSession } from "./session-continuity";
+import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
 import { RecoveryReview } from "./RecoveryReview";
 import { ProfileEditor } from "./ProfileEditor";
@@ -360,7 +361,7 @@ export default function App(){
       verificationUrl={verificationUrl}
       recoveryUrl={recoveryUrl}
       passkeyOrigin={import.meta.env.VITE_IDENTITY_PASSKEY_ORIGIN}
-      passwordless={<PasswordlessSignIn/>}/>:
+      passwordless={<><PasswordlessSignIn/><EmailLinkSignIn/></>}/>:
     mfaPending?<section><h2>Two-step verification required</h2>
       {factorIds.length>1&&<label>Choose authenticator
         <select value={factor ?? ""} onChange={e=>setFactor(e.target.value)}>

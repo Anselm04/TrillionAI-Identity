@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
+import { emailLinkTransport } from "../src/email-link-transport.ts";
 import { createIdentityAuth, createPasswordRecovery } from '../src/identity-auth-client.ts';
 import { readRecoveryCallback } from '../src/recovery-callback.ts';
 import { authorizationId, createConsentClient } from '../src/oauth-consent.ts';
@@ -26,7 +27,7 @@ const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFi
     res.writeHead(503,{'content-type':'application/json'}).end('{"message":"disposable dependency interruption"}');
     return;
   }
-  if (url.pathname === '/verified' || url.pathname === '/reset' || (process.env.LOCAL_API_ASSISTED === 'true' && url.pathname === '/reset/assisted')) {res.writeHead(200,{'cache-control':'no-store'});res.end('local qualification callback');return;}
+  if (url.pathname === '/verified' || url.pathname === '/reset' || (process.env.LOCAL_MAGIC_LINK === 'true' && url.pathname === '/sign-in/link') || (process.env.LOCAL_API_ASSISTED === 'true' && url.pathname === '/reset/assisted')) {res.writeHead(200,{'cache-control':'no-store'});res.end('local qualification callback');return;}
   const route = url.pathname.startsWith('/auth/v1/') ? ['/auth/v1', 38881] :
     process.env.LOCAL_API_SESSIONS === 'true' && url.pathname.startsWith('/rest/v1/') ? ['/rest/v1', 38023] : null;
   if (!route) {res.writeHead(404);res.end();return;}
@@ -52,6 +53,10 @@ const localMail = async (addresses,purpose,target=callback,excludedUrl) => {
           .map((m)=>new URL(m[1].replaceAll('&amp;','&')))
           .filter((url)=>url.origin === base && !url.username && !url.password && url.pathname === '/auth/v1/verify' && url.searchParams.get('type') === purpose && url.searchParams.get('redirect_to') === target);
         assertState(found.length === 1,'each synthetic inbox carries one provider verification link to the exact local callback');
+        if (purpose === 'magiclink') {
+          assertState(html.includes('data-identity-template="email-sign-in-link"'),
+            'the link uses the separately selected disposable sign-in template');
+        }
         if (process.env.LOCAL_TRACKED_EMAIL_TEMPLATES === 'true') {
           const template = {signup:'signup', recovery:'recovery', email_change:'email_change'}[purpose];
           assertState(template && html.includes(`data-identity-template="${template}"`),
@@ -80,6 +85,7 @@ async function openFixtureIdentityApi() {
       SUPABASE_SERVICE_ROLE_KEY: process.env.LOCAL_PGRST_SERVICE_KEY || 'synthetic-unused-fixture-admin-key',
       IDENTITY_RATE_MODE: 'local', TRUST_PROXY_HOPS: '0',
       IDENTITY_OWNER_EMAIL_RECOVERY: String(process.env.LOCAL_API_ASSISTED === 'true'),
+      IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
     });
     const { app } = await import('../../backend/dist/server.js');
     let api;
@@ -1896,6 +1902,86 @@ async function qualifySessionExpiry(mode) {
   }
 }
 
+async function qualifyMagicLink() {
+  const linkCallback = base + '/sign-in/link';
+  const newClient = () => createClient(base, 'synthetic-local-publishable-key', {
+    auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+  });
+  const signupClient = newClient();
+  const identity = createIdentityAuth({
+    supabase: signupClient, verificationUrl: callback, recoveryUrl: base + '/reset',
+  });
+  const email = `link-${randomUUID()}@identity.invalid`;
+  const password = randomUUID() + 'F9!';
+  const result = await identity.signUp(email, password);
+  const id = result.data.user?.id;
+  assertState(!result.error && id, 'synthetic signup succeeds before link qualification');
+  const signupMail = await localMail([email], 'signup');
+  const confirmed = await follow(signupMail.get(email));
+  const confirmation = await identity.exchangeCallbackCode(confirmed.searchParams.get('code') ?? '');
+  assertState(!confirmation.error && confirmation.data.user?.id === id, 'ordinary signup is confirmed first');
+
+  const api = await openFixtureIdentityApi();
+  try {
+    // The same SDK client retains the verifier. Only the challenge passes through the neutral API.
+    const receipts = [];
+    const registration = await get(`http://127.0.0.1:${api.address().port}/auth/passwordless/link`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, codeChallenge: 'A'.repeat(43), redirectTo: base + '/other' }),
+    });
+    assertState(registration.status === 400, 'caller-supplied callback is rejected before delivery');
+    const transport = emailLinkTransport({
+      providerUrl: base, apiUrl: `http://127.0.0.1:${api.address().port}`, callbackUrl: linkCallback,
+      transport: async (input, init) => {
+        const response = await fetch(input, init);
+        const url = new URL(input instanceof Request ? input.url : String(input));
+        if (url.pathname === '/auth/passwordless/link') receipts.push({ status: response.status, body: await response.clone().text() });
+        return response;
+      },
+    });
+    const begin = () => createClient(base, 'synthetic-local-publishable-key', {
+      auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+      global: { fetch: transport },
+    });
+    const missing = `absent-${randomUUID()}@identity.invalid`;
+    const unknown = await begin().auth.signInWithOtp({ email: missing,
+      options: { emailRedirectTo: linkCallback, shouldCreateUser: false },
+    });
+    assertState(!unknown.error && !unknown.data.session, 'neutral API receipt for unregistered address');
+    const browser = begin();
+    const attempt = await browser.auth.signInWithOtp({
+      email, options: { emailRedirectTo: linkCallback, shouldCreateUser: false },
+    });
+    assertState(!attempt.error && !attempt.data.session, 'passwordless request does not issue a session');
+    assertState(!(await browser.auth.getSession()).data.session, 'browser is still signed out');
+    assertState(receipts.length === 2 && receipts[0].status === 202 && receipts[1].status === 202 &&
+      receipts[0].body === receipts[1].body, 'public receipts do not distinguish account eligibility');
+    const messages = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+    assertState(!(messages.messages ?? []).some(message => message.To?.[0]?.Address === missing),
+      'unregistered address receives no mail');
+    const captured = await localMail([email], 'magiclink', linkCallback);
+    const redeemed = await follow(captured.get(email), linkCallback);
+    assertState(redeemed.hash === '' && [...redeemed.searchParams.keys()].every(key => key === 'code'),
+      'callback carries no token, password or recovery payload');
+    const code = redeemed.searchParams.get('code');
+    assertState(code, 'provider supplies a PKCE callback code');
+    const exchanged = await browser.auth.exchangeCodeForSession(code);
+    assertState(!exchanged.error && exchanged.data.session?.user.id === id,
+      'the same initiating client signs into its original verified account');
+    const user = await browser.auth.getUser();
+    assertState(!user.error && user.data.user?.id === id, 'provider confirms original account');
+    const usedLink = await get(captured.get(email), { redirect: 'manual' });
+    const redirect = usedLink.headers.get('location');
+    const afterUse = redirect ? new URL(redirect, base) : null;
+    assertState(usedLink.status >= 400 || (afterUse?.origin === base && !afterUse.searchParams.has('code') &&
+      !afterUse.hash.includes('access_token')), 'the used email link does not issue another session credential');
+    console.log('PASS disposable magic link: neutral API, verified account, same-client PKCE, no bearer in URL, and used link denied');
+  } finally {
+    api.closeAllConnections();
+    await new Promise(resolve => api.close(resolve));
+  }
+}
+
 async function qualifyBrowserPasskey() {
   const prepare = async () => {
     const identity = createIdentityAuth({
@@ -1930,7 +2016,10 @@ async function qualifyBrowserPasskey() {
 }
 
 try {
-  if (process.env.LOCAL_BROWSER_PASSKEY === 'true') {
+  if (process.env.LOCAL_MAGIC_LINK === 'true') {
+    await qualifyMagicLink();
+    await qualifyEmailOtp();
+  } else if (process.env.LOCAL_BROWSER_PASSKEY === 'true') {
     await qualifyBrowserPasskey();
   } else if (process.env.LOCAL_SIGNUP_LINK_LIFECYCLE === 'true') {
     await qualifySignupLinkLifecycle();
@@ -1954,7 +2043,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();

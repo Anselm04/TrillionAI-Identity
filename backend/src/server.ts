@@ -1,6 +1,7 @@
 import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
 import { passwordlessRequestOptions, verificationResendIsNeutral } from "./passwordless.js";
+import { deliverEmailSignInLink } from "./email-link-delivery.js";
 import { requireAudit, AuditUnavailableError } from "./required-audit.js";
 import { credentialIssueInput, issueServiceKey, digestServiceKey } from "./service-credentials.js";
 import { developerClientInput } from "./developer-client.js";
@@ -175,6 +176,18 @@ app.post("/auth/passwordless/email", limiter, wrap(async (req, res) => {
   try {
     await publicAuthClient().auth.signInWithOtp({ email: parsed.data.email, options });
   } catch { /* Do not expose account-dependent delivery errors. */ }
+  res.status(202).json(neutral);
+}));
+app.post("/auth/passwordless/link", limiter, wrap(async (req, res) => {
+  if (!config.IDENTITY_EMAIL_LINK_SIGN_IN) { res.status(404).json({ error: "not_found" }); return; }
+  const parsed = z.object({ email, codeChallenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict().safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "invalid_email_link_request" }); return; }
+  if (!await permitAccountAttempt(req, res, "email-delivery", parsed.data.email)) return;
+  await deliverEmailSignInLink({
+    providerUrl: config.SUPABASE_URL,
+    publishableKey: config.SUPABASE_PUBLISHABLE_KEY,
+    appUrl: config.APP_URL,
+  }, parsed.data);
   res.status(202).json(neutral);
 }));
 app.post("/auth/forgot", limiter, wrap(async (req, res) => {
