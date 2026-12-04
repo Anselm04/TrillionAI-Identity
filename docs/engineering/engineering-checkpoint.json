@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "5eef67eb61dac5726ed50ff65c9efca59af13e7a"
+      "oid": "40f1312b76fc259573e42b00176673afa8694ff0"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "5dbee9d8566863251aefad86045c8f302b32436e"
+      "oid": "357820c935a09dc6896e525473f8bf4bdda241ca"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -2042,13 +2042,29 @@
         ],
         [
           8321,
-          8395
+          8480
+        ],
+        [
+          8481,
+          8640
+        ],
+        [
+          8641,
+          8800
+        ],
+        [
+          8801,
+          8960
+        ],
+        [
+          8961,
+          9023
         ]
       ],
       "kind": "blob",
-      "lines": 8395,
+      "lines": 9023,
       "mode": "100644",
-      "oid": "81d897042907741ad214aa904163e98670c1e416"
+      "oid": "fc4bca41ab52a96124a1d4294df9c6a53433051e"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -8399,6 +8415,318 @@
         }
       ]
     },
+    "ID-073": {
+      "dependencies": [
+        {
+          "end": 24,
+          "path": "backend/src/config.ts",
+          "start": 12,
+          "symbol": "production shared mode requirement"
+        },
+        {
+          "end": 36,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 27,
+          "symbol": "existing locked backend check"
+        },
+        {
+          "end": 117,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 110,
+          "symbol": "disposable PostgreSQL check"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          ".github/workflows/identity-validation.yml",
+          1,
+          117
+        ],
+        [
+          "backend/src/config.ts",
+          1,
+          36
+        ],
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/shared-rate.ts",
+          1,
+          73
+        ],
+        [
+          "backend/test/shared-rate-http.test.mjs",
+          1,
+          152
+        ],
+        [
+          "backend/test/shared-rate.test.mjs",
+          1,
+          88
+        ],
+        [
+          "scripts/qualify-recovery-postgres.sh",
+          1,
+          68
+        ],
+        [
+          "supabase/migrations/20261128000003_identity_rate_windows.sql",
+          1,
+          44
+        ],
+        [
+          "supabase/migrations/20261128000004_identity_rate_rolling.sql",
+          1,
+          49
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "account-source-73",
+          "command": "node --experimental-strip-types --test backend/test/shared-rate.test.mjs",
+          "date": "2026-12-04",
+          "evidence": "11 targeted quota policy tests passed on local Node 24; exact main also passed the backend cross-process and disposable DB fixture workflow Exact main offline workflow passed https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47232529646.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The auth API applies per-instance and shared request budgets. Production requires the shared store; login and mail budgets are separately keyed, and invalid authority responses never allow more requests. Hosted gateway behavior and operational acceptance are separate.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        ".github/workflows/identity-validation.yml",
+        "backend/src/config.ts",
+        "backend/src/server.ts",
+        "backend/src/shared-rate.ts",
+        "backend/test/shared-rate-http.test.mjs",
+        "backend/test/shared-rate.test.mjs",
+        "scripts/qualify-recovery-postgres.sh",
+        "supabase/migrations/20261128000003_identity_rate_windows.sql",
+        "supabase/migrations/20261128000004_identity_rate_rolling.sql"
+      ],
+      "source": [
+        {
+          "end": 110,
+          "path": "backend/src/server.ts",
+          "start": 67,
+          "symbol": "per-instance, shared, and account-specific quota routing"
+        },
+        {
+          "end": 211,
+          "path": "backend/src/server.ts",
+          "start": 170,
+          "symbol": "email OTP and login use separate shared quota scopes"
+        },
+        {
+          "end": 73,
+          "path": "backend/src/shared-rate.ts",
+          "start": 1,
+          "symbol": "bounded and pseudonymous quota policy"
+        },
+        {
+          "end": 44,
+          "path": "supabase/migrations/20261128000003_identity_rate_windows.sql",
+          "start": 1,
+          "symbol": "atomic fixed-window backing"
+        },
+        {
+          "end": 49,
+          "path": "supabase/migrations/20261128000004_identity_rate_rolling.sql",
+          "start": 1,
+          "symbol": "atomic rolling-window backing"
+        }
+      ],
+      "tests": [
+        {
+          "end": 88,
+          "path": "backend/test/shared-rate.test.mjs",
+          "start": 5,
+          "symbol": "store failure, independent scopes, and denial precedence"
+        },
+        {
+          "end": 152,
+          "path": "backend/test/shared-rate-http.test.mjs",
+          "start": 15,
+          "symbol": "cross-process and scope checks"
+        },
+        {
+          "end": 35,
+          "path": "scripts/qualify-recovery-postgres.sh",
+          "start": 28,
+          "symbol": "disposable DB fixed and rolling concurrency"
+        }
+      ]
+    },
+    "ID-075": {
+      "dependencies": [
+        {
+          "end": 24,
+          "path": "backend/src/config.ts",
+          "start": 12,
+          "symbol": "production shared mode requirement"
+        },
+        {
+          "end": 36,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 27,
+          "symbol": "existing locked backend check"
+        },
+        {
+          "end": 117,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 110,
+          "symbol": "disposable PostgreSQL check"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          ".github/workflows/identity-validation.yml",
+          1,
+          117
+        ],
+        [
+          "backend/src/config.ts",
+          1,
+          36
+        ],
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/shared-rate.ts",
+          1,
+          73
+        ],
+        [
+          "backend/test/shared-rate-http.test.mjs",
+          1,
+          152
+        ],
+        [
+          "backend/test/shared-rate.test.mjs",
+          1,
+          88
+        ],
+        [
+          "scripts/qualify-recovery-postgres.sh",
+          1,
+          68
+        ],
+        [
+          "supabase/migrations/20261128000003_identity_rate_windows.sql",
+          1,
+          44
+        ],
+        [
+          "supabase/migrations/20261128000004_identity_rate_rolling.sql",
+          1,
+          49
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "account-source-75",
+          "command": "node --experimental-strip-types --test backend/test/shared-rate.test.mjs",
+          "date": "2026-12-04",
+          "evidence": "11 targeted quota policy tests passed on local Node 24; exact main also passed the backend cross-process and disposable DB fixture workflow Exact main offline workflow passed https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47232529646.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The auth API applies per-instance and shared request budgets. Production requires the shared store; login and mail budgets are separately keyed, and invalid authority responses never allow more requests. Hosted gateway behavior and operational acceptance are separate.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        ".github/workflows/identity-validation.yml",
+        "backend/src/config.ts",
+        "backend/src/server.ts",
+        "backend/src/shared-rate.ts",
+        "backend/test/shared-rate-http.test.mjs",
+        "backend/test/shared-rate.test.mjs",
+        "scripts/qualify-recovery-postgres.sh",
+        "supabase/migrations/20261128000003_identity_rate_windows.sql",
+        "supabase/migrations/20261128000004_identity_rate_rolling.sql"
+      ],
+      "source": [
+        {
+          "end": 110,
+          "path": "backend/src/server.ts",
+          "start": 67,
+          "symbol": "per-instance, shared, and account-specific quota routing"
+        },
+        {
+          "end": 211,
+          "path": "backend/src/server.ts",
+          "start": 170,
+          "symbol": "email OTP and login use separate shared quota scopes"
+        },
+        {
+          "end": 73,
+          "path": "backend/src/shared-rate.ts",
+          "start": 1,
+          "symbol": "bounded and pseudonymous quota policy"
+        },
+        {
+          "end": 44,
+          "path": "supabase/migrations/20261128000003_identity_rate_windows.sql",
+          "start": 1,
+          "symbol": "atomic fixed-window backing"
+        },
+        {
+          "end": 49,
+          "path": "supabase/migrations/20261128000004_identity_rate_rolling.sql",
+          "start": 1,
+          "symbol": "atomic rolling-window backing"
+        }
+      ],
+      "tests": [
+        {
+          "end": 88,
+          "path": "backend/test/shared-rate.test.mjs",
+          "start": 5,
+          "symbol": "store failure, independent scopes, and denial precedence"
+        },
+        {
+          "end": 152,
+          "path": "backend/test/shared-rate-http.test.mjs",
+          "start": 15,
+          "symbol": "cross-process and scope checks"
+        },
+        {
+          "end": 35,
+          "path": "scripts/qualify-recovery-postgres.sh",
+          "start": 28,
+          "symbol": "disposable DB fixed and rolling concurrency"
+        }
+      ]
+    },
     "ID-081": {
       "dependencies": [],
       "implementation": "implemented",
@@ -8461,6 +8789,139 @@
           "path": "backend/test/browser-origin.test.mjs",
           "start": 30,
           "symbol": "origin response cache policy"
+        }
+      ]
+    },
+    "ID-091": {
+      "dependencies": [
+        {
+          "end": 31,
+          "path": "supabase/migrations/20261113000000_identity_core.sql",
+          "start": 20,
+          "symbol": "private profile storage"
+        },
+        {
+          "end": 57,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 51,
+          "symbol": "existing web test job"
+        },
+        {
+          "end": 89,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 85,
+          "symbol": "existing Flutter tests"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          ".github/workflows/identity-validation.yml",
+          1,
+          117
+        ],
+        [
+          "backend/src/server.ts",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/profile_editor.dart",
+          1,
+          101
+        ],
+        [
+          "flutter/test/profile_editor_test.dart",
+          1,
+          86
+        ],
+        [
+          "supabase/migrations/20261113000000_identity_core.sql",
+          1,
+          33
+        ],
+        [
+          "web/src/ProfileEditor.tsx",
+          1,
+          69
+        ],
+        [
+          "web/test/profile-editor-state.test.mjs",
+          1,
+          18
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "account-source-91",
+          "command": "node --experimental-strip-types --test test/profile-editor-state.test.mjs test/connected-accounts.test.mjs test/identity-auth-client.test.mjs (web)",
+          "date": "2026-12-04",
+          "evidence": "Two targeted web cases passed on local Node 24, and exact main passed the locked web/Flutter workflow. Hosted profiles use separate qualification Exact main offline workflow passed https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47232529646.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Authenticated load/save binds to the server principal and session-specific editor. An unavailable saved value is not a blank draft, and account switches discard the previous UI.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        ".github/workflows/identity-validation.yml",
+        "backend/src/server.ts",
+        "flutter/lib/main.dart",
+        "flutter/lib/profile_editor.dart",
+        "flutter/test/profile_editor_test.dart",
+        "supabase/migrations/20261113000000_identity_core.sql",
+        "web/src/ProfileEditor.tsx",
+        "web/test/profile-editor-state.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 352,
+          "path": "backend/src/server.ts",
+          "start": 341,
+          "symbol": "authenticated profile read and write"
+        },
+        {
+          "end": 69,
+          "path": "web/src/ProfileEditor.tsx",
+          "start": 8,
+          "symbol": "load before edit and scoped saves"
+        },
+        {
+          "end": 99,
+          "path": "flutter/lib/profile_editor.dart",
+          "start": 17,
+          "symbol": "mobile editor load and save"
+        },
+        {
+          "end": 352,
+          "path": "flutter/lib/main.dart",
+          "start": 336,
+          "symbol": "profile mounted for one active session"
+        }
+      ],
+      "tests": [
+        {
+          "end": 18,
+          "path": "web/test/profile-editor-state.test.mjs",
+          "start": 5,
+          "symbol": "invalid load, explicit empty value and change detection"
+        },
+        {
+          "end": 85,
+          "path": "flutter/test/profile_editor_test.dart",
+          "start": 13,
+          "symbol": "load, save retry and account switch"
         }
       ]
     },
@@ -8571,6 +9032,117 @@
           "path": "web/scripts/qualify-email-change-loopback.mjs",
           "start": 256,
           "symbol": "both address orderings and exact same-principal callback"
+        }
+      ]
+    },
+    "ID-093": {
+      "dependencies": [
+        {
+          "end": 57,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 51,
+          "symbol": "existing web regression job"
+        },
+        {
+          "end": 89,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 85,
+          "symbol": "existing Flutter tests"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          ".github/workflows/identity-validation.yml",
+          1,
+          117
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/test/identity_auth_test.dart",
+          161,
+          320
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          161,
+          298
+        ],
+        [
+          "web/test/identity-auth-client.test.mjs",
+          1,
+          160
+        ],
+        [
+          "web/test/identity-auth-client.test.mjs",
+          161,
+          309
+        ]
+      ],
+      "integration": [
+        {
+          "end": 245,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 216,
+          "symbol": "signed-in provider update and typed OTP verification"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "account-source-93",
+          "command": "node --experimental-strip-types --test test/profile-editor-state.test.mjs test/connected-accounts.test.mjs test/identity-auth-client.test.mjs (web)",
+          "date": "2026-12-04",
+          "evidence": "Two targeted web SDK tests passed on local Node 24, and exact main passed the locked web/Flutter workflow. Only provider stubs; no SMS sent or live signed-device result Exact main offline workflow passed https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47232529646.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Both SDKs use the provider phone-change flow, and require a verified response for the intended account and number before treating it as complete. Provider verification: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/verify.go and https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/user.go. This does not enable SMS.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        ".github/workflows/identity-validation.yml",
+        "flutter/lib/trillionai_identity.dart",
+        "flutter/test/identity_auth_test.dart",
+        "web/src/identity-auth-client.ts",
+        "web/test/identity-auth-client.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 257,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 205,
+          "symbol": "web phone change proof and session binding"
+        },
+        {
+          "end": 300,
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 246,
+          "symbol": "Flutter phone change proof and session binding"
+        }
+      ],
+      "tests": [
+        {
+          "end": 175,
+          "path": "web/test/identity-auth-client.test.mjs",
+          "start": 102,
+          "symbol": "signed-in change, wrong target and completion proof"
+        },
+        {
+          "end": 258,
+          "path": "flutter/test/identity_auth_test.dart",
+          "start": 186,
+          "symbol": "signed-in phone change fixture"
         }
       ]
     },
@@ -8798,6 +9370,148 @@
         }
       ]
     },
+    "ID-096": {
+      "dependencies": [
+        {
+          "end": 57,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 51,
+          "symbol": "existing web regression job"
+        },
+        {
+          "end": 89,
+          "path": ".github/workflows/identity-validation.yml",
+          "start": 85,
+          "symbol": "existing Flutter tests"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          ".github/workflows/identity-validation.yml",
+          1,
+          117
+        ],
+        [
+          "flutter/lib/connected_accounts.dart",
+          1,
+          65
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/test/connected_accounts_test.dart",
+          1,
+          86
+        ],
+        [
+          "web/src/ConnectedAccounts.tsx",
+          1,
+          32
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          161,
+          298
+        ],
+        [
+          "web/test/connected-accounts.test.mjs",
+          1,
+          73
+        ]
+      ],
+      "integration": [
+        {
+          "end": 194,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 179,
+          "symbol": "provider signed-in getUser inventory"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "account-source-96",
+          "command": "node --experimental-strip-types --test test/profile-editor-state.test.mjs test/connected-accounts.test.mjs test/identity-auth-client.test.mjs (web)",
+          "date": "2026-12-04",
+          "evidence": "Five targeted web SDK tests passed on local Node 24, and exact main passed the locked web/Flutter workflow. Hosted linked accounts still need configured acceptance Exact main offline workflow passed https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47232529646.",
+          "exit_code": 0,
+          "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Both embedded clients expose fixed connected-method labels for the current verified account only, never private provider metadata. Provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/user.go and https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/identity.go. This does not assert linking or unlinking.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
+      "scope": [
+        ".github/workflows/identity-validation.yml",
+        "flutter/lib/connected_accounts.dart",
+        "flutter/lib/main.dart",
+        "flutter/lib/trillionai_identity.dart",
+        "flutter/test/connected_accounts_test.dart",
+        "web/src/ConnectedAccounts.tsx",
+        "web/src/identity-auth-client.ts",
+        "web/test/connected-accounts.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 204,
+          "path": "web/src/identity-auth-client.ts",
+          "start": 178,
+          "symbol": "read-only verified account provider inventory"
+        },
+        {
+          "end": 205,
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 162,
+          "symbol": "read-only Flutter provider inventory"
+        },
+        {
+          "end": 32,
+          "path": "web/src/ConnectedAccounts.tsx",
+          "start": 4,
+          "symbol": "fixed provider labels"
+        },
+        {
+          "end": 65,
+          "path": "flutter/lib/connected_accounts.dart",
+          "start": 1,
+          "symbol": "fixed provider labels in Flutter"
+        },
+        {
+          "end": 334,
+          "path": "flutter/lib/main.dart",
+          "start": 325,
+          "symbol": "Flutter view keyed by active session"
+        }
+      ],
+      "tests": [
+        {
+          "end": 73,
+          "path": "web/test/connected-accounts.test.mjs",
+          "start": 30,
+          "symbol": "bounded inputs, continuity and projection"
+        },
+        {
+          "end": 85,
+          "path": "flutter/test/connected_accounts_test.dart",
+          "start": 12,
+          "symbol": "account-scoped HTTP fixture and widget labels"
+        }
+      ]
+    },
     "ID-101": {
       "blockers": [
         "Owner approval of custodian and enrollment is required before activation.",
@@ -9018,6 +9732,6 @@
       ]
     }
   },
-  "revision": "d0bd6572e6c35b7d4a288f5485ad8273d8b87504",
+  "revision": "fee507e5e6c8775e10388e50733ce207d8f5349e",
   "version": 1
 }
