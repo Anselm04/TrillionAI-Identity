@@ -338,6 +338,22 @@ app.get("/account/sessions", guard(), wrap(async (req, res) => {
   if (!data.some(row => row.current_session === true)) { res.status(401).json({error:"session_revoked"}); return; }
   res.json({sessions:data});
 }));
+// This scoped view deliberately excludes direct provider sign-ins and raw audit metadata.
+const recordedPasswordSignIns = z.array(z.strictObject({
+  signed_in_at: z.iso.datetime({ offset: true }),
+})).max(25);
+app.get("/account/recorded-password-sign-ins", limiter, guard(), wrap(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const p = principal(req);
+  if (!p.sessionId) { res.status(401).json({ error: "invalid_session" }); return; }
+  const { data, error } = await admin.rpc("identity_list_recorded_password_signins", {
+    p_user: p.uid, p_current: p.sessionId,
+  });
+  if (!error && data === null) { res.status(401).json({ error: "session_revoked" }); return; }
+  const entries = recordedPasswordSignIns.safeParse(data);
+  if (error || !entries.success) { res.status(503).json({ error: "recorded_sign_ins_unavailable" }); return; }
+  res.json({ source: "identity_api_password", days: 30, entries: entries.data });
+}));
 app.delete("/account/sessions/:id", limiter, guard(), wrap(async (req,res) => {
   const current = principal(req).sessionId;
   const target = z.string().uuid().safeParse(req.params.id);

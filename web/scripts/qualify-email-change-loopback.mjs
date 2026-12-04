@@ -773,6 +773,28 @@ async function qualifyApiSessions() {
       'the anonymous database role cannot call the session inventory RPC');
     assertState(calling.some(row=>row.id===targetId) && !calling.some(row=>row.id===foreignId),
       'the first account lists its own other session but not another account');
+    step = 'verify own recorded sign-in dates without treating provider-only sessions as history';
+    const path = '/account/recorded-password-sign-ins';
+    const recorded = async (client, expected) => {
+      const response = await send(client, path);
+      const data = response.ok && await response.json();
+      assertState(response.ok && response.headers.get('cache-control') === 'no-store' &&
+        data.source === 'identity_api_password' && data.days === 30 && data.entries.length === expected,
+        'only recorded API password sign-ins are listed for the authenticated account');
+      assertState(data.entries.every(entry => Object.keys(entry).join() === 'signed_in_at' &&
+        Number.isFinite(Date.parse(entry.signed_in_at))), 'no audit or device details leave the API');
+    };
+    await recorded(caller, 0);
+    const passwordApiSignIn = account => get(apiUrl + '/auth/login', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: account.email, password: account.password }),
+    });
+    assertState((await passwordApiSignIn(subject)).ok, 'first account signs in through the Identity API');
+    assertState((await passwordApiSignIn(subject)).ok, 'second recorded event belongs to first account');
+    assertState((await passwordApiSignIn(unrelated)).ok, 'unrelated sign-in has its own Identity record');
+    await recorded(caller, 2);
+    await recorded(foreign, 1);
+    assertState((await get(apiUrl + path)).status === 401, 'unsigned history is not available');
     step = 'revoke only the chosen same-account session';
     assertState((await send(caller,'/account/sessions/'+foreignId,'DELETE')).status===404,
       'another account is not a valid target');
@@ -780,6 +802,9 @@ async function qualifyApiSessions() {
       'an authenticated caller revokes its own other session');
     assertState(!(await inventory(caller)).some(row=>row.id===targetId), 'the database no longer lists the revoked session');
     assertState((await send(intended,'/account/sessions')).status===401, 'the revoked client cannot use the Identity API');
+    assertState((await send(intended,path)).status===401, 'a revoked session cannot read recorded history');
+    await recorded(caller, 2);
+    console.log('PASS recorded Identity password sign-ins: caller-scoped date-only responses, no provider-only entries, and revoked-session denial');
     assertState(!(await intended.provider.auth.refreshSession(intended.session)).data.session, 'the revoked session cannot refresh with Auth');
     assertState(sessionId(await inventory(foreign))===foreignId, 'the separate account still has its original session');
     step = 'verify a single matching audit event';
@@ -2003,13 +2028,23 @@ async function qualifyMagicLink() {
         const listed = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
         const previous = new Set((listed.messages ?? []).map(message => message.ID));
         const registrationEmail = `mounted-registration-${randomUUID()}@identity.invalid`;
+        const registrationPassword = randomUUID() + 'W4!';
         await mountedEmailLinkFixture.run({ email: address,
-          registration: { email: registrationEmail, password: randomUUID() + 'W4!',
+          registration: { email: registrationEmail, password: registrationPassword,
             capture: async () => (await localMail([registrationEmail], 'signup')).get(registrationEmail),
+            recordSignIn: async () => {
+              const response = await get(`http://127.0.0.1:${api.address().port}/auth/login`, {
+                method: 'POST', headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ email: registrationEmail, password: registrationPassword }),
+              });
+              assertState(response.ok, 'disposable Identity API records a successful password sign-in');
+              await response.body?.cancel();
+            },
           },
           capture: async () => (await localMail([address], 'magiclink', linkCallback, undefined, previous)).get(address),
         });
         console.log('PASS mounted Identity email link: delivery control, exact callback, and same account');
+        console.log('PASS mounted recorded sign-ins: empty scoped history, refresh with one successful API entry, then sign-out');
         console.log('PASS mounted signup onboarding: signed-out and pending controls, verified callback, account links, and sign-out');
         console.log('PASS browser session preference: unchanged default, selected tab reload, independent tab isolation, and sign-out');
       } finally { mountedEmailLinkFixture = undefined; }

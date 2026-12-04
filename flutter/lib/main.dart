@@ -16,6 +16,7 @@ import 'organisation_invitations.dart';
 import 'trillionai_identity.dart';
 import 'mfa_factor_selection.dart';
 import 'session_continuity.dart';
+import 'recorded_password_sign_ins.dart';
 import 'owner_step_up_context.dart';
 import 'email_sign_in_code.dart';
 import 'profile_editor.dart';
@@ -615,6 +616,24 @@ class _IdentityScreenState extends State<IdentityScreen> {
     });
   });
 
+  Widget recordedPasswordSignIns() {
+    final started = supabase.auth.currentSession;
+    if (started == null) return const SizedBox.shrink();
+    final id = clientSessionId(started.accessToken);
+    if (id == null) return const SizedBox.shrink();
+    return RecordedPasswordSignIns(
+      key: ValueKey((started.user.id, id)),
+      load: () async {
+        final current = supabase.auth.currentSession;
+        if (!sameIdentitySession(started.accessToken, started.user.id,
+            current?.accessToken, current?.user.id)) {
+          throw StateError('Session changed.');
+        }
+        return api.request('GET', '/account/recorded-password-sign-ins');
+      },
+    );
+  }
+
   Widget accountForm() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Text(supabase.auth.currentUser?.email ?? 'Account'),
     AccountFirstSteps(
@@ -644,6 +663,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     OutlinedButton(onPressed: busy ? null : () => revokeSessions(SignOutScope.global),
       child: const Text('Sign out all devices')),
     const Text('Revoked sessions cannot refresh. Existing access tokens may remain valid until expiry.'),
+    recordedPasswordSignIns(),
     const Divider(),
     const Text('Account security'),
     if (enrollId == null)
