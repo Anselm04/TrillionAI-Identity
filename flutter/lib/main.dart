@@ -16,6 +16,7 @@ import 'trillionai_identity.dart';
 import 'mfa_factor_selection.dart';
 import 'session_continuity.dart';
 import 'owner_step_up_context.dart';
+import 'email_sign_in_code.dart';
 import 'profile_editor.dart';
 import 'password_field.dart';
 import 'validation.dart';
@@ -475,15 +476,34 @@ class _IdentityScreenState extends State<IdentityScreen> {
     setState((){passwordlessEmail=address;passwordlessCode.clear();message='If eligible, check your email for a sign-in code.';});
   });
   Future<void> verifyPasswordless() => perform(() async {
+    final ticket = operationTicket!;
     final address=passwordlessEmail;
     if(address==null||address!=email.text.trim().toLowerCase())throw StateError('Request a code for this address first.');
     final value=passwordlessCode.text.trim();
     if (!RegExp(r'^[0-9]{6,10}$').hasMatch(value)) {
       throw StateError('Enter a valid email code.');
     }
-    await supabase.auth.verifyOTP(email: address, token: value, type: OtpType.email);
-    passwordlessCode.clear();
-    if (mounted) setState(() => passwordlessEmail = null);
+    final result = await verifyEmailSignInCode(() =>
+      supabase.auth.verifyOTP(email: address, token: value, type: OtpType.email));
+    if (!mounted) return;
+
+    final latest = supabase.auth.currentSession;
+    final sameForm = passwordlessEmail == address &&
+        email.text.trim().toLowerCase() == address &&
+        passwordlessCode.text.trim() == value;
+    final verified = result.session;
+    if (verified == null) {
+      if (accountOperations.isCurrent(ticket) && sameForm && latest == null) {
+        setState(() => message = result.message ?? 'Verification is temporarily unavailable.');
+      }
+      return;
+    }
+    if (!sameIdentitySession(verified.accessToken, verified.user.id,
+        latest?.accessToken, latest?.user.id)) return;
+    if (sameForm) {
+      passwordlessCode.clear();
+      setState(() => passwordlessEmail = null);
+    }
     await checkMfa();
   });
 
