@@ -36,7 +36,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
   return {
     serve(req, res, url) {
       if (url.origin !== SITE || req.headers.host !== '127.0.0.1:38444') return false;
-      if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/sign-in/link')) {
+      if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/sign-in/link' || url.pathname === '/verified')) {
         res.writeHead(200, headers)
           .end('<!doctype html><meta charset="utf-8"><div id="root"></div><script defer src="/app.js"></script>');
         return true;
@@ -60,7 +60,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
       }
       return false;
     },
-    async run({ email, capture }) {
+    async run({ email, capture, registration }) {
       assert.ok(email.endsWith('@identity.invalid'));
       // Trust only the fixture's certificate in this disposable browser home.
       const home = process.env.HOME;
@@ -122,6 +122,45 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await page.reload();
         await page.getByRole('button', { name: 'Send sign-in link', exact: true }).waitFor();
 
+        assert.ok(registration.email.endsWith('@identity.invalid'));
+        const welcome = page.getByRole('heading', { name: 'Welcome to TrillionAI Identity', exact: true });
+        await page.goto(SITE + '/verified');
+        await page.getByRole('heading', { name: 'Verify your email', exact: true }).waitFor();
+        assert.equal(await welcome.count(), 0, 'a direct unsigned visit never claims verification');
+        await page.getByRole('link', { name: 'Back to sign in', exact: true }).click();
+        await page.getByRole('navigation', { name: 'Account authentication' })
+          .getByRole('button', { name: 'Create account', exact: true }).click();
+        await page.getByLabel('Email', { exact: true }).fill(registration.email);
+        await page.locator('input[autocomplete="new-password"]').nth(0).fill(registration.password);
+        await page.locator('input[autocomplete="new-password"]').nth(1).fill(registration.password);
+        await page.getByRole('button', { name: 'Sign up', exact: true }).click();
+        await page.getByRole('heading', { name: 'Check your email', exact: true }).waitFor();
+        assert.equal(await welcome.count(), 0, 'pending signup is not verified');
+        const confirmation = await registration.capture();
+        assert.ok(confirmation instanceof URL && confirmation.origin === SITE && confirmation.pathname === '/auth/v1/verify');
+        await page.route(SITE + '/me', route => route.fulfill({
+          status: 503, contentType: 'application/json', body: '{"error":"Disposable account check unavailable."}',
+        }), { times: 1 });
+        try { await page.goto(confirmation.href); }
+        catch { throw new Error('Disposable signup confirmation did not reach its callback'); }
+        await page.getByText('Disposable account check unavailable.', { exact: true }).waitFor();
+        assert.equal(await welcome.count(), 0, 'a provider session alone is not enough when account access is unconfirmed');
+        await page.getByRole('button', { name: 'Retry', exact: true }).click();
+        await page.getByText('Signed in as ' + registration.email, { exact: true }).waitFor();
+        await welcome.waitFor();
+        const confirmed = new URL(page.url());
+        assert.equal(confirmed.pathname, '/verified');
+        assert.equal(confirmed.search, '', 'the SDK removes the verification code');
+        assert.equal(confirmed.hash, '');
+        await page.getByRole('link', { name: 'Review account security', exact: true }).click();
+        assert.equal(new URL(page.url()).hash, '#account-security');
+        await page.getByRole('heading', { name: 'Account security', exact: true }).waitFor();
+        await page.getByRole('link', { name: 'Review active sessions', exact: true }).click();
+        assert.equal(new URL(page.url()).hash, '#session-management');
+        await page.getByRole('heading', { name: 'Session management', exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+        await page.getByRole('heading', { name: 'Verify your email', exact: true }).waitFor();
+        assert.equal(await welcome.count(), 0, 'sign-out removes the verified-account panel');
       } finally {
         await browser.close();
       }

@@ -352,7 +352,12 @@ export default function App(){
       </button>}
     <p><a href="/">Back to sign in</a></p>
   </main>;
-  if(window.location.pathname==="/verified" && !session)return <main><h1>Verify your email</h1><p>Your verification link is being processed. If confirmation succeeds, sign in. Otherwise request a new link.</p><a href="/">Back to sign in</a></main>;
+  const verificationLanding = window.location.pathname === "/verified";
+  if (verificationLanding && !session) return <main>
+    <h1>Verify your email</h1>
+    <p>Open the confirmation email in the browser where you signed up. If you already confirmed your email, sign in. If your link expired, choose Resend verification on the sign-in page.</p>
+    <a href="/">Back to sign in</a>
+  </main>;
   return <main>
     <h1>TrillionAI Identity</h1>
     <p className="muted">Secure account registration, verification and management</p>
@@ -384,8 +389,17 @@ export default function App(){
     !profile?<section><p role="status">Checking verified account access.</p><button onClick={()=>void reload()}>Retry</button><button className="secondary" onClick={()=>void signOut()}>Sign out</button></section>:
     window.location.pathname==="/oauth/consent" ?
     <OAuthConsent key={session.user.id + ":" + clientSessionId(session.access_token)} session={session}/> :
-    <><p>Signed in as {session.user.email}</p><button className="secondary" onClick={()=>void signOut()}>Sign out</button>
-      <section><h2>Session management</h2>
+    <>{verificationLanding && profile.id === session.user.id && session.user.email_confirmed_at &&
+      <section aria-labelledby="welcome-heading">
+        <h2 id="welcome-heading">Welcome to TrillionAI Identity</h2>
+        <p>Your account email is verified. Set up an authenticator and review your active sessions to help protect your account.</p>
+        <ul>
+          <li><a href="#account-security">Review account security</a></li>
+          <li><a href="#session-management">Review active sessions</a></li>
+        </ul>
+      </section>}
+      <p>Signed in as {session.user.email}</p><button className="secondary" onClick={()=>void signOut()}>Sign out</button>
+      <section id="session-management"><h2>Session management</h2>
         <SessionInventory key={session.user.id+":"+sessionInventoryRevision}/>
         <button disabled={busy} onClick={()=>{if(window.confirm("Sign out all other devices?"))void signOut("others");}}>Sign out other devices</button>
         <button disabled={busy} onClick={()=>{if(window.confirm("Sign out every device, including this one?"))void signOut("global");}}>Sign out all devices</button>
@@ -394,7 +408,7 @@ export default function App(){
       <TeamAdministration key={"team:"+session.user.id}/>
       <DeveloperApplications key={"clients:"+session.user.id}/>
       <OrganisationInvitations key={session.user.id}/>
-      <section><h2>Account security</h2><p>Role: {profile?.role ?? "customer"}</p>
+      <section id="account-security"><h2>Account security</h2><p>Role: {profile?.role ?? "customer"}</p>
         {passkeysAllowed && profile.role === "customer" && <>
           <button type="button" disabled={busy} onClick={() => void addPasskey()}>Add a passkey</button>
           <button type="button" disabled={busy} onClick={() => void updatePasskeyInventory()}>View passkeys</button>

@@ -68,7 +68,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 12 | Input validation | Partial | [Signup checks](password-storage-qualification.md#new-password-minimum-unicode-parity-12) cover 12 Unicode code points and 72 UTF-8 bytes on web, Flutter and API. Broader and configured journeys remain open. |
 | 13 | Versioned terms/privacy consent | Trace | Current source and tests still need tracing; absence not established. |
 | 14 | Age and parental consent | Trace | Current source and tests still need tracing; absence not established. |
-| 15 | Welcome and onboarding | Trace | Current source and tests still need tracing; absence not established. |
+| 15 | Welcome and onboarding | Partial | [Mounted verified web onboarding](web-verification-onboarding.md) passed signup, confirmation, guarded first steps and sign-out. Native and hosted product acceptance remain open. |
 | 16 | Email verification | Partial | Disposable API rejects sign-in until a synthetic email verification reaches the exact HTTPS landing. [Evidence](api-signup-resend-qualification.md); hosted and rendered callbacks remain open. |
 | 17 | Resend verification | Partial | Disposable API keeps resend cooldown and eligible delivery responses neutral, verifies link delivery after cooldown. [Evidence](api-signup-resend-qualification.md); hosted mail remains open. |
 | 18 | Single-use expiring links | Partial | Disposable Auth enforces configured recovery-link expiry and single use; [evidence](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59). Other link classes and hosted acceptance remain open. |
