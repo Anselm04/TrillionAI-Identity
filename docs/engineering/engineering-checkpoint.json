@@ -15515,6 +15515,109 @@
         }
       ]
     },
+    "ID-030": {
+      "dependencies": [
+        {
+          "end": 35,
+          "path": "web/src/api.ts",
+          "start": 15,
+          "symbol": "pass only current authenticated bearer with requests"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/server.ts",
+          321,
+          480
+        ],
+        [
+          "backend/test/account-http.test.mjs",
+          1,
+          160
+        ],
+        [
+          "flutter/lib/main.dart",
+          641,
+          716
+        ],
+        [
+          "web/src/App.tsx",
+          161,
+          320
+        ],
+        [
+          "web/src/api.ts",
+          1,
+          48
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "identity-boundary-30",
+          "command": "npm run test:offline (backend CI)",
+          "date": "2026-12-04",
+          "evidence": "The exact account HTTP fixture passed authentication and session gating. The completed Flutter test suite also covered invalidating proof after sign-out/account changes; rendered relying-product acceptance remains separate. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47266440072/job/144818090083",
+          "exit_code": 0,
+          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The reference clients gate account rendering on current authenticated/verified context, while the backend independently requires a provider-validated bearer, session, role and assurance. UI visibility does not replace authorization.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/server.ts",
+        "backend/test/account-http.test.mjs",
+        "flutter/lib/main.dart",
+        "web/src/App.tsx",
+        "web/src/api.ts"
+      ],
+      "source": [
+        {
+          "end": 305,
+          "path": "web/src/App.tsx",
+          "start": 275,
+          "symbol": "sign-in, MFA and profile gates"
+        },
+        {
+          "end": 695,
+          "path": "flutter/lib/main.dart",
+          "start": 674,
+          "symbol": "mobile sign-in, MFA and verified role gates"
+        },
+        {
+          "end": 52,
+          "path": "backend/src/guards.ts",
+          "start": 11,
+          "symbol": "protected API authorization"
+        },
+        {
+          "end": 350,
+          "path": "backend/src/server.ts",
+          "start": 339,
+          "symbol": "representative account endpoint uses independent guard"
+        }
+      ],
+      "tests": [
+        {
+          "end": 155,
+          "path": "backend/test/account-http.test.mjs",
+          "start": 134,
+          "symbol": "missing, revoked and authenticated session HTTP cases"
+        }
+      ]
+    },
     "ID-034": {
       "dependencies": [
         {
@@ -16050,6 +16153,309 @@
           "path": "web/scripts/qualify-email-change-loopback.mjs",
           "start": 1781,
           "symbol": "idle and absolute renewal policy fixtures"
+        }
+      ]
+    },
+    "ID-040": {
+      "dependencies": [
+        {
+          "end": 29,
+          "path": "flutter/lib/auth_callbacks.dart",
+          "start": 1,
+          "symbol": "exact HTTPS verified and recovery callbacks"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/config.ts",
+          1,
+          36
+        ],
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/test/account-http.test.mjs",
+          1,
+          160
+        ],
+        [
+          "backend/test/config-boundaries.test.mjs",
+          1,
+          42
+        ],
+        [
+          "flutter/lib/auth_callbacks.dart",
+          1,
+          29
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "identity-boundary-40",
+          "command": "npm run test:offline (backend CI)",
+          "date": "2026-12-04",
+          "evidence": "Exact CI verified HTTPS production configuration and transport-security header on the loopback API. No certificate or live proxy acceptance claimed. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47266440072/job/144818090083",
+          "exit_code": 0,
+          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity production configuration rejects non-HTTPS provider and app origins, partners are validated before browser callbacks, and the backend sets transport security headers. Hosted TLS termination and product endpoint behavior must be qualified separately.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "scope": [
+        "backend/src/config.ts",
+        "backend/src/server.ts",
+        "backend/test/account-http.test.mjs",
+        "backend/test/config-boundaries.test.mjs",
+        "flutter/lib/auth_callbacks.dart"
+      ],
+      "source": [
+        {
+          "end": 8,
+          "path": "backend/src/config.ts",
+          "start": 3,
+          "symbol": "HTTPS provider configuration"
+        },
+        {
+          "end": 35,
+          "path": "backend/src/config.ts",
+          "start": 22,
+          "symbol": "production app and allowed origins policy"
+        },
+        {
+          "end": 43,
+          "path": "backend/src/server.ts",
+          "start": 35,
+          "symbol": "HTTP security headers"
+        }
+      ],
+      "tests": [
+        {
+          "end": 42,
+          "path": "backend/test/config-boundaries.test.mjs",
+          "start": 26,
+          "symbol": "production configuration rejects insecure origins and provider URLs"
+        },
+        {
+          "end": 144,
+          "path": "backend/test/account-http.test.mjs",
+          "start": 136,
+          "symbol": "transport security response header"
+        }
+      ]
+    },
+    "ID-041": {
+      "dependencies": [
+        {
+          "end": 961,
+          "path": "backend/src/server.ts",
+          "start": 957,
+          "symbol": "deny unsupported origin without disclosure"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/server.ts",
+          801,
+          960
+        ],
+        [
+          "backend/src/server.ts",
+          961,
+          969
+        ],
+        [
+          "backend/test/browser-origin.test.mjs",
+          1,
+          49
+        ],
+        [
+          "web/src/api.ts",
+          1,
+          48
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "identity-boundary-41",
+          "command": "npm run test:offline (backend CI)",
+          "date": "2026-12-04",
+          "evidence": "The exact browser-origin HTTP regression passed, including cookie-only denial and absence of an allow-credentials response. No hosted integration exercised. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47266440072/job/144818090083",
+          "exit_code": 0,
+          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Protected API calls are authenticated using an explicit bearer, not automatically attached sessions. Browser origin and request headers are separately checked, and cookie-only callers cannot authorize the operation. OAuth transaction state is a separate layer.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/server.ts",
+        "backend/test/browser-origin.test.mjs",
+        "web/src/api.ts"
+      ],
+      "source": [
+        {
+          "end": 45,
+          "path": "backend/src/server.ts",
+          "start": 39,
+          "symbol": "exact browser origin checks; credentialed CORS disabled"
+        },
+        {
+          "end": 26,
+          "path": "backend/src/guards.ts",
+          "start": 11,
+          "symbol": "requires current verified bearer"
+        },
+        {
+          "end": 31,
+          "path": "web/src/api.ts",
+          "start": 20,
+          "symbol": "web explicit bearer request"
+        }
+      ],
+      "tests": [
+        {
+          "end": 48,
+          "path": "backend/test/browser-origin.test.mjs",
+          "start": 18,
+          "symbol": "configured origins, blocked origin and cookie-only denied"
+        }
+      ]
+    },
+    "ID-043": {
+      "dependencies": [
+        {
+          "end": 30,
+          "path": "backend/src/session-id.ts",
+          "start": 1,
+          "symbol": "session subject and identity audience binding"
+        }
+      ],
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/session-id.ts",
+          1,
+          54
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "backend/test/session-id.test.mjs",
+          1,
+          29
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1601,
+          1760
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1761,
+          1871
+        ]
+      ],
+      "integration": [
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "provider-backed login and session contract"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "identity-boundary-43",
+          "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-single && bash scripts/qualify-email-change-loopback.sh --qualify-session-multiple",
+          "date": "2026-12-04",
+          "evidence": "Exact-source disposable provider tests passed both configured session policies: fresh sign-in got a distinct session, and allowed renewal stayed bound to its original session. No live identity or actual device claimed.",
+          "exit_code": 0,
+          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity authenticates the provider session identifier for the current principal; new login from Auth creates a new session and refresh can renew only the active original session. Pinned provider reference: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/server.ts",
+        "backend/src/session-id.ts",
+        "backend/src/supabase.ts",
+        "backend/test/session-id.test.mjs",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 239,
+          "path": "backend/src/server.ts",
+          "start": 193,
+          "symbol": "provider login and same-session guarded refresh"
+        },
+        {
+          "end": 26,
+          "path": "backend/src/guards.ts",
+          "start": 17,
+          "symbol": "provider verified principal and active exact session"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1771,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1699,
+          "symbol": "fresh login session distinct from prior session and original renewal binding"
+        },
+        {
+          "end": 29,
+          "path": "backend/test/session-id.test.mjs",
+          "start": 6,
+          "symbol": "subject-specific authenticated session parser"
         }
       ]
     },
@@ -20334,6 +20740,76 @@
           "path": "flutter/test/auth_callbacks_test.dart",
           "start": 5,
           "symbol": "verify exact native callback route"
+        }
+      ]
+    },
+    "ID-128": {
+      "blockers": [
+        "Authenticated configured-environment checks are separate from local source verification; no infrastructure deployment authorised."
+      ],
+      "dependencies": [],
+      "gap": "No actual dev/staging/production project-isolation and secret provenance evidence has been obtained.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "backend/src/config.ts",
+          1,
+          36
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "backend/test/config-boundaries.test.mjs",
+          1,
+          42
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "identity-boundary-128",
+          "command": "npm run test:offline (backend CI)",
+          "date": "2026-12-04",
+          "evidence": "Exact configuration fixture passed the production versus development distinction and rejects using the public key as a service-role key. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47266440072/job/144818090083",
+          "exit_code": 0,
+          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity separates public and privileged keys and requires production-only HTTPS and shared limits. The code does not provision or attest distinct deployed provider projects or isolated credentials across environments.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "scope": [
+        "backend/src/config.ts",
+        "backend/src/supabase.ts",
+        "backend/test/config-boundaries.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 35,
+          "path": "backend/src/config.ts",
+          "start": 3,
+          "symbol": "distinct API key types and production restrictions"
+        },
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "service role client separate from publishable auth client"
+        }
+      ],
+      "tests": [
+        {
+          "end": 42,
+          "path": "backend/test/config-boundaries.test.mjs",
+          "start": 26,
+          "symbol": "synthetic production credential and environment policy"
         }
       ]
     },
