@@ -2002,10 +2002,15 @@ async function qualifyMagicLink() {
         assertState(!verified.error && verified.data.user?.id === created.data.user?.id, 'mounted fixture account is confirmed');
         const listed = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
         const previous = new Set((listed.messages ?? []).map(message => message.ID));
+        const registrationEmail = `mounted-registration-${randomUUID()}@identity.invalid`;
         await mountedEmailLinkFixture.run({ email: address,
+          registration: { email: registrationEmail, password: randomUUID() + 'W4!',
+            capture: async () => (await localMail([registrationEmail], 'signup')).get(registrationEmail),
+          },
           capture: async () => (await localMail([address], 'magiclink', linkCallback, undefined, previous)).get(address),
         });
         console.log('PASS mounted Identity email link: delivery control, exact callback, and same account');
+        console.log('PASS mounted signup onboarding: signed-out and pending controls, verified callback, account links, and sign-out');
         console.log('PASS browser session preference: unchanged default, selected tab reload, independent tab isolation, and sign-out');
       } finally { mountedEmailLinkFixture = undefined; }
     }
