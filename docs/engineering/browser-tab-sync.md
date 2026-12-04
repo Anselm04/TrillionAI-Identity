@@ -25,3 +25,26 @@ stub for the two provider responses. It passed locally with the CI-pinned
 Node 22.23.5. It verifies the browser-facing SDK contract, not two actual
 browser windows, browser storage restrictions, shared custom domains or hosted
 cross-product behavior. No real tokens, accounts or provider traffic.
+
+## Custom provider configuration and storage boundary
+
+The pinned Supabase SDK accepts a custom storage key. Its default key uses
+only the first host label. Standard hosted `https://<project>.supabase.co`
+keeps the same key and existing session behavior. For a configured custom
+origin, port or gateway path, Identity instead derives the key from the full
+normalized provider URL. It does not import a session stored under the old
+ambiguous custom-provider key. Custom-provider users will sign in again
+after this change is released; any existing web deployment needs its usual
+review before upgrading. This does not change provider-issued tokens or
+remove sessions from a server.
+
+The browser startup also rejects ambiguous, credential-bearing and
+non-HTTPS configured URLs. Only loopback HTTP in Vite development is
+allowed for local tests. The same normalization feeds both the storage
+namespace and the provider constructor. No new dependency or hosted URL
+was configured. Local configuration tests and the pinned SDK tab fixture
+check isolated namespaces and preserve synchronization for the same project.
+
+Local validation on Node 22.23.5: the web type check, all 54 web tests and
+the production bundle build passed. The build's existing chunk-size warning
+does not affect session or provider qualification.
