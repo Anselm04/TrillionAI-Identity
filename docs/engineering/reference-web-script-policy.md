@@ -1,0 +1,42 @@
+# Reference web script policy (42, 81)
+
+The built Identity web reference now carries its own enforced script
+policy in the document head. The policy permits same-origin script
+files, excludes inline scripts and string evaluation, disallows
+plug-in objects and prevents an injected base URL. This is a baseline
+defence for the reference document, not complete XSS prevention. It
+does not change API CORS, provider connections, hosted routes,
+embedders' documents or the Flutter app. Local Vite React refresh
+remains available in development without loosening the built policy.
+
+## References
+
+- Reviewed [Next.js's CSP example](https://github.com/vercel/next.js/blob/497ec6aa08a33f9e2d65a5c8461f550c2549d3e6/examples/with-strict-csp/middleware.js)
+  at commit `497ec6aa08a33f9e2d65a5c8461f550c2549d3e6` (example blob
+  `88fc0266788c67883ff529138aa2fe955fa96cca`, MIT license blob
+  `5948ee9bd0de5064423688a2967ab3111c2658ed`). It separates production
+  script controls from development and disallows plug-in objects.
+  [Commercial evidence](https://vercel.com/customers/how-a-global-agency-built-a-web-innovation-engine-in-two-months)
+  identifies a Next.js user on Vercel's enterprise plan. No Next.js source
+  was copied, and this static build does not use Next.js's per-request
+  nonce or dynamic headers.
+- Reviewed locked Vite 6.4.6 `dist/node/chunks/dep-Cohbwjf9.js` SHA-256
+  `fa53d1dc4b52f57e9a933248f51be9e22964aefd4ce9d0e4a0992ab8287245b2`
+  for its HTML transform and head tag injection. The plugin uses the
+  existing build-only hook; no dependency or lockfile change.
+- [CSP3 meta policy rules](https://www.w3.org/TR/CSP3/#meta-element)
+  describe the controls available in the document and why this cannot
+  replace an HTTP header for framing or report-only testing.
+
+## Qualification boundary
+
+The offline test invokes the actual Vite build and verifies that the
+emitted HTML contains the expected policy before its own external
+bundled script. It also verifies that the development config still
+selects React refresh, without the production policy plugin.
+A production hosting review must still verify the real response
+headers and entry/callback documents, trusted same-origin asset
+serving, the actual browser sign-in and recovery flows, framing,
+and product-specific policies. Do not assume that passing the artifact
+test protects a host that serves other content or embeds the SDK.
+No deployment or provider change was made.
