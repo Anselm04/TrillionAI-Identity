@@ -80,7 +80,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 24 | Domain restrictions | Partial | Disposable Auth denied configured-deny and unlisted domains and confirmed signup only for the configured allow domain. Hosted enforcement remains open. |
 | 25 | Email/password login | Partial | Signup request and validation fixtures; verify configured email journeys. |
 | 26 | Username phone social magic link passkey login | Partial | Passwordless initiation tested; separately verify provider redemption and enabled login modes. |
-| 27 | Generic credential errors | Partial | Generic credential errors tested on embedded password clients; other paths require trace. |
+| 27 | Generic credential errors | Partial | Embedded password denial remains neutral. [Flutter feedback](api-signup-resend-qualification.md#flutter-password-sign-in-when-the-provider-cannot-be-reached) distinguishes outages and throttling in offline tests; other paths require trace. |
 | 28 | Remember me | Trace | Current source and tests still need tracing; absence not established. |
 | 29 | Safe redirects | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 30 | Protected pages | Trace | Historical source located; refresh exact implementation and qualification evidence. |
@@ -182,7 +182,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 126 | User database | Trace | Historical source located; refresh exact implementation and qualification evidence. |
 | 127 | Redirect allowlist | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 128 | Environment separation | Trace | Historical partial coverage; identify remaining behavior and test it. |
-| 129 | Errors/loading | Trace | Historical partial coverage; identify remaining behavior and test it. |
+| 129 | Errors/loading | Partial | [Email-code](email-template-qualification.md) and [Flutter password](api-signup-resend-qualification.md#flutter-password-sign-in-when-the-provider-cannot-be-reached) feedback tested offline; wider mounted flows remain unqualified. |
 | 130 | Flow regression tests | Partial | Native association fixtures passed. [TestLab web](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47206797987) built with the exact Identity candidate enabled, with 17 tests passing; [disposable server authorization](testlab-identity-boundary.md) passed separately. Signed devices and hosted callbacks remain open. |
 | 131 | Monitoring/alerts | Partial | Disposable readiness checks Auth plus the role store and recovers after either interruption. [Evidence](readiness-qualification.md); configured monitoring and alert delivery remain open. |
 | 132 | Provider selection | Trace | Current source and tests still need tracing; absence not established. |
