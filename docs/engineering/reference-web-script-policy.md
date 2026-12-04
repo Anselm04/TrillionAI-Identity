@@ -40,3 +40,24 @@ serving, the actual browser sign-in and recovery flows, framing,
 and product-specific policies. Do not assume that passing the artifact
 test protects a host that serves other content or embeds the SDK.
 No deployment or provider change was made.
+
+## Evidence checkpoint: static-build drift only
+
+Compared builds of the pre-policy source (`52db3cd739e7dbdff837820bffd6642792cdac8b`)
+and the exact policy candidate merged by #155
+(`db253701428338a1043a372248bc601eed1b7cb7`, byte-identical to its merge tree).
+Node 22.23.5 and npm 10.9.9 were used with the unchanged web lockfile.
+Every emitted JS/CSS asset matched byte-for-byte. Removing only the
+inserted CSP meta element and its inserted line breaks made the two
+HTML files identical. Existing runtime source, provider configuration,
+component locks and shared workflows were unchanged through #156.
+
+The exact [main web job](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47336985008/job/145054770526)
+passed the production policy placement and unaffected-development tests
+(64 web tests), and the [main backend job](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47336985008/job/145054771068)
+passed the loopback account HTTP checks for no-store, nosniff, API CSP
+and HSTS. The 56 affected review scopes were checked for this build
+delta only; the previous requirement-specific executions remain in
+the archived reviews. ID-081 retains its passing API evidence; the wider
+header requirement remains partial. No new provider, mounted browser
+or hosted qualification is claimed.
