@@ -130,6 +130,23 @@ export async function qualifyPasskeyBrowser({ claimant, control, identityApiPort
     await cdp.send('WebAuthn.setAutomaticPresenceSimulation', { authenticatorId: mountedAuthenticator, enabled: true });
     await usePasskey.click();
     await page.getByText('Signed in as ' + control.email, { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'View passkeys', exact: true }).click();
+    const remove = page.getByRole('button', { name: 'Remove passkey 1', exact: true });
+    await remove.waitFor();
+    page.once('dialog', dialog => dialog.dismiss());
+    await remove.click();
+    assert.ok(await remove.isVisible(), 'dismissing removal leaves the enrolled key');
+    page.once('dialog', dialog => dialog.accept());
+    await remove.click();
+    await page.getByText('Passkey removed from this account.', { exact: true }).waitFor();
+    await page.getByText('No passkeys on this account.', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await usePasskey.click();
+    await page.getByText('Could not sign in with a passkey. Use another sign-in method or try again.', { exact: true }).waitFor();
+    await page.getByLabel('Email', { exact: true }).first().fill(control.email);
+    await page.getByLabel('Password', { exact: true }).fill(control.password);
+    await passwordSubmit.click();
+    await page.getByText('Signed in as ' + control.email, { exact: true }).waitFor();
   } finally {
     try {
       if (browser) await browser.close();

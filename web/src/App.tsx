@@ -24,6 +24,7 @@ import { api } from "./api";
 import { RequestGeneration } from "./request-generation";
 import { readRecoveryCallback } from "./recovery-callback";
 import { createPasskeyEnrollment, passkeyBrowserEnabled } from "./passkey-context";
+import {createPasskeyInventory, type PasskeyRow} from "./passkey-inventory";
 import { AccountOperationGate } from "./account-operation-gate";
 import { safeNextPath } from "./vendor/supabase/safe-next-path";
 const verificationUrl = new URL("/verified", window.location.origin).href;
@@ -74,6 +75,7 @@ export default function App(){
   const [mfaPending,setMfaPending]=useState(false);
   const [enrolling,setEnrolling]=useState<{id:string;qr:string;secret:string}|null>(null);
   const [subscriptions,setSubscriptions]=useState<Subscription[]|null>(null);
+  const [passkeyRows,setPasskeyRows]=useState<PasskeyRow[]|null>(null);
   const [sessionInventoryRevision,setSessionInventoryRevision]=useState(0);
   const accountReload=useRef(new RequestGeneration());
   const accountOperations=useRef(new AccountOperationGate());
@@ -87,6 +89,7 @@ export default function App(){
       setReady(true);
       if(event==="SIGNED_OUT" || event==="SIGNED_IN"){
         pendingPasskeyEnrollment.current?.abort();
+        setPasskeyRows(null);
         accountReload.current.invalidate();
         accountOperations.current.invalidate();
         subscriptionsReload.current.invalidate();
@@ -191,11 +194,30 @@ export default function App(){
       try {
         const result = await enrollPasskey(expected, controller.signal, current);
         if (!current() || result === "session-changed") return;
-        if (result === "added") setMessage("Passkey added to this account.");
+        if (result === "added") { setPasskeyRows(null); setMessage("Passkey added to this account."); }
         else if (result === "unconfirmed") setMessage("Could not confirm whether the passkey was added.");
         else if (result === "unavailable") setMessage("Could not add a passkey. Keep using your existing sign-in methods.");
       } finally {
         if (pendingPasskeyEnrollment.current === controller) pendingPasskeyEnrollment.current = null;
+      }
+    });
+  }
+  async function updatePasskeyInventory(removeId?: string) {
+    const expected = session;
+    if (!passkeysAllowed || !expected || profile?.role !== "customer" || profile.id !== expected.user.id) return;
+    if (removeId && (!passkeyRows?.some(row => row.id === removeId) || !window.confirm("Remove this passkey? Keep another sign-in method available."))) return;
+    await submit(async current => {
+      const inventory = createPasskeyInventory(supabase.auth, expected);
+      const result = removeId ? await inventory.remove(removeId, current) : await inventory.read(current);
+      if (!current() || result.status === "changed") return;
+      if (result.status === "loaded" || result.status === "removed") {
+        setPasskeyRows(result.rows);
+        if (result.status === "removed") setMessage("Passkey removed from this account.");
+      } else {
+        setPasskeyRows(null);
+        setMessage(result.status === "unconfirmed"
+          ? "Could not confirm removal. Refresh passkeys before trying again."
+          : "Could not manage passkeys. Verify your account and try again.");
       }
     });
   }
@@ -370,8 +392,18 @@ export default function App(){
       <DeveloperApplications key={"clients:"+session.user.id}/>
       <OrganisationInvitations key={session.user.id}/>
       <section><h2>Account security</h2><p>Role: {profile?.role ?? "customer"}</p>
-        {passkeysAllowed && profile.role === "customer" &&
-          <button type="button" disabled={busy} onClick={() => void addPasskey()}>Add a passkey</button>}
+        {passkeysAllowed && profile.role === "customer" && <>
+          <button type="button" disabled={busy} onClick={() => void addPasskey()}>Add a passkey</button>
+          <button type="button" disabled={busy} onClick={() => void updatePasskeyInventory()}>View passkeys</button>
+          {passkeyRows?.length === 0 && <p role="status">No passkeys on this account.</p>}
+          {passkeyRows && passkeyRows.length > 0 && <ul aria-label="Passkeys on this account">
+            {passkeyRows.map((row,index) => <li key={row.id}>
+              {row.name || `Passkey ${index+1}`}
+              {row.createdAt && <span> · Added {new Date(row.createdAt).toLocaleDateString()}</span>}
+              <button type="button" disabled={busy} onClick={() => void updatePasskeyInventory(row.id)}>Remove passkey {index+1}</button>
+            </li>)}
+          </ul>}
+        </>}
         {!enrolling && mayEnrollBackupTotp(factorIds.length>0,assurance) &&
           <button disabled={busy} onClick={setupMfa}>{factorIds.length>0?"Enroll backup authenticator":"Enable authenticator MFA"}</button>}
         {enrolling && <form key={JSON.stringify(["enrollment",session.user.id,connectedAccountKey,enrolling.id])} onSubmit={confirmMfa}><p>Scan this QR code in your authenticator app or enter the key:</p>

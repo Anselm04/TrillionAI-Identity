@@ -40,6 +40,11 @@ It does not enumerate the authenticator's private key material.
   The password fallback is disabled while the modal is pending and
   restored after cancellation. A fresh passkey sign-in returns to the
   same verified account.
+- The mounted customer inventory shows only the customer's enrolled
+  credential. Dismissing confirmation does not change it. Confirmed
+  removal is reported only after the provider lists it as absent.
+  The removed passkey no longer signs in; the same customer still
+  signs in with their existing password.
 - The unchanged default email-change mode still passes both
   confirmation orders.
 
@@ -85,5 +90,12 @@ The provider remains authoritative for sessions. Only a verified customer
 profile gets the new account-screen enrollment control; privileged fresh
 TOTP and independent all-factor owner recovery remain unchanged.
 
-Hosted origin, managed credential removal UI, actual Android/iOS
-associations and signed-device acceptance remain open.
+Passkey list and removal delegate to the same provider session. The
+reviewed Supabase Auth `internal/api/passkey_manage.go` blob
+`5ce86d26eb32f35caf1ac28c411cd4646ecc648f` binds listing and deletion
+to the authenticated account, enforces the provider's MFA assurance
+policy for removal, and records its audit event with the mutation. No
+upstream code was copied. Removing a passkey is not a session revocation.
+
+Hosted origin, actual Android/iOS associations and signed-device
+acceptance remain open.

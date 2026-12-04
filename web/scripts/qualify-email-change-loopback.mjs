@@ -1926,7 +1926,7 @@ async function qualifyBrowserPasskey() {
     api.closeAllConnections();
     await new Promise(resolve => api.close(resolve));
   }
-  console.log('PASS disposable browser passkey: SDK and mounted Identity enrollment, scoped inventory, cancellation with password fallback, and sign-in to the same account');
+  console.log('PASS disposable browser passkey: SDK and mounted Identity enrollment, scoped inventory, cancellation with password fallback, same-account sign-in, and confirmed removal');
 }
 
 try {
