@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useLoginIntent } from "./login-intent";
-import { emailLinkSettings, supabase } from "./supabase";
+import { browserSessionPolicy, emailLinkSettings, supabase } from "./supabase";
 
 export function EmailLinkSignIn() {
   const [email, setEmail] = useState("");
@@ -8,7 +8,7 @@ export function EmailLinkSignIn() {
   const intent = useLoginIntent();
   async function request(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!emailLinkSettings || !intent || intent.active) return;
+    if (!emailLinkSettings || browserSessionPolicy.mode === "memory" || !intent || intent.active) return;
     const { callbackUrl } = emailLinkSettings;
     await intent.run("email-link", async () => {
       setMessage("");
@@ -30,6 +30,7 @@ export function EmailLinkSignIn() {
     });
   }
   if (!emailLinkSettings) return null;
+  if (browserSessionPolicy.mode === "memory") return <p role="status">Email links require browser session storage. Use another sign-in method.</p>;
   return <section aria-label="Email link sign-in">
     <form onSubmit={request}>
       <label>Email for sign-in link<input value={email} type="email" autoComplete="email" required maxLength={254}

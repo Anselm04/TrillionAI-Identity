@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
-type Kind = "password" | "email-code" | "passkey" | "signup" | "email-link";
+type Kind = "password" | "email-code" | "passkey" | "signup" | "email-link" | "session-preference";
 type Ticket = { kind: Kind; abort: AbortController };
 
 /** Serialize session-changing forms at this mounted sign-in surface. */
