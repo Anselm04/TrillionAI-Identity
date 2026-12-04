@@ -48,3 +48,21 @@ check isolated namespaces and preserve synchronization for the same project.
 Local validation on Node 22.23.5: the web type check, all 54 web tests and
 the production bundle build passed. The build's existing chunk-size warning
 does not affect session or provider qualification.
+
+## Order startup behind newer auth events
+
+The reference app uses a single provider event stream to resolve startup.
+It no longer performs a standalone startup read that can finish after a
+newer sign-in, sign-out or recovery event. Only the first accepted event can
+be an initial snapshot, so a delayed snapshot cannot replace newer state.
+Existing verified-session checks and account context invalidation are
+unchanged. The provider remains the authority for the current session.
+
+This follows the inspected Auth JS 2.71.1 `onAuthStateChange` and
+`_emitInitialSession` implementation above. The provider emits an initial
+event for a new subscriber, including a null session on its initial-error
+path. The reference app applies it synchronously and unsubscribes on teardown.
+No provider code was copied. Two out-of-order event assertions failed in the ungated observer fixture
+and passed with the guard. All 58 web tests, the web type check and the
+production bundle build passed on Node 22.23.5. Actual
+browser/product error and recovery behavior remains separate qualification.
