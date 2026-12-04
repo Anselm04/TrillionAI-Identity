@@ -30,10 +30,12 @@ testlab_mode=false
 signup_resend_mode=false
 service_credentials_mode=false
 password_storage_mode=false
+browser_passkey_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-templates) email_templates_mode=true; otp_mode=true; recovery_mode=true ;;
     --include-email-otp) otp_mode=true ;;
+    --include-browser-passkey) browser_passkey_mode=true ;;
     --include-backup-totp) totp_mode=true ;;
     --include-password-recovery) recovery_mode=true ;;
     --include-recovery-link-lifecycle) recovery_mode=true; email_link_ttl=10 ;;
@@ -66,6 +68,18 @@ for option in "$@"; do
     *) exit 2 ;;
   esac
 done
+browser_passkey_config=()
+if "$browser_passkey_mode"; then
+  [[ "$#" = 1 ]] || { echo 'Run disposable browser passkey qualification separately.' >&2; exit 2; }
+  : "${PLAYWRIGHT_CORE_DIR:?set PLAYWRIGHT_CORE_DIR to the reviewed Playwright package directory}"
+  : "${CHROME_BIN:?set CHROME_BIN to the reviewed Chrome executable}"
+  [[ "$PLAYWRIGHT_CORE_DIR" = /* && -f "$PLAYWRIGHT_CORE_DIR/package.json" && "$CHROME_BIN" = /* && -x "$CHROME_BIN" ]] || exit 2
+  browser_passkey_config=(
+    GOTRUE_PASSKEY_ENABLED=true GOTRUE_WEBAUTHN_RP_ID=localhost
+    'GOTRUE_WEBAUTHN_RP_DISPLAY_NAME=Disposable Identity'
+    GOTRUE_WEBAUTHN_RP_ORIGINS=http://localhost:38445
+  )
+fi
 if "$signup_link_mode" && [[ "$#" != 1 ]]; then
   echo 'Run disposable signup link lifetime qualification separately.' >&2
   exit 2
@@ -130,11 +144,12 @@ if "$api_session_mode"; then
   [[ "$POSTGREST_BIN" = /* && -x "$POSTGREST_BIN" && "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
 fi
 # Refuse to start if a test port already belongs to another process.
-LOCAL_API_SESSIONS="$api_session_mode" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_API_ASSISTED="$api_assisted_mode" node --input-type=module <<'JS'
+LOCAL_API_SESSIONS="$api_session_mode" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" node --input-type=module <<'JS'
 import { createServer } from 'node:net';
 const ports = [38432, 38025, 38026, 38881, 38444];
 if (process.env.LOCAL_EMAIL_OTP === 'true' || process.env.LOCAL_API_ASSISTED === 'true') ports.push(38020);
 if (process.env.LOCAL_API_SESSIONS === 'true') ports.push(38023);
+if (process.env.LOCAL_BROWSER_PASSKEY === 'true') ports.push(38445);
 for (const port of ports) {
   const server = createServer();
   try {
@@ -262,7 +277,7 @@ env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPAC
   GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify GOTRUE_MAILER_URLPATHS_RECOVERY=/auth/v1/verify \
   GOTRUE_SMTP_HOST=127.0.0.1 GOTRUE_SMTP_PORT=38026 GOTRUE_SMTP_ADMIN_EMAIL=local@identity.invalid \
   GOTRUE_SMTP_SENDER_NAME='Identity qualification' GOTRUE_SMTP_MAX_FREQUENCY="$smtp_frequency" GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
-  "${template_config[@]}" "${domain_config[@]}" "${session_policy[@]}" "${oauth_config[@]}" "${jwt_fixture[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
+  "${browser_passkey_config[@]}" "${template_config[@]}" "${domain_config[@]}" "${session_policy[@]}" "${oauth_config[@]}" "${jwt_fixture[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
 auth_pid=$!
 unset jwt_fixture
 ready=false
@@ -338,6 +353,7 @@ JS
 fi
 cd -- "$run"
 env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+  LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
 
 if "$password_storage_mode"; then
