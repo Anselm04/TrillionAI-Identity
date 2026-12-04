@@ -60,7 +60,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 4 | Social signup Google Apple Facebook | Partial | Social initiation tested; provider consent, linking and callback not fully qualified. |
 | 5 | Magic link | Partial | Passwordless initiation tested; separately verify provider redemption and enabled login modes. |
 | 6 | Email OTP | Partial | Disposable Auth numeric delivery/redemption passed. [Web and Flutter feedback](email-template-qualification.md) have offline tests; hosted delivery, rate behavior, and mounted device journeys remain open. |
-| 7 | Passkeys | Partial | [Disposable browser/provider ceremony](passkey-browser-qualification.md) passed. Embedded UI, hosted relying party and signed mobile acceptance remain open. |
+| 7 | Passkeys | Partial | [Mounted web enrollment and sign-in](passkey-browser-qualification.md) passed with disposable Auth and Identity API. Hosted origin, credential removal UI and signed mobile acceptance remain open. |
 | 8 | Local biometric unlock | Trace | Current source and tests still need tracing; absence not established. |
 | 9 | Anonymous account and conversion | Trace | Current source and tests still need tracing; absence not established. |
 | 10 | Invite-only signup and waitlists | Trace | Current source and tests still need tracing; absence not established. |

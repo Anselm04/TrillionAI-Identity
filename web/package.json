@@ -32,6 +32,8 @@
     "src/identity-auth-client.ts",
     "src/validation.ts",
     "src/session-continuity.ts",
+    "src/login-intent.ts",
+    "src/passkey-context.ts",
     "src/vendor/supabase"
   ]
 }

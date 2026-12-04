@@ -35,7 +35,7 @@ for option in "$@"; do
   case "$option" in
     --include-email-templates) email_templates_mode=true; otp_mode=true; recovery_mode=true ;;
     --include-email-otp) otp_mode=true ;;
-    --include-browser-passkey) browser_passkey_mode=true ;;
+    --include-browser-passkey) browser_passkey_mode=true; api_session_mode=true ;;
     --include-backup-totp) totp_mode=true ;;
     --include-password-recovery) recovery_mode=true ;;
     --include-recovery-link-lifecycle) recovery_mode=true; email_link_ttl=10 ;;

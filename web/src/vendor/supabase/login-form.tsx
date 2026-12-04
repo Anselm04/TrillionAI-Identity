@@ -1,5 +1,6 @@
 // Derived from Supabase LoginForm, Apache-2.0. Modified for shared client, native markup and server-gated navigation.
 import { useState } from 'react'
+import { useLoginIntent } from '../../login-intent'
 import { PasswordField } from './password-field'
 
 import { passwordSignInMessage, type createIdentityAuth } from '../../identity-auth-client'
@@ -9,10 +10,17 @@ export function LoginForm({ auth, onForgot, onSignUp }: { auth: ReturnType<typeo
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const intent = useLoginIntent()
+  const busy = isLoading || Boolean(intent?.active)
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (isLoading) return
+    if (busy) return
+    if (intent) await intent.run("password", signIn)
+    else await signIn()
+  }
+
+  async function signIn() {
     setIsLoading(true)
     setError(null)
 
@@ -35,9 +43,9 @@ export function LoginForm({ auth, onForgot, onSignUp }: { auth: ReturnType<typeo
       <input id="login-email" type="email" autoComplete="username" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
       <PasswordField label="Password" autoComplete="current-password" required maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
       {error && <p role="alert" className="error">{error}</p>}
-      <button type="submit" disabled={isLoading}>{isLoading ? 'Signing in...' : 'Sign in'}</button>
-      <button type="button" onClick={onForgot}>Forgot your password?</button>
-      <button type="button" onClick={onSignUp}>Create account</button>
+      <button type="submit" disabled={busy}>{isLoading ? 'Signing in...' : 'Sign in'}</button>
+      <button type="button" disabled={busy} onClick={onForgot}>Forgot your password?</button>
+      <button type="button" disabled={busy} onClick={onSignUp}>Create account</button>
     </form>
   )
 }

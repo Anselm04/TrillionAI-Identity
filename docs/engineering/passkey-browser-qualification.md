@@ -2,15 +2,15 @@
 
 The passkey-capable provider and web SDK can enroll and sign in a
 confirmed synthetic account through a real browser. This qualifies the
-provider and SDK at the loopback relying party. It is not yet an
-Identity UI, a production configuration, or a signed-device result.
+provider, SDK and mounted Identity web UI at the loopback relying party.
+It is not a production configuration or a signed-device result.
 
 ## Execute the fixture
 
-Use the reviewed disposable PostgreSQL, GoTrue and Mailpit binaries
-for [the loopback fixture](../../scripts/qualify-email-change-loopback.sh),
+Use the reviewed disposable PostgreSQL, PostgreSQL client, GoTrue, PostgREST
+and Mailpit binaries for [the loopback fixture](../../scripts/qualify-email-change-loopback.sh),
 the [pinned web dependencies](../../web/package-lock.json), Node 22.23.5
-and npm 10.9.9. Set `CHROME_BIN` to an absolute path to a reviewed
+and npm 10.9.9. Build the Identity backend locally before running. Set `CHROME_BIN` to an absolute path to a reviewed
 sandbox-capable Chromium executable. Set `PLAYWRIGHT_CORE_DIR` to the
 absolute package directory for `playwright-core` 1.57.0, installed in an
 isolated tools directory, not the app dependency graph.
@@ -34,6 +34,12 @@ It does not enumerate the authenticator's private key material.
 - After signing out, a cancelled passkey sign-in leaves no session.
 - A completed passkey sign-in establishes the original account, and
   the provider confirms it is the same user.
+- The mounted Identity app exports a passkey sign-in button, and a
+  signed-in customer can enroll with its Account security control.
+  The local Identity API verifies the provider bearer and account.
+  The password fallback is disabled while the modal is pending and
+  restored after cancellation. A fresh passkey sign-in returns to the
+  same verified account.
 - The unchanged default email-change mode still passes both
   confirmation orders.
 
@@ -58,7 +64,26 @@ The test drives the existing provider through the
 [Chrome WebAuthn test interface](https://chromedevtools.github.io/devtools-protocol/tot/WebAuthn/).
 No upstream code was copied.
 
-The feature remains open for embedded UI and account-context handling,
-a configured hosted origin, actual Android/iOS app associations and
-signed-device testing. Existing privileged fresh TOTP and independent
-all-factor owner recovery requirements are unchanged.
+## Configuration and boundaries
+
+Web passkeys are off by default. The mounted account screen and the
+embeddable sign-in component enable the controls only for an explicitly
+configured exact browser origin in a secure credential-capable context.
+The reference web app accepts that origin through
+`VITE_IDENTITY_PASSKEY_ORIGIN`; a host mounting the sign-in component
+can pass `passkeyOrigin`. Configure the provider's relying party separately;
+do not infer it from an arbitrary product host. No production enablement
+was performed. Browser ports and the HTTP localhost origin are disposable
+test settings, not production configuration.
+
+The same mounted sign-in surface serializes password, signup, email-code
+verification and passkey attempts. Cancellation requests abort the browser
+dialog without releasing the form gate early; a provider request already
+verifying is not guaranteed to be cancellable. Independent host surfaces
+outside the embedded controls are not synchronized by this UI gate.
+The provider remains authoritative for sessions. Only a verified customer
+profile gets the new account-screen enrollment control; privileged fresh
+TOTP and independent all-factor owner recovery remain unchanged.
+
+Hosted origin, managed credential removal UI, actual Android/iOS
+associations and signed-device acceptance remain open.
