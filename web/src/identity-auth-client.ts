@@ -13,6 +13,16 @@ export function passwordSignInMessage(error: unknown): string {
   return "Unable to sign in. Check your credentials and email verification.";
 }
 
+/** Registration feedback never includes provider text about a particular account. */
+export function registrationFeedback(error: unknown): "accepted" | "wait" | "password" | "unavailable" {
+  if (!error) return "accepted";
+  if (typeof error !== "object" || error === null) return "unavailable";
+  const code = "code" in error ? error.code : undefined;
+  if (code === "user_already_exists" || code === "over_email_send_rate_limit") return "accepted";
+  if (code === "weak_password") return "password";
+  return "status" in error && error.status === 429 ? "wait" : "unavailable";
+}
+
 export type PasswordRecovery = {
   updatePassword(password: string, confirmation: string): Promise<void>;
   revokeSessions(): Promise<void>;

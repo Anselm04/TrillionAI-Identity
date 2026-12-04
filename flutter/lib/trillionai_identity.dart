@@ -140,11 +140,29 @@ class IdentityAuth {
   ) {
     final error = registrationValidation(email, password, confirmation);
     if (error != null) throw ArgumentError(error);
-    return _supabase.auth.signUp(
-      email: email.trim(),
-      password: password,
-      emailRedirectTo: verificationUrl,
-    );
+    return _submitEmailRegistration(email.trim(), password);
+  }
+
+  Future<AuthResponse> _submitEmailRegistration(String email, String password) async {
+    try {
+      return await _supabase.auth.signUp(
+        email: email,
+        password: password,
+        emailRedirectTo: verificationUrl,
+      );
+    } on AuthException catch (error) {
+      if (error.code == 'user_already_exists' ||
+          error.code == 'over_email_send_rate_limit') return AuthResponse();
+      if (error.code == 'weak_password' || error is AuthWeakPasswordException) {
+        throw const AuthException('Choose a stronger password.', statusCode: '422');
+      }
+      if (error.statusCode == '429') {
+        throw const AuthException('Too many requests. Try again later.', statusCode: '429');
+      }
+      throw const AuthException('Registration unavailable. Try again later.', statusCode: '503');
+    } catch (_) {
+      throw const AuthException('Registration unavailable. Try again later.', statusCode: '503');
+    }
   }
 
   Future<AuthResponse> signUpWithPhone(String phone, String password) =>

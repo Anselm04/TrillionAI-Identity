@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useLoginIntent } from '../../login-intent'
 import { PasswordField } from './password-field'
 
-import type { createIdentityAuth } from '../../identity-auth-client'
+import { registrationFeedback, type createIdentityAuth } from '../../identity-auth-client'
 import { validateRegistration } from '../../validation'
 
 export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createIdentityAuth>; onSignIn: () => void }) {
@@ -35,16 +35,22 @@ export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createI
 
     try {
       const { data, error } = await auth.signUp(email, password)
-      if (error) throw error
-      if (data.session) {
+      const feedback = registrationFeedback(error)
+      if (feedback !== "accepted") {
+        setError(feedback === "wait" ? "Too many requests. Try again later."
+          : feedback === "password" ? "Choose a stronger password."
+          : "Registration unavailable. Try again later.")
+        return
+      }
+      if (data?.session) {
         const { error: logoutError } = await auth.signOut('local')
         if (logoutError) throw logoutError
       }
       setPassword('')
       setRepeatPassword('')
       setSuccess(true)
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : 'An error occurred')
+    } catch {
+      setError('Registration unavailable. Try again later.')
     } finally {
       setIsLoading(false)
     }
@@ -54,8 +60,8 @@ export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createI
     <section>
       {success ? (
         <div role="status">
-          <h2>Thank you for signing up!</h2>
-          <p>Check your email to confirm your account before signing in.</p>
+          <h2>Check your email</h2>
+          <p>If eligible, you’ll receive a verification email with the next step.</p>
           <button type="button" disabled={busy} onClick={onSignIn}>Sign in</button>
         </div>
       ) : (

@@ -1,6 +1,6 @@
 import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
-import { passwordlessRequestOptions, verificationResendIsNeutral } from "./passwordless.js";
+import { passwordlessRequestOptions, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
 import { deliverEmailSignInLink } from "./email-link-delivery.js";
 import { requireAudit, AuditUnavailableError } from "./required-audit.js";
 import { credentialIssueInput, issueServiceKey, digestServiceKey } from "./service-credentials.js";
@@ -147,7 +147,7 @@ app.post("/auth/register", limiter, wrap(async (req, res) => {
   if (!v.success) { res.status(400).json({ error: "Use a valid email and a password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
   const { error } = await publicAuthClient().auth.signUp({ ...v.data, options: { emailRedirectTo: new URL("/verified", config.APP_URL).href } });
-  if (error) {
+  if (error && !registrationReplyIsNeutral(error.code)) {
     res.status(error.status === 429 ? 429 : 503).json({
       error: error.status === 429 ? "too_many_requests" : "registration_unavailable",
     }); return;
