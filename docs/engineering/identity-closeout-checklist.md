@@ -65,7 +65,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 9 | Anonymous account and conversion | Trace | Current source and tests still need tracing; absence not established. |
 | 10 | Invite-only signup and waitlists | Trace | Current source and tests still need tracing; absence not established. |
 | 11 | Availability checks without enumeration | Trace | Current source and tests still need tracing; absence not established. |
-| 12 | Input validation | Partial | New-password validation matches disposable Auth at the UTF-8 byte boundary. [Evidence](password-storage-qualification.md#new-password-boundary); configured email journeys remain open. |
+| 12 | Input validation | Partial | [Signup checks](password-storage-qualification.md#new-password-minimum-unicode-parity-12) cover 12 Unicode code points and 72 UTF-8 bytes on web, Flutter and API. Broader and configured journeys remain open. |
 | 13 | Versioned terms/privacy consent | Trace | Current source and tests still need tracing; absence not established. |
 | 14 | Age and parental consent | Trace | Current source and tests still need tracing; absence not established. |
 | 15 | Welcome and onboarding | Trace | Current source and tests still need tracing; absence not established. |
@@ -104,7 +104,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 48 | Concurrent session caps | Partial | The opt-in provider policy denies older-session renewal, not already issued unexpired access. [Evidence](session-expiry-qualification.md#concurrent-session-policy-43-48); hosted policy and any immediate cap remain open. |
 | 49 | Mobile Keychain/Keystore | Trace | Current source and tests still need tracing; absence not established. |
 | 50 | Multi-tab sync | Trace | Current source and tests still need tracing; absence not established. |
-| 51 | Password rules | Partial | New passwords retain the existing minimum and enforce the same maximum as disposable Auth. [Evidence](password-storage-qualification.md#new-password-boundary); hosted policies remain open. |
+| 51 | Password rules | Partial | [New-password validation](password-storage-qualification.md#new-password-minimum-unicode-parity-12) uses a 12-code-point minimum and the same 72-byte maximum as disposable Auth. Hosted policies remain open. |
 | 52 | Strength meter | Partial | Embedded password feedback tested; browser/device acceptance remains. |
 | 53 | Show/hide password | Partial | Embedded password feedback tested; browser/device acceptance remains. |
 | 54 | Password manager support | Partial | Embedded password feedback tested; browser/device acceptance remains. |
