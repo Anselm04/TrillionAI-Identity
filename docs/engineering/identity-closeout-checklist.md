@@ -124,7 +124,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 68 | Backup codes | Partial | Identity offers independently verified backup TOTP, not recovery codes. [Default and privilege tests](backup-totp-qualification.md#provider-code-capability-versus-identity-policy-68); hosted provider settings and all-factor loss remain open. |
 | 69 | MFA enrollment/removal | Partial | Disposable Auth denied AAL1 add/remove and preserved the verified backup after AAL2 primary removal. Hosted and signed-device acceptance remain open. |
 | 70 | Lost factor recovery | Open engineering | Owner recovery proof and single-use receipts merged in #79–#81. Safe replacement and enrollment still open; independent authority required for activation. |
-| 71 | Step-up authentication | Partial | Disposable Auth proved backup MFA and Identity’s actual owner route enforced fresh TOTP plus the database owner role. Hosted and signed-device acceptance remain open. |
+| 71 | Step-up authentication | Partial | Disposable Auth verified the owner route. [Web and Flutter checks](api-owner-stepup-qualification.md) verify that stale client confirmations are discarded. Mounted, hosted and signed-device acceptance remain open. |
 | 72 | Reauthentication | Partial | TOTP selection, removal contract, and fresh assurance exercised; verify configured enrollment and removal. |
 | 73 | Rate limits | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
 | 74 | Account lockout | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
