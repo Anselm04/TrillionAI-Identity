@@ -26,3 +26,8 @@ export function verificationResendIsNeutral(code: string | undefined): boolean {
   return code === "user_not_found" || code === "email_not_found" ||
     code === "email_already_confirmed" || code === "over_email_send_rate_limit";
 }
+
+/** Account-specific provider registration outcomes must not identify an existing login. */
+export function registrationReplyIsNeutral(code: string | undefined): boolean {
+  return code === "user_already_exists" || code === "over_email_send_rate_limit";
+}

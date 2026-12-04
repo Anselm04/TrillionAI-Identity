@@ -1385,6 +1385,11 @@ async function qualifyApiSignupResend() {
     assertState(!firstUser.error && firstUser.data.user?.email===email &&
       firstUser.data.user?.email_confirmed_at,'provider identifies the intended verified account');
 
+    if (process.env.LOCAL_REGISTRATION_NEUTRAL_ERROR === 'true') {
+      const direct = await provider.auth.signUp({email,password:duplicatePassword});
+      assertState(direct.error?.code === 'user_already_exists',
+        'the disposable provider emits the explicit duplicate registration code for the fixture');
+    }
     const duplicate = await post('/auth/register',{email,password:duplicatePassword});
     assertState(duplicate.status===202 && await duplicate.text()===neutral,'duplicate confirmed signup is neutral');
     const wrong = await signIn(duplicatePassword);
@@ -1395,6 +1400,9 @@ async function qualifyApiSignupResend() {
     const finalUser = await provider.auth.getUser(stillActive.data.access_token);
     assertState(!finalUser.error && finalUser.data.user?.id===firstUser.data.user.id,
       'no duplicate identity or replacement principal was created');
+    if (process.env.LOCAL_REGISTRATION_NEUTRAL_ERROR === 'true') {
+      console.log('PASS Identity registration: provider duplicate error is neutral, and the original account remains unchanged');
+    }
     console.log('PASS Identity registration and resend: cooldown preserves neutral response, fresh email verifies the account, duplicate preserves original identity');
   } catch(error) {
     console.error(`FAIL Identity signup/resend at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);

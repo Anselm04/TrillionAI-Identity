@@ -220,8 +220,11 @@ class _IdentityScreenState extends State<IdentityScreen> {
   }
 
   Future<void> register() => perform(() async {
+    final ticket = operationTicket;
     await auth.register(email.text, password.text, confirm.text);
-    setState(() => message = 'Check your email and click the confirmation link.');
+    if (mounted && ticket != null && accountOperations.isCurrent(ticket)) {
+      setState(() => message = 'If eligible, you’ll receive a verification email with the next step.');
+    }
   });
 
   Future<void> signin() => perform(() async {

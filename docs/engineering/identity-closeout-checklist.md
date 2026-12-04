@@ -64,7 +64,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 8 | Local biometric unlock | Trace | Current source and tests still need tracing; absence not established. |
 | 9 | Anonymous account and conversion | Trace | Current source and tests still need tracing; absence not established. |
 | 10 | Invite-only signup and waitlists | Trace | Current source and tests still need tracing; absence not established. |
-| 11 | Availability checks without enumeration | Trace | Current source and tests still need tracing; absence not established. |
+| 11 | Availability checks without enumeration | Partial | [Neutral registration receipt](registration-privacy-boundary.md) verified for the provider’s duplicate outcome. No public existence lookup added; raw provider and hosted behavior remain open. |
 | 12 | Input validation | Partial | [Signup checks](password-storage-qualification.md#new-password-minimum-unicode-parity-12) cover 12 Unicode code points and 72 UTF-8 bytes on web, Flutter and API. Broader and configured journeys remain open. |
 | 13 | Versioned terms/privacy consent | Trace | Current source and tests still need tracing; absence not established. |
 | 14 | Age and parental consent | Trace | Current source and tests still need tracing; absence not established. |

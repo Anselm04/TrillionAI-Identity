@@ -28,6 +28,7 @@ oidc_claims_mode=false
 api_deletion_mode=false
 testlab_mode=false
 signup_resend_mode=false
+registration_neutral_mode=false
 service_credentials_mode=false
 password_storage_mode=false
 browser_passkey_mode=false
@@ -68,6 +69,7 @@ for option in "$@"; do
     --include-testlab-boundary) testlab_mode=true ;;
     --include-password-storage) password_storage_mode=true ;;
     --include-service-credentials) api_session_mode=true; service_credentials_mode=true ;;
+    --include-registration-neutral-error) api_session_mode=true; signup_resend_mode=true; registration_neutral_mode=true ;;
     --include-api-signup-resend) api_session_mode=true; signup_resend_mode=true ;;
     *) exit 2 ;;
   esac
@@ -270,6 +272,12 @@ if [[ "$session_expiry_mode" = access ]]; then session_policy=(GOTRUE_JWT_EXP=12
 if [[ "$session_expiry_mode" = access-modern ]]; then session_policy=(GOTRUE_JWT_EXP=12 GOTRUE_SECURITY_REFRESH_TOKEN_ALGORITHM_VERSION=2); fi
 oauth_config=()
 if "$managed_oauth_mode"; then oauth_config=(GOTRUE_OAUTH_SERVER_ENABLED=true GOTRUE_OAUTH_SERVER_AUTHORIZATION_PATH=/oauth/consent); fi
+registration_policy=()
+if "$registration_neutral_mode"; then
+  [[ "$#" = 1 ]] || { echo 'Run the disposable registration privacy check separately.' >&2; exit 2; }
+  # Exercise the upstream duplicate error branch. No SMS provider is enabled.
+  registration_policy=(GOTRUE_SMS_AUTOCONFIRM=true)
+fi
 smtp_frequency=0s
 if "$signup_resend_mode"; then smtp_frequency=4s; fi
 auth_secret="$(openssl rand -hex 32)"
@@ -299,7 +307,7 @@ env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPAC
   GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify GOTRUE_MAILER_URLPATHS_RECOVERY=/auth/v1/verify \
   GOTRUE_SMTP_HOST=127.0.0.1 GOTRUE_SMTP_PORT=38026 GOTRUE_SMTP_ADMIN_EMAIL=local@identity.invalid \
   GOTRUE_SMTP_SENDER_NAME='Identity qualification' GOTRUE_SMTP_MAX_FREQUENCY="$smtp_frequency" GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
-  "${browser_passkey_config[@]}" "${template_config[@]}" "${domain_config[@]}" "${session_policy[@]}" "${oauth_config[@]}" "${jwt_fixture[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
+  "${registration_policy[@]}" "${browser_passkey_config[@]}" "${template_config[@]}" "${domain_config[@]}" "${session_policy[@]}" "${oauth_config[@]}" "${jwt_fixture[@]}" "$AUTH_BIN" >"$run/auth.log" 2>&1 &
 auth_pid=$!
 unset jwt_fixture
 ready=false
@@ -375,7 +383,7 @@ JS
 fi
 cd -- "$run"
 env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
-  LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
+  LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
 
 if "$password_storage_mode"; then
