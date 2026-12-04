@@ -40,3 +40,28 @@ fail, another customer still refreshes, the owner stays signed in, and the
 single audit event names the exact actor and subject. This test exercises
 neither assisted email delivery nor lost-factor recovery, and no real
 account or linked product was affected.
+
+## Reference web owner verification during a session change
+
+The reference page now binds the owner API confirmation to the login
+session that started authenticator verification. If the page changes
+accounts or signs out while the provider or API is responding, it
+does not display a success for the replacement context. A successful
+HTTP status alone does not count: the endpoint must confirm `ok: true`.
+
+Reviewed the exact pinned Supabase Auth JS 2.71.1 `src/GoTrueClient.ts`
+(SHA-256 `facb89baaca4a4f37bc2618a18b08d0ca5bfbc295aaf87879a33cd3406f0e657`,
+MIT license SHA-256
+`334dd6820e2eaeab2064e7c59001b810566728a28a41a7c1dbf69bbee17d0936`).
+Verification stores the provider session and emits a verification
+event. Identity reuses the existing same-session API check so a
+rotation in the same login can proceed. It does not use client
+claims to grant authority. [Supabase commercial evidence](https://supabase.com/customers/shotgun)
+documents a paying customer. No upstream code was copied.
+
+The offline regression executes the actual page handler with
+synthetic callbacks. It covers a successful same-session result,
+context invalidation in both pending phases, and a malformed success
+response. All four cases failed against the old handler. This
+does not change the backend owner/MFA gate or prove a hosted/browser
+or Flutter flow. The disposable backend proof above remains separate.

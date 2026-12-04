@@ -149,15 +149,19 @@ export default function App(){
   }
   async function verifyOwnerStepUp(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
+    const started=session;
     const form=e.currentTarget,code=readAuthenticatorCode(new FormData(form));
-    if(code===null)return;
-    await submit(async()=>{
+    if(!started||code===null)return;
+    await submit(async current=>{
       if(!factor)throw Error("Enroll an authenticator before owner access");
       const {error}=await embeddedAuth.mfa.verifyTotp(factor, code);
+      if(!current())return;
       if(error)throw Error(error.message);
       form.reset();
-      const approved=await api<{ok:boolean}>("/owner/ping");
+      const approved=await api<{ok:boolean}>("/owner/ping","GET",undefined,started);
+      if(!current())return;
       if(!approved.ok)throw Error(approved.error);
+      if(approved.data?.ok!==true)throw Error("Owner verification was not confirmed.");
       setMessage("Owner MFA verified. Server-side privileged access is active for this session.");
     });
   }
