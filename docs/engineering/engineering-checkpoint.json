@@ -1438,7 +1438,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "31fd47247a8c00cc9b8572bbd3b451f281f28b56"
+      "oid": "81a593954e9aa9f762091870945edc9c597472a2"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1564,7 +1564,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "27e0cb6c4b6bb3450088a306fd9d9b4b2c4461b1"
+      "oid": "ba6b2e401fc613a63f9138652a13d74c5a9f5af9"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -1690,13 +1690,13 @@
       "chunks": [
         [
           1,
-          50
+          68
         ]
       ],
       "kind": "blob",
-      "lines": 50,
+      "lines": 68,
       "mode": "100644",
-      "oid": "8c158b8f4d4b55c7b1286c0e88d105920898b74f"
+      "oid": "65cd45af1cf03a80656eab53a318c8e4f25f912b"
     },
     "docs/engineering/completion-protocol.md": {
       "chunks": [
@@ -2390,13 +2390,25 @@
         ],
         [
           21281,
-          21405
+          21440
+        ],
+        [
+          21441,
+          21600
+        ],
+        [
+          21601,
+          21760
+        ],
+        [
+          21761,
+          21780
         ]
       ],
       "kind": "blob",
-      "lines": 21405,
+      "lines": 21780,
       "mode": "100644",
-      "oid": "8d1c6c9152bd74c49b48a0f8dbec2e055586f693"
+      "oid": "8facf5e1265848476ddb76d50bbfe4a7afbf8571"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -4500,7 +4512,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "43d6a469612ce64718a51cbfeab822b979959c8a"
+      "oid": "0f5bb6a3ec4ada5e749ca065c9130a6bf7703616"
     },
     "web/.env.example": {
       "chunks": [
@@ -4660,7 +4672,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "0491b14391f0fa1050c187226dd69e41789850cf"
+      "oid": "4ee23207d62265184a6dcf04354d473087654a1d"
     },
     "web/src/App.tsx": {
       "chunks": [
@@ -4674,13 +4686,13 @@
         ],
         [
           321,
-          361
+          363
         ]
       ],
       "kind": "blob",
-      "lines": 361,
+      "lines": 363,
       "mode": "100644",
-      "oid": "9c3fb3687412b2437238ee3ab93649890083e8f2"
+      "oid": "c44ddb5ec13c2717418fec97a302507d53b0c9da"
     },
     "web/src/BillingCheckout.tsx": {
       "chunks": [
@@ -4930,6 +4942,18 @@
       "mode": "100644",
       "oid": "c17ef2ee2059cf22952f4e1bc0d8d15df11f310c"
     },
+    "web/src/observe-browser-session.ts": {
+      "chunks": [
+        [
+          1,
+          22
+        ]
+      ],
+      "kind": "blob",
+      "lines": 22,
+      "mode": "100644",
+      "oid": "b2622d47dc3583212c7da935df25cadd957525e5"
+    },
     "web/src/profile-editor-state.ts": {
       "chunks": [
         [
@@ -5166,7 +5190,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "ed320b76933fa363b79c37bf940545189d2f7536"
+      "oid": "1b515bc645810c877eb2e9bacadd606dbb2910e3"
     },
     "web/test/account-lifecycle-concurrency.test.mjs": {
       "chunks": [
@@ -5255,6 +5279,18 @@
       "lines": 82,
       "mode": "100644",
       "oid": "4399bd0a43dbc0a856ebc9c55963537555c70629"
+    },
+    "web/test/observe-browser-session.test.mjs": {
+      "chunks": [
+        [
+          1,
+          52
+        ]
+      ],
+      "kind": "blob",
+      "lines": 52,
+      "mode": "100644",
+      "oid": "6e5374e8d635277ad0e0e0ba81dda911d87d1108"
     },
     "web/test/password-input-boundary.test.mjs": {
       "chunks": [
@@ -14826,6 +14862,1012 @@
         ]
       },
       "revision": "e016dde03476284fa9d14a478c41255913206d67"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-030",
+      "review": {
+        "dependencies": [
+          {
+            "end": 35,
+            "path": "web/src/api.ts",
+            "start": 15,
+            "symbol": "pass only current authenticated bearer with requests"
+          }
+        ],
+        "implementation": "implemented",
+        "inspected": [
+          [
+            "backend/src/guards.ts",
+            1,
+            56
+          ],
+          [
+            "backend/src/server.ts",
+            321,
+            480
+          ],
+          [
+            "backend/test/account-http.test.mjs",
+            1,
+            160
+          ],
+          [
+            "flutter/lib/main.dart",
+            641,
+            716
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/api.ts",
+            1,
+            48
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "identity-boundary-30",
+            "command": "npm run test:offline (backend CI)",
+            "date": "2026-12-04",
+            "evidence": "The exact account HTTP fixture passed authentication and session gating. The completed Flutter test suite also covered invalidating proof after sign-out/account changes; rendered relying-product acceptance remains separate. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47266440072/job/144818090083",
+            "exit_code": 0,
+            "revision": "826594d92526cd69896f65c1260e6590dc293479",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The reference clients gate account rendering on current authenticated/verified context, while the backend independently requires a provider-validated bearer, session, role and assurance. UI visibility does not replace authorization.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "826594d92526cd69896f65c1260e6590dc293479",
+        "scope": [
+          "backend/src/guards.ts",
+          "backend/src/server.ts",
+          "backend/test/account-http.test.mjs",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx",
+          "web/src/api.ts"
+        ],
+        "source": [
+          {
+            "end": 305,
+            "path": "web/src/App.tsx",
+            "start": 275,
+            "symbol": "sign-in, MFA and profile gates"
+          },
+          {
+            "end": 695,
+            "path": "flutter/lib/main.dart",
+            "start": 674,
+            "symbol": "mobile sign-in, MFA and verified role gates"
+          },
+          {
+            "end": 52,
+            "path": "backend/src/guards.ts",
+            "start": 11,
+            "symbol": "protected API authorization"
+          },
+          {
+            "end": 350,
+            "path": "backend/src/server.ts",
+            "start": 339,
+            "symbol": "representative account endpoint uses independent guard"
+          }
+        ],
+        "tests": [
+          {
+            "end": 155,
+            "path": "backend/test/account-http.test.mjs",
+            "start": 134,
+            "symbol": "missing, revoked and authenticated session HTTP cases"
+          }
+        ]
+      },
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-044",
+      "review": {
+        "dependencies": [
+          {
+            "end": 335,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 334,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/server.ts",
+            161,
+            320
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            641,
+            716
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            346
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            481,
+            640
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            161,
+            298
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "native-lock-recheck-44",
+            "command": "bash scripts/qualify-email-change-loopback.sh --include-email-otp --include-recovery-link-lifecycle --include-session-scopes",
+            "date": "2026-12-04",
+            "evidence": "Local sign-out revoked only the intended session. Exact source with disposable provider and synthetic accounts only.",
+            "exit_code": 0,
+            "revision": "826594d92526cd69896f65c1260e6590dc293479",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Explicit local sign-out clears only the requesting session and does not affect other sessions for the same or a different account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "826594d92526cd69896f65c1260e6590dc293479",
+        "scope": [
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/src/identity-auth-client.ts"
+        ],
+        "source": [
+          {
+            "end": 250,
+            "path": "backend/src/server.ts",
+            "start": 241,
+            "symbol": "local-by-default API scope"
+          },
+          {
+            "end": 296,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 294,
+            "symbol": "explicit SDK scope"
+          },
+          {
+            "end": 136,
+            "path": "web/src/App.tsx",
+            "start": 131,
+            "symbol": "local-by-default web signout"
+          },
+          {
+            "end": 695,
+            "path": "flutter/lib/main.dart",
+            "start": 688,
+            "symbol": "explicit Flutter local signout"
+          }
+        ],
+        "tests": [
+          {
+            "end": 639,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 581,
+            "symbol": "explicit local and others scopes"
+          }
+        ]
+      },
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-045",
+      "review": {
+        "dependencies": [
+          {
+            "end": 335,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 334,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/server.ts",
+            161,
+            320
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            481,
+            640
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            346
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            481,
+            640
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            1,
+            160
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "native-lock-recheck-45",
+            "command": "bash scripts/qualify-email-change-loopback.sh --include-email-otp --include-recovery-link-lifecycle --include-session-scopes",
+            "date": "2026-12-04",
+            "evidence": "Ordinary recovery prevented prior-session renewal without claiming immediate relying-product token expiration. Exact source with disposable provider and synthetic accounts only.",
+            "exit_code": 0,
+            "revision": "826594d92526cd69896f65c1260e6590dc293479",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Identity exposes explicit global scope and uses it during ordinary password recovery. This proves revoked renewal, not immediate rejection of every previously issued bearer by every relying product. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "826594d92526cd69896f65c1260e6590dc293479",
+        "scope": [
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/src/identity-auth-client.ts"
+        ],
+        "source": [
+          {
+            "end": 250,
+            "path": "backend/src/server.ts",
+            "start": 241,
+            "symbol": "global API scope"
+          },
+          {
+            "end": 64,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 53,
+            "symbol": "global after recovery"
+          },
+          {
+            "end": 309,
+            "path": "web/src/App.tsx",
+            "start": 303,
+            "symbol": "web global signout control"
+          },
+          {
+            "end": 546,
+            "path": "flutter/lib/main.dart",
+            "start": 532,
+            "symbol": "Flutter explicit device scope"
+          },
+          {
+            "end": 596,
+            "path": "flutter/lib/main.dart",
+            "start": 593,
+            "symbol": "Flutter device sign-out controls"
+          }
+        ],
+        "tests": [
+          {
+            "end": 536,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 520,
+            "symbol": "ordinary recovery clears current session and prior renewal"
+          }
+        ]
+      },
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-050",
+      "review": {
+        "dependencies": [
+          {
+            "end": 1098,
+            "path": "web/package-lock.json",
+            "start": 1093,
+            "symbol": "locked Auth JS"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "web/package-lock.json",
+            961,
+            1120
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/src/auth-project-config.ts",
+            1,
+            27
+          ],
+          [
+            "web/src/supabase.ts",
+            1,
+            9
+          ],
+          [
+            "web/test/auth-project-config.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/test/provider-tab-sync.test.mjs",
+            1,
+            81
+          ]
+        ],
+        "integration": [
+          {
+            "end": 9,
+            "path": "web/src/supabase.ts",
+            "start": 5,
+            "symbol": "pass project key to Supabase Auth"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "identity-resume-50",
+            "command": "npm test (web named provider boundary and tab fixtures)",
+            "date": "2026-12-04",
+            "evidence": "Exact main passing cases verify Custom provider storage keys and pinned SDK browser synchronization; fixtures use browser storage double, in-process BroadcastChannel and synthetic auth. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47282997656/job/144872872547",
+            "exit_code": 0,
+            "revision": "e016dde03476284fa9d14a478c41255913206d67",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Browser auth scopes custom provider state to the exact normalized provider URL while preserving the standard hosted ref key. Supabase distributes events within that key; Identity applies them and clears stale account state. Actual browser storage restrictions, signed products and deployed hosts are separate. Pinned upstream source and integrity are in browser-tab-sync.md.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "e016dde03476284fa9d14a478c41255913206d67",
+        "scope": [
+          "web/package-lock.json",
+          "web/src/App.tsx",
+          "web/src/auth-project-config.ts",
+          "web/src/supabase.ts",
+          "web/test/auth-project-config.test.mjs",
+          "web/test/provider-tab-sync.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 23,
+            "path": "web/src/auth-project-config.ts",
+            "start": 1,
+            "symbol": "provider-specific browser namespace"
+          },
+          {
+            "end": 9,
+            "path": "web/src/supabase.ts",
+            "start": 1,
+            "symbol": "reference storage configuration"
+          },
+          {
+            "end": 91,
+            "path": "web/src/App.tsx",
+            "start": 69,
+            "symbol": "consume current provider auth events"
+          }
+        ],
+        "tests": [
+          {
+            "end": 33,
+            "path": "web/test/auth-project-config.test.mjs",
+            "start": 4,
+            "symbol": "stable independent configuration keys and transport"
+          },
+          {
+            "end": 81,
+            "path": "web/test/provider-tab-sync.test.mjs",
+            "start": 9,
+            "symbol": "same-project synchronization and separate control"
+          }
+        ]
+      },
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-060",
+      "review": {
+        "dependencies": [
+          {
+            "end": 14,
+            "path": "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+            "start": 4,
+            "symbol": "service-only session revocation confirmation"
+          },
+          {
+            "end": 335,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 334,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/server.ts",
+            161,
+            320
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            346
+          ],
+          [
+            "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+            1,
+            15
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            641,
+            800
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "signin-recheck-60",
+            "command": "bash scripts/qualify-email-change-loopback.sh --include-api-password-change",
+            "date": "2026-12-04",
+            "evidence": "Exact disposable API denied incorrect current password, confirmed replacement on the same principal, and denied old-session renewal with one audit event.",
+            "exit_code": 0,
+            "revision": "94c40b4580cac796cdd0ab359f91a592b137f83e",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The API changes only the authenticated principal after verifying the old password. Success requires confirmed global session revocation and an audit record. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/token.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/user.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "94c40b4580cac796cdd0ab359f91a592b137f83e",
+        "scope": [
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "scripts/qualify-email-change-loopback.sh",
+          "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx"
+        ],
+        "source": [
+          {
+            "end": 295,
+            "path": "backend/src/server.ts",
+            "start": 252,
+            "symbol": "verify current credential, update same subject, confirm global revocation"
+          },
+          {
+            "end": 204,
+            "path": "web/src/App.tsx",
+            "start": 191,
+            "symbol": "web authenticated password update"
+          }
+        ],
+        "tests": [
+          {
+            "end": 786,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 732,
+            "symbol": "actual API password change and session revocation"
+          }
+        ]
+      },
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-065",
+      "review": {
+        "dependencies": [
+          {
+            "end": 335,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 334,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            161,
+            320
+          ],
+          [
+            "flutter/lib/trillionai_identity.dart",
+            321,
+            395
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            346
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            321,
+            480
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            161,
+            298
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "native-lock-recheck-65",
+            "command": "bash scripts/qualify-email-change-loopback.sh --include-backup-totp",
+            "date": "2026-12-04",
+            "evidence": "Backup TOTP raised assurance. Lower assurance did not authorize additional enrollment or removal; verified backup survived primary removal. Exact source with disposable provider and synthetic accounts only.",
+            "exit_code": 0,
+            "revision": "826594d92526cd69896f65c1260e6590dc293479",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Web and Flutter use the existing provider TOTP challenge and verification APIs. A separate verified authenticator can establish AAL2. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/factor.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "826594d92526cd69896f65c1260e6590dc293479",
+        "scope": [
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "flutter/lib/trillionai_identity.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/src/identity-auth-client.ts"
+        ],
+        "source": [
+          {
+            "end": 291,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 280,
+            "symbol": "web provider MFA methods"
+          },
+          {
+            "end": 392,
+            "path": "flutter/lib/trillionai_identity.dart",
+            "start": 376,
+            "symbol": "Flutter TOTP methods"
+          },
+          {
+            "end": 164,
+            "path": "web/src/App.tsx",
+            "start": 137,
+            "symbol": "TOTP setup and verification flow"
+          },
+          {
+            "end": 286,
+            "path": "flutter/lib/main.dart",
+            "start": 257,
+            "symbol": "Flutter TOTP verification and enrollment"
+          }
+        ],
+        "tests": [
+          {
+            "end": 400,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 328,
+            "symbol": "separate verified factors and AAL2 transition"
+          }
+        ]
+      },
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-069",
+      "review": {
+        "dependencies": [
+          {
+            "end": 335,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 334,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            161,
+            320
+          ],
+          [
+            "flutter/lib/main.dart",
+            321,
+            480
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            346
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            321,
+            480
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            161,
+            298
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "native-lock-recheck-69",
+            "command": "bash scripts/qualify-email-change-loopback.sh --include-backup-totp",
+            "date": "2026-12-04",
+            "evidence": "Backup TOTP raised assurance. Lower assurance did not authorize additional enrollment or removal; verified backup survived primary removal. Exact source with disposable provider and synthetic accounts only.",
+            "exit_code": 0,
+            "revision": "826594d92526cd69896f65c1260e6590dc293479",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Provider holds authenticator state and blocks adding a backup or removing a verified factor at AAL1. Identity also limits the normal removal UI to an AAL2 customer context; owner all-factor replacement is separate. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/factor.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "826594d92526cd69896f65c1260e6590dc293479",
+        "scope": [
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/src/identity-auth-client.ts"
+        ],
+        "source": [
+          {
+            "end": 291,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 280,
+            "symbol": "enroll and remove provider factor"
+          },
+          {
+            "end": 179,
+            "path": "web/src/App.tsx",
+            "start": 151,
+            "symbol": "gated enrollment and same-session removal"
+          },
+          {
+            "end": 286,
+            "path": "flutter/lib/main.dart",
+            "start": 269,
+            "symbol": "Flutter enrollment and verification"
+          },
+          {
+            "end": 330,
+            "path": "flutter/lib/main.dart",
+            "start": 308,
+            "symbol": "Flutter removal and session refresh"
+          }
+        ],
+        "tests": [
+          {
+            "end": 400,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 328,
+            "symbol": "denied low-assurance enrollment/remove and preserved backup on authorized removal"
+          }
+        ]
+      },
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-071",
+      "review": {
+        "dependencies": [
+          {
+            "end": 335,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 334,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/authz.ts",
+            1,
+            25
+          ],
+          [
+            "backend/src/guards.ts",
+            1,
+            56
+          ],
+          [
+            "backend/src/mfa.ts",
+            1,
+            15
+          ],
+          [
+            "backend/src/server.ts",
+            801,
+            960
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            161,
+            320
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            346
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            801,
+            960
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "native-lock-recheck-71",
+            "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-stepup",
+            "date": "2026-12-04",
+            "evidence": "Role and fresh authenticator evidence were independently required in the pinned Identity API. Exact source with disposable provider and synthetic accounts only.",
+            "exit_code": 0,
+            "revision": "826594d92526cd69896f65c1260e6590dc293479",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The Identity service uses Auth-validated session assurance and database role. Privileged access requires an actively enrolled factor and a fresh timestamped verified TOTP challenge; ordinary recovery cannot stand in for it. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/auth.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "826594d92526cd69896f65c1260e6590dc293479",
+        "scope": [
+          "backend/src/authz.ts",
+          "backend/src/guards.ts",
+          "backend/src/mfa.ts",
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx"
+        ],
+        "source": [
+          {
+            "end": 48,
+            "path": "backend/src/guards.ts",
+            "start": 17,
+            "symbol": "verify provider identity, session, role and MFA"
+          },
+          {
+            "end": 25,
+            "path": "backend/src/authz.ts",
+            "start": 3,
+            "symbol": "role and fifteen minute step-up boundary"
+          },
+          {
+            "end": 15,
+            "path": "backend/src/mfa.ts",
+            "start": 4,
+            "symbol": "provider verified TOTP timestamp only"
+          },
+          {
+            "end": 955,
+            "path": "backend/src/server.ts",
+            "start": 955,
+            "symbol": "protected owner route"
+          },
+          {
+            "end": 150,
+            "path": "web/src/App.tsx",
+            "start": 142,
+            "symbol": "web owner step-up UI"
+          },
+          {
+            "end": 265,
+            "path": "flutter/lib/main.dart",
+            "start": 257,
+            "symbol": "Flutter owner step-up UI"
+          }
+        ],
+        "tests": [
+          {
+            "end": 922,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 867,
+            "symbol": "real owner, TOTP and non-owner decisions"
+          }
+        ]
+      },
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9"
     }
   ],
   "reviews": {
@@ -15815,16 +16857,21 @@
           "web/src/api.ts",
           1,
           48
+        ],
+        [
+          "web/test/observe-browser-session.test.mjs",
+          1,
+          52
         ]
       ],
       "qualification": [
         {
-          "check_id": "identity-boundary-30",
-          "command": "npm run test:offline (backend CI)",
+          "check_id": "startup-evidence-30",
+          "command": "npm test (web exact-tree validation); npm run test:offline (backend exact-tree validation)",
           "date": "2026-12-04",
-          "evidence": "The exact account HTTP fixture passed authentication and session gating. The completed Flutter test suite also covered invalidating proof after sign-out/account changes; rendered relying-product acceptance remains separate. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47266440072/job/144818090083",
+          "evidence": "The exact startup order and protected account HTTP tests passed; no unverified account rendering is established from UI state alone. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026 https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897429952",
           "exit_code": 0,
-          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
           "status": "targeted pass"
         },
         {
@@ -15834,20 +16881,21 @@
       "rationale": "The reference clients gate account rendering on current authenticated/verified context, while the backend independently requires a provider-validated bearer, session, role and assurance. UI visibility does not replace authorization.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
       "scope": [
         "backend/src/guards.ts",
         "backend/src/server.ts",
         "backend/test/account-http.test.mjs",
         "flutter/lib/main.dart",
         "web/src/App.tsx",
-        "web/src/api.ts"
+        "web/src/api.ts",
+        "web/test/observe-browser-session.test.mjs"
       ],
       "source": [
         {
-          "end": 305,
+          "end": 307,
           "path": "web/src/App.tsx",
-          "start": 275,
+          "start": 277,
           "symbol": "sign-in, MFA and profile gates"
         },
         {
@@ -15875,6 +16923,12 @@
           "path": "backend/test/account-http.test.mjs",
           "start": 134,
           "symbol": "missing, revoked and authenticated session HTTP cases"
+        },
+        {
+          "end": 52,
+          "path": "web/test/observe-browser-session.test.mjs",
+          "start": 16,
+          "symbol": "browser bootstrap and newer auth order"
         }
       ]
     },
@@ -16764,6 +17818,11 @@
           "web/src/identity-auth-client.ts",
           161,
           298
+        ],
+        [
+          "web/test/observe-browser-session.test.mjs",
+          1,
+          52
         ]
       ],
       "integration": [
@@ -16777,12 +17836,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "native-lock-recheck-44",
-          "command": "bash scripts/qualify-email-change-loopback.sh --include-email-otp --include-recovery-link-lifecycle --include-session-scopes",
+          "check_id": "startup-evidence-44",
+          "command": "npm test (web exact-tree validation)",
           "date": "2026-12-04",
-          "evidence": "Local sign-out revoked only the intended session. Exact source with disposable provider and synthetic accounts only.",
+          "evidence": "The exact browser session startup and account-operation tests discarded late state after sign-out; existing pinned client contract exercises explicit scoped sign-out. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026 Historical provider results remain archived rather than claimed as repeated live tests.",
           "exit_code": 0,
-          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
           "status": "targeted pass"
         },
         {
@@ -16792,7 +17851,7 @@
       "rationale": "Explicit local sign-out clears only the requesting session and does not affect other sessions for the same or a different account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
       "scope": [
         "backend/src/server.ts",
         "backend/src/supabase.ts",
@@ -16800,7 +17859,8 @@
         "scripts/qualify-email-change-loopback.sh",
         "web/scripts/qualify-email-change-loopback.mjs",
         "web/src/App.tsx",
-        "web/src/identity-auth-client.ts"
+        "web/src/identity-auth-client.ts",
+        "web/test/observe-browser-session.test.mjs"
       ],
       "source": [
         {
@@ -16816,9 +17876,9 @@
           "symbol": "explicit SDK scope"
         },
         {
-          "end": 136,
+          "end": 138,
           "path": "web/src/App.tsx",
-          "start": 131,
+          "start": 133,
           "symbol": "local-by-default web signout"
         },
         {
@@ -16834,6 +17894,12 @@
           "path": "web/scripts/qualify-email-change-loopback.mjs",
           "start": 581,
           "symbol": "explicit local and others scopes"
+        },
+        {
+          "end": 52,
+          "path": "web/test/observe-browser-session.test.mjs",
+          "start": 16,
+          "symbol": "browser bootstrap and newer auth order"
         }
       ]
     },
@@ -16882,6 +17948,11 @@
           "web/src/identity-auth-client.ts",
           1,
           160
+        ],
+        [
+          "web/test/observe-browser-session.test.mjs",
+          1,
+          52
         ]
       ],
       "integration": [
@@ -16895,12 +17966,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "native-lock-recheck-45",
-          "command": "bash scripts/qualify-email-change-loopback.sh --include-email-otp --include-recovery-link-lifecycle --include-session-scopes",
+          "check_id": "startup-evidence-45",
+          "command": "npm test (web exact-tree validation)",
           "date": "2026-12-04",
-          "evidence": "Ordinary recovery prevented prior-session renewal without claiming immediate relying-product token expiration. Exact source with disposable provider and synthetic accounts only.",
+          "evidence": "The exact embedded recovery helper rejected stale sessions and retained explicit global revocation. Existing web startup now ignores stale initial state after sign-out. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026 Historical provider results remain archived rather than claimed as repeated live tests.",
           "exit_code": 0,
-          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
           "status": "targeted pass"
         },
         {
@@ -16910,7 +17981,7 @@
       "rationale": "Identity exposes explicit global scope and uses it during ordinary password recovery. This proves revoked renewal, not immediate rejection of every previously issued bearer by every relying product. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
       "scope": [
         "backend/src/server.ts",
         "backend/src/supabase.ts",
@@ -16918,7 +17989,8 @@
         "scripts/qualify-email-change-loopback.sh",
         "web/scripts/qualify-email-change-loopback.mjs",
         "web/src/App.tsx",
-        "web/src/identity-auth-client.ts"
+        "web/src/identity-auth-client.ts",
+        "web/test/observe-browser-session.test.mjs"
       ],
       "source": [
         {
@@ -16934,9 +18006,9 @@
           "symbol": "global after recovery"
         },
         {
-          "end": 309,
+          "end": 311,
           "path": "web/src/App.tsx",
-          "start": 303,
+          "start": 305,
           "symbol": "web global signout control"
         },
         {
@@ -16958,6 +18030,12 @@
           "path": "web/scripts/qualify-email-change-loopback.mjs",
           "start": 520,
           "symbol": "ordinary recovery clears current session and prior renewal"
+        },
+        {
+          "end": 52,
+          "path": "web/test/observe-browser-session.test.mjs",
+          "start": 16,
+          "symbol": "browser bootstrap and newer auth order"
         }
       ]
     },
@@ -17330,6 +18408,11 @@
           35
         ],
         [
+          "web/test/observe-browser-session.test.mjs",
+          1,
+          52
+        ],
+        [
           "web/test/provider-tab-sync.test.mjs",
           1,
           81
@@ -17346,12 +18429,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "identity-resume-50",
-          "command": "npm test (web named provider boundary and tab fixtures)",
+          "check_id": "startup-evidence-50",
+          "command": "npm test (web exact-tree validation)",
           "date": "2026-12-04",
-          "evidence": "Exact main passing cases verify Custom provider storage keys and pinned SDK browser synchronization; fixtures use browser storage double, in-process BroadcastChannel and synthetic auth. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47282997656/job/144872872547",
+          "evidence": "Exact custom provider namespace, pinned SDK tab-sync and startup observer tests passed. No live browser product session was used. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026",
           "exit_code": 0,
-          "revision": "e016dde03476284fa9d14a478c41255913206d67",
+          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
           "status": "targeted pass"
         },
         {
@@ -17361,13 +18444,14 @@
       "rationale": "Browser auth scopes custom provider state to the exact normalized provider URL while preserving the standard hosted ref key. Supabase distributes events within that key; Identity applies them and clears stale account state. Actual browser storage restrictions, signed products and deployed hosts are separate. Pinned upstream source and integrity are in browser-tab-sync.md.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "e016dde03476284fa9d14a478c41255913206d67",
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
       "scope": [
         "web/package-lock.json",
         "web/src/App.tsx",
         "web/src/auth-project-config.ts",
         "web/src/supabase.ts",
         "web/test/auth-project-config.test.mjs",
+        "web/test/observe-browser-session.test.mjs",
         "web/test/provider-tab-sync.test.mjs"
       ],
       "source": [
@@ -17384,9 +18468,9 @@
           "symbol": "reference storage configuration"
         },
         {
-          "end": 91,
+          "end": 93,
           "path": "web/src/App.tsx",
-          "start": 69,
+          "start": 70,
           "symbol": "consume current provider auth events"
         }
       ],
@@ -17402,6 +18486,12 @@
           "path": "web/test/provider-tab-sync.test.mjs",
           "start": 9,
           "symbol": "same-project synchronization and separate control"
+        },
+        {
+          "end": 52,
+          "path": "web/test/observe-browser-session.test.mjs",
+          "start": 16,
+          "symbol": "browser bootstrap and newer auth order"
         }
       ]
     },
@@ -18312,6 +19402,11 @@
           "web/src/App.tsx",
           161,
           320
+        ],
+        [
+          "web/test/observe-browser-session.test.mjs",
+          1,
+          52
         ]
       ],
       "integration": [
@@ -18325,12 +19420,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "signin-recheck-60",
-          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-password-change",
+          "check_id": "startup-evidence-60",
+          "command": "npm run test:offline (backend exact-tree validation); npm test (web exact-tree validation)",
           "date": "2026-12-04",
-          "evidence": "Exact disposable API denied incorrect current password, confirmed replacement on the same principal, and denied old-session renewal with one audit event.",
+          "evidence": "Exact current-password account HTTP contract and pending browser session checks passed. No actual hosted password changed. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897429952 https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026 Historical provider results remain archived rather than claimed as repeated live tests.",
           "exit_code": 0,
-          "revision": "94c40b4580cac796cdd0ab359f91a592b137f83e",
+          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
           "status": "targeted pass"
         },
         {
@@ -18340,14 +19435,15 @@
       "rationale": "The API changes only the authenticated principal after verifying the old password. Success requires confirmed global session revocation and an audit record. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/token.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/user.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "94c40b4580cac796cdd0ab359f91a592b137f83e",
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
       "scope": [
         "backend/src/server.ts",
         "backend/src/supabase.ts",
         "scripts/qualify-email-change-loopback.sh",
         "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
         "web/scripts/qualify-email-change-loopback.mjs",
-        "web/src/App.tsx"
+        "web/src/App.tsx",
+        "web/test/observe-browser-session.test.mjs"
       ],
       "source": [
         {
@@ -18357,9 +19453,9 @@
           "symbol": "verify current credential, update same subject, confirm global revocation"
         },
         {
-          "end": 204,
+          "end": 206,
           "path": "web/src/App.tsx",
-          "start": 191,
+          "start": 193,
           "symbol": "web authenticated password update"
         }
       ],
@@ -18369,6 +19465,12 @@
           "path": "web/scripts/qualify-email-change-loopback.mjs",
           "start": 732,
           "symbol": "actual API password change and session revocation"
+        },
+        {
+          "end": 52,
+          "path": "web/test/observe-browser-session.test.mjs",
+          "start": 16,
+          "symbol": "browser bootstrap and newer auth order"
         }
       ]
     },
@@ -18435,12 +19537,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "native-lock-recheck-65",
-          "command": "bash scripts/qualify-email-change-loopback.sh --include-backup-totp",
+          "check_id": "startup-evidence-65",
+          "command": "npm test (web exact-tree validation); flutter test (locked Flutter CI)",
           "date": "2026-12-04",
-          "evidence": "Backup TOTP raised assurance. Lower assurance did not authorize additional enrollment or removal; verified backup survived primary removal. Exact source with disposable provider and synthetic accounts only.",
+          "evidence": "Exact selected-factor and backup assurance test cases passed across web and Flutter. Existing Auth fixture remains separate. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026 https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897429913",
           "exit_code": 0,
-          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
           "status": "targeted pass"
         },
         {
@@ -18450,7 +19552,7 @@
       "rationale": "Web and Flutter use the existing provider TOTP challenge and verification APIs. A separate verified authenticator can establish AAL2. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/factor.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
       "scope": [
         "backend/src/supabase.ts",
         "flutter/lib/main.dart",
@@ -18474,9 +19576,9 @@
           "symbol": "Flutter TOTP methods"
         },
         {
-          "end": 164,
+          "end": 166,
           "path": "web/src/App.tsx",
-          "start": 137,
+          "start": 139,
           "symbol": "TOTP setup and verification flow"
         },
         {
@@ -18558,12 +19660,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "native-lock-recheck-69",
-          "command": "bash scripts/qualify-email-change-loopback.sh --include-backup-totp",
+          "check_id": "startup-evidence-69",
+          "command": "npm test (web exact-tree validation); flutter test (locked Flutter CI)",
           "date": "2026-12-04",
-          "evidence": "Backup TOTP raised assurance. Lower assurance did not authorize additional enrollment or removal; verified backup survived primary removal. Exact source with disposable provider and synthetic accounts only.",
+          "evidence": "Exact existing web provider removal and web/mobile backup-enrollment assurance checks passed. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026 https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897429913 Historical provider results remain archived rather than claimed as repeated live tests.",
           "exit_code": 0,
-          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
           "status": "targeted pass"
         },
         {
@@ -18573,7 +19675,7 @@
       "rationale": "Provider holds authenticator state and blocks adding a backup or removing a verified factor at AAL1. Identity also limits the normal removal UI to an AAL2 customer context; owner all-factor replacement is separate. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/factor.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
       "scope": [
         "backend/src/supabase.ts",
         "flutter/lib/main.dart",
@@ -18590,9 +19692,9 @@
           "symbol": "enroll and remove provider factor"
         },
         {
-          "end": 179,
+          "end": 181,
           "path": "web/src/App.tsx",
-          "start": 151,
+          "start": 153,
           "symbol": "gated enrollment and same-session removal"
         },
         {
@@ -18772,12 +19874,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "native-lock-recheck-71",
-          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-stepup",
+          "check_id": "startup-evidence-71",
+          "command": "npm test (backend exact-tree validation); npm test (web exact-tree validation)",
           "date": "2026-12-04",
-          "evidence": "Role and fresh authenticator evidence were independently required in the pinned Identity API. Exact source with disposable provider and synthetic accounts only.",
+          "evidence": "Exact backend fresh TOTP and trusted-role checks and web account operation regression passed. No new privileged approval or live session. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897429952 https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026 Historical provider results remain archived rather than claimed as repeated live tests.",
           "exit_code": 0,
-          "revision": "826594d92526cd69896f65c1260e6590dc293479",
+          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
           "status": "targeted pass"
         },
         {
@@ -18787,7 +19889,7 @@
       "rationale": "The Identity service uses Auth-validated session assurance and database role. Privileged access requires an actively enrolled factor and a fresh timestamped verified TOTP challenge; ordinary recovery cannot stand in for it. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/auth.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "826594d92526cd69896f65c1260e6590dc293479",
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
       "scope": [
         "backend/src/authz.ts",
         "backend/src/guards.ts",
@@ -18825,9 +19927,9 @@
           "symbol": "protected owner route"
         },
         {
-          "end": 150,
+          "end": 152,
           "path": "web/src/App.tsx",
-          "start": 142,
+          "start": 144,
           "symbol": "web owner step-up UI"
         },
         {
@@ -21408,6 +22510,98 @@
         }
       ]
     },
+    "ID-129": {
+      "blockers": [
+        "Rendered browser/signed native and product-dependent acceptance remain separate; no live provider state changes or deployments are authorized."
+      ],
+      "gap": "A full per-flow error and loading matrix across real browser/native clients and configured provider failure modes has not been verified.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "web/src/App.tsx",
+          1,
+          160
+        ],
+        [
+          "web/src/App.tsx",
+          161,
+          320
+        ],
+        [
+          "web/src/observe-browser-session.ts",
+          1,
+          22
+        ],
+        [
+          "web/src/request-generation.ts",
+          1,
+          12
+        ],
+        [
+          "web/test/observe-browser-session.test.mjs",
+          1,
+          52
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "startup-evidence-129",
+          "command": "npm test (web exact-tree validation)",
+          "date": "2026-12-04",
+          "evidence": "Exact named observer tests exercised initial signed out, fresh event order and cleanup. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47290489092/job/144897430026",
+          "exit_code": 0,
+          "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Web startup now uses a single ordered authentication stream and account operations ignore results after account/session transitions. Protected settings have local loading and error states. This does not establish the full UI and HTTP error matrix for every reference and relying-product screen.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
+      "scope": [
+        "web/src/App.tsx",
+        "web/src/observe-browser-session.ts",
+        "web/src/request-generation.ts",
+        "web/test/observe-browser-session.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 94,
+          "path": "web/src/App.tsx",
+          "start": 71,
+          "symbol": "ordered app startup and operations invalidation"
+        },
+        {
+          "end": 305,
+          "path": "web/src/App.tsx",
+          "start": 268,
+          "symbol": "checking, retry and account status UI"
+        },
+        {
+          "end": 22,
+          "path": "web/src/observe-browser-session.ts",
+          "start": 1,
+          "symbol": "discard late startup and unsubscribe"
+        },
+        {
+          "end": 12,
+          "path": "web/src/request-generation.ts",
+          "start": 1,
+          "symbol": "cancel stale account read results"
+        }
+      ],
+      "tests": [
+        {
+          "end": 52,
+          "path": "web/test/observe-browser-session.test.mjs",
+          "start": 16,
+          "symbol": "browser bootstrap and newer auth order"
+        }
+      ]
+    },
     "ID-130": {
       "implementation": "implemented",
       "inspected": [
@@ -21775,6 +22969,6 @@
       ]
     }
   },
-  "revision": "e016dde03476284fa9d14a478c41255913206d67",
+  "revision": "9e0a8a3d92fd7504d6fbf54199b19d94cc69f7f9",
   "version": 1
 }
