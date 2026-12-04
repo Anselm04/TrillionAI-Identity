@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "7b619e6271c83c2d172303d4a4400bbbe5b29f30"
+      "oid": "80ba5bd54033e84c2830ef74d0faad7ea6b7135f"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "f894265bd063d7ddb355cf02b52d7c6f0c9dbd23"
+      "oid": "01fb9917de03c781c67e897c1a010a3924f5e1b5"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -2074,13 +2074,33 @@
         ],
         [
           9601,
-          9737
+          9760
+        ],
+        [
+          9761,
+          9920
+        ],
+        [
+          9921,
+          10080
+        ],
+        [
+          10081,
+          10240
+        ],
+        [
+          10241,
+          10400
+        ],
+        [
+          10401,
+          10474
         ]
       ],
       "kind": "blob",
-      "lines": 9737,
+      "lines": 10474,
       "mode": "100644",
-      "oid": "af1f960c9942fd8e0d70b7728ef587c1d9efa766"
+      "oid": "33443876cd6154cd12a238dd79021ba6876bcaf6"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -9973,6 +9993,203 @@
         }
       ]
     },
+    "ID-112": {
+      "dependencies": [
+        {
+          "end": 15,
+          "path": "backend/src/organisation.ts",
+          "start": 1,
+          "symbol": "tenant role policy"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/organisation.ts",
+          1,
+          15
+        ],
+        [
+          "backend/src/server.ts",
+          481,
+          640
+        ],
+        [
+          "supabase/migrations/20261113000001_identity_organisations.sql",
+          1,
+          75
+        ],
+        [
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          1,
+          160
+        ],
+        [
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          161,
+          183
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          961,
+          1120
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1121,
+          1280
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "tenant-source-112",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-tenant",
+          "date": "2026-12-04",
+          "evidence": "PASS Identity API tenant isolation: scoped discovery and roster, assigned staff role, single-use acceptance, pending revocation, last-owner protection, membership removal and matching audit. Existing disposable provider stack and synthetic principals only, not production or product tenancy acceptance.",
+          "exit_code": 0,
+          "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "An authenticated account can create an organisation and manage only the authorised membership scope. Last active owner protection is enforced in the database.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+      "scope": [
+        "backend/src/organisation.ts",
+        "backend/src/server.ts",
+        "supabase/migrations/20261113000001_identity_organisations.sql",
+        "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 590,
+          "path": "backend/src/server.ts",
+          "start": 511,
+          "symbol": "organisation creation, discovery, management and roster"
+        },
+        {
+          "end": 75,
+          "path": "supabase/migrations/20261113000001_identity_organisations.sql",
+          "start": 3,
+          "symbol": "organisation/membership schema and invoker operations"
+        },
+        {
+          "end": 172,
+          "path": "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          "start": 146,
+          "symbol": "database last-owner guard"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1143,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1035,
+          "symbol": "exact locally verified synthetic assertion group"
+        }
+      ]
+    },
+    "ID-113": {
+      "dependencies": [
+        {
+          "end": 33,
+          "path": "backend/src/guards.ts",
+          "start": 13,
+          "symbol": "verified principal and active session"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/server.ts",
+          481,
+          640
+        ],
+        [
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          1,
+          160
+        ],
+        [
+          "supabase/migrations/20261128000001_identity_invitation_audit.sql",
+          1,
+          36
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          961,
+          1120
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1121,
+          1280
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "tenant-source-113",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-tenant",
+          "date": "2026-12-04",
+          "evidence": "PASS Identity API tenant isolation: scoped discovery and roster, assigned staff role, single-use acceptance, pending revocation, last-owner protection, membership removal and matching audit. Existing disposable provider stack and synthetic principals only, not production or product tenancy acceptance.",
+          "exit_code": 0,
+          "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Tenant-authorized invitations are bound to the selected organisation and verified account, used once, with audited issuance and revocation.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/server.ts",
+        "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+        "supabase/migrations/20261128000001_identity_invitation_audit.sql",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 628,
+          "path": "backend/src/server.ts",
+          "start": 592,
+          "symbol": "list, issue, accept, revoke invitations"
+        },
+        {
+          "end": 57,
+          "path": "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          "start": 6,
+          "symbol": "invitation storage and atomic single-use acceptance"
+        },
+        {
+          "end": 36,
+          "path": "supabase/migrations/20261128000001_identity_invitation_audit.sql",
+          "start": 3,
+          "symbol": "issued and revoked invitation auditing"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1143,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1035,
+          "symbol": "exact locally verified synthetic assertion group"
+        }
+      ]
+    },
     "ID-115": {
       "implementation": "uninspected",
       "rationale": "Trace provider provisioning and lifecycle hooks before deciding whether development is needed.",
@@ -10030,6 +10247,102 @@
               "path": "backend/test/account-http.test.mjs"
             }
           ]
+        }
+      ]
+    },
+    "ID-116": {
+      "dependencies": [
+        {
+          "end": 15,
+          "path": "backend/src/organisation.ts",
+          "start": 1,
+          "symbol": "role, membership and permission checks"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/organisation.ts",
+          1,
+          15
+        ],
+        [
+          "backend/src/server.ts",
+          481,
+          640
+        ],
+        [
+          "supabase/migrations/20261113000001_identity_organisations.sql",
+          1,
+          75
+        ],
+        [
+          "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          1,
+          160
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          961,
+          1120
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1121,
+          1280
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "tenant-source-116",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-api-tenant",
+          "date": "2026-12-04",
+          "evidence": "PASS Identity API tenant isolation: scoped discovery and roster, assigned staff role, single-use acceptance, pending revocation, last-owner protection, membership removal and matching audit. Existing disposable provider stack and synthetic principals only, not production or product tenancy acceptance.",
+          "exit_code": 0,
+          "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity tenant list/roster and membership actions require active, scoped membership; being a role holder in another tenant does not grant access. Relying-product tenant qualification remains separately tracked.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+      "scope": [
+        "backend/src/organisation.ts",
+        "backend/src/server.ts",
+        "supabase/migrations/20261113000001_identity_organisations.sql",
+        "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 590,
+          "path": "backend/src/server.ts",
+          "start": 520,
+          "symbol": "tenant-scoped discovery, read and membership changes"
+        },
+        {
+          "end": 108,
+          "path": "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+          "start": 74,
+          "symbol": "scoped listing security"
+        },
+        {
+          "end": 75,
+          "path": "supabase/migrations/20261113000001_identity_organisations.sql",
+          "start": 41,
+          "symbol": "membership operation scope"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1143,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1035,
+          "symbol": "exact locally verified synthetic assertion group"
         }
       ]
     },
@@ -10467,8 +10780,99 @@
           "symbol": "Native artifacts exercised in existing Flutter CI"
         }
       ]
+    },
+    "ID-134": {
+      "dependencies": [
+        {
+          "end": 48,
+          "path": "supabase/migrations/20261120000003_identity_developer_client_registry.sql",
+          "start": 1,
+          "symbol": "client role and organisation boundary"
+        }
+      ],
+      "implementation": "implemented",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          641,
+          800
+        ],
+        [
+          "backend/src/service-credentials.ts",
+          1,
+          34
+        ],
+        [
+          "supabase/migrations/20261120000003_identity_developer_client_registry.sql",
+          1,
+          48
+        ],
+        [
+          "supabase/migrations/20261120000004_identity_service_credentials.sql",
+          1,
+          117
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1121,
+          1280
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "tenant-source-134",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-service-credentials",
+          "date": "2026-12-04",
+          "evidence": "PASS API service credentials: one-time issuance, scoped cutover overlap, retirement, client revocation and audit. Existing disposable provider stack and synthetic principals only, not production or product tenancy acceptance.",
+          "exit_code": 0,
+          "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity provisions scoped opaque service credentials through the authorized organisation client and stores digests rather than reusable plaintext keys. This does not attest provider project keys, JWT signer keys, production vault or consumer cutover.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/service-credentials.ts",
+        "supabase/migrations/20261120000003_identity_developer_client_registry.sql",
+        "supabase/migrations/20261120000004_identity_service_credentials.sql",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 707,
+          "path": "backend/src/server.ts",
+          "start": 655,
+          "symbol": "issue, list, revoke and introspect tenant service credentials"
+        },
+        {
+          "end": 34,
+          "path": "backend/src/service-credentials.ts",
+          "start": 5,
+          "symbol": "bounded scope, generation and digest verification"
+        },
+        {
+          "end": 117,
+          "path": "supabase/migrations/20261120000004_identity_service_credentials.sql",
+          "start": 1,
+          "symbol": "service credential lifecycle and audit"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1255,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1153,
+          "symbol": "exact locally verified synthetic assertion group"
+        }
+      ]
     }
   },
-  "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+  "revision": "748898c63923bbf21022c11441aabd3e05d19e4e",
   "version": 1
 }
