@@ -1426,7 +1426,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "80ba5bd54033e84c2830ef74d0faad7ea6b7135f"
+      "oid": "7977d5ffb8d2dad84c6e9824d9c8cc0286f97816"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1552,7 +1552,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "01fb9917de03c781c67e897c1a010a3924f5e1b5"
+      "oid": "1c32beb262fc3da6c13838c626618cf44a584f98"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -2094,13 +2094,21 @@
         ],
         [
           10401,
-          10474
+          10560
+        ],
+        [
+          10561,
+          10720
+        ],
+        [
+          10721,
+          10878
         ]
       ],
       "kind": "blob",
-      "lines": 10474,
+      "lines": 10878,
       "mode": "100644",
-      "oid": "33443876cd6154cd12a238dd79021ba6876bcaf6"
+      "oid": "c6f9562d2b34855a82417bbcdc6b631b8a8cfc6f"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -6723,6 +6731,86 @@
         }
       ]
     },
+    "ID-038": {
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          161,
+          320
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1761,
+          1871
+        ]
+      ],
+      "integration": [
+        {
+          "end": 224,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 222,
+          "symbol": "separate disposable session expiry modes"
+        },
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Auth client"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "policy-source-38",
+          "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-timebox && bash scripts/qualify-email-change-loopback.sh --qualify-session-idle",
+          "date": "2026-12-04",
+          "evidence": "PASS session timebox; PASS session idle passed using exact source and the pinned disposable provider; hosted settings are not inferred.",
+          "exit_code": 0,
+          "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "The provider enforces configured absolute and idle session expiry on renewal. Identity requires same-account active tokens. The fixture does not assert immediate expiry of already-issued JWTs in every product. Pinned provider: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go and https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/tokens/service.go.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 241,
+          "path": "backend/src/server.ts",
+          "start": 212,
+          "symbol": "Identity verifies provider refresh against an active session"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1830,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1781,
+          "symbol": "idle and absolute renewal policy fixtures"
+        }
+      ]
+    },
     "ID-044": {
       "dependencies": [
         {
@@ -7090,6 +7178,97 @@
           "path": "scripts/test-session-atomic-audit.sql",
           "start": 33,
           "symbol": "rollback when the audit store rejects the write"
+        }
+      ]
+    },
+    "ID-048": {
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          161,
+          320
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1601,
+          1760
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1761,
+          1871
+        ]
+      ],
+      "integration": [
+        {
+          "end": 225,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 222,
+          "symbol": "disposable provider session policy selection"
+        },
+        {
+          "end": 5,
+          "path": "backend/src/supabase.ts",
+          "start": 3,
+          "symbol": "configured Auth client"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "policy-source-48",
+          "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-single && bash scripts/qualify-email-change-loopback.sh --qualify-session-multiple",
+          "date": "2026-12-04",
+          "evidence": "PASS configured session policy (single); PASS configured session policy (multiple) passed using exact source and the pinned disposable provider; hosted settings are not inferred.",
+          "exit_code": 0,
+          "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity supports provider-configured single-session renewal and the default multiple-session option. No hosted choice is made. A still-valid already-issued access token is not equivalent to a renewable session. Pinned provider: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go and https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/tokens/service.go.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/supabase.ts",
+        "scripts/qualify-email-change-loopback.sh",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 241,
+          "path": "backend/src/server.ts",
+          "start": 212,
+          "symbol": "Identity verifies provider refresh against an active session"
+        },
+        {
+          "end": 210,
+          "path": "backend/src/server.ts",
+          "start": 193,
+          "symbol": "login bound to provider session"
+        }
+      ],
+      "tests": [
+        {
+          "end": 1771,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 1699,
+          "symbol": "single and multiple session behavior"
         }
       ]
     },
@@ -8954,6 +9133,138 @@
           "path": "backend/test/browser-origin.test.mjs",
           "start": 30,
           "symbol": "origin response cache policy"
+        }
+      ]
+    },
+    "ID-089": {
+      "implementation": "provider-delegated",
+      "inspected": [
+        [
+          "scripts/qualify-email-change-loopback.sh",
+          161,
+          320
+        ],
+        [
+          "supabase/templates/email-address-change.html",
+          1,
+          4
+        ],
+        [
+          "supabase/templates/numeric-email-sign-in.html",
+          1,
+          4
+        ],
+        [
+          "supabase/templates/signup-confirmation.html",
+          1,
+          4
+        ],
+        [
+          "supabase/templates/standard-password-recovery.html",
+          1,
+          4
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          1,
+          160
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          161,
+          320
+        ],
+        [
+          "web/scripts/qualify-email-change-loopback.mjs",
+          481,
+          640
+        ]
+      ],
+      "integration": [
+        {
+          "end": 217,
+          "path": "scripts/qualify-email-change-loopback.sh",
+          "start": 188,
+          "symbol": "disposable provider template loading and exact slot assignment"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "check_id": "policy-source-89",
+          "command": "bash scripts/qualify-email-change-loopback.sh --include-email-templates",
+          "date": "2026-12-04",
+          "evidence": "PASS old-address-first; PASS new-address-first; PASS numeric email OTP; PASS standard password recovery passed using exact source and the pinned disposable provider; hosted settings are not inferred.",
+          "exit_code": 0,
+          "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Tracked bodies cover signup verification, ordinary password recovery, dual email change and numeric OTP. These are input artifacts, not hosted configuration. Exact provider sources: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/mailer/templatemailer/template.go and https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/mailer/templatemailer/templatemailer.go.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "29a80ee61593d142340625831edc051ce1e9b7bd",
+      "scope": [
+        "scripts/qualify-email-change-loopback.sh",
+        "supabase/templates/email-address-change.html",
+        "supabase/templates/numeric-email-sign-in.html",
+        "supabase/templates/signup-confirmation.html",
+        "supabase/templates/standard-password-recovery.html",
+        "web/scripts/qualify-email-change-loopback.mjs"
+      ],
+      "source": [
+        {
+          "end": 4,
+          "path": "supabase/templates/email-address-change.html",
+          "start": 1,
+          "symbol": "versioned email-address-change body"
+        },
+        {
+          "end": 4,
+          "path": "supabase/templates/numeric-email-sign-in.html",
+          "start": 1,
+          "symbol": "versioned numeric-email-sign-in body"
+        },
+        {
+          "end": 4,
+          "path": "supabase/templates/signup-confirmation.html",
+          "start": 1,
+          "symbol": "versioned signup-confirmation body"
+        },
+        {
+          "end": 4,
+          "path": "supabase/templates/standard-password-recovery.html",
+          "start": 1,
+          "symbol": "versioned standard-password-recovery body"
+        }
+      ],
+      "tests": [
+        {
+          "end": 68,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 50,
+          "symbol": "rendered marker check distinguishes provider fallback"
+        },
+        {
+          "end": 247,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 222,
+          "symbol": "same numeric code and no clickable link"
+        },
+        {
+          "end": 298,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 256,
+          "symbol": "both secure email change orderings"
+        },
+        {
+          "end": 536,
+          "path": "web/scripts/qualify-email-change-loopback.mjs",
+          "start": 512,
+          "symbol": "recovery link and correct account"
         }
       ]
     },
@@ -10873,6 +11184,6 @@
       ]
     }
   },
-  "revision": "748898c63923bbf21022c11441aabd3e05d19e4e",
+  "revision": "0f310f538d5896374e13dbe843d348b152aaf8a7",
   "version": 1
 }
