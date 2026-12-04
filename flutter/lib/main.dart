@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'identity_api.dart';
+import 'native_auth_storage.dart';
 import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
 import 'mfa_check_generation.dart';
@@ -36,7 +37,15 @@ Future<void> main() async {
     throw StateError('Missing Supabase URL or publishable key');
   }
   final callbacks = configuredCallbacks();
-  await Supabase.initialize(url: url, anonKey: key);
+  try {
+    final authOptions = await identityFlutterAuthOptions(url);
+    await Supabase.initialize(url: url, anonKey: key, authOptions: authOptions);
+  } on IdentityCredentialStorageUnavailable {
+    runApp(const MaterialApp(home: Scaffold(body: Center(
+      child: Text('Secure sign-in storage is unavailable. Unlock your device and reopen Identity.'),
+    ))));
+    return;
+  }
   runApp(MaterialApp(home: IdentityScreen(callbacks: callbacks)));
 }
 

@@ -11,9 +11,6 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/identity-native-secret-storage'
     runs-on: ubuntu-26.04
     timeout-minutes: 7
-    defaults:
-      run:
-        working-directory: flutter
     steps:
       - name: Deny link-local runner egress
         run: |
@@ -28,9 +25,15 @@ jobs:
           channel: stable
           flutter-version: '3.50.1'
       - name: Resolve dependency lock without writing to GitHub
+        working-directory: flutter
         run: |
           test "$(flutter --version --machine | jq -r .dartSdkVersion)" = 3.14.0
           flutter pub get
           printf '%s\n' LOCK_START
           base64 -w 100 pubspec.lock
           printf '%s\n' LOCK_END
+      - name: Check auth storage adapter
+        working-directory: flutter
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test test/native_auth_storage_test.dart
