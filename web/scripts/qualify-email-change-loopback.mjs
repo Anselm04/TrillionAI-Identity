@@ -455,6 +455,68 @@ async function qualifyPasswordStorage() {
   }
 }
 
+// Provider-issued confirmation links only; never print a URL or credential.
+async function qualifySignupLinkLifecycle() {
+  let step = 'read the disposable email lifetime';
+  try {
+    const ttl = Number(process.env.LOCAL_EMAIL_LINK_TTL);
+    assertState(Number.isSafeInteger(ttl) && ttl >= 10 && ttl <= 30, 'a bounded disposable lifetime is configured');
+    const enroll = async () => {
+      const client = createIdentityAuth({
+        supabase: createClient(base, 'synthetic-local-publishable-key', {
+          auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+        }),
+        verificationUrl: callback,
+        recoveryUrl: base + '/reset',
+      });
+      const email = `signup-life-${randomUUID()}@identity.invalid`;
+      const password = randomUUID() + 'F9!';
+      const issuedAfter = performance.now();
+      const signup = await client.signUp(email, password);
+      assertState(!signup.error && signup.data?.user?.id && !signup.data.session,
+        'synthetic signup exists without an authenticated session');
+      const url = (await localMail([email], 'signup')).get(email);
+      return { client, email, password, uid: signup.data.user.id, url, issuedAfter };
+    };
+    const requiresNewLink = async url => {
+      const destination = await follow(url);
+      const fragment = new URLSearchParams(destination.hash.slice(1));
+      assertState((destination.searchParams.get('error_code') ?? fragment.get('error_code')) === 'otp_expired',
+        'provider denies the unavailable confirmation');
+      for (const part of [destination.searchParams, fragment]) {
+        assertState(['code', 'access_token', 'refresh_token'].every(key => !part.has(key)),
+          'a denied confirmation returns no code or session credentials');
+      }
+    };
+
+    step = 'leave a distinct unconfirmed signup link unused until expiry';
+    const expired = await enroll();
+    await sleep(ttl * 1000 + 250);
+    await requiresNewLink(expired.url);
+    const stillUnverified = await expired.client.signIn(expired.email, expired.password);
+    assertState(stillUnverified.error && !stillUnverified.data?.session,
+      'expired confirmation does not verify the account');
+
+    step = 'follow a fresh confirmation on the enrolled PKCE client';
+    const fresh = await enroll();
+    const destination = await follow(fresh.url);
+    const code = destination.searchParams.get('code');
+    assertState(code, 'provider returned a PKCE code at the exact verification callback');
+    const verified = await fresh.client.exchangeCallbackCode(code);
+    assertState(!verified.error && verified.data.session?.user.id === fresh.uid &&
+      verified.data.user?.email_confirmed_at, 'the original signup is verified and authenticated');
+
+    step = 'verify the already-confirmed link cannot issue another credential';
+    await requiresNewLink(fresh.url);
+    assertState(performance.now() - fresh.issuedAfter < ttl * 1000,
+      'the second confirmation was denied inside the link lifetime, not due to expiration');
+    console.log('PASS signup link lifecycle: unused expired confirmation cannot verify an account; fresh PKCE confirmation verifies only its signup and is single use');
+  } catch (error) {
+    console.error(`FAIL signup link lifecycle at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
+    process.exitCode = 1;
+  }
+}
+
 async function qualifyPasswordRecovery() {
   let step = 'confirm synthetic sign-up';
   try {
@@ -481,7 +543,7 @@ async function qualifyPasswordRecovery() {
     const prior = await other.flow.signIn(email, originalPassword);
     assertState(!prior.error && prior.data.session?.user.id === uid && prior.data.session.refresh_token, 'a separate active session exists before recovery');
 
-    const ttl = Number(process.env.LOCAL_RECOVERY_LINK_TTL ?? 0);
+    const ttl = Number(process.env.LOCAL_EMAIL_LINK_TTL ?? 0);
     const verifyDeniedRecoveryLink = async url => {
       const denied = await follow(url,recoveryUrl);
       const errorCode = new URLSearchParams(denied.hash.slice(1)).get('error_code') ??
@@ -1835,7 +1897,9 @@ async function qualifySessionExpiry(mode) {
 }
 
 try {
-  if (process.env.LOCAL_API_ACCOUNT_STATE === 'true') {
+  if (process.env.LOCAL_SIGNUP_LINK_LIFECYCLE === 'true') {
+    await qualifySignupLinkLifecycle();
+  } else if (process.env.LOCAL_API_ACCOUNT_STATE === 'true') {
     await qualifyApiAccountState();
   } else if (process.env.LOCAL_API_READINESS === 'true') {
     await qualifyApiReadiness();
