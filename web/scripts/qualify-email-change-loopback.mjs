@@ -1919,8 +1919,14 @@ async function qualifyBrowserPasskey() {
   const claimant = await prepare();
   const control = await prepare();
   const { qualifyPasskeyBrowser } = await import('./qualify-passkey-browser.mjs');
-  await qualifyPasskeyBrowser({ claimant, control });
-  console.log('PASS disposable browser passkey: authenticated registration, scoped inventory, cancellation, and sign-in to the same account');
+  const api = await openFixtureIdentityApi();
+  try {
+    await qualifyPasskeyBrowser({ claimant, control, identityApiPort: api.address().port });
+  } finally {
+    api.closeAllConnections();
+    await new Promise(resolve => api.close(resolve));
+  }
+  console.log('PASS disposable browser passkey: SDK and mounted Identity enrollment, scoped inventory, cancellation with password fallback, and sign-in to the same account');
 }
 
 try {
@@ -1948,7 +1954,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();

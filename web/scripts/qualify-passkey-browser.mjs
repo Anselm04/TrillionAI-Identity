@@ -10,7 +10,8 @@ const SITE = 'http://localhost:38445';
 const HOST = 'localhost:38445';
 const HTML = '<!doctype html><meta charset="utf-8"><title>Disposable passkey fixture</title><script defer src="/browser.js"></script>';
 
-export async function qualifyPasskeyBrowser({ claimant, control }) {
+export async function qualifyPasskeyBrowser({ claimant, control, identityApiPort }) {
+  assert.ok(Number.isSafeInteger(identityApiPort) && identityApiPort > 0 && identityApiPort <= 65535);
   assert.ok([claimant, control].every(c => c.email.endsWith('@identity.invalid')));
   assert.notEqual(claimant.userId, control.userId);
   const tools = process.env.PLAYWRIGHT_CORE_DIR ?? '';
@@ -24,6 +25,16 @@ export async function qualifyPasskeyBrowser({ claimant, control }) {
     entryPoints: [fileURLToPath(new URL('./passkey-browser-fixture-entry.mjs', import.meta.url))],
     bundle: true, write: false, platform: 'browser', target: 'chrome120', logLevel: 'silent',
   });
+  const { outputFiles: [app] } = await build({
+    entryPoints: [fileURLToPath(new URL('./passkey-browser-app-entry.tsx', import.meta.url))],
+    bundle: true, write: false, platform: 'browser', target: 'chrome120', jsx: 'automatic', logLevel: 'silent',
+    define: {
+      'import.meta.env': JSON.stringify({
+        DEV: true, VITE_SUPABASE_URL: SITE, VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-local-publishable-key',
+        VITE_IDENTITY_API_URL: SITE, VITE_IDENTITY_PASSKEY_ORIGIN: SITE,
+      }),
+    },
+  });
   const rp = createServer((req, res) => {
     if (req.headers.host !== HOST) { res.writeHead(400).end(); return; }
     const url = new URL(req.url, SITE);
@@ -35,10 +46,18 @@ export async function qualifyPasskeyBrowser({ claimant, control }) {
       }).end(HTML);
     } else if (req.method === 'GET' && url.pathname === '/browser.js') {
       res.writeHead(200, { 'content-type': 'application/javascript', 'cache-control': 'no-store' }).end(bundle.contents);
-    } else if (url.pathname.startsWith('/auth/v1/')) {
+    } else if (req.method === 'GET' && url.pathname === '/app') {
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
+        'content-security-policy': "default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'",
+      }).end('<!doctype html><meta charset="utf-8"><div id="root"></div><script defer src="/app.js"></script>');
+    } else if (req.method === 'GET' && url.pathname === '/app.js') {
+      res.writeHead(200, { 'content-type': 'application/javascript', 'cache-control': 'no-store' }).end(app.contents);
+    } else if (url.pathname.startsWith('/auth/v1/') || (req.method === 'GET' && url.pathname === '/me')) {
+      const providerRoute = url.pathname.startsWith('/auth/v1/');
       const upstream = request({
-        hostname: '127.0.0.1', port: 38881,
-        path: url.pathname.slice('/auth/v1'.length) + url.search,
+        hostname: '127.0.0.1', port: providerRoute ? 38881 : identityApiPort,
+        path: (providerRoute ? url.pathname.slice('/auth/v1'.length) : url.pathname) + url.search,
         method: req.method, headers: req.headers,
       }, reply => {
         res.writeHead(reply.statusCode, reply.headers);
@@ -64,9 +83,10 @@ export async function qualifyPasskeyBrowser({ claimant, control }) {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     await context.route('**/*', route => new URL(route.request().url()).origin === SITE ? route.continue() : route.abort());
     const page = await context.newPage();
+    page.setDefaultTimeout(10_000);
     const cdp = await context.newCDPSession(page);
     await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: {
+    const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', { options: {
       protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
       isUserVerified: true, automaticPresenceSimulation: true,
     }});
@@ -79,6 +99,37 @@ export async function qualifyPasskeyBrowser({ claimant, control }) {
       throw new Error('Disposable passkey scenario failed in browser');
     }
     assert.equal(result, 'pass', 'provider-backed browser passkey ceremony');
+    await cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId });
+    const { authenticatorId: mountedAuthenticator } = await cdp.send('WebAuthn.addVirtualAuthenticator', { options: {
+      protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
+      isUserVerified: true, automaticPresenceSimulation: true,
+    }});
+    await page.goto(SITE + '/app', { timeout: 10_000 });
+    await page.getByLabel('Email', { exact: true }).first().fill(control.email);
+    await page.getByLabel('Password', { exact: true }).fill(control.password);
+    await page.locator('form').filter({ has: page.getByRole('heading', { name: 'Sign in', exact: true }) })
+      .getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.getByText('Signed in as ' + control.email, { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Add a passkey', exact: true }).click();
+    await page.getByText('Passkey added to this account.', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    const usePasskey = page.getByRole('button', { name: 'Sign in with a passkey', exact: true });
+    await usePasskey.waitFor();
+    await cdp.send('WebAuthn.setAutomaticPresenceSimulation', { authenticatorId: mountedAuthenticator, enabled: false });
+    await usePasskey.click();
+    const cancel = page.getByRole('button', { name: 'Cancel passkey prompt', exact: true });
+    await cancel.waitFor();
+    const passwordSubmit = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Sign in', exact: true }) })
+      .getByRole('button', { name: 'Sign in', exact: true });
+    assert.ok(await passwordSubmit.isDisabled(), 'password sign-in is held during the open passkey prompt');
+    await cancel.click();
+    await cancel.waitFor({ state: 'detached' });
+    assert.ok(await usePasskey.isEnabled(), 'passkey sign-in remains available after cancellation');
+    assert.ok(await passwordSubmit.isEnabled(), 'password fallback is restored after cancellation');
+    assert.equal(await page.getByText('Signed in as ' + control.email, { exact: true }).count(), 0);
+    await cdp.send('WebAuthn.setAutomaticPresenceSimulation', { authenticatorId: mountedAuthenticator, enabled: true });
+    await usePasskey.click();
+    await page.getByText('Signed in as ' + control.email, { exact: true }).waitFor();
   } finally {
     try {
       if (browser) await browser.close();

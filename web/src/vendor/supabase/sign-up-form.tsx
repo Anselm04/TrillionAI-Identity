@@ -1,5 +1,6 @@
 // Derived from Supabase SignUpForm, Apache-2.0. Modified for Identity validation, callback, markup and session handling.
 import { useState } from 'react'
+import { useLoginIntent } from '../../login-intent'
 import { PasswordField } from './password-field'
 
 import type { createIdentityAuth } from '../../identity-auth-client'
@@ -12,17 +13,24 @@ export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createI
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState(false)
+  const intent = useLoginIntent()
+  const busy = isLoading || Boolean(intent?.active)
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
 
-    if (isLoading) return
+    if (busy) return
     const validationError = validateRegistration(email, password, repeatPassword)
     if (validationError) {
       setError(validationError)
       return
     }
+    if (intent) await intent.run("signup", signUp)
+    else await signUp()
+  }
+
+  async function signUp() {
     setIsLoading(true)
 
     try {
@@ -48,7 +56,7 @@ export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createI
         <div role="status">
           <h2>Thank you for signing up!</h2>
           <p>Check your email to confirm your account before signing in.</p>
-          <button type="button" onClick={onSignIn}>Sign in</button>
+          <button type="button" disabled={busy} onClick={onSignIn}>Sign in</button>
         </div>
       ) : (
         <form onSubmit={handleSignUp}>
@@ -58,8 +66,8 @@ export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createI
           <PasswordField showStrength label="Password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
           <PasswordField label="Repeat password" autoComplete="new-password" required minLength={12} maxLength={128} value={repeatPassword} onChange={e => setRepeatPassword(e.target.value)} />
           {error && <p role="alert" className="error">{error}</p>}
-          <button type="submit" disabled={isLoading}>{isLoading ? 'Creating an account...' : 'Sign up'}</button>
-          <button type="button" onClick={onSignIn}>Already have an account? Sign in</button>
+          <button type="submit" disabled={busy}>{isLoading ? 'Creating an account...' : 'Sign up'}</button>
+          <button type="button" disabled={busy} onClick={onSignIn}>Already have an account? Sign in</button>
         </form>
       )}
     </section>

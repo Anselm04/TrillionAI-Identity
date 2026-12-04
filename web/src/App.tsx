@@ -23,11 +23,20 @@ import { observeBrowserSession } from "./observe-browser-session";
 import { api } from "./api";
 import { RequestGeneration } from "./request-generation";
 import { readRecoveryCallback } from "./recovery-callback";
+import { createPasskeyEnrollment, passkeyBrowserEnabled } from "./passkey-context";
 import { AccountOperationGate } from "./account-operation-gate";
 import { safeNextPath } from "./vendor/supabase/safe-next-path";
 const verificationUrl = new URL("/verified", window.location.origin).href;
 const recoveryUrl = new URL("/reset", window.location.origin).href;
 const embeddedAuth = createIdentityAuth({ supabase, verificationUrl, recoveryUrl });
+const enrollPasskey = createPasskeyEnrollment(supabase.auth);
+const passkeysAllowed = passkeyBrowserEnabled(import.meta.env.VITE_IDENTITY_PASSKEY_ORIGIN, {
+  origin: window.location.origin,
+  isSecureContext: window.isSecureContext,
+  hasPublicKeyCredential: typeof window.PublicKeyCredential === "function",
+  hasCredentialCreate: typeof navigator.credentials?.create === "function",
+  hasCredentialGet: typeof navigator.credentials?.get === "function",
+});
 const recoveryCallback = readRecoveryCallback(new URL(window.location.href));
 if (recoveryCallback) {
   window.history.replaceState(window.history.state, "", recoveryCallback.cleanPath);
@@ -68,6 +77,7 @@ export default function App(){
   const [sessionInventoryRevision,setSessionInventoryRevision]=useState(0);
   const accountReload=useRef(new RequestGeneration());
   const accountOperations=useRef(new AccountOperationGate());
+  const pendingPasskeyEnrollment=useRef<AbortController|null>(null);
   const subscriptionsReload=useRef(new RequestGeneration());
   useEffect(()=>{
     const stop=observeBrowserSession<AuthChangeEvent, Session>(listener=>{
@@ -76,6 +86,7 @@ export default function App(){
     }, (event,current)=>{
       setReady(true);
       if(event==="SIGNED_OUT" || event==="SIGNED_IN"){
+        pendingPasskeyEnrollment.current?.abort();
         accountReload.current.invalidate();
         accountOperations.current.invalidate();
         subscriptionsReload.current.invalidate();
@@ -91,7 +102,13 @@ export default function App(){
       if(event==="SIGNED_OUT")setRecovery(null);
       if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
     });
-    return ()=>{accountReload.current.invalidate();accountOperations.current.invalidate();subscriptionsReload.current.invalidate();stop();};
+    return ()=>{
+      pendingPasskeyEnrollment.current?.abort();
+      accountReload.current.invalidate();
+      accountOperations.current.invalidate();
+      subscriptionsReload.current.invalidate();
+      stop();
+    };
   },[]);
   async function reload(){
     const ticket=accountReload.current.begin();
@@ -163,6 +180,23 @@ export default function App(){
       if(!approved.ok)throw Error(approved.error);
       if(approved.data?.ok!==true)throw Error("Owner verification was not confirmed.");
       setMessage("Owner MFA verified. Server-side privileged access is active for this session.");
+    });
+  }
+  async function addPasskey() {
+    const expected = session;
+    if (!passkeysAllowed || !expected || profile?.role !== "customer" || profile.id !== expected.user.id) return;
+    await submit(async current => {
+      const controller = new AbortController();
+      pendingPasskeyEnrollment.current = controller;
+      try {
+        const result = await enrollPasskey(expected, controller.signal, current);
+        if (!current() || result === "session-changed") return;
+        if (result === "added") setMessage("Passkey added to this account.");
+        else if (result === "unconfirmed") setMessage("Could not confirm whether the passkey was added.");
+        else if (result === "unavailable") setMessage("Could not add a passkey. Keep using your existing sign-in methods.");
+      } finally {
+        if (pendingPasskeyEnrollment.current === controller) pendingPasskeyEnrollment.current = null;
+      }
     });
   }
   async function setupMfa(){await submit(async()=>{
@@ -303,6 +337,7 @@ export default function App(){
     !session?<IdentityAuth supabase={supabase}
       verificationUrl={verificationUrl}
       recoveryUrl={recoveryUrl}
+      passkeyOrigin={import.meta.env.VITE_IDENTITY_PASSKEY_ORIGIN}
       passwordless={<PasswordlessSignIn/>}/>:
     mfaPending?<section><h2>Two-step verification required</h2>
       {factorIds.length>1&&<label>Choose authenticator
@@ -335,6 +370,8 @@ export default function App(){
       <DeveloperApplications key={"clients:"+session.user.id}/>
       <OrganisationInvitations key={session.user.id}/>
       <section><h2>Account security</h2><p>Role: {profile?.role ?? "customer"}</p>
+        {passkeysAllowed && profile.role === "customer" &&
+          <button type="button" disabled={busy} onClick={() => void addPasskey()}>Add a passkey</button>}
         {!enrolling && mayEnrollBackupTotp(factorIds.length>0,assurance) &&
           <button disabled={busy} onClick={setupMfa}>{factorIds.length>0?"Enroll backup authenticator":"Enable authenticator MFA"}</button>}
         {enrolling && <form key={JSON.stringify(["enrollment",session.user.id,connectedAccountKey,enrolling.id])} onSubmit={confirmMfa}><p>Scan this QR code in your authenticator app or enter the key:</p>
