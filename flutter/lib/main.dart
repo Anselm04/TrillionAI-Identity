@@ -10,6 +10,7 @@ import 'identity_api.dart';
 import 'native_auth_storage.dart';
 import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
+import 'account_first_steps.dart';
 import 'mfa_check_generation.dart';
 import 'organisation_invitations.dart';
 import 'trillionai_identity.dart';
@@ -180,7 +181,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
         final me = await api.request('GET', '/me');
         if (!current()) return;
         final role = me['role'];
-        if (role is! String || !const ['customer','admin','owner'].contains(role)) {
+        if (me['id'] != startedUser || role is! String ||
+            !const ['customer','admin','owner'].contains(role)) {
           throw StateError('Account role verification unavailable.');
         }
         setState(() => accountRole = role);
@@ -615,6 +617,11 @@ class _IdentityScreenState extends State<IdentityScreen> {
 
   Widget accountForm() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Text(supabase.auth.currentUser?.email ?? 'Account'),
+    AccountFirstSteps(
+      key: ValueKey(supabase.auth.currentUser?.id),
+      verifiedRole: accountRole,
+      emailConfirmedAt: supabase.auth.currentUser?.emailConfirmedAt,
+    ),
     const Divider(),
     TeamAdministration(key: ValueKey('team:'+ (supabase.auth.currentUser?.id ?? '')), api: api),
     DeveloperApplications(key: ValueKey('clients:'+ (supabase.auth.currentUser?.id ?? '')), api: api),
@@ -638,6 +645,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
       child: const Text('Sign out all devices')),
     const Text('Revoked sessions cannot refresh. Existing access tokens may remain valid until expiry.'),
     const Divider(),
+    const Text('Account security'),
     if (enrollId == null)
       FilledButton(onPressed: busy ? null : startMfa,
         child: Text(verifiedFactorIds.isEmpty
