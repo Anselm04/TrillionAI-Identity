@@ -46,7 +46,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         return true;
       }
       if ((req.method === 'POST' && url.pathname === '/auth/passwordless/link') ||
-          (req.method === 'GET' && url.pathname === '/me')) {
+          (req.method === 'GET' && (url.pathname === '/me' || url.pathname === '/account/recorded-password-sign-ins'))) {
         const upstream = request({
           hostname: '127.0.0.1', port: identityApiPort, path: url.pathname,
           method: req.method, headers: req.headers,
@@ -158,8 +158,16 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await page.getByRole('link', { name: 'Review active sessions', exact: true }).click();
         assert.equal(new URL(page.url()).hash, '#session-management');
         await page.getByRole('heading', { name: 'Session management', exact: true }).waitFor();
+        const history = page.getByRole('region', { name: 'Recorded password sign-ins', exact: true });
+        await history.getByRole('button', { name: 'View recorded sign-ins', exact: true }).click();
+        await history.getByText('No sign-ins were recorded from this source in the last 30 days.', { exact: true }).waitFor();
+        await registration.recordSignIn();
+        await history.getByRole('button', { name: 'View recorded sign-ins', exact: true }).click();
+        await history.locator('time').waitFor();
+        assert.equal(await history.locator('time').count(), 1, 'only the completed Identity API password sign-in is shown');
         await page.getByRole('button', { name: 'Sign out', exact: true }).click();
         await page.getByRole('heading', { name: 'Verify your email', exact: true }).waitFor();
+        assert.equal(await history.count(), 0, 'sign-out removes the account history');
         assert.equal(await welcome.count(), 0, 'sign-out removes the verified-account panel');
       } finally {
         await browser.close();

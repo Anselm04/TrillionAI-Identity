@@ -24,6 +24,7 @@ import { supabase } from "./supabase";
 import { observeBrowserSession } from "./observe-browser-session";
 import { api } from "./api";
 import { RequestGeneration } from "./request-generation";
+import { RecordedPasswordSignIns } from "./RecordedPasswordSignIns";
 import { readRecoveryCallback } from "./recovery-callback";
 import { createPasskeyEnrollment, passkeyBrowserEnabled } from "./passkey-context";
 import {createPasskeyInventory, type PasskeyRow} from "./passkey-inventory";
@@ -401,6 +402,7 @@ export default function App(){
       <p>Signed in as {session.user.email}</p><button className="secondary" onClick={()=>void signOut()}>Sign out</button>
       <section id="session-management"><h2>Session management</h2>
         <SessionInventory key={session.user.id+":"+sessionInventoryRevision}/>
+        {connectedAccountKey && <RecordedPasswordSignIns key={session.user.id+":"+connectedAccountKey} session={session}/>}
         <button disabled={busy} onClick={()=>{if(window.confirm("Sign out all other devices?"))void signOut("others");}}>Sign out other devices</button>
         <button disabled={busy} onClick={()=>{if(window.confirm("Sign out every device, including this one?"))void signOut("global");}}>Sign out all devices</button>
         <p className="muted">Revoked sessions are rejected by the Identity API. Other services may accept existing tokens until expiry.</p>
