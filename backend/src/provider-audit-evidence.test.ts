@@ -1,9 +1,29 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { reconcileProviderAudit } from "./provider-audit-evidence.js";
+
+// Each command must finish on its own. A killed, timed-out or failed-to-start
+// child is an infrastructure failure, not an expected nonzero audit result.
+function runAuditCli(args: string[]) {
+  return new Promise<{ status: number; stdout: string; stderr: string }>((resolve, reject) => {
+    execFile(process.execPath, args, {
+      encoding: "utf8",
+      timeout: 8_000,
+      maxBuffer: 64 * 1024,
+    }, (error, stdout, stderr) => {
+      if (!error) {
+        resolve({ status: 0, stdout, stderr });
+      } else if (!error.killed && !error.signal && typeof error.code === "number") {
+        resolve({ status: error.code, stdout, stderr });
+      } else {
+        reject(error);
+      }
+    });
+  });
+}
 
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const vectors = [
@@ -85,27 +105,28 @@ describe("offline provider audit correlation", () => {
     const rows = [{ ...exported.rows[0], ip_address: "192.0.2.1", token: "private-unexpected" }, ...exported.rows.slice(1)];
     expect(() => reconcileProviderAudit(trust, observed, { ...exported, rows })).toThrow();
   });
-  it("reports a sanitized CLI result and exits nonzero on a gap", () => {
+  it("reports a sanitized CLI result and exits nonzero on a gap", async () => {
     const dir = mkdtempSync(join(tmpdir(), "identity-provider-audit-"));
     try {
       const { trust, observed, exported } = fixture();
       const paths = ["trust", "observed", "exported"].map(x => join(dir, x + ".json"));
       [trust, observed, exported].forEach((data, i) => writeFileSync(paths[i]!, JSON.stringify(data)));
       const args = ["--import", "tsx", "scripts/reconcile-provider-audit.ts", ...paths];
-      const output = execFileSync(process.execPath, args, { encoding: "utf8" });
-      expect(JSON.parse(output).matched).toBe(true);
+      const result = await runAuditCli(args);
+      expect(result.status).toBe(0);
+      expect(JSON.parse(result.stdout).matched).toBe(true);
       exported.rows.pop();
       writeFileSync(paths[2]!, JSON.stringify(exported));
-      const failure = spawnSync(process.execPath, args, { encoding: "utf8" });
+      const failure = await runAuditCli(args);
       expect(failure.status).toBe(1);
       expect(JSON.parse(failure.stdout).matched).toBe(false);
       expect(failure.stdout).not.toContain(id(1));
       writeFileSync(paths[2]!, '{"token":"do-not-print-this"}');
-      const invalid = spawnSync(process.execPath, args, { encoding: "utf8" });
+      const invalid = await runAuditCli(args);
       expect(invalid.status).toBe(1);
       expect(invalid.stderr).not.toContain("do-not-print-this");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 30_000); // Three bounded CLI invocations; other fixtures retain their own budgets.
 });
