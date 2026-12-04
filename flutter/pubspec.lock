@@ -401,7 +401,7 @@ packages:
     source: hosted
     version: "3.0.0"
   passkeys_platform_interface:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: passkeys_platform_interface
       sha256: "1a4a39920a737dfacfb7d4bb8f03bb0d95e9fdb6c3ff2010cfeb7fc5d087eeb1"
