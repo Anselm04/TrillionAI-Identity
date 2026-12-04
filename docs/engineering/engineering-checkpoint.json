@@ -132,7 +132,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "70c1ae0834edb0e70b95f0b522ce00806fe88d22"
+      "oid": "2ab71b5ddf04f0e6d997e7d825a9b1cf86234477"
     },
     "backend/.env.example": {
       "chunks": [
@@ -372,7 +372,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "60bf5bcddaf9534a41badbdf08f08e07ed9e850d"
+      "oid": "0d6c0fecdb4095b64f9dde7a4c4025c29a251793"
     },
     "backend/src/account-lifecycle.ts": {
       "chunks": [
@@ -954,13 +954,13 @@
       "chunks": [
         [
           1,
-          111
+          132
         ]
       ],
       "kind": "blob",
-      "lines": 111,
+      "lines": 132,
       "mode": "100644",
-      "oid": "ddb2c8ad12e3e03f4c2cef3f7c936bb3217b8b22"
+      "oid": "7a7b716b1f098899711c81382a949d5e09ea7c76"
     },
     "backend/src/provider-audit-evidence.ts": {
       "chunks": [
@@ -1438,7 +1438,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "6d6f5e501d4acda47639a847ad4ef699d935c898"
+      "oid": "31fd47247a8c00cc9b8572bbd3b451f281f28b56"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1564,7 +1564,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "058b0f70a02b383b6dd61f3e5718b4f9515c7373"
+      "oid": "27e0cb6c4b6bb3450088a306fd9d9b4b2c4461b1"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -1690,13 +1690,13 @@
       "chunks": [
         [
           1,
-          27
+          50
         ]
       ],
       "kind": "blob",
-      "lines": 27,
+      "lines": 50,
       "mode": "100644",
-      "oid": "116c5d06a2f318ad65268532d1401c573d6c2ed8"
+      "oid": "8c158b8f4d4b55c7b1286c0e88d105920898b74f"
     },
     "docs/engineering/completion-protocol.md": {
       "chunks": [
@@ -2382,13 +2382,21 @@
         ],
         [
           20961,
-          21058
+          21120
+        ],
+        [
+          21121,
+          21280
+        ],
+        [
+          21281,
+          21405
         ]
       ],
       "kind": "blob",
-      "lines": 21058,
+      "lines": 21405,
       "mode": "100644",
-      "oid": "b40cb87e3bbaeb00b6fccfd796fff96707135b84"
+      "oid": "8d1c6c9152bd74c49b48a0f8dbec2e055586f693"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -2682,13 +2690,13 @@
       "chunks": [
         [
           1,
-          104
+          123
         ]
       ],
       "kind": "blob",
-      "lines": 104,
+      "lines": 123,
       "mode": "100644",
-      "oid": "78999b69660d04bdccbbc22ce782d35130d930b1"
+      "oid": "ddcfd9e0aa984056c692e6fa75378af5b38b4352"
     },
     "docs/engineering/readiness-qualification.md": {
       "chunks": [
@@ -4492,7 +4500,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "56a1214c01b90d39a5ded3e8944856f496974698"
+      "oid": "43d6a469612ce64718a51cbfeab822b979959c8a"
     },
     "web/.env.example": {
       "chunks": [
@@ -4652,7 +4660,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "34dcb4b678303e46debbb9e04aa3ceda6be2a98c"
+      "oid": "0491b14391f0fa1050c187226dd69e41789850cf"
     },
     "web/src/App.tsx": {
       "chunks": [
@@ -4858,6 +4866,18 @@
       "mode": "100644",
       "oid": "1c789250330dbc5b71014a4cbab5e74ee4c1f163"
     },
+    "web/src/auth-project-config.ts": {
+      "chunks": [
+        [
+          1,
+          27
+        ]
+      ],
+      "kind": "blob",
+      "lines": 27,
+      "mode": "100644",
+      "oid": "7541b8a4e874a43d7a3424af0953b712c68bf400"
+    },
     "web/src/identity-auth-client.ts": {
       "chunks": [
         [
@@ -4974,13 +4994,13 @@
       "chunks": [
         [
           1,
-          7
+          9
         ]
       ],
       "kind": "blob",
-      "lines": 7,
+      "lines": 9,
       "mode": "100644",
-      "oid": "ba9ef658c7f6042dcd07e939043a9419c2b7d56a"
+      "oid": "da1eb9e1a0dee5167aa605995ac51507a5f8f99b"
     },
     "web/src/use-scoped-operation.ts": {
       "chunks": [
@@ -5146,7 +5166,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "10cbcd5809b757fe1d2a707b467e369f3baf49f8"
+      "oid": "ed320b76933fa363b79c37bf940545189d2f7536"
     },
     "web/test/account-lifecycle-concurrency.test.mjs": {
       "chunks": [
@@ -5171,6 +5191,18 @@
       "lines": 31,
       "mode": "100644",
       "oid": "b43c4a4ecd569e0c2d46cb0fc47690b65bfecf71"
+    },
+    "web/test/auth-project-config.test.mjs": {
+      "chunks": [
+        [
+          1,
+          35
+        ]
+      ],
+      "kind": "blob",
+      "lines": 35,
+      "mode": "100644",
+      "oid": "8a0f86475a21147e9213905bb70bdcdd1f34f9d7"
     },
     "web/test/connected-accounts.test.mjs": {
       "chunks": [
@@ -5264,13 +5296,13 @@
       "chunks": [
         [
           1,
-          79
+          81
         ]
       ],
       "kind": "blob",
-      "lines": 79,
+      "lines": 81,
       "mode": "100644",
-      "oid": "409afea73782c68ffe05380bea8b9b8492eb36f6"
+      "oid": "96649a1e31779413b3dc9bd55a5ff1879ff9a1ac"
     },
     "web/test/recovery-callback.test.mjs": {
       "chunks": [
@@ -14698,6 +14730,102 @@
         ]
       },
       "revision": "826594d92526cd69896f65c1260e6590dc293479"
+    },
+    {
+      "changed": [
+        "web/src/supabase.ts",
+        "web/test/provider-tab-sync.test.mjs"
+      ],
+      "id": "ID-050",
+      "review": {
+        "dependencies": [
+          {
+            "end": 1098,
+            "path": "web/package-lock.json",
+            "start": 1093,
+            "symbol": "locked Auth JS and exact package integrity"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "web/package-lock.json",
+            961,
+            1120
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/src/supabase.ts",
+            1,
+            7
+          ],
+          [
+            "web/test/provider-tab-sync.test.mjs",
+            1,
+            79
+          ]
+        ],
+        "integration": [
+          {
+            "end": 7,
+            "path": "web/src/supabase.ts",
+            "start": 5,
+            "symbol": "browser provider session synchronization integration"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "identity-source-50",
+            "command": "npm test (web job, provider-tab-sync.test.mjs named case)",
+            "date": "2026-12-04",
+            "evidence": "Passed using the pinned npm Supabase Auth SDK at the PR head with the exact same Git tree as reviewed main. Simulated tabs only; isolated local storage double, Node BroadcastChannel and no provider I/O. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47277909030/job/144856092578",
+            "exit_code": 0,
+            "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The pinned browser Auth SDK broadcasts session events within its provider storage key. Identity subscribes and clears outstanding account context across sign-in and sign-out. A real browser and hosted relying-product qualification are separate. Pinned MIT provider source details and exact package integrity are documented in browser-tab-sync.md.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
+        "scope": [
+          "web/package-lock.json",
+          "web/src/App.tsx",
+          "web/src/supabase.ts",
+          "web/test/provider-tab-sync.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 7,
+            "path": "web/src/supabase.ts",
+            "start": 1,
+            "symbol": "provider client persistent browser session"
+          },
+          {
+            "end": 91,
+            "path": "web/src/App.tsx",
+            "start": 69,
+            "symbol": "consume auth events and clear old account state"
+          }
+        ],
+        "tests": [
+          {
+            "end": 79,
+            "path": "web/test/provider-tab-sync.test.mjs",
+            "start": 8,
+            "symbol": "same-project sign-in/out synchronization and separate-project control"
+          }
+        ]
+      },
+      "revision": "e016dde03476284fa9d14a478c41255913206d67"
     }
   ],
   "reviews": {
@@ -17171,7 +17299,7 @@
           "end": 1098,
           "path": "web/package-lock.json",
           "start": 1093,
-          "symbol": "locked Auth JS and exact package integrity"
+          "symbol": "locked Auth JS"
         }
       ],
       "implementation": "provider-delegated",
@@ -17187,69 +17315,93 @@
           160
         ],
         [
+          "web/src/auth-project-config.ts",
+          1,
+          27
+        ],
+        [
           "web/src/supabase.ts",
           1,
-          7
+          9
+        ],
+        [
+          "web/test/auth-project-config.test.mjs",
+          1,
+          35
         ],
         [
           "web/test/provider-tab-sync.test.mjs",
           1,
-          79
+          81
         ]
       ],
       "integration": [
         {
-          "end": 7,
+          "end": 9,
           "path": "web/src/supabase.ts",
           "start": 5,
-          "symbol": "browser provider session synchronization integration"
+          "symbol": "pass project key to Supabase Auth"
         }
       ],
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "identity-source-50",
-          "command": "npm test (web job, provider-tab-sync.test.mjs named case)",
+          "check_id": "identity-resume-50",
+          "command": "npm test (web named provider boundary and tab fixtures)",
           "date": "2026-12-04",
-          "evidence": "Passed using the pinned npm Supabase Auth SDK at the PR head with the exact same Git tree as reviewed main. Simulated tabs only; isolated local storage double, Node BroadcastChannel and no provider I/O. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47277909030/job/144856092578",
+          "evidence": "Exact main passing cases verify Custom provider storage keys and pinned SDK browser synchronization; fixtures use browser storage double, in-process BroadcastChannel and synthetic auth. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47282997656/job/144872872547",
           "exit_code": 0,
-          "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
+          "revision": "e016dde03476284fa9d14a478c41255913206d67",
           "status": "targeted pass"
         },
         {
           "status": "external pending"
         }
       ],
-      "rationale": "The pinned browser Auth SDK broadcasts session events within its provider storage key. Identity subscribes and clears outstanding account context across sign-in and sign-out. A real browser and hosted relying-product qualification are separate. Pinned MIT provider source details and exact package integrity are documented in browser-tab-sync.md.",
+      "rationale": "Browser auth scopes custom provider state to the exact normalized provider URL while preserving the standard hosted ref key. Supabase distributes events within that key; Identity applies them and clears stale account state. Actual browser storage restrictions, signed products and deployed hosts are separate. Pinned upstream source and integrity are in browser-tab-sync.md.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
+      "revision": "e016dde03476284fa9d14a478c41255913206d67",
       "scope": [
         "web/package-lock.json",
         "web/src/App.tsx",
+        "web/src/auth-project-config.ts",
         "web/src/supabase.ts",
+        "web/test/auth-project-config.test.mjs",
         "web/test/provider-tab-sync.test.mjs"
       ],
       "source": [
         {
-          "end": 7,
+          "end": 23,
+          "path": "web/src/auth-project-config.ts",
+          "start": 1,
+          "symbol": "provider-specific browser namespace"
+        },
+        {
+          "end": 9,
           "path": "web/src/supabase.ts",
           "start": 1,
-          "symbol": "provider client persistent browser session"
+          "symbol": "reference storage configuration"
         },
         {
           "end": 91,
           "path": "web/src/App.tsx",
           "start": 69,
-          "symbol": "consume auth events and clear old account state"
+          "symbol": "consume current provider auth events"
         }
       ],
       "tests": [
         {
-          "end": 79,
+          "end": 33,
+          "path": "web/test/auth-project-config.test.mjs",
+          "start": 4,
+          "symbol": "stable independent configuration keys and transport"
+        },
+        {
+          "end": 81,
           "path": "web/test/provider-tab-sync.test.mjs",
-          "start": 8,
-          "symbol": "same-project sign-in/out synchronization and separate-project control"
+          "start": 9,
+          "symbol": "same-project synchronization and separate control"
         }
       ]
     },
@@ -19118,6 +19270,99 @@
         }
       ]
     },
+    "ID-076": {
+      "blockers": [
+        "Real externally configured defenses are an acceptance dependency, not permission to run probes against live accounts or spend."
+      ],
+      "dependencies": [],
+      "gap": "Configured provider-direct abuse policy, hosted gateway alignment and operational capacity have not been proven.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ],
+        [
+          "backend/src/server.ts",
+          161,
+          320
+        ],
+        [
+          "backend/src/shared-rate.ts",
+          1,
+          73
+        ],
+        [
+          "backend/test/shared-rate-http.test.mjs",
+          1,
+          152
+        ],
+        [
+          "backend/test/shared-rate.test.mjs",
+          1,
+          88
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "identity-resume-76",
+          "command": "npm run test:offline (backend named quota fixtures)",
+          "date": "2026-12-04",
+          "evidence": "Exact backend job passed cross-process quotas and separate account/IP abuse boundary cases; this was synthetic control verification only. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47282997656/job/144872872589",
+          "exit_code": 0,
+          "revision": "e016dde03476284fa9d14a478c41255913206d67",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity API enforces shared request quotas and confines login counters to the intended address/source boundary. Provider-direct requests are outside the Identity gateway proof; the API controls do not establish hosted provider policy.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "e016dde03476284fa9d14a478c41255913206d67",
+      "scope": [
+        "backend/src/server.ts",
+        "backend/src/shared-rate.ts",
+        "backend/test/shared-rate-http.test.mjs",
+        "backend/test/shared-rate.test.mjs"
+      ],
+      "source": [
+        {
+          "end": 108,
+          "path": "backend/src/server.ts",
+          "start": 67,
+          "symbol": "per-instance and shared login rate enforcement"
+        },
+        {
+          "end": 209,
+          "path": "backend/src/server.ts",
+          "start": 193,
+          "symbol": "login guarded before provider call"
+        },
+        {
+          "end": 63,
+          "path": "backend/src/shared-rate.ts",
+          "start": 31,
+          "symbol": "combined count and purpose-specific keyed policy"
+        }
+      ],
+      "tests": [
+        {
+          "end": 70,
+          "path": "backend/test/shared-rate.test.mjs",
+          "start": 47,
+          "symbol": "partitioned account limits and generic results"
+        },
+        {
+          "end": 152,
+          "path": "backend/test/shared-rate-http.test.mjs",
+          "start": 15,
+          "symbol": "cross-replica shared quotas"
+        }
+      ]
+    },
     "ID-081": {
       "dependencies": [],
       "implementation": "implemented",
@@ -19181,6 +19426,136 @@
           "path": "backend/test/browser-origin.test.mjs",
           "start": 30,
           "symbol": "origin response cache policy"
+        }
+      ]
+    },
+    "ID-087": {
+      "blockers": [
+        "Actual configured-provider and operational control verification is separate; no signing secret or retention infrastructure should be created in this source task."
+      ],
+      "dependencies": [],
+      "gap": "Hosted Auth event projection, operational independent signing/witness custody, and retention/restore evidence are not qualified.",
+      "implementation": "partial",
+      "inspected": [
+        [
+          "backend/src/audit-archive.test.ts",
+          1,
+          130
+        ],
+        [
+          "backend/src/audit-archive.ts",
+          1,
+          36
+        ],
+        [
+          "backend/src/audit-checkpoint.test.ts",
+          1,
+          109
+        ],
+        [
+          "backend/src/audit-checkpoint.ts",
+          1,
+          97
+        ],
+        [
+          "backend/src/provider-audit-evidence.test.ts",
+          1,
+          132
+        ],
+        [
+          "backend/src/provider-audit-evidence.ts",
+          1,
+          82
+        ],
+        [
+          "backend/src/required-audit.ts",
+          1,
+          16
+        ],
+        [
+          "backend/src/server.ts",
+          1,
+          160
+        ]
+      ],
+      "qualification": [
+        {
+          "check_id": "identity-resume-87",
+          "command": "npm test (backend archive, checkpoint, provider evidence fixture group)",
+          "date": "2026-12-04",
+          "evidence": "Exact backend job passed the sanitized CLI outcome, 6 archive and 8 checkpoint regressions. No live capture or custody of a real witness exercised. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47282997656/job/144872872589",
+          "exit_code": 0,
+          "revision": "e016dde03476284fa9d14a478c41255913206d67",
+          "status": "targeted pass"
+        },
+        {
+          "status": "external pending"
+        }
+      ],
+      "rationale": "Identity requires bounded audit writes for protected actions, validates signed checkpoint/archive consistency, and can correlate projected Supabase event fixtures without leaking records or private fields. These are distinct from collecting an operational, independently witnessed hosted stream.",
+      "reviewed_at": "2026-12-04",
+      "reviewer": "Echo",
+      "revision": "e016dde03476284fa9d14a478c41255913206d67",
+      "scope": [
+        "backend/src/audit-archive.test.ts",
+        "backend/src/audit-archive.ts",
+        "backend/src/audit-checkpoint.test.ts",
+        "backend/src/audit-checkpoint.ts",
+        "backend/src/provider-audit-evidence.test.ts",
+        "backend/src/provider-audit-evidence.ts",
+        "backend/src/required-audit.ts",
+        "backend/src/server.ts"
+      ],
+      "source": [
+        {
+          "end": 118,
+          "path": "backend/src/server.ts",
+          "start": 109,
+          "symbol": "required bounded audit write"
+        },
+        {
+          "end": 16,
+          "path": "backend/src/required-audit.ts",
+          "start": 1,
+          "symbol": "fail closed on unavailable audit"
+        },
+        {
+          "end": 97,
+          "path": "backend/src/audit-checkpoint.ts",
+          "start": 40,
+          "symbol": "signed checkpoint and sequence checks"
+        },
+        {
+          "end": 36,
+          "path": "backend/src/audit-archive.ts",
+          "start": 12,
+          "symbol": "verify signed archive against retained target"
+        },
+        {
+          "end": 82,
+          "path": "backend/src/provider-audit-evidence.ts",
+          "start": 55,
+          "symbol": "sanitized provider projection correlation"
+        }
+      ],
+      "tests": [
+        {
+          "end": 130,
+          "path": "backend/src/audit-archive.test.ts",
+          "start": 15,
+          "symbol": "archive integrity and offline restore"
+        },
+        {
+          "end": 109,
+          "path": "backend/src/audit-checkpoint.test.ts",
+          "start": 15,
+          "symbol": "signed checkpoint evidence and tamper rejection"
+        },
+        {
+          "end": 132,
+          "path": "backend/src/provider-audit-evidence.test.ts",
+          "start": 70,
+          "symbol": "local provider-event fixtures and private-output regression"
         }
       ]
     },
@@ -21400,6 +21775,6 @@
       ]
     }
   },
-  "revision": "e20175820280c031c282b9d7c9bc356d807dd7d3",
+  "revision": "e016dde03476284fa9d14a478c41255913206d67",
   "version": 1
 }
