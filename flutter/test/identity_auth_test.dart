@@ -183,6 +183,50 @@ void main() {
     }
   });
 
+  test('password sign-in does not report a transport or parse failure as bad credentials', () async {
+    for (final simulate in <Future<http.Response> Function()>[
+      () async => throw http.ClientException('synthetic connection failure'),
+      () async => http.Response('not a provider JSON response', 503),
+      () async => http.Response('not a provider JSON response', 400),
+    ]) {
+      final provider = SupabaseClient(
+        'https://identity.example',
+        'public-key',
+        httpClient: MockClient((request) async {
+          expect(request.url.path, '/auth/v1/token');
+          return simulate();
+        }),
+      );
+      addTearDown(provider.dispose);
+      await expectLater(
+        IdentityAuth(supabase: provider).signIn('person@example.com', 'fixture-only'),
+        throwsA(isA<AuthException>()
+          .having((error) => error.statusCode, 'status', '503')
+          .having((error) => error.message, 'message',
+            'Sign-in is temporarily unavailable. Try again later.')),
+      );
+    }
+  });
+
+  test('password sign-in preserves rate-limit feedback', () async {
+    final provider = SupabaseClient(
+      'https://identity.example',
+      'public-key',
+      httpClient: MockClient((_) async => http.Response(
+        '{"code":"over_request_rate_limit","message":"synthetic limit"}',
+        429, headers: {'content-type': 'application/json'},
+      )),
+    );
+    addTearDown(provider.dispose);
+    await expectLater(
+      IdentityAuth(supabase: provider).signIn('person@example.com', 'fixture-only'),
+      throwsA(isA<AuthException>()
+        .having((error) => error.statusCode, 'status', '429')
+        .having((error) => error.message, 'message',
+          'Too many sign-in attempts. Try again later.')),
+    );
+  });
+
   test('verifies a phone change through the signed-in Supabase client', () async {
     const user = {
       'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
