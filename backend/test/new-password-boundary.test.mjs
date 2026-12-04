@@ -3,18 +3,17 @@ import { once } from 'node:events';
 import test from 'node:test';
 import { register } from 'tsx/esm/api';
 
-test('registration rejects over-limit UTF-8 values without calling the provider', async t => {
+test('registration enforces the code-point minimum and UTF-8 maximum before the provider', async t => {
   Object.assign(process.env, {
     NODE_ENV: 'test', APP_URL: 'https://identity.invalid', SUPABASE_URL: 'https://provider.invalid',
     SUPABASE_PUBLISHABLE_KEY: 'offline-public-key', SUPABASE_SERVICE_ROLE_KEY: 'offline-service-role-key',
     IDENTITY_RATE_MODE: 'local',
   });
   const loopbackFetch = globalThis.fetch;
-  let calls = 0;
+  const providerByteLengths = [];
   globalThis.fetch = async (input, init) => {
     assert.equal(new URL(input).pathname, '/auth/v1/signup');
-    assert.equal(Buffer.byteLength(JSON.parse(init.body).password, 'utf8'), 72);
-    calls++;
+    providerByteLengths.push(Buffer.byteLength(JSON.parse(init.body).password, 'utf8'));
     return Response.json({ user: null, session: null });
   };
   t.after(() => { globalThis.fetch = loopbackFetch; });
@@ -32,5 +31,9 @@ test('registration rejects over-limit UTF-8 values without calling the provider'
     assert.equal((await signup(fitting)).status, 202);
     assert.equal((await signup(fitting + 'x')).status, 400);
   }
-  assert.equal(calls, 2);
+  for (const fitting of ['x'.repeat(12), '🪵'.repeat(12)]) {
+    assert.equal((await signup(fitting)).status, 202);
+    assert.equal((await signup([...fitting].slice(1).join(''))).status, 400);
+  }
+  assert.deepEqual(providerByteLengths, [72, 72, 12, 48]);
 });

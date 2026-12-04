@@ -33,3 +33,28 @@ without trimming or truncating passwords. Existing minimum-length, sign-in and
 current-password proof behavior is unchanged. The headless provider paths remain
 subject to the provider's own validation. No changes to the provider algorithm,
 configuration, or user data.
+
+### New-password minimum: Unicode parity (12)
+
+The 12-character Identity minimum is measured in Unicode code points.
+The web and Flutter form validators previously counted UTF-16 units;
+a supplementary character could count twice and disagree with the API.
+The forms now count code points, keep the independent 72-byte UTF-8
+maximum, and never normalize, trim, or truncate credentials.
+
+The pinned [Supabase Auth source](https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/password.go)
+above uses `utf8.RuneCountInString` for its configured minimum (MIT
+license blob `56e5196da51c5c380aaf322bba4bc853e8b68805`).
+[Commercial reference](https://supabase.com/customers/shotgun): a
+customer reports its managed Supabase bill. No upstream source was
+copied. The existing API's pinned Zod 4.6.7 already counts code points
+at this boundary (`v4/core/checks.js` SHA-256
+`bc42543274218aa7ef72192b3218d2a4a399e53df8de240a04d9ff275096f563`);
+its runtime code was not changed.
+
+Regression coverage on both clients checks 11 versus 12 ASCII and
+supplementary characters. The web regression failed before the fix.
+The API loopback test passed before and after the client change, and
+checks that only in-bounds values reach its synthetic provider.
+This does not change hosted provider settings or existing sign-in
+or current-password proof, and is not a hosted acceptance test.
