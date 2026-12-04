@@ -1438,7 +1438,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "8f5301cb497dd98695b6919cfd2223af64464caa"
+      "oid": "dcd3425fff9f0e19ca54ed77c7d5a3b300742843"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -1564,7 +1564,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "d3d3acd9d2c3acec2d91b2c8dc4080356f2dcbb9"
+      "oid": "08f096d11439dfe64f30e7b690cfa3f4995c4283"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -1606,13 +1606,13 @@
       "chunks": [
         [
           1,
-          42
+          92
         ]
       ],
       "kind": "blob",
-      "lines": 42,
+      "lines": 92,
       "mode": "100644",
-      "oid": "8cbebf80d5282a3e87fae56bf057917d74d5123d"
+      "oid": "95298a224c44472bfb491afa2fd032fdf0ece88c"
     },
     "docs/engineering/api-session-inventory-qualification.md": {
       "chunks": [
@@ -2882,13 +2882,25 @@
         ],
         [
           40961,
-          41014
+          41120
+        ],
+        [
+          41121,
+          41280
+        ],
+        [
+          41281,
+          41440
+        ],
+        [
+          41441,
+          41504
         ]
       ],
       "kind": "blob",
-      "lines": 41014,
+      "lines": 41504,
       "mode": "100644",
-      "oid": "c88dc7a017185e6e88b18e1e2c92e02b7bcb43f1"
+      "oid": "91c53c9ccd35b8c462698e1900d3d02283fb9888"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -3052,7 +3064,7 @@
       "kind": "blob",
       "lines": 191,
       "mode": "100644",
-      "oid": "721fde971cf0634a3128ebfe8981b01743fe7cd9"
+      "oid": "8c64bc861829c1c5f2ad7ea44cae1afc45ca6d40"
     },
     "docs/engineering/inventory-153-file-evidence-ledger.csv": {
       "chunks": [
@@ -3314,13 +3326,13 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "9c7190510f3e249973267048a3b15ac9078e0e8c"
+      "oid": "a69000b3770cbc7426807b557cb6f68e094ca7f1"
     },
     "flutter/lib": {
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "fc928f01edc5263cb8cb4aa9ce821825807d6320"
+      "oid": "5cf89367a5e269cce81b5de4da68a21e01dc15bc"
     },
     "flutter/lib/account_operation_generation.dart": {
       "chunks": [
@@ -3402,13 +3414,13 @@
         ],
         [
           641,
-          716
+          735
         ]
       ],
       "kind": "blob",
-      "lines": 716,
+      "lines": 735,
       "mode": "100644",
-      "oid": "6310ad8132c4c512ac4257483c904f838c5f3890"
+      "oid": "8c15f02cad93e4a266535d47079288832c8d4bd2"
     },
     "flutter/lib/mfa_check_generation.dart": {
       "chunks": [
@@ -3457,6 +3469,18 @@
       "lines": 78,
       "mode": "100644",
       "oid": "93e4fc8ac23c332d238f48254dd5172fe94d9f17"
+    },
+    "flutter/lib/owner_step_up_context.dart": {
+      "chunks": [
+        [
+          1,
+          19
+        ]
+      ],
+      "kind": "blob",
+      "lines": 19,
+      "mode": "100644",
+      "oid": "5ae6516893ad2173b58a75eb33de7f26f22e029d"
     },
     "flutter/lib/password_field.dart": {
       "chunks": [
@@ -3610,7 +3634,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "5af20a0e6649fecfe593f47727c44a3ab4eec40f"
+      "oid": "f9438668f97b6e6fbb7fdfafa227b8eeb2583a24"
     },
     "flutter/test/account_operation_generation_test.dart": {
       "chunks": [
@@ -3703,6 +3727,18 @@
       "lines": 124,
       "mode": "100644",
       "oid": "3bee228b809427ab5bf07ae2ac1321415a9f8e22"
+    },
+    "flutter/test/owner_step_up_context_test.dart": {
+      "chunks": [
+        [
+          1,
+          73
+        ]
+      ],
+      "kind": "blob",
+      "lines": 73,
+      "mode": "100644",
+      "oid": "027bd49eaf610777a209db67ea1264ae269c5624"
     },
     "flutter/test/password_field_test.dart": {
       "chunks": [
@@ -5028,7 +5064,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "66a5c940a255173c3977e65b49cc27ad5782f40a"
+      "oid": "955b0772109c1f99c6a724e6c3d4f85b12e8ab4d"
     },
     "web/.env.example": {
       "chunks": [
@@ -5192,7 +5228,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "2c9c01c60573b081edfcc0991b8f297898ba9ec2"
+      "oid": "80d586d0e0efa4cd2608759e109c3af77210e864"
     },
     "web/src/App.tsx": {
       "chunks": [
@@ -5206,13 +5242,13 @@
         ],
         [
           321,
-          379
+          383
         ]
       ],
       "kind": "blob",
-      "lines": 379,
+      "lines": 383,
       "mode": "100644",
-      "oid": "631c437c60d8879e7b6d6e6b3a1fb2aa19d1e336"
+      "oid": "44d885fc3dd948ee024cec3b396e7b6519e5d57b"
     },
     "web/src/BillingCheckout.tsx": {
       "chunks": [
@@ -5734,7 +5770,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "d6fd39ada0e94b175b806f13f14e4e2d3972b328"
+      "oid": "a46538c6d7b015d0068c9a58dcfa9320af80d5e2"
     },
     "web/test/account-lifecycle-concurrency.test.mjs": {
       "chunks": [
@@ -5859,6 +5895,18 @@
       "lines": 52,
       "mode": "100644",
       "oid": "6e5374e8d635277ad0e0e0ba81dda911d87d1108"
+    },
+    "web/test/owner-stepup-context.test.mjs": {
+      "chunks": [
+        [
+          1,
+          92
+        ]
+      ],
+      "kind": "blob",
+      "lines": 92,
+      "mode": "100644",
+      "oid": "2a868755eb6e8d559d6ad58559ee3e9d831843f3"
     },
     "web/test/password-input-boundary.test.mjs": {
       "chunks": [
@@ -33098,6 +33146,2785 @@
         ]
       },
       "revision": "8dc40488120ac491270cde3531cafe05e01a17fe"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart"
+      ],
+      "id": "ID-006",
+      "review": {
+        "dependencies": [
+          {
+            "end": 21,
+            "path": "backend/src/passwordless.ts",
+            "start": 8,
+            "symbol": "no implicit registration and safe redirect"
+          },
+          {
+            "end": 4,
+            "path": "supabase/templates/numeric-email-sign-in.html",
+            "start": 1,
+            "symbol": "numeric email template"
+          },
+          {
+            "end": 341,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 340,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/passwordless.ts",
+            1,
+            28
+          ],
+          [
+            "backend/src/server.ts",
+            161,
+            320
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            321,
+            480
+          ],
+          [
+            "supabase/templates/numeric-email-sign-in.html",
+            1,
+            4
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            161,
+            320
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            352
+          ],
+          [
+            "web/src/PasswordlessSignIn.tsx",
+            1,
+            19
+          ],
+          [
+            "web/src/verify-email-sign-in-code.ts",
+            1,
+            22
+          ],
+          [
+            "web/test/verify-email-sign-in-code.test.mjs",
+            1,
+            60
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          },
+          {
+            "end": 22,
+            "path": "web/src/verify-email-sign-in-code.ts",
+            "start": 5,
+            "symbol": "delegates existing OTP to same provider and displays only bounded generic outcomes"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Only the provider issues and verifies the numeric email code. Identity does not allow OTP to create an account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/otp.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/verify.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          "backend/src/passwordless.ts",
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "supabase/templates/numeric-email-sign-in.html",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/PasswordlessSignIn.tsx",
+          "web/src/verify-email-sign-in-code.ts",
+          "web/test/verify-email-sign-in-code.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 178,
+            "path": "backend/src/server.ts",
+            "start": 170,
+            "symbol": "begin existing-account email OTP"
+          },
+          {
+            "end": 468,
+            "path": "flutter/lib/main.dart",
+            "start": 443,
+            "symbol": "Flutter email OTP request and redemption"
+          },
+          {
+            "end": 17,
+            "path": "web/src/PasswordlessSignIn.tsx",
+            "start": 5,
+            "symbol": "numeric email initiation, redemption feedback and preserved pending form"
+          }
+        ],
+        "tests": [
+          {
+            "end": 247,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 196,
+            "symbol": "real numeric delivery and provider redemption"
+          },
+          {
+            "end": 60,
+            "path": "web/test/verify-email-sign-in-code.test.mjs",
+            "start": 26,
+            "symbol": "locked SDK synthetic verification response cases"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart",
+        "web/src/App.tsx"
+      ],
+      "id": "ID-030",
+      "review": {
+        "dependencies": [
+          {
+            "end": 35,
+            "path": "web/src/api.ts",
+            "start": 15,
+            "symbol": "pass only current authenticated bearer with requests"
+          }
+        ],
+        "implementation": "implemented",
+        "inspected": [
+          [
+            "backend/src/guards.ts",
+            1,
+            56
+          ],
+          [
+            "backend/src/server.ts",
+            321,
+            480
+          ],
+          [
+            "backend/test/account-http.test.mjs",
+            1,
+            160
+          ],
+          [
+            "flutter/lib/main.dart",
+            641,
+            716
+          ],
+          [
+            "web/src/api.ts",
+            1,
+            48
+          ],
+          [
+            "web/test/observe-browser-session.test.mjs",
+            1,
+            52
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/App.tsx",
+            321,
+            379
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "reference-authenticator-form-delta",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The reference clients gate account rendering on current authenticated/verified context, while the backend independently requires a provider-validated bearer, session, role and assurance. UI visibility does not replace authorization.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "backend/src/guards.ts",
+          "backend/src/server.ts",
+          "backend/test/account-http.test.mjs",
+          "flutter/lib/main.dart",
+          "web/src/App.tsx",
+          "web/src/api.ts",
+          "web/test/observe-browser-session.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 695,
+            "path": "flutter/lib/main.dart",
+            "start": 674,
+            "symbol": "mobile sign-in, MFA and verified role gates"
+          },
+          {
+            "end": 52,
+            "path": "backend/src/guards.ts",
+            "start": 11,
+            "symbol": "protected API authorization"
+          },
+          {
+            "end": 350,
+            "path": "backend/src/server.ts",
+            "start": 339,
+            "symbol": "representative account endpoint uses independent guard"
+          },
+          {
+            "end": 322,
+            "path": "web/src/App.tsx",
+            "start": 293,
+            "symbol": "unchanged sign-in, MFA and verified-profile render gates"
+          }
+        ],
+        "tests": [
+          {
+            "end": 155,
+            "path": "backend/test/account-http.test.mjs",
+            "start": 134,
+            "symbol": "missing, revoked and authenticated session HTTP cases"
+          },
+          {
+            "end": 52,
+            "path": "web/test/observe-browser-session.test.mjs",
+            "start": 16,
+            "symbol": "browser bootstrap and newer auth order"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart",
+        "web/src/App.tsx"
+      ],
+      "id": "ID-044",
+      "review": {
+        "dependencies": [
+          {
+            "end": 341,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 340,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/server.ts",
+            161,
+            320
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            641,
+            716
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            161,
+            298
+          ],
+          [
+            "web/test/observe-browser-session.test.mjs",
+            1,
+            52
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            641,
+            800
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            352
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-authenticator-form-delta",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Explicit local sign-out clears only the requesting session and does not affect other sessions for the same or a different account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/src/identity-auth-client.ts",
+          "web/test/observe-browser-session.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 250,
+            "path": "backend/src/server.ts",
+            "start": 241,
+            "symbol": "local-by-default API scope"
+          },
+          {
+            "end": 296,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 294,
+            "symbol": "explicit SDK scope"
+          },
+          {
+            "end": 695,
+            "path": "flutter/lib/main.dart",
+            "start": 688,
+            "symbol": "explicit Flutter local signout"
+          },
+          {
+            "end": 139,
+            "path": "web/src/App.tsx",
+            "start": 134,
+            "symbol": "unchanged local-by-default sign-out"
+          }
+        ],
+        "tests": [
+          {
+            "end": 701,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 643,
+            "symbol": "explicit local and others scopes"
+          },
+          {
+            "end": 52,
+            "path": "web/test/observe-browser-session.test.mjs",
+            "start": 16,
+            "symbol": "browser bootstrap and newer auth order"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart",
+        "web/src/App.tsx"
+      ],
+      "id": "ID-045",
+      "review": {
+        "dependencies": [
+          {
+            "end": 341,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 340,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/server.ts",
+            161,
+            320
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            481,
+            640
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            1,
+            160
+          ],
+          [
+            "web/test/observe-browser-session.test.mjs",
+            1,
+            52
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            481,
+            640
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            352
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/src/App.tsx",
+            321,
+            379
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-authenticator-form-delta",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Identity exposes explicit global scope and uses it during ordinary password recovery. This proves revoked renewal, not immediate rejection of every previously issued bearer by every relying product. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/src/identity-auth-client.ts",
+          "web/test/observe-browser-session.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 250,
+            "path": "backend/src/server.ts",
+            "start": 241,
+            "symbol": "global API scope"
+          },
+          {
+            "end": 64,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 53,
+            "symbol": "global after recovery"
+          },
+          {
+            "end": 546,
+            "path": "flutter/lib/main.dart",
+            "start": 532,
+            "symbol": "Flutter explicit device scope"
+          },
+          {
+            "end": 596,
+            "path": "flutter/lib/main.dart",
+            "start": 593,
+            "symbol": "Flutter device sign-out controls"
+          },
+          {
+            "end": 327,
+            "path": "web/src/App.tsx",
+            "start": 321,
+            "symbol": "unchanged global sign-out control"
+          }
+        ],
+        "tests": [
+          {
+            "end": 598,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 582,
+            "symbol": "ordinary recovery clears current session and prior renewal"
+          },
+          {
+            "end": 52,
+            "path": "web/test/observe-browser-session.test.mjs",
+            "start": 16,
+            "symbol": "browser bootstrap and newer auth order"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart"
+      ],
+      "id": "ID-046",
+      "review": {
+        "dependencies": [
+          {
+            "end": 26,
+            "path": "backend/src/guards.ts",
+            "start": 17,
+            "symbol": "verified principal and active current session"
+          },
+          {
+            "end": 20,
+            "path": "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+            "start": 5,
+            "symbol": "session list"
+          },
+          {
+            "end": 76,
+            "path": "web/src/SessionInventory.tsx",
+            "start": 36,
+            "symbol": "session inventory and selected revoke UI"
+          },
+          {
+            "end": 583,
+            "path": "flutter/lib/main.dart",
+            "start": 549,
+            "symbol": "Flutter list and revoke a different session"
+          }
+        ],
+        "implementation": "implemented",
+        "inspected": [
+          [
+            "backend/src/guards.ts",
+            1,
+            56
+          ],
+          [
+            "backend/src/server.ts",
+            161,
+            320
+          ],
+          [
+            "backend/src/server.ts",
+            321,
+            480
+          ],
+          [
+            "flutter/lib/main.dart",
+            481,
+            640
+          ],
+          [
+            "scripts/test-session-atomic-audit.sql",
+            1,
+            70
+          ],
+          [
+            "scripts/test-session-inventory.sql",
+            1,
+            60
+          ],
+          [
+            "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+            1,
+            61
+          ],
+          [
+            "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+            1,
+            29
+          ],
+          [
+            "web/src/SessionInventory.tsx",
+            1,
+            81
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "integration": [],
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Identity web and Flutter display the current account’s sessions and can revoke another selected session. The backend checks the active caller and both records belong to the account, with an audit insert in the same transaction. Native and hosted results remain separate.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          "backend/src/guards.ts",
+          "backend/src/server.ts",
+          "flutter/lib/main.dart",
+          "scripts/test-session-atomic-audit.sql",
+          "scripts/test-session-inventory.sql",
+          "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+          "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+          "web/src/SessionInventory.tsx",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 338,
+            "path": "backend/src/server.ts",
+            "start": 320,
+            "symbol": "scoped session list and revoke"
+          },
+          {
+            "end": 28,
+            "path": "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+            "start": 4,
+            "symbol": "account-bound atomic deletion with audit"
+          }
+        ],
+        "tests": [
+          {
+            "end": 57,
+            "path": "scripts/test-session-inventory.sql",
+            "start": 25,
+            "symbol": "scope, session expiry and revocation controls"
+          },
+          {
+            "end": 65,
+            "path": "scripts/test-session-atomic-audit.sql",
+            "start": 33,
+            "symbol": "rollback when the audit store rejects the write"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart"
+      ],
+      "id": "ID-049",
+      "review": {
+        "dependencies": [
+          {
+            "end": 15,
+            "path": "flutter/pubspec.yaml",
+            "start": 5,
+            "symbol": "necessary Dart and Flutter bounds and unchanged storage adapter dependencies"
+          },
+          {
+            "end": 184,
+            "path": "flutter/pubspec.lock",
+            "start": 169,
+            "symbol": "exact secure-storage and Apple bridges"
+          },
+          {
+            "end": 546,
+            "path": "flutter/pubspec.lock",
+            "start": 539,
+            "symbol": "existing prefs plugin used only for legacy cleanup"
+          }
+        ],
+        "implementation": "implemented",
+        "inspected": [
+          [
+            "flutter/lib/main.dart",
+            1,
+            160
+          ],
+          [
+            "flutter/lib/native_auth_storage.dart",
+            1,
+            134
+          ],
+          [
+            "flutter/pubspec.lock",
+            161,
+            320
+          ],
+          [
+            "flutter/pubspec.lock",
+            481,
+            640
+          ],
+          [
+            "flutter/test/native_auth_storage_test.dart",
+            1,
+            124
+          ],
+          [
+            "flutter/pubspec.yaml",
+            1,
+            23
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "flutter-bounds-equivalence",
+            "command": "git diff --exit-code HEAD^1 HEAD -- . :!flutter/pubspec.yaml :!docs/engineering/testlab-identity-boundary.md; compare unchanged Flutter manifest dependency stanza and lock; flutter pub get --enforce-lockfile; flutter test (exact main offline CI)",
+            "date": "2026-12-04",
+            "evidence": "Compared exact pre/post merge trees: only the Flutter SDK environment declaration and handoff documentation changed. Compared the manifest below that stanza byte-for-byte and verified the Flutter lock and all runtime, fixtures, provider config and workflows were unchanged. Exact main CI repeated the locked install, static analysis, Flutter tests and lockfile diff, plus the unchanged backend, web, OAuth and PostgreSQL jobs. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47299223040/job/144926265675; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47299223040. Retained the earlier requirement-specific result in the archived review; this is a selective compatibility recheck, not a fresh disposable-provider, downstream, minimum-SDK, signed-device or hosted execution. The exact Flutter job reran the five native adapter tests.",
+            "exit_code": 0,
+            "revision": "ff8892d8f8b03399ecb1e857562afe6e5a57af7d",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The native reference initializer sets both the Supabase session and GoTrue PKCE stores to protected OS storage without plain-preference fallback. The pinned Android bridge uses Keystore and the Apple bridge maps unlocked and this-device-only to Keychain. Product initializers using their own auth options, signed upgrades, Android backup and device behavior remain separate acceptance.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ff8892d8f8b03399ecb1e857562afe6e5a57af7d",
+        "scope": [
+          "flutter/lib/main.dart",
+          "flutter/lib/native_auth_storage.dart",
+          "flutter/pubspec.lock",
+          "flutter/pubspec.yaml",
+          "flutter/test/native_auth_storage_test.dart"
+        ],
+        "source": [
+          {
+            "end": 49,
+            "path": "flutter/lib/main.dart",
+            "start": 32,
+            "symbol": "native reference bootstrap"
+          },
+          {
+            "end": 73,
+            "path": "flutter/lib/native_auth_storage.dart",
+            "start": 13,
+            "symbol": "Android/iOS policies, protected keys and legacy cleanup"
+          },
+          {
+            "end": 134,
+            "path": "flutter/lib/native_auth_storage.dart",
+            "start": 84,
+            "symbol": "ordered session and separate PKCE provider adapters"
+          }
+        ],
+        "tests": [
+          {
+            "end": 123,
+            "path": "flutter/test/native_auth_storage_test.dart",
+            "start": 12,
+            "symbol": "five mocked native storage and failure cases"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-050",
+      "review": {
+        "dependencies": [
+          {
+            "end": 1098,
+            "path": "web/package-lock.json",
+            "start": 1093,
+            "symbol": "locked Auth JS"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "web/package-lock.json",
+            961,
+            1120
+          ],
+          [
+            "web/src/auth-project-config.ts",
+            1,
+            27
+          ],
+          [
+            "web/src/supabase.ts",
+            1,
+            9
+          ],
+          [
+            "web/test/auth-project-config.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/test/observe-browser-session.test.mjs",
+            1,
+            52
+          ],
+          [
+            "web/test/provider-tab-sync.test.mjs",
+            1,
+            81
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ]
+        ],
+        "integration": [
+          {
+            "end": 9,
+            "path": "web/src/supabase.ts",
+            "start": 5,
+            "symbol": "pass project key to Supabase Auth"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-authenticator-form-delta",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Browser auth scopes custom provider state to the exact normalized provider URL while preserving the standard hosted ref key. Supabase distributes events within that key; Identity applies them and clears stale account state. Actual browser storage restrictions, signed products and deployed hosts are separate. Pinned upstream source and integrity are in browser-tab-sync.md.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "web/package-lock.json",
+          "web/src/App.tsx",
+          "web/src/auth-project-config.ts",
+          "web/src/supabase.ts",
+          "web/test/auth-project-config.test.mjs",
+          "web/test/observe-browser-session.test.mjs",
+          "web/test/provider-tab-sync.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 23,
+            "path": "web/src/auth-project-config.ts",
+            "start": 1,
+            "symbol": "provider-specific browser namespace"
+          },
+          {
+            "end": 9,
+            "path": "web/src/supabase.ts",
+            "start": 1,
+            "symbol": "reference storage configuration"
+          },
+          {
+            "end": 94,
+            "path": "web/src/App.tsx",
+            "start": 71,
+            "symbol": "unchanged provider event ordering and account invalidation; form drafts now unmount"
+          }
+        ],
+        "tests": [
+          {
+            "end": 33,
+            "path": "web/test/auth-project-config.test.mjs",
+            "start": 4,
+            "symbol": "stable independent configuration keys and transport"
+          },
+          {
+            "end": 81,
+            "path": "web/test/provider-tab-sync.test.mjs",
+            "start": 9,
+            "symbol": "same-project synchronization and separate control"
+          },
+          {
+            "end": 52,
+            "path": "web/test/observe-browser-session.test.mjs",
+            "start": 16,
+            "symbol": "browser bootstrap and newer auth order"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart"
+      ],
+      "id": "ID-052",
+      "review": {
+        "dependencies": [
+          {
+            "end": 18,
+            "path": "web/package.json",
+            "start": 18,
+            "symbol": "zxcvbn"
+          },
+          {
+            "end": 15,
+            "path": "flutter/pubspec.yaml",
+            "start": 15,
+            "symbol": "zxcvbnm"
+          },
+          {
+            "end": 59,
+            "path": "web/src/vendor/supabase/sign-up-form.tsx",
+            "start": 58,
+            "symbol": "PasswordField showStrength"
+          },
+          {
+            "end": 477,
+            "path": "flutter/lib/main.dart",
+            "start": 433,
+            "symbol": "field and authForm"
+          }
+        ],
+        "implementation": "implemented",
+        "inspected": [
+          [
+            "flutter/lib/main.dart",
+            321,
+            480
+          ],
+          [
+            "flutter/lib/password_field.dart",
+            1,
+            72
+          ],
+          [
+            "flutter/test/password_field_test.dart",
+            1,
+            52
+          ],
+          [
+            "web/package.json",
+            1,
+            37
+          ],
+          [
+            "web/src/vendor/supabase/password-field.tsx",
+            1,
+            41
+          ],
+          [
+            "web/src/vendor/supabase/sign-up-form.tsx",
+            1,
+            67
+          ],
+          [
+            "web/test/password-strength.test.mjs",
+            1,
+            13
+          ],
+          [
+            "flutter/pubspec.yaml",
+            1,
+            23
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Web and Flutter render local advisory strength feedback on signup password fields.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          "flutter/lib/main.dart",
+          "flutter/lib/password_field.dart",
+          "flutter/pubspec.yaml",
+          "flutter/test/password_field_test.dart",
+          "web/package.json",
+          "web/src/vendor/supabase/password-field.tsx",
+          "web/src/vendor/supabase/sign-up-form.tsx",
+          "web/test/password-strength.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 40,
+            "path": "web/src/vendor/supabase/password-field.tsx",
+            "start": 12,
+            "symbol": "PasswordField"
+          },
+          {
+            "end": 67,
+            "path": "flutter/lib/password_field.dart",
+            "start": 48,
+            "symbol": "_PasswordFieldState.build"
+          }
+        ],
+        "tests": [
+          {
+            "end": 13,
+            "path": "web/test/password-strength.test.mjs",
+            "start": 5,
+            "symbol": "strength feedback comparison"
+          },
+          {
+            "end": 50,
+            "path": "flutter/test/password_field_test.dart",
+            "start": 28,
+            "symbol": "strength feedback updates for new passwords"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart"
+      ],
+      "id": "ID-053",
+      "review": {
+        "dependencies": [
+          {
+            "end": 59,
+            "path": "web/src/vendor/supabase/sign-up-form.tsx",
+            "start": 58,
+            "symbol": "PasswordField"
+          },
+          {
+            "end": 477,
+            "path": "flutter/lib/main.dart",
+            "start": 433,
+            "symbol": "field and authForm"
+          }
+        ],
+        "implementation": "implemented",
+        "inspected": [
+          [
+            "flutter/lib/main.dart",
+            321,
+            480
+          ],
+          [
+            "flutter/lib/password_field.dart",
+            1,
+            72
+          ],
+          [
+            "flutter/test/password_field_test.dart",
+            1,
+            52
+          ],
+          [
+            "web/src/vendor/supabase/password-field.tsx",
+            1,
+            41
+          ],
+          [
+            "web/src/vendor/supabase/sign-up-form.tsx",
+            1,
+            67
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Embedded Web and Flutter password fields start masked and expose user-operated toggles.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          "flutter/lib/main.dart",
+          "flutter/lib/password_field.dart",
+          "flutter/test/password_field_test.dart",
+          "web/src/vendor/supabase/password-field.tsx",
+          "web/src/vendor/supabase/sign-up-form.tsx",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 34,
+            "path": "web/src/vendor/supabase/password-field.tsx",
+            "start": 28,
+            "symbol": "PasswordField visibility"
+          },
+          {
+            "end": 45,
+            "path": "flutter/lib/password_field.dart",
+            "start": 32,
+            "symbol": "_PasswordFieldState visibility"
+          }
+        ],
+        "tests": [
+          {
+            "end": 26,
+            "path": "flutter/test/password_field_test.dart",
+            "start": 6,
+            "symbol": "password starts masked and retains its value when revealed"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart"
+      ],
+      "id": "ID-054",
+      "review": {
+        "dependencies": [
+          {
+            "end": 29,
+            "path": "web/src/vendor/supabase/password-field.tsx",
+            "start": 29,
+            "symbol": "native input properties"
+          },
+          {
+            "end": 477,
+            "path": "flutter/lib/main.dart",
+            "start": 433,
+            "symbol": "field and authForm"
+          }
+        ],
+        "implementation": "implemented",
+        "inspected": [
+          [
+            "flutter/lib/main.dart",
+            321,
+            480
+          ],
+          [
+            "flutter/lib/password_field.dart",
+            1,
+            72
+          ],
+          [
+            "flutter/test/password_field_test.dart",
+            1,
+            52
+          ],
+          [
+            "web/src/vendor/supabase/login-form.tsx",
+            1,
+            43
+          ],
+          [
+            "web/src/vendor/supabase/password-field.tsx",
+            1,
+            41
+          ],
+          [
+            "web/src/vendor/supabase/sign-up-form.tsx",
+            1,
+            67
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Embedded Web and Flutter provide standard current and new password autofill hints. The Flutter assertion is source-engineering evidence; real password-manager integration remains separate.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          "flutter/lib/main.dart",
+          "flutter/lib/password_field.dart",
+          "flutter/test/password_field_test.dart",
+          "web/src/vendor/supabase/login-form.tsx",
+          "web/src/vendor/supabase/password-field.tsx",
+          "web/src/vendor/supabase/sign-up-form.tsx",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 36,
+            "path": "web/src/vendor/supabase/login-form.tsx",
+            "start": 35,
+            "symbol": "current-password autocomplete"
+          },
+          {
+            "end": 59,
+            "path": "web/src/vendor/supabase/sign-up-form.tsx",
+            "start": 58,
+            "symbol": "new-password autocomplete"
+          },
+          {
+            "end": 39,
+            "path": "flutter/lib/password_field.dart",
+            "start": 32,
+            "symbol": "AutofillHints"
+          }
+        ],
+        "tests": [
+          {
+            "end": 26,
+            "path": "flutter/test/password_field_test.dart",
+            "start": 16,
+            "symbol": "new password autofill assertion"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-060",
+      "review": {
+        "dependencies": [
+          {
+            "end": 14,
+            "path": "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+            "start": 4,
+            "symbol": "service-only session revocation confirmation"
+          },
+          {
+            "end": 341,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 340,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/server.ts",
+            161,
+            320
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+            1,
+            15
+          ],
+          [
+            "web/test/observe-browser-session.test.mjs",
+            1,
+            52
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            641,
+            800
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            801,
+            960
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            352
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-authenticator-form-delta",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The API changes only the authenticated principal after verifying the old password. Success requires confirmed global session revocation and an audit record. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/token.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/user.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "scripts/qualify-email-change-loopback.sh",
+          "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/test/observe-browser-session.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 295,
+            "path": "backend/src/server.ts",
+            "start": 252,
+            "symbol": "verify current credential, update same subject, confirm global revocation"
+          },
+          {
+            "end": 222,
+            "path": "web/src/App.tsx",
+            "start": 209,
+            "symbol": "unchanged authenticated password update"
+          }
+        ],
+        "tests": [
+          {
+            "end": 848,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 794,
+            "symbol": "actual API password change and session revocation"
+          },
+          {
+            "end": 52,
+            "path": "web/test/observe-browser-session.test.mjs",
+            "start": 16,
+            "symbol": "browser bootstrap and newer auth order"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart",
+        "web/src/App.tsx"
+      ],
+      "id": "ID-065",
+      "review": {
+        "dependencies": [
+          {
+            "end": 341,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 340,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            161,
+            320
+          ],
+          [
+            "flutter/lib/trillionai_identity.dart",
+            321,
+            395
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            161,
+            298
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            321,
+            480
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            352
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/authenticator-code-form.ts",
+            1,
+            8
+          ],
+          [
+            "web/test/authenticator-code-form.test.mjs",
+            1,
+            61
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-authenticator-form-delta",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Three new exact locked web tests passed: local form values/leading zeros, absent or ambiguous fields, and per-form provider submission binding. Earlier disposable provider results remain archived; no repeated or hosted/provider run. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Web and Flutter use the existing provider TOTP challenge and verification APIs. A separate verified authenticator can establish AAL2. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/factor.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "flutter/lib/trillionai_identity.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/src/identity-auth-client.ts",
+          "web/test/production-web-policy.test.mjs",
+          "web/src/authenticator-code-form.ts",
+          "web/test/authenticator-code-form.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 291,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 280,
+            "symbol": "web provider MFA methods"
+          },
+          {
+            "end": 392,
+            "path": "flutter/lib/trillionai_identity.dart",
+            "start": 376,
+            "symbol": "Flutter TOTP methods"
+          },
+          {
+            "end": 286,
+            "path": "flutter/lib/main.dart",
+            "start": 257,
+            "symbol": "Flutter TOTP verification and enrollment"
+          },
+          {
+            "end": 149,
+            "path": "web/src/App.tsx",
+            "start": 140,
+            "symbol": "factor-bound sign-in verification uses its own form"
+          },
+          {
+            "end": 182,
+            "path": "web/src/App.tsx",
+            "start": 164,
+            "symbol": "enrollment and factor-bound verification"
+          },
+          {
+            "end": 8,
+            "path": "web/src/authenticator-code-form.ts",
+            "start": 1,
+            "symbol": "only the submitted form supplies the code"
+          }
+        ],
+        "tests": [
+          {
+            "end": 400,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 328,
+            "symbol": "separate verified factors and AAL2 transition"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          },
+          {
+            "end": 61,
+            "path": "web/test/authenticator-code-form.test.mjs",
+            "start": 9,
+            "symbol": "separate payloads and actual MFA page bindings"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart",
+        "web/src/App.tsx"
+      ],
+      "id": "ID-069",
+      "review": {
+        "dependencies": [
+          {
+            "end": 341,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 340,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            161,
+            320
+          ],
+          [
+            "flutter/lib/main.dart",
+            321,
+            480
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            161,
+            298
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            321,
+            480
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            352
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/authenticator-code-form.ts",
+            1,
+            8
+          ],
+          [
+            "web/test/authenticator-code-form.test.mjs",
+            1,
+            61
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-authenticator-form-delta",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Three new exact locked web tests passed: local form values/leading zeros, absent or ambiguous fields, and per-form provider submission binding. Earlier disposable provider results remain archived; no repeated or hosted/provider run. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Provider holds authenticator state and blocks adding a backup or removing a verified factor at AAL1. Identity also limits the normal removal UI to an AAL2 customer context; owner all-factor replacement is separate. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/factor.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/src/identity-auth-client.ts",
+          "web/test/production-web-policy.test.mjs",
+          "web/src/authenticator-code-form.ts",
+          "web/test/authenticator-code-form.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 291,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 280,
+            "symbol": "enroll and remove provider factor"
+          },
+          {
+            "end": 286,
+            "path": "flutter/lib/main.dart",
+            "start": 269,
+            "symbol": "Flutter enrollment and verification"
+          },
+          {
+            "end": 330,
+            "path": "flutter/lib/main.dart",
+            "start": 308,
+            "symbol": "Flutter removal and session refresh"
+          },
+          {
+            "end": 182,
+            "path": "web/src/App.tsx",
+            "start": 164,
+            "symbol": "enrollment verification and form-local code"
+          },
+          {
+            "end": 197,
+            "path": "web/src/App.tsx",
+            "start": 183,
+            "symbol": "unchanged same-session removal checks"
+          },
+          {
+            "end": 8,
+            "path": "web/src/authenticator-code-form.ts",
+            "start": 1,
+            "symbol": "only the submitted form supplies the code"
+          }
+        ],
+        "tests": [
+          {
+            "end": 400,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 328,
+            "symbol": "denied low-assurance enrollment/remove and preserved backup on authorized removal"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          },
+          {
+            "end": 61,
+            "path": "web/test/authenticator-code-form.test.mjs",
+            "start": 9,
+            "symbol": "separate payloads and actual MFA page bindings"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart",
+        "web/src/App.tsx"
+      ],
+      "id": "ID-071",
+      "review": {
+        "dependencies": [
+          {
+            "end": 341,
+            "path": "scripts/qualify-email-change-loopback.sh",
+            "start": 340,
+            "symbol": "isolated fixture flags and execution"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            "backend/src/authz.ts",
+            1,
+            25
+          ],
+          [
+            "backend/src/guards.ts",
+            1,
+            56
+          ],
+          [
+            "backend/src/mfa.ts",
+            1,
+            15
+          ],
+          [
+            "backend/src/server.ts",
+            801,
+            960
+          ],
+          [
+            "backend/src/supabase.ts",
+            1,
+            5
+          ],
+          [
+            "flutter/lib/main.dart",
+            161,
+            320
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            801,
+            960
+          ],
+          [
+            "web/scripts/qualify-email-change-loopback.mjs",
+            961,
+            1120
+          ],
+          [
+            "scripts/qualify-email-change-loopback.sh",
+            321,
+            352
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/authenticator-code-form.ts",
+            1,
+            8
+          ],
+          [
+            "web/test/authenticator-code-form.test.mjs",
+            1,
+            61
+          ]
+        ],
+        "integration": [
+          {
+            "end": 5,
+            "path": "backend/src/supabase.ts",
+            "start": 3,
+            "symbol": "configured Supabase Auth SDK clients"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-authenticator-form-delta",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Three new exact locked web tests passed: local form values/leading zeros, absent or ambiguous fields, and per-form provider submission binding. Earlier disposable provider results remain archived; no repeated or hosted/provider run. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The Identity service uses Auth-validated session assurance and database role. Privileged access requires an actively enrolled factor and a fresh timestamped verified TOTP challenge; ordinary recovery cannot stand in for it. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/auth.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "backend/src/authz.ts",
+          "backend/src/guards.ts",
+          "backend/src/mfa.ts",
+          "backend/src/server.ts",
+          "backend/src/supabase.ts",
+          "flutter/lib/main.dart",
+          "scripts/qualify-email-change-loopback.sh",
+          "web/scripts/qualify-email-change-loopback.mjs",
+          "web/src/App.tsx",
+          "web/test/production-web-policy.test.mjs",
+          "web/src/authenticator-code-form.ts",
+          "web/test/authenticator-code-form.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 48,
+            "path": "backend/src/guards.ts",
+            "start": 17,
+            "symbol": "verify provider identity, session, role and MFA"
+          },
+          {
+            "end": 25,
+            "path": "backend/src/authz.ts",
+            "start": 3,
+            "symbol": "role and fifteen minute step-up boundary"
+          },
+          {
+            "end": 15,
+            "path": "backend/src/mfa.ts",
+            "start": 4,
+            "symbol": "provider verified TOTP timestamp only"
+          },
+          {
+            "end": 955,
+            "path": "backend/src/server.ts",
+            "start": 955,
+            "symbol": "protected owner route"
+          },
+          {
+            "end": 265,
+            "path": "flutter/lib/main.dart",
+            "start": 257,
+            "symbol": "Flutter owner step-up UI"
+          },
+          {
+            "end": 163,
+            "path": "web/src/App.tsx",
+            "start": 150,
+            "symbol": "separate owner input precedes unchanged fresh provider proof and server gate"
+          },
+          {
+            "end": 8,
+            "path": "web/src/authenticator-code-form.ts",
+            "start": 1,
+            "symbol": "only the submitted form supplies the code"
+          }
+        ],
+        "tests": [
+          {
+            "end": 984,
+            "path": "web/scripts/qualify-email-change-loopback.mjs",
+            "start": 929,
+            "symbol": "real owner, TOTP and non-owner decisions"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          },
+          {
+            "end": 61,
+            "path": "web/test/authenticator-code-form.test.mjs",
+            "start": 9,
+            "symbol": "separate payloads and actual MFA page bindings"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart"
+      ],
+      "id": "ID-091",
+      "review": {
+        "dependencies": [
+          {
+            "end": 31,
+            "path": "supabase/migrations/20261113000000_identity_core.sql",
+            "start": 20,
+            "symbol": "private profile storage"
+          },
+          {
+            "end": 57,
+            "path": ".github/workflows/identity-validation.yml",
+            "start": 51,
+            "symbol": "existing web test job"
+          },
+          {
+            "end": 89,
+            "path": ".github/workflows/identity-validation.yml",
+            "start": 85,
+            "symbol": "existing Flutter tests"
+          }
+        ],
+        "implementation": "implemented",
+        "inspected": [
+          [
+            ".github/workflows/identity-validation.yml",
+            1,
+            117
+          ],
+          [
+            "backend/src/server.ts",
+            321,
+            480
+          ],
+          [
+            "flutter/lib/main.dart",
+            321,
+            480
+          ],
+          [
+            "flutter/lib/profile_editor.dart",
+            1,
+            101
+          ],
+          [
+            "flutter/test/profile_editor_test.dart",
+            1,
+            86
+          ],
+          [
+            "supabase/migrations/20261113000000_identity_core.sql",
+            1,
+            33
+          ],
+          [
+            "web/src/ProfileEditor.tsx",
+            1,
+            69
+          ],
+          [
+            "web/test/profile-editor-state.test.mjs",
+            1,
+            18
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Authenticated load/save binds to the server principal and session-specific editor. An unavailable saved value is not a blank draft, and account switches discard the previous UI.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          ".github/workflows/identity-validation.yml",
+          "backend/src/server.ts",
+          "flutter/lib/main.dart",
+          "flutter/lib/profile_editor.dart",
+          "flutter/test/profile_editor_test.dart",
+          "supabase/migrations/20261113000000_identity_core.sql",
+          "web/src/ProfileEditor.tsx",
+          "web/test/profile-editor-state.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 350,
+            "path": "backend/src/server.ts",
+            "start": 339,
+            "symbol": "authenticated profile read and write"
+          },
+          {
+            "end": 69,
+            "path": "web/src/ProfileEditor.tsx",
+            "start": 8,
+            "symbol": "load before edit and scoped saves"
+          },
+          {
+            "end": 99,
+            "path": "flutter/lib/profile_editor.dart",
+            "start": 17,
+            "symbol": "mobile editor load and save"
+          },
+          {
+            "end": 361,
+            "path": "flutter/lib/main.dart",
+            "start": 345,
+            "symbol": "profile mounted for one active session"
+          }
+        ],
+        "tests": [
+          {
+            "end": 18,
+            "path": "web/test/profile-editor-state.test.mjs",
+            "start": 5,
+            "symbol": "invalid load, explicit empty value and change detection"
+          },
+          {
+            "end": 85,
+            "path": "flutter/test/profile_editor_test.dart",
+            "start": 13,
+            "symbol": "load, save retry and account switch"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart"
+      ],
+      "id": "ID-096",
+      "review": {
+        "dependencies": [
+          {
+            "end": 57,
+            "path": ".github/workflows/identity-validation.yml",
+            "start": 51,
+            "symbol": "existing web regression job"
+          },
+          {
+            "end": 89,
+            "path": ".github/workflows/identity-validation.yml",
+            "start": 85,
+            "symbol": "existing Flutter tests"
+          }
+        ],
+        "implementation": "provider-delegated",
+        "inspected": [
+          [
+            ".github/workflows/identity-validation.yml",
+            1,
+            117
+          ],
+          [
+            "flutter/lib/connected_accounts.dart",
+            1,
+            65
+          ],
+          [
+            "flutter/lib/main.dart",
+            321,
+            480
+          ],
+          [
+            "flutter/lib/trillionai_identity.dart",
+            161,
+            320
+          ],
+          [
+            "flutter/test/connected_accounts_test.dart",
+            1,
+            86
+          ],
+          [
+            "web/src/ConnectedAccounts.tsx",
+            1,
+            32
+          ],
+          [
+            "web/src/identity-auth-client.ts",
+            161,
+            298
+          ],
+          [
+            "web/test/connected-accounts.test.mjs",
+            1,
+            73
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ]
+        ],
+        "integration": [
+          {
+            "end": 194,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 179,
+            "symbol": "provider signed-in getUser inventory"
+          }
+        ],
+        "provider": "Supabase Auth",
+        "qualification": [
+          {
+            "check_id": "reference-build-csp-drift",
+            "command": "Compare locked web builds and verify exact main web CI",
+            "date": "2026-12-04",
+            "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+            "exit_code": 0,
+            "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Both embedded clients expose fixed connected-method labels for the current verified account only, never private provider metadata. Provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/user.go and https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/identity.go. This does not assert linking or unlinking.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+        "scope": [
+          ".github/workflows/identity-validation.yml",
+          "flutter/lib/connected_accounts.dart",
+          "flutter/lib/main.dart",
+          "flutter/lib/trillionai_identity.dart",
+          "flutter/test/connected_accounts_test.dart",
+          "web/src/ConnectedAccounts.tsx",
+          "web/src/identity-auth-client.ts",
+          "web/test/connected-accounts.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 204,
+            "path": "web/src/identity-auth-client.ts",
+            "start": 178,
+            "symbol": "read-only verified account provider inventory"
+          },
+          {
+            "end": 205,
+            "path": "flutter/lib/trillionai_identity.dart",
+            "start": 162,
+            "symbol": "read-only Flutter provider inventory"
+          },
+          {
+            "end": 32,
+            "path": "web/src/ConnectedAccounts.tsx",
+            "start": 4,
+            "symbol": "fixed provider labels"
+          },
+          {
+            "end": 65,
+            "path": "flutter/lib/connected_accounts.dart",
+            "start": 1,
+            "symbol": "fixed provider labels in Flutter"
+          },
+          {
+            "end": 343,
+            "path": "flutter/lib/main.dart",
+            "start": 334,
+            "symbol": "Flutter view keyed by active session"
+          }
+        ],
+        "tests": [
+          {
+            "end": 73,
+            "path": "web/test/connected-accounts.test.mjs",
+            "start": 30,
+            "symbol": "bounded inputs, continuity and projection"
+          },
+          {
+            "end": 85,
+            "path": "flutter/test/connected_accounts_test.dart",
+            "start": 12,
+            "symbol": "account-scoped HTTP fixture and widget labels"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-125",
+      "review": {
+        "gap": "Mounted keyboard focus order and obstruction, forced-colours, screen-reader, touch and native/product host acceptance remain unverified. This is not component-wide accessibility conformance.",
+        "implementation": "partial",
+        "inspected": [
+          [
+            "web/src/style.css",
+            1,
+            7
+          ],
+          [
+            "web/src/vendor/supabase/password-field.tsx",
+            1,
+            41
+          ],
+          [
+            "flutter/lib/profile_editor.dart",
+            1,
+            101
+          ],
+          [
+            "web/test/keyboard-focus-policy.test.mjs",
+            1,
+            43
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/test/authenticator-code-form.test.mjs",
+            1,
+            61
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "reference-focus-and-authenticator-input",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Exact main web tests passed the built focus outline and new code input binding checks. The latter confirms keyboard hints at source level, not an actual mobile keyboard, mounted screen reader or hosted session. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "The reference web build emits a contrasting native-control keyboard outline. Web password controls carry labels and the Flutter profile editor includes a live status region. The reference TOTP inputs include descriptive labels and numeric keyboard and one-time-code hints without imposing a numeric conversion.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "web/src/style.css",
+          "web/src/vendor/supabase/password-field.tsx",
+          "flutter/lib/profile_editor.dart",
+          "web/test/keyboard-focus-policy.test.mjs",
+          "web/src/App.tsx",
+          "web/test/authenticator-code-form.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 7,
+            "path": "web/src/style.css",
+            "start": 1,
+            "symbol": "light surfaces and contrasting offset focus policy"
+          },
+          {
+            "end": 38,
+            "path": "web/src/vendor/supabase/password-field.tsx",
+            "start": 27,
+            "symbol": "password labels, reveal action name and meter semantics"
+          },
+          {
+            "end": 92,
+            "path": "flutter/lib/profile_editor.dart",
+            "start": 73,
+            "symbol": "display-name label and live profile status"
+          },
+          {
+            "end": 42,
+            "path": "web/src/App.tsx",
+            "start": 39,
+            "symbol": "labeled authenticator input with numeric keyboard and one-time-code hints"
+          }
+        ],
+        "tests": [
+          {
+            "end": 43,
+            "path": "web/test/keyboard-focus-policy.test.mjs",
+            "start": 18,
+            "symbol": "actual built stylesheet contrast and keyboard focus selectors"
+          },
+          {
+            "end": 61,
+            "path": "web/test/authenticator-code-form.test.mjs",
+            "start": 31,
+            "symbol": "reference form and input markup evidence"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "web/src/App.tsx"
+      ],
+      "id": "ID-129",
+      "review": {
+        "blockers": [
+          "Rendered browser/signed native and product-dependent acceptance remain separate; no live provider state changes or deployments are authorized."
+        ],
+        "gap": "A full per-flow error and loading matrix across real browser/native clients and configured provider failure modes has not been verified.",
+        "implementation": "partial",
+        "inspected": [
+          [
+            "web/src/observe-browser-session.ts",
+            1,
+            22
+          ],
+          [
+            "web/src/request-generation.ts",
+            1,
+            12
+          ],
+          [
+            "web/test/observe-browser-session.test.mjs",
+            1,
+            52
+          ],
+          [
+            "web/src/PasswordlessSignIn.tsx",
+            1,
+            19
+          ],
+          [
+            "web/src/verify-email-sign-in-code.ts",
+            1,
+            22
+          ],
+          [
+            "web/test/verify-email-sign-in-code.test.mjs",
+            1,
+            60
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "web/src/App.tsx",
+            1,
+            160
+          ],
+          [
+            "web/src/App.tsx",
+            161,
+            320
+          ],
+          [
+            "web/src/App.tsx",
+            321,
+            379
+          ]
+        ],
+        "qualification": [
+          {
+            "check_id": "reference-authenticator-form-delta",
+            "command": "Targeted source comparison and exact main web CI (npm test)",
+            "date": "2026-12-04",
+            "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+            "exit_code": 0,
+            "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Web startup now uses a single ordered authentication stream and account operations ignore results after account/session transitions. Protected settings have local loading and error states. This does not establish the full UI and HTTP error matrix for every reference and relying-product screen.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+        "scope": [
+          "web/src/App.tsx",
+          "web/src/observe-browser-session.ts",
+          "web/src/request-generation.ts",
+          "web/test/observe-browser-session.test.mjs",
+          "web/src/PasswordlessSignIn.tsx",
+          "web/src/verify-email-sign-in-code.ts",
+          "web/test/verify-email-sign-in-code.test.mjs",
+          "web/test/production-web-policy.test.mjs"
+        ],
+        "source": [
+          {
+            "end": 22,
+            "path": "web/src/observe-browser-session.ts",
+            "start": 1,
+            "symbol": "discard late startup and unsubscribe"
+          },
+          {
+            "end": 12,
+            "path": "web/src/request-generation.ts",
+            "start": 1,
+            "symbol": "cancel stale account read results"
+          },
+          {
+            "end": 19,
+            "path": "web/src/PasswordlessSignIn.tsx",
+            "start": 9,
+            "symbol": "busy guard, recovery guidance and code input preservation"
+          },
+          {
+            "end": 22,
+            "path": "web/src/verify-email-sign-in-code.ts",
+            "start": 10,
+            "symbol": "availability, throttling and sessionless response feedback"
+          },
+          {
+            "end": 95,
+            "path": "web/src/App.tsx",
+            "start": 71,
+            "symbol": "ordered auth events and operation invalidation"
+          },
+          {
+            "end": 321,
+            "path": "web/src/App.tsx",
+            "start": 284,
+            "symbol": "unchanged status/error routing and separate MFA input"
+          }
+        ],
+        "tests": [
+          {
+            "end": 52,
+            "path": "web/test/observe-browser-session.test.mjs",
+            "start": 16,
+            "symbol": "browser bootstrap and newer auth order"
+          },
+          {
+            "end": 60,
+            "path": "web/test/verify-email-sign-in-code.test.mjs",
+            "start": 26,
+            "symbol": "synthetic provider verification feedback"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
+    },
+    {
+      "changed": [
+        "flutter/lib/main.dart",
+        "flutter/lib/owner_step_up_context.dart",
+        "flutter/test/owner_step_up_context_test.dart"
+      ],
+      "id": "ID-130",
+      "review": {
+        "implementation": "implemented",
+        "inspected": [
+          [
+            ".github/workflows/identity-testlab-web-qualification.yml",
+            1,
+            44
+          ],
+          [
+            ".github/workflows/identity-validation.yml",
+            1,
+            117
+          ],
+          [
+            "scripts/qualify-testlab-web.sh",
+            1,
+            78
+          ],
+          [
+            "scripts/test-native-auth-associations.py",
+            1,
+            88
+          ],
+          [
+            "web/test/production-web-policy.test.mjs",
+            1,
+            35
+          ],
+          [
+            "flutter/test/validation_test.dart",
+            1,
+            24
+          ]
+        ],
+        "integration": [
+          {
+            "end": 44,
+            "path": ".github/workflows/identity-testlab-web-qualification.yml",
+            "start": 19,
+            "symbol": "Read-only downstream job at fixed TestLab and explicit Identity revisions"
+          }
+        ],
+        "qualification": [
+          {
+            "check_id": "unicode-password-input",
+            "command": "Exact main offline CI, selected web, Flutter and API fixtures",
+            "date": "2026-12-04",
+            "evidence": "The exact merge tree passed named Flutter registration tests (11/12 code points, 72/73 bytes) on its pinned main runner. No downstream rerun, native hardware or device claim. Earlier exact Flutter package/consumer evidence retained in archive. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685755",
+            "exit_code": 0,
+            "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
+            "status": "targeted pass"
+          },
+          {
+            "status": "external pending"
+          }
+        ],
+        "rationale": "Identity provides pinned Flutter widget and native-association regressions plus a separate exact-SDK downstream web gate. This is regression tooling, not signed-device or hosted product acceptance. A prior exact downstream run at 97cb1318 is retained separately in the build record, not relabeled as a new run.",
+        "reviewed_at": "2026-12-04",
+        "reviewer": "Echo",
+        "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
+        "scope": [
+          "scripts/qualify-testlab-web.sh",
+          ".github/workflows/identity-testlab-web-qualification.yml",
+          "scripts/test-native-auth-associations.py",
+          "flutter/lib/**",
+          "flutter/test/**",
+          ".github/workflows/identity-validation.yml",
+          "web/test/production-web-policy.test.mjs",
+          "flutter/test/validation_test.dart"
+        ],
+        "source": [
+          {
+            "end": 75,
+            "path": "scripts/qualify-testlab-web.sh",
+            "start": 47,
+            "symbol": "Verify dependency provenance, run analyzer/widgets and build with Identity enabled"
+          }
+        ],
+        "tests": [
+          {
+            "end": 75,
+            "path": "scripts/qualify-testlab-web.sh",
+            "start": 53,
+            "symbol": "Exact package assertion and executable Flutter checks"
+          },
+          {
+            "end": 84,
+            "path": "scripts/test-native-auth-associations.py",
+            "start": 43,
+            "symbol": "Exact callback paths, platform association metadata and malformed-link/signing denials"
+          },
+          {
+            "end": 91,
+            "path": ".github/workflows/identity-validation.yml",
+            "start": 87,
+            "symbol": "Native artifacts exercised in existing Flutter CI"
+          },
+          {
+            "end": 35,
+            "path": "web/test/production-web-policy.test.mjs",
+            "start": 9,
+            "symbol": "reference HTML production/serve boundary only"
+          },
+          {
+            "end": 22,
+            "path": "flutter/test/validation_test.dart",
+            "start": 8,
+            "symbol": "pinned Flutter signup min/max validation regression"
+          }
+        ]
+      },
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a"
     }
   ],
   "reviews": {
@@ -33232,11 +36059,6 @@
           5
         ],
         [
-          "flutter/lib/main.dart",
-          321,
-          480
-        ],
-        [
           "supabase/templates/numeric-email-sign-in.html",
           1,
           4
@@ -33270,6 +36092,16 @@
           "web/test/production-web-policy.test.mjs",
           1,
           35
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/main.dart",
+          481,
+          640
         ]
       ],
       "integration": [
@@ -33289,12 +36121,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -33304,7 +36136,7 @@
       "rationale": "Only the provider issues and verifies the numeric email code. Identity does not allow OTP to create an account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/otp.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/verify.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "backend/src/passwordless.ts",
         "backend/src/server.ts",
@@ -33326,9 +36158,9 @@
           "symbol": "begin existing-account email OTP"
         },
         {
-          "end": 468,
+          "end": 487,
           "path": "flutter/lib/main.dart",
-          "start": 443,
+          "start": 462,
           "symbol": "Flutter email OTP request and redemption"
         },
         {
@@ -34424,11 +37256,6 @@
           160
         ],
         [
-          "flutter/lib/main.dart",
-          641,
-          716
-        ],
-        [
           "web/src/api.ts",
           1,
           48
@@ -34444,6 +37271,11 @@
           35
         ],
         [
+          "flutter/lib/main.dart",
+          641,
+          735
+        ],
+        [
           "web/src/App.tsx",
           161,
           320
@@ -34451,17 +37283,17 @@
         [
           "web/src/App.tsx",
           321,
-          379
+          383
         ]
       ],
       "qualification": [
         {
-          "check_id": "reference-authenticator-form-delta",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -34471,7 +37303,7 @@
       "rationale": "The reference clients gate account rendering on current authenticated/verified context, while the backend independently requires a provider-validated bearer, session, role and assurance. UI visibility does not replace authorization.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "backend/src/guards.ts",
         "backend/src/server.ts",
@@ -34484,9 +37316,9 @@
       ],
       "source": [
         {
-          "end": 695,
+          "end": 714,
           "path": "flutter/lib/main.dart",
-          "start": 674,
+          "start": 693,
           "symbol": "mobile sign-in, MFA and verified role gates"
         },
         {
@@ -34502,9 +37334,9 @@
           "symbol": "representative account endpoint uses independent guard"
         },
         {
-          "end": 322,
+          "end": 326,
           "path": "web/src/App.tsx",
-          "start": 293,
+          "start": 297,
           "symbol": "unchanged sign-in, MFA and verified-profile render gates"
         }
       ],
@@ -35537,11 +38369,6 @@
           5
         ],
         [
-          "flutter/lib/main.dart",
-          641,
-          716
-        ],
-        [
           "web/src/identity-auth-client.ts",
           161,
           298
@@ -35567,6 +38394,11 @@
           35
         ],
         [
+          "flutter/lib/main.dart",
+          641,
+          735
+        ],
+        [
           "web/src/App.tsx",
           1,
           160
@@ -35583,12 +38415,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-authenticator-form-delta",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -35598,7 +38430,7 @@
       "rationale": "Explicit local sign-out clears only the requesting session and does not affect other sessions for the same or a different account. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "backend/src/server.ts",
         "backend/src/supabase.ts",
@@ -35624,9 +38456,9 @@
           "symbol": "explicit SDK scope"
         },
         {
-          "end": 695,
+          "end": 714,
           "path": "flutter/lib/main.dart",
-          "start": 688,
+          "start": 707,
           "symbol": "explicit Flutter local signout"
         },
         {
@@ -35679,11 +38511,6 @@
           5
         ],
         [
-          "flutter/lib/main.dart",
-          481,
-          640
-        ],
-        [
           "web/src/identity-auth-client.ts",
           1,
           160
@@ -35709,9 +38536,14 @@
           35
         ],
         [
+          "flutter/lib/main.dart",
+          481,
+          640
+        ],
+        [
           "web/src/App.tsx",
           321,
-          379
+          383
         ]
       ],
       "integration": [
@@ -35725,12 +38557,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-authenticator-form-delta",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -35740,7 +38572,7 @@
       "rationale": "Identity exposes explicit global scope and uses it during ordinary password recovery. This proves revoked renewal, not immediate rejection of every previously issued bearer by every relying product. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/sessions.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "backend/src/server.ts",
         "backend/src/supabase.ts",
@@ -35766,21 +38598,21 @@
           "symbol": "global after recovery"
         },
         {
-          "end": 546,
+          "end": 565,
           "path": "flutter/lib/main.dart",
-          "start": 532,
+          "start": 551,
           "symbol": "Flutter explicit device scope"
         },
         {
-          "end": 596,
+          "end": 615,
           "path": "flutter/lib/main.dart",
-          "start": 593,
+          "start": 612,
           "symbol": "Flutter device sign-out controls"
         },
         {
-          "end": 327,
+          "end": 331,
           "path": "web/src/App.tsx",
-          "start": 321,
+          "start": 325,
           "symbol": "unchanged global sign-out control"
         }
       ],
@@ -35826,9 +38658,9 @@
           "symbol": "session inventory and selected revoke UI"
         },
         {
-          "end": 583,
+          "end": 602,
           "path": "flutter/lib/main.dart",
-          "start": 549,
+          "start": 568,
           "symbol": "Flutter list and revoke a different session"
         }
       ],
@@ -35848,11 +38680,6 @@
           "backend/src/server.ts",
           321,
           480
-        ],
-        [
-          "flutter/lib/main.dart",
-          481,
-          640
         ],
         [
           "scripts/test-session-atomic-audit.sql",
@@ -35883,17 +38710,21 @@
           "web/test/production-web-policy.test.mjs",
           1,
           35
+        ],
+        [
+          "flutter/lib/main.dart",
+          481,
+          640
         ]
       ],
-      "integration": [],
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -35903,7 +38734,7 @@
       "rationale": "Identity web and Flutter display the current account’s sessions and can revoke another selected session. The backend checks the active caller and both records belong to the account, with an audit insert in the same transaction. Native and hosted results remain separate.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "backend/src/guards.ts",
         "backend/src/server.ts",
@@ -36072,11 +38903,6 @@
       "implementation": "implemented",
       "inspected": [
         [
-          "flutter/lib/main.dart",
-          1,
-          160
-        ],
-        [
           "flutter/lib/native_auth_storage.dart",
           1,
           134
@@ -36100,16 +38926,21 @@
           "flutter/pubspec.yaml",
           1,
           23
+        ],
+        [
+          "flutter/lib/main.dart",
+          1,
+          160
         ]
       ],
       "qualification": [
         {
-          "check_id": "flutter-bounds-equivalence",
-          "command": "git diff --exit-code HEAD^1 HEAD -- . :!flutter/pubspec.yaml :!docs/engineering/testlab-identity-boundary.md; compare unchanged Flutter manifest dependency stanza and lock; flutter pub get --enforce-lockfile; flutter test (exact main offline CI)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Compared exact pre/post merge trees: only the Flutter SDK environment declaration and handoff documentation changed. Compared the manifest below that stanza byte-for-byte and verified the Flutter lock and all runtime, fixtures, provider config and workflows were unchanged. Exact main CI repeated the locked install, static analysis, Flutter tests and lockfile diff, plus the unchanged backend, web, OAuth and PostgreSQL jobs. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47299223040/job/144926265675; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47299223040. Retained the earlier requirement-specific result in the archived review; this is a selective compatibility recheck, not a fresh disposable-provider, downstream, minimum-SDK, signed-device or hosted execution. The exact Flutter job reran the five native adapter tests.",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "ff8892d8f8b03399ecb1e857562afe6e5a57af7d",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -36119,7 +38950,7 @@
       "rationale": "The native reference initializer sets both the Supabase session and GoTrue PKCE stores to protected OS storage without plain-preference fallback. The pinned Android bridge uses Keystore and the Apple bridge maps unlocked and this-device-only to Keychain. Product initializers using their own auth options, signed upgrades, Android backup and device behavior remain separate acceptance.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ff8892d8f8b03399ecb1e857562afe6e5a57af7d",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "flutter/lib/main.dart",
         "flutter/lib/native_auth_storage.dart",
@@ -36129,9 +38960,9 @@
       ],
       "source": [
         {
-          "end": 49,
+          "end": 50,
           "path": "flutter/lib/main.dart",
-          "start": 32,
+          "start": 33,
           "symbol": "native reference bootstrap"
         },
         {
@@ -36219,12 +39050,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-authenticator-form-delta",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -36234,7 +39065,7 @@
       "rationale": "Browser auth scopes custom provider state to the exact normalized provider URL while preserving the standard hosted ref key. Supabase distributes events within that key; Identity applies them and clears stale account state. Actual browser storage restrictions, signed products and deployed hosts are separate. Pinned upstream source and integrity are in browser-tab-sync.md.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "web/package-lock.json",
         "web/src/App.tsx",
@@ -36427,19 +39258,14 @@
           "symbol": "PasswordField showStrength"
         },
         {
-          "end": 477,
+          "end": 496,
           "path": "flutter/lib/main.dart",
-          "start": 433,
+          "start": 452,
           "symbol": "field and authForm"
         }
       ],
       "implementation": "implemented",
       "inspected": [
-        [
-          "flutter/lib/main.dart",
-          321,
-          480
-        ],
         [
           "flutter/lib/password_field.dart",
           1,
@@ -36479,16 +39305,26 @@
           "web/test/production-web-policy.test.mjs",
           1,
           35
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/main.dart",
+          481,
+          640
         ]
       ],
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -36498,7 +39334,7 @@
       "rationale": "Web and Flutter render local advisory strength feedback on signup password fields.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "flutter/lib/main.dart",
         "flutter/lib/password_field.dart",
@@ -36554,19 +39390,14 @@
           "symbol": "PasswordField"
         },
         {
-          "end": 477,
+          "end": 496,
           "path": "flutter/lib/main.dart",
-          "start": 433,
+          "start": 452,
           "symbol": "field and authForm"
         }
       ],
       "implementation": "implemented",
       "inspected": [
-        [
-          "flutter/lib/main.dart",
-          321,
-          480
-        ],
         [
           "flutter/lib/password_field.dart",
           1,
@@ -36591,16 +39422,26 @@
           "web/test/production-web-policy.test.mjs",
           1,
           35
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/main.dart",
+          481,
+          640
         ]
       ],
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -36610,7 +39451,7 @@
       "rationale": "Embedded Web and Flutter password fields start masked and expose user-operated toggles.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "flutter/lib/main.dart",
         "flutter/lib/password_field.dart",
@@ -36657,19 +39498,14 @@
           "symbol": "native input properties"
         },
         {
-          "end": 477,
+          "end": 496,
           "path": "flutter/lib/main.dart",
-          "start": 433,
+          "start": 452,
           "symbol": "field and authForm"
         }
       ],
       "implementation": "implemented",
       "inspected": [
-        [
-          "flutter/lib/main.dart",
-          321,
-          480
-        ],
         [
           "flutter/lib/password_field.dart",
           1,
@@ -36699,16 +39535,26 @@
           "web/test/production-web-policy.test.mjs",
           1,
           35
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "flutter/lib/main.dart",
+          481,
+          640
         ]
       ],
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -36718,7 +39564,7 @@
       "rationale": "Embedded Web and Flutter provide standard current and new password autofill hints. The Flutter assertion is source-engineering evidence; real password-manager integration remains separate.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "flutter/lib/main.dart",
         "flutter/lib/password_field.dart",
@@ -37330,12 +40176,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-authenticator-form-delta",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -37345,7 +40191,7 @@
       "rationale": "The API changes only the authenticated principal after verifying the old password. Success requires confirmed global session revocation and an audit record. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/token.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/user.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/logout.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "backend/src/server.ts",
         "backend/src/supabase.ts",
@@ -37364,9 +40210,9 @@
           "symbol": "verify current credential, update same subject, confirm global revocation"
         },
         {
-          "end": 222,
+          "end": 226,
           "path": "web/src/App.tsx",
-          "start": 209,
+          "start": 213,
           "symbol": "unchanged authenticated password update"
         }
       ],
@@ -37408,11 +40254,6 @@
           5
         ],
         [
-          "flutter/lib/main.dart",
-          161,
-          320
-        ],
-        [
           "flutter/lib/trillionai_identity.dart",
           321,
           395
@@ -37438,16 +40279,6 @@
           35
         ],
         [
-          "web/src/App.tsx",
-          1,
-          160
-        ],
-        [
-          "web/src/App.tsx",
-          161,
-          320
-        ],
-        [
           "web/src/authenticator-code-form.ts",
           1,
           8
@@ -37456,6 +40287,21 @@
           "web/test/authenticator-code-form.test.mjs",
           1,
           61
+        ],
+        [
+          "flutter/lib/main.dart",
+          161,
+          320
+        ],
+        [
+          "web/src/App.tsx",
+          1,
+          160
+        ],
+        [
+          "web/src/App.tsx",
+          161,
+          320
         ]
       ],
       "integration": [
@@ -37469,12 +40315,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-authenticator-form-delta",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Three new exact locked web tests passed: local form values/leading zeros, absent or ambiguous fields, and per-form provider submission binding. Earlier disposable provider results remain archived; no repeated or hosted/provider run. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -37484,7 +40330,7 @@
       "rationale": "Web and Flutter use the existing provider TOTP challenge and verification APIs. A separate verified authenticator can establish AAL2. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/factor.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "backend/src/supabase.ts",
         "flutter/lib/main.dart",
@@ -37511,9 +40357,9 @@
           "symbol": "Flutter TOTP methods"
         },
         {
-          "end": 286,
+          "end": 305,
           "path": "flutter/lib/main.dart",
-          "start": 257,
+          "start": 258,
           "symbol": "Flutter TOTP verification and enrollment"
         },
         {
@@ -37523,9 +40369,9 @@
           "symbol": "factor-bound sign-in verification uses its own form"
         },
         {
-          "end": 182,
+          "end": 186,
           "path": "web/src/App.tsx",
-          "start": 164,
+          "start": 168,
           "symbol": "enrollment and factor-bound verification"
         },
         {
@@ -37573,16 +40419,6 @@
           5
         ],
         [
-          "flutter/lib/main.dart",
-          161,
-          320
-        ],
-        [
-          "flutter/lib/main.dart",
-          321,
-          480
-        ],
-        [
           "web/src/identity-auth-client.ts",
           161,
           298
@@ -37603,11 +40439,6 @@
           35
         ],
         [
-          "web/src/App.tsx",
-          161,
-          320
-        ],
-        [
           "web/src/authenticator-code-form.ts",
           1,
           8
@@ -37616,6 +40447,21 @@
           "web/test/authenticator-code-form.test.mjs",
           1,
           61
+        ],
+        [
+          "flutter/lib/main.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
+        ],
+        [
+          "web/src/App.tsx",
+          161,
+          320
         ]
       ],
       "integration": [
@@ -37629,12 +40475,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-authenticator-form-delta",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Three new exact locked web tests passed: local form values/leading zeros, absent or ambiguous fields, and per-form provider submission binding. Earlier disposable provider results remain archived; no repeated or hosted/provider run. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -37644,7 +40490,7 @@
       "rationale": "Provider holds authenticator state and blocks adding a backup or removing a verified factor at AAL1. Identity also limits the normal removal UI to an AAL2 customer context; owner all-factor replacement is separate. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/factor.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "backend/src/supabase.ts",
         "flutter/lib/main.dart",
@@ -37664,27 +40510,27 @@
           "symbol": "enroll and remove provider factor"
         },
         {
-          "end": 286,
+          "end": 305,
           "path": "flutter/lib/main.dart",
-          "start": 269,
+          "start": 288,
           "symbol": "Flutter enrollment and verification"
         },
         {
-          "end": 330,
+          "end": 349,
           "path": "flutter/lib/main.dart",
-          "start": 308,
+          "start": 327,
           "symbol": "Flutter removal and session refresh"
         },
         {
-          "end": 182,
+          "end": 186,
           "path": "web/src/App.tsx",
-          "start": 164,
+          "start": 168,
           "symbol": "enrollment verification and form-local code"
         },
         {
-          "end": 197,
+          "end": 201,
           "path": "web/src/App.tsx",
-          "start": 183,
+          "start": 187,
           "symbol": "unchanged same-session removal checks"
         },
         {
@@ -37839,11 +40685,6 @@
           5
         ],
         [
-          "flutter/lib/main.dart",
-          161,
-          320
-        ],
-        [
           "web/scripts/qualify-email-change-loopback.mjs",
           801,
           960
@@ -37864,6 +40705,21 @@
           35
         ],
         [
+          "web/src/authenticator-code-form.ts",
+          1,
+          8
+        ],
+        [
+          "web/test/authenticator-code-form.test.mjs",
+          1,
+          61
+        ],
+        [
+          "flutter/lib/main.dart",
+          161,
+          320
+        ],
+        [
           "web/src/App.tsx",
           1,
           160
@@ -37874,14 +40730,19 @@
           320
         ],
         [
-          "web/src/authenticator-code-form.ts",
+          "flutter/lib/owner_step_up_context.dart",
           1,
-          8
+          19
         ],
         [
-          "web/test/authenticator-code-form.test.mjs",
+          "web/test/owner-stepup-context.test.mjs",
           1,
-          61
+          92
+        ],
+        [
+          "flutter/test/owner_step_up_context_test.dart",
+          1,
+          73
         ]
       ],
       "integration": [
@@ -37895,12 +40756,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-authenticator-form-delta",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Three new exact locked web tests passed: local form values/leading zeros, absent or ambiguous fields, and per-form provider submission binding. Earlier disposable provider results remain archived; no repeated or hosted/provider run. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Exact web and Flutter offline tests covered a valid current context, expiry during provider verification or server acknowledgement, and missing confirmation. Prior actual owner API and TOTP execution remain archived and were not rerun; no mounted or hosted proof. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292; https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -37910,7 +40771,7 @@
       "rationale": "The Identity service uses Auth-validated session assurance and database role. Privileged access requires an actively enrolled factor and a fresh timestamped verified TOTP challenge; ordinary recovery cannot stand in for it. Pinned provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/auth.go, https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/mfa.go.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "backend/src/authz.ts",
         "backend/src/guards.ts",
@@ -37923,7 +40784,10 @@
         "web/src/App.tsx",
         "web/test/production-web-policy.test.mjs",
         "web/src/authenticator-code-form.ts",
-        "web/test/authenticator-code-form.test.mjs"
+        "web/test/authenticator-code-form.test.mjs",
+        "flutter/lib/owner_step_up_context.dart",
+        "web/test/owner-stepup-context.test.mjs",
+        "flutter/test/owner_step_up_context_test.dart"
       ],
       "source": [
         {
@@ -37951,22 +40815,28 @@
           "symbol": "protected owner route"
         },
         {
-          "end": 265,
-          "path": "flutter/lib/main.dart",
-          "start": 257,
-          "symbol": "Flutter owner step-up UI"
-        },
-        {
-          "end": 163,
-          "path": "web/src/App.tsx",
-          "start": 150,
-          "symbol": "separate owner input precedes unchanged fresh provider proof and server gate"
-        },
-        {
           "end": 8,
           "path": "web/src/authenticator-code-form.ts",
           "start": 1,
           "symbol": "only the submitted form supplies the code"
+        },
+        {
+          "end": 165,
+          "path": "web/src/App.tsx",
+          "start": 150,
+          "symbol": "Web operation generation and existing API same-session binding"
+        },
+        {
+          "end": 284,
+          "path": "flutter/lib/main.dart",
+          "start": 260,
+          "symbol": "Flutter mounted operation ticket and sameIdentitySession boundary"
+        },
+        {
+          "end": 19,
+          "path": "flutter/lib/owner_step_up_context.dart",
+          "start": 1,
+          "symbol": "Flutter context control around factor and server awaits"
         }
       ],
       "tests": [
@@ -37987,6 +40857,18 @@
           "path": "web/test/authenticator-code-form.test.mjs",
           "start": 9,
           "symbol": "separate payloads and actual MFA page bindings"
+        },
+        {
+          "end": 92,
+          "path": "web/test/owner-stepup-context.test.mjs",
+          "start": 50,
+          "symbol": "actual web handler, same session and obsolete response"
+        },
+        {
+          "end": 73,
+          "path": "flutter/test/owner_step_up_context_test.dart",
+          "start": 25,
+          "symbol": "Flutter controlled owner context and strict acknowledgement"
         }
       ]
     },
@@ -39025,11 +41907,6 @@
           480
         ],
         [
-          "flutter/lib/main.dart",
-          321,
-          480
-        ],
-        [
           "flutter/lib/profile_editor.dart",
           1,
           101
@@ -39058,16 +41935,21 @@
           "web/test/production-web-policy.test.mjs",
           1,
           35
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
         ]
       ],
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -39077,7 +41959,7 @@
       "rationale": "Authenticated load/save binds to the server principal and session-specific editor. An unavailable saved value is not a blank draft, and account switches discard the previous UI.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         ".github/workflows/identity-validation.yml",
         "backend/src/server.ts",
@@ -39109,9 +41991,9 @@
           "symbol": "mobile editor load and save"
         },
         {
-          "end": 361,
+          "end": 380,
           "path": "flutter/lib/main.dart",
-          "start": 345,
+          "start": 364,
           "symbol": "profile mounted for one active session"
         }
       ],
@@ -39409,11 +42291,6 @@
           65
         ],
         [
-          "flutter/lib/main.dart",
-          321,
-          480
-        ],
-        [
           "flutter/lib/trillionai_identity.dart",
           161,
           320
@@ -39442,6 +42319,11 @@
           "web/test/production-web-policy.test.mjs",
           1,
           35
+        ],
+        [
+          "flutter/lib/main.dart",
+          321,
+          480
         ]
       ],
       "integration": [
@@ -39455,12 +42337,12 @@
       "provider": "Supabase Auth",
       "qualification": [
         {
-          "check_id": "reference-build-csp-drift",
-          "command": "Compare locked web builds and verify exact main web CI",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Scope-only recheck: all built assets identical, only CSP meta added to HTML; see reference-web-script-policy.md. Earlier requirement execution remains archived; not rerun.",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -39470,7 +42352,7 @@
       "rationale": "Both embedded clients expose fixed connected-method labels for the current verified account only, never private provider metadata. Provider source: https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/user.go and https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/models/identity.go. This does not assert linking or unlinking.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "ba621d2f4164aae2b6c216a0d6926279696bc4cf",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         ".github/workflows/identity-validation.yml",
         "flutter/lib/connected_accounts.dart",
@@ -39508,9 +42390,9 @@
           "symbol": "fixed provider labels in Flutter"
         },
         {
-          "end": 343,
+          "end": 362,
           "path": "flutter/lib/main.dart",
-          "start": 334,
+          "start": 353,
           "symbol": "Flutter view keyed by active session"
         }
       ],
@@ -40658,24 +43540,24 @@
           43
         ],
         [
-          "web/src/App.tsx",
-          1,
-          160
-        ],
-        [
           "web/test/authenticator-code-form.test.mjs",
           1,
           61
+        ],
+        [
+          "web/src/App.tsx",
+          1,
+          160
         ]
       ],
       "qualification": [
         {
-          "check_id": "reference-focus-and-authenticator-input",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Exact main web tests passed the built focus outline and new code input binding checks. The latter confirms keyboard hints at source level, not an actual mobile keyboard, mounted screen reader or hosted session. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -40685,7 +43567,7 @@
       "rationale": "The reference web build emits a contrasting native-control keyboard outline. Web password controls carry labels and the Flutter profile editor includes a live status region. The reference TOTP inputs include descriptive labels and numeric keyboard and one-time-code hints without imposing a numeric conversion.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "web/src/style.css",
         "web/src/vendor/supabase/password-field.tsx",
@@ -41001,17 +43883,17 @@
         [
           "web/src/App.tsx",
           321,
-          379
+          383
         ]
       ],
       "qualification": [
         {
-          "check_id": "reference-authenticator-form-delta",
-          "command": "Targeted source comparison and exact main web CI (npm test)",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "Compared exact affected App source: only authenticator input/draft handling changed; the reviewed session, account, password, or status boundary is preserved. Exact main web suite passed. Prior requirement-specific runs remain archived, not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47360927291/job/145137901735",
+          "evidence": "Narrow drift check: compared the exact reference UI source delta. Changes are confined to owner acknowledgement sequencing and the Flutter helper import; related prior requirement behavior is unchanged. Exact web and Flutter offline suites passed; archived targeted provider or consumer runs were not repeated. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229292",
           "exit_code": 0,
-          "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -41021,7 +43903,7 @@
       "rationale": "Web startup now uses a single ordered authentication stream and account operations ignore results after account/session transitions. Protected settings have local loading and error states. This does not establish the full UI and HTTP error matrix for every reference and relying-product screen.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "25257afea740af4aefe250e4ee6627682e2ed884",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "web/src/App.tsx",
         "web/src/observe-browser-session.ts",
@@ -41064,9 +43946,9 @@
           "symbol": "ordered auth events and operation invalidation"
         },
         {
-          "end": 321,
+          "end": 325,
           "path": "web/src/App.tsx",
-          "start": 284,
+          "start": 288,
           "symbol": "unchanged status/error routing and separate MFA input"
         }
       ],
@@ -41123,6 +44005,11 @@
           "flutter/test/validation_test.dart",
           1,
           24
+        ],
+        [
+          "flutter/test/owner_step_up_context_test.dart",
+          1,
+          73
         ]
       ],
       "integration": [
@@ -41135,12 +44022,12 @@
       ],
       "qualification": [
         {
-          "check_id": "unicode-password-input",
-          "command": "Exact main offline CI, selected web, Flutter and API fixtures",
+          "check_id": "owner-ui-context-delta",
+          "command": "Exact main comparison and relevant offline UI suites",
           "date": "2026-12-04",
-          "evidence": "The exact merge tree passed named Flutter registration tests (11/12 code points, 72/73 bytes) on its pinned main runner. No downstream rerun, native hardware or device claim. Earlier exact Flutter package/consumer evidence retained in archive. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47364265727/job/145149685755",
+          "evidence": "Exact Flutter suite executes the new owner workflow-context tests. Prior downstream TestLab and actual provider runs remain archived. No new signed-device or consumer execution. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47396475346/job/145263229370",
           "exit_code": 0,
-          "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
+          "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
           "status": "targeted pass"
         },
         {
@@ -41150,7 +44037,7 @@
       "rationale": "Identity provides pinned Flutter widget and native-association regressions plus a separate exact-SDK downstream web gate. This is regression tooling, not signed-device or hosted product acceptance. A prior exact downstream run at 97cb1318 is retained separately in the build record, not relabeled as a new run.",
       "reviewed_at": "2026-12-04",
       "reviewer": "Echo",
-      "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
+      "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
       "scope": [
         "scripts/qualify-testlab-web.sh",
         ".github/workflows/identity-testlab-web-qualification.yml",
@@ -41159,7 +44046,8 @@
         "flutter/test/**",
         ".github/workflows/identity-validation.yml",
         "web/test/production-web-policy.test.mjs",
-        "flutter/test/validation_test.dart"
+        "flutter/test/validation_test.dart",
+        "flutter/test/owner_step_up_context_test.dart"
       ],
       "source": [
         {
@@ -41199,6 +44087,12 @@
           "path": "flutter/test/validation_test.dart",
           "start": 8,
           "symbol": "pinned Flutter signup min/max validation regression"
+        },
+        {
+          "end": 73,
+          "path": "flutter/test/owner_step_up_context_test.dart",
+          "start": 25,
+          "symbol": "pinned Flutter context regression for delayed verification"
         }
       ]
     },
@@ -41499,6 +44393,6 @@
       ]
     }
   },
-  "revision": "8dc40488120ac491270cde3531cafe05e01a17fe",
+  "revision": "94898e1b2e858cf4fb8e1c46635e7919e2511c6a",
   "version": 1
 }
