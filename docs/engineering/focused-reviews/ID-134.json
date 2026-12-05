@@ -1,5 +1,5 @@
 {
-  "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+  "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -12,14 +12,17 @@
     "backend/src/supabase.ts",
     "backend/test/service-credentials.test.mjs",
     "flutter/lib/developer_applications.dart",
+    "flutter/lib/developer_client_receipt.dart",
     "flutter/lib/identity_api.dart",
     "flutter/lib/main.dart",
     "flutter/lib/service_credentials.dart",
     "flutter/lib/service_key_receipt.dart",
     "flutter/lib/session_continuity.dart",
+    "flutter/test/developer_client_receipt_test.dart",
     "flutter/test/service_key_receipt_test.dart",
     "scripts/qualify-email-change-loopback.sh",
     "supabase/migrations/20261120000004_identity_service_credentials.sql",
+    "web/scripts/qualify-developer-client-receipts.mjs",
     "web/scripts/qualify-email-change-loopback.mjs",
     "web/scripts/qualify-service-key-receipt.mjs",
     "web/src/App.tsx",
@@ -28,6 +31,7 @@
     "web/src/account-operation-gate.ts",
     "web/src/api-deadline.ts",
     "web/src/api.ts",
+    "web/src/developer-client-receipt.ts",
     "web/src/request-generation.ts",
     "web/src/service-key-receipt.ts",
     "web/src/session-continuity.ts",
@@ -82,8 +86,20 @@
     {
       "path": "flutter/lib/main.dart",
       "start": 1032,
-      "end": 1046,
-      "symbol": "Capture current Identity session for developer credentials"
+      "end": 1050,
+      "symbol": "Capture signed-in session for app registration and developer credentials"
+    },
+    {
+      "path": "web/src/developer-client-receipt.ts",
+      "start": 1,
+      "end": 67,
+      "symbol": "Strict application registration and revocation receipt (browser)"
+    },
+    {
+      "path": "flutter/lib/developer_client_receipt.dart",
+      "start": 1,
+      "end": 126,
+      "symbol": "Strict application registration and revocation receipt (Flutter)"
     }
   ],
   "tests": [
@@ -110,6 +126,18 @@
       "start": 1,
       "end": 101,
       "symbol": "Native malformed and stale receipt fixtures"
+    },
+    {
+      "path": "web/scripts/qualify-developer-client-receipts.mjs",
+      "start": 1,
+      "end": 129,
+      "symbol": "Mounted confirmation rejects ambiguous and malformed registry replies"
+    },
+    {
+      "path": "flutter/test/developer_client_receipt_test.dart",
+      "start": 1,
+      "end": 86,
+      "symbol": "Flutter checks the registered application and status"
     }
   ],
   "inspected": [
@@ -122,6 +150,11 @@
       "backend/src/service-credentials.ts",
       1,
       34
+    ],
+    [
+      "flutter/lib/developer_client_receipt.dart",
+      1,
+      126
     ],
     [
       "flutter/lib/main.dart",
@@ -139,6 +172,11 @@
       29
     ],
     [
+      "flutter/test/developer_client_receipt_test.dart",
+      1,
+      86
+    ],
+    [
       "flutter/test/service_key_receipt_test.dart",
       1,
       101
@@ -147,6 +185,11 @@
       "supabase/migrations/20261120000004_identity_service_credentials.sql",
       1,
       117
+    ],
+    [
+      "web/scripts/qualify-developer-client-receipts.mjs",
+      1,
+      129
     ],
     [
       "web/scripts/qualify-email-change-loopback.mjs",
@@ -169,6 +212,11 @@
       60
     ],
     [
+      "web/src/developer-client-receipt.ts",
+      1,
+      67
+    ],
+    [
       "web/src/service-key-receipt.ts",
       1,
       16
@@ -185,18 +233,27 @@
   "qualification": [
     {
       "status": "targeted pass",
+      "check_id": "mounted-developer-registry-receipts",
+      "command": "node web/scripts/qualify-developer-client-receipts.mjs",
+      "evidence": "Mounted browser rejected mismatched registration and ambiguous revocation, and confirmed exact receipts. Flutter registry receipt suite passed in exact PR 47537695374.",
+      "date": "2026-12-05",
+      "exit_code": 0,
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934"
+    },
+    {
+      "status": "targeted pass",
       "check_id": "disposable-service-credentials",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-service-credentials",
       "evidence": "Actual disposable scoped service-key issue/introspect/revoke, cutover overlap, retirement, client revocation and audit; no real keys.",
-      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "8e66bed68ff8394e5181b57b220db5902744df06"
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934"
     }
   ],
-  "prior_review_revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
-  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed precise account-access projection in browser App and verified protected UI and affected dependent flows; shared session and provider scope preserved; retained dependency scope and reran the requirement-specific suite."
+  "prior_review_revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+  "dependency_review": "Checked exact unchanged or shifted citations and the shared Flutter session and request wiring. Developer registry changes keep the existing API authorization boundary. Requirement-specific targeted checks ran again at this exact source revision."
 }

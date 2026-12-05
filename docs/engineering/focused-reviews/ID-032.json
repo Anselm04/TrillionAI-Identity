@@ -1,5 +1,5 @@
 {
-  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -8,16 +8,20 @@
     "backend/src/developer-client.ts",
     "backend/src/managed-oauth-provider.ts",
     "backend/src/oauth-client-reconciliation.ts",
+    "flutter/lib/developer_client_receipt.dart",
     "flutter/lib/identity_api.dart",
     "flutter/lib/session_continuity.dart",
     "flutter/lib/trillionai_identity.dart",
+    "flutter/test/developer_client_receipt_test.dart",
     "scripts/qualify-email-change-loopback.sh",
     "sdk/test/oauth.test.mts",
     "sdk/typescript/oauth.ts",
     "supabase/migrations/20261130000001_identity_managed_oauth.sql",
+    "web/scripts/qualify-developer-client-receipts.mjs",
     "web/scripts/qualify-email-change-loopback.mjs",
     "web/src/OAuthConsent.tsx",
     "web/src/auth-project-config.ts",
+    "web/src/developer-client-receipt.ts",
     "web/src/identity-auth-client.ts",
     "web/src/oauth-consent.ts",
     "web/src/session-continuity.ts",
@@ -56,6 +60,18 @@
       "start": 1,
       "end": 91,
       "symbol": "Validate provider redirect against exact approved callback"
+    },
+    {
+      "path": "web/src/developer-client-receipt.ts",
+      "start": 1,
+      "end": 67,
+      "symbol": "Strict application registration and revocation receipt (browser)"
+    },
+    {
+      "path": "flutter/lib/developer_client_receipt.dart",
+      "start": 1,
+      "end": 126,
+      "symbol": "Strict application registration and revocation receipt (Flutter)"
     }
   ],
   "tests": [
@@ -76,6 +92,18 @@
       "start": 1,
       "end": 82,
       "symbol": "Provider consent success and safe decline"
+    },
+    {
+      "path": "web/scripts/qualify-developer-client-receipts.mjs",
+      "start": 1,
+      "end": 129,
+      "symbol": "Mounted confirmation rejects ambiguous and malformed registry replies"
+    },
+    {
+      "path": "flutter/test/developer_client_receipt_test.dart",
+      "start": 1,
+      "end": 86,
+      "symbol": "Flutter checks the registered application and status"
     }
   ],
   "integration": [
@@ -109,9 +137,19 @@
       54
     ],
     [
+      "flutter/lib/developer_client_receipt.dart",
+      1,
+      126
+    ],
+    [
       "flutter/lib/trillionai_identity.dart",
       1,
       160
+    ],
+    [
+      "flutter/test/developer_client_receipt_test.dart",
+      1,
+      86
     ],
     [
       "sdk/test/oauth.test.mts",
@@ -149,6 +187,11 @@
       320
     ],
     [
+      "web/scripts/qualify-developer-client-receipts.mjs",
+      1,
+      129
+    ],
+    [
       "web/scripts/qualify-email-change-loopback.mjs",
       2561,
       2720
@@ -157,6 +200,11 @@
       "web/scripts/qualify-email-change-loopback.mjs",
       2721,
       2880
+    ],
+    [
+      "web/src/developer-client-receipt.ts",
+      1,
+      67
     ],
     [
       "web/src/identity-auth-client.ts",
@@ -180,10 +228,19 @@
   "qualification": [
     {
       "status": "targeted pass",
+      "check_id": "mounted-developer-registry-receipts",
+      "command": "node web/scripts/qualify-developer-client-receipts.mjs",
+      "evidence": "Mounted browser rejected mismatched registration and ambiguous revocation, and confirmed exact receipts. Flutter registry receipt suite passed in exact PR 47537695374.",
+      "date": "2026-12-05",
+      "exit_code": 0,
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934"
+    },
+    {
+      "status": "targeted pass",
       "check_id": "disposable-oidc-claims",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-oidc-claims",
       "evidence": "Actual disposable managed public-client creation, recheck and revocation; deny/approve PKCE consent; and ES256 discovery, issuer, audience, expiry and subject were verified.",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -192,16 +249,16 @@
       "check_id": "oauth-sdk-negative-boundaries",
       "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
       "evidence": "All 52 pinned OAuth SDK tests passed, including state, trusted issuer, callback and replay controls.",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934"
     }
   ],
   "provider": "Supabase Auth",
-  "prior_review_revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
-  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed scoped current-session inventory and exact revocation-response changes; captured caller and API relationship remain intact; retained dependency scope and reran the requirement-specific suite."
+  "prior_review_revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "dependency_review": "Checked exact unchanged or shifted citations and the shared Flutter session and request wiring. Developer registry changes keep the existing API authorization boundary. Requirement-specific targeted checks ran again at this exact source revision."
 }

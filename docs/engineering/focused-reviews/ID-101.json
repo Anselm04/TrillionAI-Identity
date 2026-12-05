@@ -1,0 +1,174 @@
+{
+  "revision": "84422ce471b8483acf153a22f07875b472785f49",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    ".github/workflows/identity-validation.yml",
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/mfa-recovery-assessment.ts",
+    "backend/src/server.ts",
+    "backend/src/supabase.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/qualify-recovery-postgres.sh",
+    "scripts/test-mfa-recovery-approval.sql",
+    "scripts/test-mfa-recovery-reset.sql",
+    "supabase/migrations/20261123000004_identity_mfa_recovery_case_versions.sql",
+    "supabase/migrations/20261130000003_identity_recovery_approval.sql",
+    "supabase/migrations/20261130000006_identity_recovery_reset_preview.sql",
+    "supabase/migrations/20261130000007_identity_recovery_reset.sql",
+    "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "The historically absent governed customer and administrator TOTP reset is implemented as a separate approved, audited transaction; assisted password recovery only sends to the customer's verified inbox. Neither path bypasses independent global owner recovery governance.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 1247,
+      "end": 1363,
+      "symbol": "Independent case assessment, approval, preview and limited reset"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 1453,
+      "end": 1490,
+      "symbol": "Owner-assisted customer email with bounded delivery"
+    },
+    {
+      "path": "backend/src/mfa-recovery-assessment.ts",
+      "start": 1,
+      "end": 61,
+      "symbol": "Assessment cannot authorize unlock or reset"
+    },
+    {
+      "path": "supabase/migrations/20261130000003_identity_recovery_approval.sql",
+      "start": 1,
+      "end": 65,
+      "symbol": "Approval requires distinct recent reviewers"
+    },
+    {
+      "path": "supabase/migrations/20261130000006_identity_recovery_reset_preview.sql",
+      "start": 1,
+      "end": 37,
+      "symbol": "Recheck recent independent review and exclude global owners"
+    },
+    {
+      "path": "supabase/migrations/20261130000007_identity_recovery_reset.sql",
+      "start": 1,
+      "end": 76,
+      "symbol": "Atomic TOTP-only recovery and scoped session revocation with audit"
+    },
+    {
+      "path": "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+      "start": 1,
+      "end": 47,
+      "symbol": "Authorize verified customer inbox and record actor and subject"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1940,
+      "end": 2017,
+      "symbol": "Disposable owner-assisted customer email"
+    },
+    {
+      "path": "scripts/test-mfa-recovery-reset.sql",
+      "start": 1,
+      "end": 100,
+      "symbol": "Disposable governed reset scope and rollback"
+    },
+    {
+      "path": "scripts/test-mfa-recovery-approval.sql",
+      "start": 1,
+      "end": 86,
+      "symbol": "Independent recovery approval qualification"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/mfa-recovery-assessment.ts",
+      1,
+      61
+    ],
+    [
+      "backend/src/server.ts",
+      1121,
+      1280
+    ],
+    [
+      "backend/src/server.ts",
+      1281,
+      1440
+    ],
+    [
+      "backend/src/server.ts",
+      1441,
+      1589
+    ],
+    [
+      "scripts/test-mfa-recovery-approval.sql",
+      1,
+      86
+    ],
+    [
+      "scripts/test-mfa-recovery-reset.sql",
+      1,
+      100
+    ],
+    [
+      "supabase/migrations/20261130000003_identity_recovery_approval.sql",
+      1,
+      65
+    ],
+    [
+      "supabase/migrations/20261130000006_identity_recovery_reset_preview.sql",
+      1,
+      37
+    ],
+    [
+      "supabase/migrations/20261130000007_identity_recovery_reset.sql",
+      1,
+      76
+    ],
+    [
+      "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+      1,
+      47
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1921,
+      2080
+    ]
+  ],
+  "blockers": [
+    "Hosted delivery, approved operational support procedures and real product acceptance are not proven by synthetic qualification. Global owner custody and enrollment are tracked separately under ID-070."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-assisted-customer-recovery",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+      "evidence": "Pinned local Auth, PostgreSQL and PostgREST verified fresh real TOTP, verified customer inbox only, passive GET preserved redemption, same customer chose a replacement password and one audit recorded the exact owner and customer.",
+      "revision": "84422ce471b8483acf153a22f07875b472785f49",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-governed-customer-mfa-reset",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "evidence": "Exact Identity PR CI 47537414904 postgres-recovery job passed, including independent approval, wrong-role and wrong-session denial, TOTP-only reset, rollback on audit failure, and exact retry preservation.",
+      "revision": "84422ce471b8483acf153a22f07875b472785f49",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "84422ce471b8483acf153a22f07875b472785f49"
+    }
+  ]
+}
