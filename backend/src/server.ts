@@ -14,6 +14,7 @@ import { developerClientInput } from "./developer-client.js";
 import { createCheckoutProvider, parseCheckoutPlans } from "./stripe-checkout.js";
 import { initializeAccountLifecycle } from "./account-lifecycle.js";
 import { createAccountExportReader } from "./account-export-reader.js";
+import { tenantMemberPage, tenantInvitationPage } from "./tenant-page-projection.js";
 import { verifyStripeEvent, subscriptionEvent } from "./stripe-webhook.js";
 import { issueInvitation, invitationDigest } from "./invitations.js";
 import { collectPages } from "./pagination.js";
@@ -1035,19 +1036,27 @@ app.get("/v1/organisations/:id/members",guard(),wrap(async(req,res)=>{
  const org=z.string().uuid().safeParse(req.params.id);
  const cursor=z.object({after:z.string().uuid().optional()}).strict().safeParse(req.query);
  if(!org.success||!cursor.success){res.status(400).json({error:"invalid_query"});return;}
- const {data,error}=await admin.rpc("identity_list_members",{p_actor:principal(req).uid,p_org:org.data,p_after:cursor.data.after??null});
- if(error||!data){res.status(503).json({error:"members_unavailable"});return;}
- if(data.denied===true){res.status(404).json({error:"not_found"});return;}
- res.json(data);
+ const after=cursor.data.after??null;
+ const signal=AbortSignal.timeout(4_000);
+ const result=await admin.rpc("identity_list_members",{p_actor:principal(req).uid,p_org:org.data,p_after:after})
+   .abortSignal(signal).then(value=>value,()=>null);
+ const page=result && !signal.aborted && !result.error ? tenantMemberPage(result.data,after) : null;
+ if(!page){res.status(503).json({error:"members_unavailable"});return;}
+ if(page.kind==="denied"){res.status(404).json({error:"not_found"});return;}
+ res.json(page.data);
 }));
 app.get("/v1/organisations/:id/invitations",guard(),wrap(async(req,res)=>{
  const org=z.string().uuid().safeParse(req.params.id);
  const cursor=z.object({after:z.string().uuid().optional()}).strict().safeParse(req.query);
  if(!org.success||!cursor.success){res.status(400).json({error:"invalid_query"});return;}
- const {data,error}=await admin.rpc("identity_list_invitations",{p_actor:principal(req).uid,p_org:org.data,p_after:cursor.data.after??null});
- if(error||!data){res.status(503).json({error:"invitations_unavailable"});return;}
- if(data.denied===true){res.status(404).json({error:"not_found"});return;}
- res.json(data);
+ const after=cursor.data.after??null;
+ const signal=AbortSignal.timeout(4_000);
+ const result=await admin.rpc("identity_list_invitations",{p_actor:principal(req).uid,p_org:org.data,p_after:after})
+   .abortSignal(signal).then(value=>value,()=>null);
+ const page=result && !signal.aborted && !result.error ? tenantInvitationPage(result.data,after) : null;
+ if(!page){res.status(503).json({error:"invitations_unavailable"});return;}
+ if(page.kind==="denied"){res.status(404).json({error:"not_found"});return;}
+ res.json(page.data);
 }));
 app.post("/v1/organisations/:id/invitations", limiter, guard(), wrap(async (req,res)=>{
   const org=z.string().uuid().safeParse(req.params.id);

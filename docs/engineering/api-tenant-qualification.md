@@ -74,3 +74,21 @@ sessions and membership removal. The disposable API fixture
 also verifies existing tenant detail, roster, invitations and removal
 on actual Auth/PostgREST. No shared database was migrated and no
 installed client acceptance was claimed.
+
+## Private roster and invitation response contracts
+
+The reference Appwrite membership list (exact source above) constructs
+a bounded membership result after tenant filtering rather than returning
+unchecked provider data. Identity independently validates the existing
+SQL projections at its HTTP boundary: at most 100 known member or
+invitation records, exact fields, strictly advancing IDs, and a cursor
+that matches the last entry of a full page. Both reads have a
+four-second database deadline. True empty and denied results remain
+distinct from malformed or unavailable responses.
+
+The SQL read permissions and cursor scheme are unchanged. If an
+unexpected store response contains an invitation secret or another
+unrecognized field, the API refuses the whole response before sending
+any rows. Unit and offline HTTP cover the boundary, and disposable
+Auth/PostgREST/PostgreSQL still passed the actual roster and invitation
+journey. No hosted API or installed product was changed.
