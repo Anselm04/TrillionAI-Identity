@@ -58,3 +58,19 @@ disabled and empty states, distinct actions, stale updates, private no-store
 delivery and neutral errors. Disposable PostgreSQL separately checks that
 the status function matches only the exact current version, never borrowing
 an old receipt, and rejects inactive sessions and ordinary client execution.
+
+## Disposable provider and API proof
+
+```sh
+bash scripts/qualify-email-change-loopback.sh --include-policy-receipts
+```
+
+This opt-in fixture publishes three fabricated digest records only inside
+temporary loopback PostgreSQL. Two synthetic accounts confirm through real
+disposable Supabase Auth with Mailpit. The actual Identity API and PostgREST
+verified current-version status, stale version and digest rejection, distinct
+terms and privacy actions, a stable repeat timestamp, and one attributed
+audit for each action. The other confirmed account never saw a timestamp.
+The signed-out caller could neither read nor write using its old session.
+Both existing email-change orders also reran. This does not publish or prove
+any hosted policy text, document display, signed client or configured route.
