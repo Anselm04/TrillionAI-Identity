@@ -1,0 +1,94 @@
+{
+  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/account_operation_generation.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/session_continuity.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261120000002_identity_session_inventory.sql",
+    "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
+    "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+    "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/SessionInventory.tsx",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/request-generation.ts",
+    "web/src/session-continuity.ts"
+  ],
+  "implementation": "implemented",
+  "rationale": "Identity exposes scoped stored session records and optional privacy-minimized metadata with the active caller session identified once.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 430,
+      "end": 452,
+      "symbol": "Caller-bound session record projection"
+    },
+    {
+      "path": "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
+      "start": 1,
+      "end": 25,
+      "symbol": "Caller-bound private metadata"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1172,
+      "end": 1288,
+      "symbol": "Actual disposable caller-owned records, metadata, isolation and revocation"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
+      1,
+      25
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1121,
+      1280
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1281,
+      1440
+    ]
+  ],
+  "blockers": [
+    "Cross-device and hosted operating evidence remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-session-metadata",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-session-metadata",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "Exact real disposable Auth and PostgREST returned only own sessions and scoped last refresh, with the precise option-dependent field projection. The unrelated synthetic account was excluded."
+    },
+    {
+      "status": "external pending",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+    }
+  ]
+}

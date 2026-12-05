@@ -1,0 +1,124 @@
+{
+  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/account_operation_generation.dart",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/session_continuity.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+    "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/recovery-callback.ts",
+    "web/src/request-generation.ts",
+    "web/src/session-continuity.ts"
+  ],
+  "implementation": "implemented",
+  "rationale": "An independently verified owner may force logout for the selected customer, or request an audited recovery email to that customer\u2019s already verified contact. The owner never selects the replacement password.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 1430,
+      "end": 1492,
+      "symbol": "Separate owner forced logout and verified-customer assisted email"
+    },
+    {
+      "path": "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+      "start": 1,
+      "end": 48,
+      "symbol": "Independent authorized owner customer logout and audit"
+    },
+    {
+      "path": "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+      "start": 1,
+      "end": 47,
+      "symbol": "Authorized verified customer delivery and audit"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1629,
+      "end": 1740,
+      "symbol": "Real owner MFA and non-owner denial"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1930,
+      "end": 2058,
+      "symbol": "Real assisted email and independent scoped forced logout"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1281,
+      1440
+    ],
+    [
+      "backend/src/server.ts",
+      1441,
+      1589
+    ],
+    [
+      "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+      1,
+      48
+    ],
+    [
+      "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+      1,
+      47
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1601,
+      1760
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1921,
+      2080
+    ]
+  ],
+  "blockers": [
+    "Hosted delivery and real product/device security acceptance remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-owner-logout",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "Fresh actual TOTP required; both selected customer sessions ended, owner and other customer stayed active, and one scoped audit was recorded."
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-owner-assisted-recovery",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "Fresh owner MFA required, only verified synthetic mailbox received the request, passive GET did not spend the link, same customer set the password, and one authorization audit was recorded."
+    },
+    {
+      "status": "external pending",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+    }
+  ]
+}
