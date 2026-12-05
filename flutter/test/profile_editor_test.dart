@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trillionai_identity/profile_editor.dart';
+import 'package:trillionai_identity/profile_response_receipt.dart';
 import 'package:trillionai_identity/identity_operation_status.dart';
 import 'package:trillionai_identity/identity_api.dart' show IdentityRequestException;
 
@@ -9,6 +10,16 @@ Widget view(Key key, ProfileRequest request) =>
   MaterialApp(home: Scaffold(body: ProfileEditor(key: key, request: request)));
 
 void main() {
+  test('only HTTP 200 confirms the persisted profile value', () {
+    final expected = {'message': 'Profile saved', 'display_name': 'Te Awa'};
+    for (final status in [201, 202, 204, 503]) {
+      expect(confirmedProfileName(status, expected), isNull);
+    }
+    expect(confirmedProfileName(200, expected), 'Te Awa');
+    expect(confirmedProfileName(200, {'display_name': ''}), '');
+    expect(confirmedProfileName(200, {'display_name': false}), isNull);
+  });
+
   final field = find.byType(TextField);
   final save = find.widgetWithText(FilledButton, 'Save profile');
 

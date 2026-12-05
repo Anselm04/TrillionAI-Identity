@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
-import { pendingProfileName, profileNameLimit, savedProfileName } from "./profile-editor-state";
+import { confirmedProfileName, pendingProfileName, profileNameLimit } from "./profile-editor-state";
 import { RequestGeneration } from "./request-generation";
 import { IdentityStatus } from "./IdentityStatus";
 import type { ClientSessionSnapshot } from "./session-continuity";
@@ -21,7 +21,7 @@ export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
     setMessage("");
     const result = await api("/account/profile", "GET", undefined, snapshot);
     if (!generation.current.isCurrent(ticket)) return;
-    const name = result.ok ? savedProfileName(result.data) : null;
+    const name = result.ok ? confirmedProfileName(result.status, result.data) : null;
     if (name === null) {
       setMessage("Could not load your profile.");
     } else {
@@ -45,7 +45,7 @@ export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
     const ticket = generation.current.begin();
     const result = await api("/account/profile", "PATCH", { display_name: next }, session);
     if (!generation.current.isCurrent(ticket)) return;
-    if (result.ok && savedProfileName(result.data) === next) {
+    if (result.ok && confirmedProfileName(result.status, result.data) === next) {
       setSaved(next);
       setDraft(next);
       setMessage("Profile saved.");
