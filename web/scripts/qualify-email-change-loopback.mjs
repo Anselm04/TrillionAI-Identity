@@ -2209,7 +2209,8 @@ async function qualifyMagicLink() {
         const newIdentity = createIdentityAuth({
           supabase: newClient(), verificationUrl: callback, recoveryUrl: base + '/reset',
         });
-        const created = await newIdentity.signUp(address, randomUUID() + 'F9!');
+        const mountedPassword = randomUUID() + 'F9!';
+        const created = await newIdentity.signUp(address, mountedPassword);
         assertState(!created.error && created.data.user?.id, 'mounted fixture signup succeeds');
         const confirmationMail = await localMail([address], 'signup');
         const landed = await follow(confirmationMail.get(address));
@@ -2219,7 +2220,7 @@ async function qualifyMagicLink() {
         const previous = new Set((listed.messages ?? []).map(message => message.ID));
         const registrationEmail = `mounted-registration-${randomUUID()}@identity.invalid`;
         const registrationPassword = randomUUID() + 'W4!';
-        await mountedEmailLinkFixture.run({ email: address,
+        await mountedEmailLinkFixture.run({ email: address, password: mountedPassword,
           registration: { email: registrationEmail, password: registrationPassword,
             capture: async () => (await localMail([registrationEmail], 'signup')).get(registrationEmail),
             recordSignIn: async () => {

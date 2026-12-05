@@ -61,7 +61,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
       }
       return false;
     },
-    async run({ email, capture, registration }) {
+    async run({ email, password, capture, registration }) {
       assert.ok(email.endsWith('@identity.invalid'));
       // Trust only the fixture's certificate in this disposable browser home.
       const home = process.env.HOME;
@@ -215,6 +215,48 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(await history.count(), 0, 'sign-out removes the account history');
         assert.equal(await updates.count(), 0, 'sign-out removes private preferences');
         assert.equal(await welcome.count(), 0, 'sign-out removes the verified-account panel');
+
+        const isolated = await context.newPage();
+        const sharedPrimary = await context.newPage();
+        const sharedPeer = await context.newPage();
+        for (const tab of [isolated, sharedPrimary, sharedPeer]) {
+          tab.setDefaultTimeout(10_000);
+          await tab.goto(SITE);
+          await tab.locator('#login-email').waitFor();
+        }
+        const isolatedMode = isolated.getByRole('checkbox', { name: 'Keep me signed in', exact: true });
+        const isolatedNavigation = isolated.waitForEvent('framenavigated', { predicate: frame => frame === isolated.mainFrame() });
+        await isolatedMode.uncheck();
+        await isolatedNavigation;
+        assert.equal(await isolatedMode.isChecked(), false);
+        const signedInAs = (tab, address) => tab.getByText('Signed in as ' + address, { exact: true });
+        async function signIn(tab, address, secret) {
+          await tab.locator('#login-email').fill(address);
+          await tab.locator('input[autocomplete="current-password"]').fill(secret);
+          await tab.locator('button[type="submit"]').filter({ hasText: /^Sign in$/ }).click();
+          await signedInAs(tab, address).waitFor();
+        }
+        await signIn(isolated, email, password);
+        assert.equal(await signedInAs(sharedPeer, email).count(), 0, 'private login does not reach an already open shared tab');
+
+        let peerNavigations = 0;
+        sharedPeer.on('framenavigated', frame => { if (frame === sharedPeer.mainFrame()) peerNavigations++; });
+        await signIn(sharedPrimary, registration.email, registration.password);
+        await signedInAs(sharedPeer, registration.email).waitFor();
+        await sharedPeer.getByRole('checkbox', { name: 'Optional account email updates', exact: true }).waitFor();
+        assert.equal(await signedInAs(isolated, registration.email).count(), 0, 'shared sign-in cannot switch an isolated tab');
+        await signedInAs(isolated, email).waitFor();
+        await sharedPrimary.getByRole('button', { name: 'Sign out', exact: true }).click();
+        await sharedPeer.locator('#login-email').waitFor();
+        assert.equal(await sharedPeer.getByRole('checkbox', { name: 'Optional account email updates', exact: true }).count(), 0,
+          'account controls disappear from the already open peer on shared sign-out');
+        assert.equal(await signedInAs(sharedPeer, registration.email).count(), 0);
+        assert.equal(peerNavigations, 0, 'shared updates do not require a reload');
+        await isolated.reload();
+        await signedInAs(isolated, email).waitFor();
+        await isolated.getByRole('button', { name: 'Sign out', exact: true }).click();
+        await isolated.locator('#login-email').waitFor();
+        console.log('PASS mounted multi-tab session sync: shared sign-in and sign-out without reload, isolated account unchanged');
       } finally {
         await browser.close();
       }
