@@ -89,3 +89,19 @@ Unit tests exercise timeout, saturation, late completion and invalid
 JSON. Loopback HTTP verifies failure withholds the attachment and audit;
 the disposable provider fixture checks that legitimate adapter subsets
 remain clearly labeled as incomplete product coverage.
+
+## Explicit Flutter clipboard handoff
+
+The Flutter reference button accurately labels its existing clipboard
+destination. It requests a separate affirmative action before requesting
+an export or writing to the system clipboard, and warns that other apps
+may read or sync it. Cancelling or dismissing the prompt does nothing.
+The session is checked after confirmation, after the API result, and
+before reporting a completed copy. This does not change the server's
+export contents or claim a native file-save flow.
+
+The Flutter framework's `services/clipboard.dart` passes plain text to
+the operating system (reviewed reference blob
+`4483f64ef9309313310d371628317971c79fe230`); it does not give the app a
+private clipboard. A widget regression exercises the prompt. Clipboard
+behavior on installed signed devices remains unqualified.

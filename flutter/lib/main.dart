@@ -35,6 +35,7 @@ import 'validation.dart';
 import 'recovery_approval.dart';
 import 'recovery_email_receipt.dart';
 import 'observe_native_auth.dart';
+import 'private_export_copy.dart';
 import 'auth_callbacks.dart' show referenceAuthCallbacks;
 import 'flutter_auth_project.dart';
 
@@ -602,14 +603,27 @@ class _IdentityScreenState extends State<IdentityScreen> {
 
   Future<void> exportData() => perform(() async {
     final ticket = operationTicket!;
+    final started = supabase.auth.currentSession;
+    if (started == null) return;
+    bool current() {
+      final active = supabase.auth.currentSession;
+      return mounted && accountOperations.isCurrent(ticket) && sameIdentitySession(
+        started.accessToken, started.user.id, active?.accessToken, active?.user.id,
+      );
+    }
+    final agreed = await confirmPrivateExportCopy(context);
+    if (!agreed || !current()) return;
     final data = await api.request('GET', '/account/export');
-    // Avoid copying another session's private export after sign-out or disposal.
-    if (!mounted || !accountOperations.isCurrent(ticket)) return;
-    await Clipboard.setData(ClipboardData(
-      text: const JsonEncoder.withIndent('  ').convert(data)));
-    // Clipboard completion can also outlive the requesting screen/session.
-    if (!mounted || !accountOperations.isCurrent(ticket)) return;
-    setState(() => message = 'Data copied. Save the export securely.');
+    if (!current()) return;
+    try {
+      await Clipboard.setData(ClipboardData(
+        text: const JsonEncoder.withIndent('  ').convert(data)));
+    } catch (_) {
+      if (current()) setState(() => message = 'Could not confirm that Identity data was copied.');
+      return;
+    }
+    if (!current()) return;
+    setState(() => message = 'Identity data copied to the system clipboard.');
   });
 
   Future<void> deleteAccount() => perform(() async {
@@ -1019,7 +1033,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
           ),
     const Divider(),
     const Text('This export contains Identity account records and any configured additions. It does not certify a complete export from every product.'),
-    FilledButton(onPressed: busy ? null : exportData, child: const Text('Export Identity data')),
+    FilledButton(onPressed: busy ? null : exportData, child: const Text('Copy Identity data')),
     const Divider(),
     const Text('Change password'),
     field('Current password', currentPassword, obscured: true),
