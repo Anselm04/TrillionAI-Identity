@@ -28,6 +28,34 @@ class _PasswordFieldState extends State<PasswordField> {
   bool _visible = false;
 
   @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_hideWhenCleared);
+  }
+
+  @override
+  void didUpdateWidget(covariant PasswordField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_hideWhenCleared);
+      _visible = false;
+      widget.controller.addListener(_hideWhenCleared);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_hideWhenCleared);
+    super.dispose();
+  }
+
+  void _hideWhenCleared() {
+    if (_visible && widget.controller.text.isEmpty) {
+      setState(() => _visible = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final input = TextField(
       controller: widget.controller,
