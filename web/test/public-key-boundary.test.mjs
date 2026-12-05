@@ -38,3 +38,18 @@ test("publishable and legacy anon keys are accepted by the same Vite boundary", 
     await withKey(key, async () => assert.equal((await resolveConfig(config, "build")).env[envName], key));
   }
 });
+
+test("a build never exposes an unknown credential shape as public environment", async () => {
+  for (const key of [
+    "synthetic-unrecognized-credential-marker", "sb_publishable_", " sb_publishable_fixture",
+    legacyFixture("authenticated"), "fixture.invalid.payload",
+  ]) {
+    await withKey(key, async () => {
+      await assert.rejects(build(config), error => {
+        assert.equal(error.message, "VITE_SUPABASE_PUBLISHABLE_KEY must use a documented Supabase public key format.");
+        assert.ok(!error.stack.includes(key));
+        return true;
+      });
+    });
+  }
+});
