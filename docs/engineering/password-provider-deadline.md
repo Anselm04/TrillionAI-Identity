@@ -80,6 +80,6 @@ Identity currently throttles requests by source and bounds the shared login
 bucket by source and email-derived digest. Its successful password sign-in
 history and required login audit are not a failed-attempt detector or a
 risk judgement. The deadline above fixes operational error classification,
-not suspicious-sign-in detection. Dedicated detection and operator delivery
-remain unverified; no new account lockout, detection threshold or alert was
-introduced here.
+not suspicious-sign-in detection. The separate [optional repeated-denial
+signal](repeated-password-denial-signal.md) adds a narrow operational
+observation without new lockouts or externally delivered alerts.
