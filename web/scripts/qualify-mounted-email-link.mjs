@@ -201,6 +201,9 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         const profileName = page.getByRole('textbox',{name:'Display name',exact:true});
         const saveProfile = page.getByRole('button',{name:'Save profile',exact:true});
         const displayName = 'Māia < Studio > & Co.';
+        const profileStatus = page.getByRole('region',{name:'Profile',exact:true}).getByRole('status');
+        assert.equal(await profileStatus.count(),1,'profile status region already exists');
+        await profileStatus.evaluate(node=>{node.dataset.identityStatusProbe='original';});
         await profileName.fill(displayName);
         await page.route(profilePath,route=>route.continue({
           postData:JSON.stringify({display_name:displayName,locale:'en-NZ'}),
@@ -209,7 +212,8 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
           response.url()===profilePath && response.request().method()==='PATCH');
         await saveProfile.click();
         assert.equal((await rejected).status(),400,'unsupported profile fields reject the whole edit');
-        await page.getByText('Could not save your profile. Please retry.',{exact:true}).waitFor();
+        await profileStatus.getByText('Could not save your profile. Please retry.',{exact:true}).waitFor();
+        assert.equal(await profileStatus.getAttribute('data-identity-status-probe'),'original');
         const storedAfterRejection = page.waitForResponse(response =>
           response.url()===profilePath && response.request().method()==='GET');
         await page.reload();
@@ -247,7 +251,8 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
 
         const updates = page.getByRole('checkbox', {name:'Optional account email updates',exact:true});
         const savePreference = page.getByRole('button', {name:'Save communication preference',exact:true});
-        const savedNotice = page.getByText('Communication preference saved.', {exact:true});
+        const preferenceStatus = page.getByRole('region',{name:'Communication preferences',exact:true}).getByRole('status');
+        const savedNotice = preferenceStatus.getByText('Communication preference saved.', {exact:true});
         const preferencePath = '/account/communication-preferences';
         let mutations = 0;
         page.on('request', request => {
@@ -255,12 +260,15 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         });
         await updates.waitFor();
         assert.equal(await updates.isChecked(), false, 'no account is opted in by default');
+        assert.equal(await preferenceStatus.count(),1,'preference status region already exists');
+        await preferenceStatus.evaluate(node=>{node.dataset.identityStatusProbe='original';});
         assert.equal(await savePreference.isEnabled(), false, 'there is nothing to save before changing the choice');
         await updates.check();
         assert.equal(mutations, 0, 'toggling alone never submits consent');
         await savePreference.click();
         await savedNotice.waitFor();
         assert.equal(mutations, 1, 'one explicit save sends one write');
+        assert.equal(await preferenceStatus.getAttribute('data-identity-status-probe'),'original');
         await page.reload();
         await updates.waitFor();
         assert.equal(await updates.isChecked(), true, 'confirmed opt-in survives reload');

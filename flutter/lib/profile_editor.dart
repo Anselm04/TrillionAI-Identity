@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+
+import 'identity_operation_status.dart';
 import 'identity_api.dart' show IdentityRequestException;
 
 typedef ProfileRequest = Future<Map<String, dynamic>> Function(
@@ -103,11 +105,9 @@ class _ProfileEditorState extends State<ProfileEditor> {
           onPressed: widget.accountBusy ? null : _load,
           child: const Text('Retry profile load'),
         ),
-      if (_working || _message.isNotEmpty)
-        Semantics(
-          liveRegion: true,
-          child: Text(_working ? (_saved == null ? 'Loading profile…' : 'Saving profile…') : _message),
-        ),
+      IdentityOperationStatus(
+        message: _working ? (_saved == null ? 'Loading profile…' : 'Saving profile…') : _message,
+      ),
     ],
   );
 

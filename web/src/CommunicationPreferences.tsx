@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { readOptionalEmailPreference } from "./communication-preference";
 import { RequestGeneration } from "./request-generation";
+import { IdentityStatus } from "./IdentityStatus";
 import type { ClientSessionSnapshot } from "./session-continuity";
 
 const path = "/account/communication-preferences";
@@ -64,6 +65,6 @@ export function CommunicationPreferences({ session }: { session: ClientSessionSn
     </>}
     {saved === null && !working && <button type="button"
       onClick={() => void load(session)}>Reload communication preferences</button>}
-    {(working || message) && <p role="status">{working ? (saved === null ? "Loading preferences…" : "Saving preference…") : message}</p>}
+    <IdentityStatus message={working ? (saved === null ? "Loading preferences…" : "Saving preference…") : message}/>
   </section>;
 }
