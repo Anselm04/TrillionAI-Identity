@@ -24,7 +24,7 @@ No Fly.io, Twilio or other paid infrastructure has been activated.
 7. From `web`: `npm install && npm run check && npm run build && npm run dev`.
 8. From `flutter`: `flutter create --platforms=android,ios,web .` if native runner files do not exist; `flutter pub get && flutter analyze && flutter test`. Then run with:
    `flutter run --dart-define=SUPABASE_URL=https://PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_KEY --dart-define=IDENTITY_API_URL=http://10.0.2.2:3000 --dart-define=AUTH_REDIRECT_URL=YOUR_REGISTERED_APP_LINK`
-   Note: Android emulator can reach local API via `10.0.2.2`; iOS simulator, real devices and Flutter web need appropriate URLs. Real devices should use HTTPS.
+   In debug builds only, the Android emulator can reach a local API via `10.0.2.2`; iOS simulator and Flutter web can use the appropriate loopback address. Profile and release builds require an explicit `IDENTITY_API_URL` HTTPS origin without a path, query, fragment, or credentials. Protected and public API calls do not follow redirects. This is separate from Supabase configuration and [hosting qualification](engineering/flutter-api-https.md).
 9. Register app-link/Universal-Link handlers before mobile email/recovery callback testing. On Android/iOS this includes native platform configuration and an associated hosted link. Without this, mobile email links may not return to the app.
 10. Owner bootstrap **only after the owner personally registers, confirms email, and enrolls authenticator MFA**:
     `cd backend && npm run assign-owner -- YOUR_VERIFIED_UUID YOUR_VERIFIED_EMAIL`.

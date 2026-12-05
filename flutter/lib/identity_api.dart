@@ -1,10 +1,49 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'session_continuity.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
-    defaultValue: 'http://10.0.2.2:3000');
+    defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
+final _invalidUrlCharacters = RegExp(r'[\s\\]');
+
+/// Resolve only on the configured origin. Callers use the compiler mode
+/// rather than an environment variable to authorize debug-only cleartext.
+@visibleForTesting
+Uri resolveIdentityApiTarget(String configuredUrl, String path,
+    {required bool debugBuild}) {
+  final base = Uri.tryParse(configuredUrl);
+  if (base == null ||
+      !base.hasAuthority ||
+      base.host.isEmpty ||
+      base.authority.contains('@') ||
+      base.hasQuery ||
+      base.hasFragment ||
+      _invalidUrlCharacters.hasMatch(configuredUrl) ||
+      (base.path.isNotEmpty && base.path != '/')) {
+    throw StateError('Invalid Identity API base URL.');
+  }
+  final localDevelopment = debugBuild &&
+      base.scheme == 'http' &&
+      const ['localhost', '127.0.0.1', '::1', '10.0.2.2'].contains(base.host);
+  if (base.scheme != 'https' && !localDevelopment) {
+    throw StateError('Identity API requires HTTPS.');
+  }
+  if (!path.startsWith('/') ||
+      path.startsWith('//') ||
+      path.contains('#') ||
+      _invalidUrlCharacters.hasMatch(path)) {
+    throw ArgumentError('Invalid Identity API path.');
+  }
+  final target = base.resolve(path);
+  if (target.scheme != base.scheme ||
+      target.host != base.host ||
+      target.port != base.port) {
+    throw StateError('Cross-origin Identity API request rejected.');
+  }
+  return target;
+}
 
 class IdentityRequestException implements Exception {
   IdentityRequestException(this.status, this.error, this.data);
@@ -22,21 +61,7 @@ class IdentityApi {
   Future<Map<String, dynamic>> publicPost(String path, Object body) async {
     const allowedPaths = {'/auth/passwordless/email'};
     if (!allowedPaths.contains(path)) throw ArgumentError('Unsupported public API path');
-    final base = Uri.parse(apiUrl);
-    if (base.scheme != 'https' &&
-        !(base.scheme == 'http' &&
-          const ['localhost', '127.0.0.1', '10.0.2.2'].contains(base.host))) {
-      throw StateError('Identity API requires HTTPS outside local development.');
-    }
-    if (base.userInfo.isNotEmpty || base.hasQuery || base.hasFragment ||
-        base.host.isEmpty || (base.path.isNotEmpty && base.path != '/')) {
-      throw StateError('Invalid Identity API base URL.');
-    }
-    final target = base.replace(path: path, query: null, fragment: null);
-    if (target.scheme != base.scheme || target.host != base.host ||
-        target.port != base.port) {
-      throw StateError('Cross-origin Identity API request rejected.');
-    }
+    final target = resolveIdentityApiTarget(apiUrl, path, debugBuild: kDebugMode);
     final req = http.Request('POST', target);
     req.followRedirects = false;
     req.headers['Content-Type'] = 'application/json';
@@ -65,12 +90,8 @@ class IdentityApi {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
-    final base = Uri.parse(apiUrl);
-    if (base.scheme != 'https' && !(base.scheme == 'http' && const ['localhost','127.0.0.1','10.0.2.2'].contains(base.host))) {
-      throw StateError('Identity API requires HTTPS outside local development.');
-    }
-    if (!path.startsWith('/') || path.startsWith('//')) throw ArgumentError('Invalid API path');
-    final req = http.Request(method, Uri.parse('$apiUrl$path'));
+    final target = resolveIdentityApiTarget(apiUrl, path, debugBuild: kDebugMode);
+    final req = http.Request(method, target);
     req.followRedirects = false;
     req.headers.addAll({
       'Authorization': 'Bearer $token',
