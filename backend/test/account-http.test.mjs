@@ -53,6 +53,8 @@ test("account HTTP routes enforce session scope, security headers and password p
   let profileRows = [{display_name:"Existing name"}];
   let profileReadStalled = false;
   let profileReadAborted = false;
+  let syntheticMembershipPages = null;
+  let observedExportPageSignals = null;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://supabase.invalid");
@@ -158,6 +160,7 @@ test("account HTTP routes enforce session scope, security headers and password p
           }, {once:true}));
         return Response.json(historyReply);
       case "/rest/v1/rpc/identity_export_policy_receipt_page":
+        if (observedExportPageSignals) observedExportPageSignals.push(options.signal);
         assert.equal(body.p_user, uid);
         assert.equal(body.p_session, session);
         assert.ok(options.signal);
@@ -167,6 +170,10 @@ test("account HTTP routes enforce session scope, security headers and password p
           ? [historicalPolicyReceipt] : []);
       case "/rest/v1/identity_memberships":
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
+        if (syntheticMembershipPages) {
+          observedExportPageSignals.push(options.signal);
+          return Response.json(syntheticMembershipPages.shift());
+        }
         return Response.json([]);
       case "/rest/v1/identity_audit_log":
         assert.equal(body.user_id, uid);
@@ -456,6 +463,22 @@ test("account HTTP routes enforce session scope, security headers and password p
     assert.deepEqual((await response.json()).policy_receipts, [historicalPolicyReceipt]);
     assert.deepEqual(calls.slice(since).filter(item => item.path.endsWith("/identity_export_policy_receipt_page"))
       .map(item => [item.body.p_kind, item.body.p_after]), [["terms", null], ["terms", "older-v1"], ["privacy_notice", null]]);
+  });
+
+  await t.test("all account export pages share a deadline and a malformed later page withholds the file", async subtest => {
+    const row = {organisation_id:unrelated,role:"staff",status:"active",created_at:"2026-01-01T00:00:00Z"};
+    syntheticMembershipPages = [[row],[{...row,role:"unknown"}]];
+    observedExportPageSignals = [];
+    subtest.after(() => { syntheticMembershipPages = null; observedExportPageSignals = null; });
+    const since = calls.length;
+    const response = await request("/account/export");
+    assert.equal(response.status,503);
+    assert.equal(response.headers.get("content-disposition"),null);
+    assert.deepEqual(await response.json(), {error:"membership_export_unavailable"});
+    assert.equal(observedExportPageSignals.length,4);
+    assert.ok(observedExportPageSignals[0] instanceof AbortSignal);
+    assert.ok(observedExportPageSignals.every(signal=>signal===observedExportPageSignals[0]));
+    assert.equal(calls.slice(since).some(item=>item.path==="/rest/v1/identity_audit_log"),false);
   });
 
   await t.test("receipt storage failure cannot return a partial account export", async subtest => {

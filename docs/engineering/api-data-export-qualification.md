@@ -51,3 +51,21 @@ stale response produced no download. A fresh sign-in of the same synthetic
 account then received one download with the expected filename. This proves
 the browser guard separately from the real backend adapter checks; it does
 not add any product export claim or authorize an installed environment.
+
+## Shared export paging budget
+
+Reinspected the owner reference Appwrite team's `Memberships/XList.php`
+(BSD-3-Clause, reference tree `9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d`,
+blob `18b3698ebf7fbb67644ad42a1ba5b010362ec2b7`, commercial evidence
+in AGENTS.md). Its internal tenant filter and strict cursor errors
+support the same fail-closed principle; no PHP implementation was copied.
+The pinned PostgREST client's abort signal was reused for transport.
+
+Identity's existing caller scope and keyset pagination remain intact.
+Membership and both consent receipt streams share one eight-second
+paging budget. A malformed, incomplete, timed-out or non-advancing
+page withholds the whole download and its success audit. The loopback
+HTTP fixture checks one common signal across streams and refuses a
+malformed later membership page. Disposable Auth/PostgREST/PostgreSQL
+still exports all 205 caller memberships. The paging limit is not a
+timeout for optional host adapters or evidence of a product-wide export.
