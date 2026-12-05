@@ -197,8 +197,21 @@ test("account HTTP routes enforce session scope, security headers and password p
   active = true;
   const profile = await request("/account/profile");
   assert.deepEqual(await profile.json(), { display_name: "Existing name" });
+  await t.test("unknown profile fields are rejected before storage", async subtest => {
+    // Keep the shared scenario's real rate-limit budget unchanged.
+    const { app: profileApp } = await import("../src/server.ts?profile-write-boundary");
+    const profileServer = profileApp.listen(0, "127.0.0.1");
+    subtest.after(() => new Promise(resolve => profileServer.close(resolve)));
+    await once(profileServer, "listening");
+    const since = calls.length;
+    const rejected = await request("/account/profile", {
+      method: "PATCH", body: { display_name: "  New name  ", user_id: unrelated }, listener: profileServer,
+    });
+    assert.equal(rejected.status, 400);
+    assert.equal(calls.slice(since).some(call => call.path === "/rest/v1/identity_profiles" && call.method === "POST"), false);
+  });
   const saved = await request("/account/profile", {
-    method: "PATCH", body: { display_name: "  New name  ", user_id: unrelated },
+    method: "PATCH", body: { display_name: "  New name  " },
   });
   assert.equal(saved.status, 200);
   assert.deepEqual(calls.find(call => call.path === "/rest/v1/identity_profiles" && call.method === "POST")?.body,
