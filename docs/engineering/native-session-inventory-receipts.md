@@ -18,3 +18,9 @@ No provider code was copied.
 Standalone Dart 3.7.2 verified the inventory and bodyless response
 helpers and parsed the touched source. Pinned Flutter CI will run the
 authored fixture. No hosted or signed-device acceptance was performed.
+
+The native reader now also checks the final HTTP status before any rows
+are accepted. An HTTP 200 with exactly the session-list envelope is
+required; pending and partial replies cannot restore cleared rows or
+allow revocation from an unconfirmed list. The captured login, existing
+row validation, and no-retry behavior remain in effect.

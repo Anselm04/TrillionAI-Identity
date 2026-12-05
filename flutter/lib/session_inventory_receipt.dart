@@ -15,13 +15,20 @@ bool _date(Object? value) =>
         _iso.hasMatch(value) &&
         DateTime.tryParse(value) != null);
 
+/// A pending or partial successful HTTP status is not an inventory receipt.
+bool sessionInventoryEnvelopeConfirmed(
+  int status,
+  Map<String, dynamic> response,
+) =>
+    status == 200 && response.length == 1 && response['sessions'] is List;
+
 /// UI field and current-session binding, not an authorization decision.
 List<Map<String, dynamic>>? readSessionInventory(
   Map<String, dynamic> response,
   String activeId,
 ) {
   final rows = response['sessions'];
-  if (rows is! List) return null;
+  if (response.length != 1 || rows is! List) return null;
   final own = activeId.toLowerCase();
   final seen = <String>{};
   final result = <Map<String, dynamic>>[];

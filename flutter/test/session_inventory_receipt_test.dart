@@ -51,6 +51,17 @@ void main() {
       }
     },
   );
+  test('only a final 200 with the exact inventory envelope can be displayed', () {
+    const receipt = {'sessions': [row, peer]};
+    for (final status in [201, 202, 204, 206]) {
+      expect(sessionInventoryEnvelopeConfirmed(status, receipt), isFalse);
+    }
+    const ambiguous = {'sessions': [row, peer], 'error': 'pending'};
+    expect(sessionInventoryEnvelopeConfirmed(200, ambiguous), isFalse);
+    expect(readSessionInventory(ambiguous, current), isNull);
+    expect(sessionInventoryEnvelopeConfirmed(200, receipt), isTrue);
+  });
+
   test('only the exact bodyless revocation response confirms success', () {
     expect(sessionRevocationConfirmed(204, ''), isTrue);
     expect(sessionRevocationConfirmed(200, '{}'), isFalse);

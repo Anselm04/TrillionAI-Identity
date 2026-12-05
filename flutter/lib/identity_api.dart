@@ -122,6 +122,16 @@ class IdentityApi {
   Future<Map<String, dynamic>> request(String method, String path,
       [Object? body]) => _request(method, path, body: body);
 
+  Future<Map<String, dynamic>> readAccountSessions(Session expected) {
+    final active = client.auth.currentSession;
+    if (!sameIdentitySession(expected.accessToken, expected.user.id,
+        active?.accessToken, active?.user.id)) {
+      throw StateError('Session changed. Please retry.');
+    }
+    return _request('GET', '/account/sessions',
+        requireSessionInventoryReceipt: true);
+  }
+
   Future<void> revokeAccountSession(String id) async {
     await _request('DELETE', '/account/sessions/' + Uri.encodeComponent(id),
       requireRevocationReceipt: true);
@@ -173,7 +183,8 @@ class IdentityApi {
       {Object? body, bool requireRevocationReceipt = false,
        int? developerReceiptStatus, int? teamReceiptStatus, int? supportConsentStatus,
        int? recoveryExpectedStatus, bool requirePreferenceReceipt = false,
-       bool requireProfileReceipt = false}) async {
+       bool requireProfileReceipt = false,
+       bool requireSessionInventoryReceipt = false}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -227,6 +238,10 @@ class IdentityApi {
     }
     if (requireProfileReceipt && confirmedProfileName(response.statusCode, data) == null) {
       throw StateError('The profile response could not be confirmed.');
+    }
+    if (requireSessionInventoryReceipt &&
+        !sessionInventoryEnvelopeConfirmed(response.statusCode, data)) {
+      throw StateError('Session inventory could not be verified.');
     }
     return data;
   }

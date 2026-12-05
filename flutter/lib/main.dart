@@ -921,7 +921,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     final id = clientSessionId(session.accessToken);
     setState(() => accountSessions = null);
     if (id == null) throw StateError('Session inventory could not be verified.');
-    final result = await requestForSession(session,'GET','/account/sessions');
+    final result = await api.readAccountSessions(session);
     if (!mounted || !accountOperations.isCurrent(ticket)) return;
     final rows = readSessionInventory(result,id);
     if (rows == null) throw StateError('Session inventory could not be verified.');
