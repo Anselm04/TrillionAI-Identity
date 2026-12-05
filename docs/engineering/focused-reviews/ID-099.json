@@ -1,0 +1,130 @@
+{
+  "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261206120007_identity_owner_customer_suspension.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-owner-customer-suspension.mjs",
+    "web/src/App.tsx",
+    "web/src/OwnerCustomerSuspension.tsx",
+    "web/src/owner-customer-suspension.ts",
+    "web/src/use-scoped-operation.ts",
+    "web/test/owner-customer-suspension.test.mjs"
+  ],
+  "implementation": "implemented",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 1390,
+      "end": 1427,
+      "symbol": "Session and privileged owner enforced server-side"
+    },
+    {
+      "path": "supabase/migrations/20261206120007_identity_owner_customer_suspension.sql",
+      "start": 1,
+      "end": 107,
+      "symbol": "Audited exactly targeted hold / restoration with transaction safeguards"
+    },
+    {
+      "path": "web/src/OwnerCustomerSuspension.tsx",
+      "start": 1,
+      "end": 90,
+      "symbol": "Verified operator notice, captured session and exact receipt"
+    },
+    {
+      "path": "web/src/owner-customer-suspension.ts",
+      "start": 1,
+      "end": 39,
+      "symbol": "Bounded customer selection and confirmed operation projection"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/owner-customer-suspension.test.mjs",
+      "start": 1,
+      "end": 32,
+      "symbol": "Exact action and reply fixture"
+    },
+    {
+      "path": "web/scripts/qualify-owner-customer-suspension.mjs",
+      "start": 1,
+      "end": 136,
+      "symbol": "Mounted owner confirmation and private state isolation"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1850,
+      "end": 1903,
+      "symbol": "Disposable genuinely audited suspension and restoration"
+    }
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "mounted-owner-hold-receipts",
+      "command": "node web/scripts/qualify-owner-customer-suspension.mjs",
+      "evidence": "Exact Chromium fixture verified confirmation, uncertain reply, explicit action and session isolation.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-identity-owner-hold",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-suspension",
+      "evidence": "Actual disposable Identity and Auth qualified fresh owner MFA, verified audited hold and restoration, persistent revocation of old credentials and unrelated account preservation.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb"
+    }
+  ],
+  "rationale": "The approved owner workflow can restore an exact customer account after fresh privileged verification with a verified audit result. The reference browser does not treat an unrelated successful HTTP response as confirmation.",
+  "blockers": [
+    "Configured hosted operator use and installed product acceptance remain external. No real account state changed."
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1281,
+      1440
+    ],
+    [
+      "supabase/migrations/20261206120007_identity_owner_customer_suspension.sql",
+      1,
+      107
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1761,
+      1920
+    ],
+    [
+      "web/scripts/qualify-owner-customer-suspension.mjs",
+      1,
+      136
+    ],
+    [
+      "web/src/OwnerCustomerSuspension.tsx",
+      1,
+      90
+    ],
+    [
+      "web/src/owner-customer-suspension.ts",
+      1,
+      39
+    ],
+    [
+      "web/test/owner-customer-suspension.test.mjs",
+      1,
+      32
+    ]
+  ]
+}

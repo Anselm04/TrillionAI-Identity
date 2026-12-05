@@ -1,0 +1,163 @@
+{
+  "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/server.ts",
+    "flutter/lib/signup_waitlist.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261206120002_identity_signup_admission.sql",
+    "supabase/migrations/20261206120005_identity_waitlist_decisions.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-owner-waitlist-review.mjs",
+    "web/src/OwnerWaitlistReview.tsx",
+    "web/src/SignupWaitlist.tsx",
+    "web/src/owner-waitlist-page.ts",
+    "web/test/owner-waitlist-page.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "The approved default-off waitlist records a separate owner decision and time-limited signup attempt, not an account, email message, or invitation.",
+  "blockers": [
+    "Actual operator and signed-device acceptance and approved hosted admission configuration remain open."
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 182,
+      "end": 199,
+      "symbol": "Private neutral waitlist intake"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 1491,
+      "end": 1537,
+      "symbol": "Owner-scoped list and separately confirmed decision"
+    },
+    {
+      "path": "supabase/migrations/20261206120005_identity_waitlist_decisions.sql",
+      "start": 1,
+      "end": 131,
+      "symbol": "Audited bounded owner decisions and stable timestamp/id order"
+    },
+    {
+      "path": "web/src/owner-waitlist-page.ts",
+      "start": 1,
+      "end": 59,
+      "symbol": "Exact private receipt and forward compound cursor"
+    },
+    {
+      "path": "supabase/migrations/20261206120002_identity_signup_admission.sql",
+      "start": 1,
+      "end": 63,
+      "symbol": "Current before-user-create admission hook"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/owner-waitlist-page.test.mjs",
+      "start": 1,
+      "end": 44,
+      "symbol": "Strict projection and sub-millisecond cursor"
+    },
+    {
+      "path": "web/scripts/qualify-owner-waitlist-review.mjs",
+      "start": 1,
+      "end": 158,
+      "symbol": "Mounted review and explicit decision feedback"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1785,
+      "end": 1847,
+      "symbol": "Disposable verified owner decision and provider signup boundary"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1039,
+      "end": 1076,
+      "symbol": "Real provider admission and separate verified email check"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/server.ts",
+      1441,
+      1589
+    ],
+    [
+      "supabase/migrations/20261206120002_identity_signup_admission.sql",
+      1,
+      63
+    ],
+    [
+      "supabase/migrations/20261206120005_identity_waitlist_decisions.sql",
+      1,
+      131
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      961,
+      1120
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1761,
+      1920
+    ],
+    [
+      "web/scripts/qualify-owner-waitlist-review.mjs",
+      1,
+      158
+    ],
+    [
+      "web/src/owner-waitlist-page.ts",
+      1,
+      59
+    ],
+    [
+      "web/test/owner-waitlist-page.test.mjs",
+      1,
+      44
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "mounted-private-waitlist-review",
+      "command": "node web/scripts/qualify-owner-waitlist-review.mjs",
+      "evidence": "Exact mounted browser verifies an explicit load, cursor advance, stale-page denial, session clearing and separate confirmed decisions.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-identity-waitlist",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-waitlist",
+      "evidence": "Exact disposable Auth and Identity verified neutral intake, fresh TOTP for owner review, single-use decisions with audit, and separate provider-controlled email verification.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-invite-only-admission",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-admission",
+      "evidence": "Actual disposable Auth denied unapproved, expired and blocked-domain signup attempts; an approved account still needed verified email.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb"
+    }
+  ],
+  "prior_review_revision": "a77daa80d0e5491ce6e4fe984298372eaa50364a",
+  "dependency_review": "Exact cited source and test excerpts retained. Repeated mounted browser and actual disposable provider qualification at this exact source revision."
+}
