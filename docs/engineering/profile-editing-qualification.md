@@ -55,3 +55,16 @@ export after failure, and preserves an existing string even if an old
 profile exceeds the current editor limit. A write without a matching
 acknowledgment remains unconfirmed and is not retried automatically.
 No provider policies or data-retention rules were changed.
+
+### Require final HTTP completion in both clients
+
+The reference profile editors now require the route's HTTP 200 before
+using the returned display name, in addition to the existing exact
+name match for save. An accepted-but-not-completed response does not
+show the profile as saved; the editor requires a reload rather than
+resubmitting. Other API operations and profile persistence are unchanged.
+
+Reference: Supabase Auth MIT `de07a71a7245e11076c5cc385afd6cd55b71ef76`,
+`internal/api/user.go` blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`,
+responds with HTTP 200 and the completed user resource. Identity uses
+its own existing 200 and display name contract, with no upstream code copied.
