@@ -61,7 +61,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
       }
       return false;
     },
-    async run({ email, password, capture, registration }) {
+    async run({ email, password, capture, registration, authenticatorCode }) {
       assert.ok(email.endsWith('@identity.invalid'));
       // Trust only the fixture's certificate in this disposable browser home.
       const home = process.env.HOME;
@@ -296,6 +296,45 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await isolated.getByRole('button', { name: 'Sign out', exact: true }).click();
         await isolated.locator('#login-email').waitFor();
         console.log('PASS mounted multi-tab session sync: shared sign-in and sign-out without reload, isolated account unchanged');
+
+        // A fresh password session for an enrolled account must not mount
+        // protected components, including in the already open peer tab.
+        await signIn(sharedPrimary, registration.email, registration.password);
+        await sharedPrimary.getByRole('button', {name:'Enable authenticator MFA',exact:true}).click();
+        const setup = sharedPrimary.locator('form').filter({
+          has: sharedPrimary.getByRole('button', {name:'Confirm MFA',exact:true}),
+        });
+        await setup.locator('code').waitFor();
+        const secret = await setup.locator('code').textContent();
+        assert.ok(typeof secret==='string' && secret.length>0, 'disposable authenticator secret is available');
+        const initialPeriod = Math.floor(Date.now()/30_000);
+        await setup.getByLabel('Six-digit code', {exact:true}).fill(authenticatorCode(secret,initialPeriod));
+        await setup.getByRole('button',{name:'Confirm MFA',exact:true}).click();
+        await sharedPrimary.getByText('1 verified authenticator enrolled',{exact:true}).waitFor();
+        await sharedPrimary.getByRole('button',{name:'Sign out',exact:true}).click();
+        await sharedPeer.locator('#login-email').waitFor();
+        await sharedPrimary.locator('#login-email').fill(registration.email);
+        await sharedPrimary.locator('input[autocomplete="current-password"]').fill(registration.password);
+        await sharedPrimary.locator('button[type="submit"]').filter({hasText:/^Sign in$/}).click();
+        const mfaHeading = tab => tab.getByRole('heading',{name:'Two-step verification required',exact:true});
+        const privateControl = tab => tab.getByRole('heading',{name:'Session management',exact:true});
+        await mfaHeading(sharedPrimary).waitFor();
+        await mfaHeading(sharedPeer).waitFor();
+        assert.equal(await privateControl(sharedPrimary).count(),0,'password-only session hides private controls');
+        assert.equal(await privateControl(sharedPeer).count(),0,'password-only peer hides private controls');
+        assert.equal(await signedInAs(sharedPrimary,registration.email).count(),0);
+        await new Promise(resolve=>setTimeout(resolve,Math.max(0,(initialPeriod+1)*30_000-Date.now()+300)));
+        await sharedPrimary.getByLabel('Six-digit authenticator code',{exact:true})
+          .fill(authenticatorCode(secret,Math.floor(Date.now()/30_000)));
+        await sharedPrimary.getByRole('button',{name:'Verify',exact:true}).click();
+        await privateControl(sharedPrimary).waitFor();
+        await signedInAs(sharedPrimary,registration.email).waitFor();
+        await sharedPrimary.getByRole('button',{name:'Sign out',exact:true}).click();
+        await sharedPrimary.locator('#login-email').waitFor();
+        await sharedPeer.locator('#login-email').waitFor();
+        assert.equal(await privateControl(sharedPrimary).count(),0);
+        assert.equal(await privateControl(sharedPeer).count(),0);
+        console.log('PASS mounted protected pages: password-only MFA session hides controls, verified authenticator opens them, sign-out clears both tabs');
       } finally {
         await browser.close();
       }
