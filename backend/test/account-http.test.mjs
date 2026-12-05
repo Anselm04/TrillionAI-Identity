@@ -549,6 +549,22 @@ test("account HTTP routes enforce session scope, security headers and password p
     assert.equal(calls.slice(since).some(item=>item.path==="/rest/v1/identity_audit_log"),false);
   });
 
+  await t.test("failed configured host export withholds the file and success audit", async subtest => {
+    const {hooks} = await import("../src/hooks.ts");
+    subtest.after(()=>{delete hooks.exportUserData;});
+    hooks.exportUserData = async (caller,signal) => {
+      assert.equal(caller,uid);
+      assert.ok(signal instanceof AbortSignal);
+      throw Error("private adapter diagnostic");
+    };
+    const since = calls.length;
+    const failed = await request("/account/export");
+    assert.equal(failed.status,503);
+    assert.equal(failed.headers.get("content-disposition"),null);
+    assert.deepEqual(await failed.json(), {error:"additional_export_unavailable"});
+    assert.equal(calls.slice(since).some(item=>item.path==="/rest/v1/identity_audit_log"),false);
+  });
+
   await t.test("receipt storage failure cannot return a partial account export", async subtest => {
     policyExportAvailable = false;
     subtest.after(() => { policyExportAvailable = true; });

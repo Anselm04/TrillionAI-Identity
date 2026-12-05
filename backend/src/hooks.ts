@@ -7,7 +7,7 @@ export type CancellationResult = { cancelled: boolean; accessUntil: string | nul
 export interface AppHooks {
   listSubscriptions?(userId: string): Promise<Subscription[]>;
   cancelSubscription?(userId: string, subscriptionId: string): Promise<CancellationResult>;
-  exportUserData?(userId: string): Promise<Record<string, unknown>>;
+  exportUserData?(userId: string, signal?: AbortSignal): Promise<Record<string, unknown>>;
   deleteUserData?(userId: string): Promise<void>;
 }
 /** The host product must inject REAL, verified implementations; unconfigured

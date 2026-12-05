@@ -4,9 +4,9 @@ import { hooks } from "./hooks.js";
 /** Identity owns these records; external products must register their own
  * cleanup in addition to this implementation, never replace it silently. */
 export function initializeAccountLifecycle(): void {
- hooks.exportUserData = async uid => {
-   const {data,error}=await admin.rpc("identity_export_billing",{p_user:uid});
-   if(error)throw Error("billing_export_unavailable");
+ hooks.exportUserData = async (uid, signal = AbortSignal.timeout(4_000)) => {
+   const {data,error}=await admin.rpc("identity_export_billing",{p_user:uid}).abortSignal(signal);
+   if(error||signal.aborted)throw Error("billing_export_unavailable");
    return {billing:data??null,subscriptions:hooks.listSubscriptions?await hooks.listSubscriptions(uid):null};
  };
  hooks.deleteUserData = async uid => {

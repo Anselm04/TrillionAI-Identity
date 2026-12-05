@@ -69,3 +69,23 @@ HTTP fixture checks one common signal across streams and refuses a
 malformed later membership page. Disposable Auth/PostgREST/PostgreSQL
 still exports all 205 caller memberships. The paging limit is not a
 timeout for optional host adapters or evidence of a product-wide export.
+
+## Optional adapter deadline and JSON boundary
+
+The Identity API now bounds any configured additional export adapter to
+four seconds and limits concurrent outstanding adapter calls. It passes an
+abort signal; the built-in billing projection propagates it to the pinned
+MIT PostgREST client. The server retains the slot until an adapter that
+ignores abort actually settles, and discards its late result. This adapts
+the existing Identity concurrency/deadline pattern in `shared-rate.ts`,
+not the rate counter or any provider policy.
+
+A configured adapter must produce a JSON record. If it throws, times out,
+or cannot produce a record that can be serialized, the endpoint returns
+unavailable before setting attachment headers or recording export success.
+It neither returns a partial file nor retries for the customer. An
+unconfigured adapter is still explicitly reported as unconfigured.
+Unit tests exercise timeout, saturation, late completion and invalid
+JSON. Loopback HTTP verifies failure withholds the attachment and audit;
+the disposable provider fixture checks that legitimate adapter subsets
+remain clearly labeled as incomplete product coverage.
