@@ -1,5 +1,5 @@
 {
-  "revision": "84422ce471b8483acf153a22f07875b472785f49",
+  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -153,7 +153,7 @@
       "check_id": "disposable-assisted-customer-recovery",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
       "evidence": "Pinned local Auth, PostgreSQL and PostgREST verified fresh real TOTP, verified customer inbox only, passive GET preserved redemption, same customer chose a replacement password and one audit recorded the exact owner and customer.",
-      "revision": "84422ce471b8483acf153a22f07875b472785f49",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -161,14 +161,16 @@
       "status": "targeted pass",
       "check_id": "disposable-governed-customer-mfa-reset",
       "command": "bash scripts/qualify-recovery-postgres.sh",
-      "evidence": "Exact Identity PR CI 47537414904 postgres-recovery job passed, including independent approval, wrong-role and wrong-session denial, TOTP-only reset, rollback on audit failure, and exact retry preservation.",
-      "revision": "84422ce471b8483acf153a22f07875b472785f49",
+      "evidence": "Exact Identity PR CI 47538388068 postgres-recovery job passed, including independent approval, wrong-role and wrong-session denial, TOTP-only reset, rollback on audit failure, and exact retry preservation.",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "84422ce471b8483acf153a22f07875b472785f49"
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
     }
-  ]
+  ],
+  "prior_review_revision": "84422ce471b8483acf153a22f07875b472785f49",
+  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
 }

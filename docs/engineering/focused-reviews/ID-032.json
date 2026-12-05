@@ -1,5 +1,5 @@
 {
-  "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -230,17 +230,17 @@
       "status": "targeted pass",
       "check_id": "mounted-developer-registry-receipts",
       "command": "node web/scripts/qualify-developer-client-receipts.mjs",
-      "evidence": "Mounted browser rejected mismatched registration and ambiguous revocation, and confirmed exact receipts. Flutter registry receipt suite passed in exact PR 47537695374.",
+      "evidence": "Mounted browser rejected mismatched registration and ambiguous revocation, and confirmed exact receipts. Flutter registry receipt suite passed in exact PR 47538388068.",
       "date": "2026-12-05",
       "exit_code": 0,
-      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934"
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
     },
     {
       "status": "targeted pass",
       "check_id": "disposable-oidc-claims",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-oidc-claims",
       "evidence": "Actual disposable managed public-client creation, recheck and revocation; deny/approve PKCE consent; and ES256 discovery, issuer, audience, expiry and subject were verified.",
-      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -249,16 +249,16 @@
       "check_id": "oauth-sdk-negative-boundaries",
       "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
       "evidence": "All 52 pinned OAuth SDK tests passed, including state, trusted issuer, callback and replay controls.",
-      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934"
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
     }
   ],
   "provider": "Supabase Auth",
-  "prior_review_revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
-  "dependency_review": "Checked exact unchanged or shifted citations and the shared Flutter session and request wiring. Developer registry changes keep the existing API authorization boundary. Requirement-specific targeted checks ran again at this exact source revision."
+  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
 }

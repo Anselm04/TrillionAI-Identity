@@ -1,5 +1,5 @@
 {
-  "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -22,6 +22,7 @@
     "web/src/IdentityAuth.tsx",
     "web/src/api-deadline.ts",
     "web/src/api.ts",
+    "web/src/identity-api-origin.ts",
     "web/src/identity-auth-client.ts",
     "web/src/session-continuity.ts",
     "web/src/supabase.ts",
@@ -96,16 +97,16 @@
       "check_id": "disposable-registration-resend",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
       "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
-      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934"
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
     }
   ],
   "provider": "Supabase Auth",
-  "prior_review_revision": "8e66bed68ff8394e5181b57b220db5902744df06",
-  "dependency_review": "Checked exact unchanged or shifted citations and the shared Flutter session and request wiring. Developer registry changes keep the existing API authorization boundary. Requirement-specific targeted checks ran again at this exact source revision."
+  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
 }

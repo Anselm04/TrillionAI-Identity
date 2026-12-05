@@ -1,5 +1,5 @@
 {
-  "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -27,6 +27,7 @@
     "web/src/account-operation-gate.ts",
     "web/src/api-deadline.ts",
     "web/src/api.ts",
+    "web/src/identity-api-origin.ts",
     "web/src/request-generation.ts",
     "web/src/session-continuity.ts",
     "web/src/session-inventory-receipt.ts"
@@ -130,7 +131,7 @@
       "check_id": "disposable-session-metadata",
       "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-session-metadata",
       "evidence": "Actual disposable Auth and PostgREST verified exact privacy-minimized metadata, same-account last refresh and exclusion of a peer account.",
-      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -139,15 +140,15 @@
       "check_id": "mounted-session-inventory-receipt",
       "command": "node web/scripts/qualify-session-inventory-receipts.mjs",
       "evidence": "Mounted actual API decoder and synthetic session UI denied wrong-session inventory and ambiguous 200, confirmed exact 204 and cleared rows after changing session.",
-      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934"
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
     }
   ],
-  "prior_review_revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
-  "dependency_review": "Checked exact unchanged or shifted citations and the shared Flutter session and request wiring. Developer registry changes keep the existing API authorization boundary. Requirement-specific targeted checks ran again at this exact source revision."
+  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
 }
