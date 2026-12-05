@@ -327,11 +327,15 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
     new_password: newPassword, captchaToken }).safeParse(req.body);
   if (!valid.success) { res.status(400).json({ error: "Enter your current password and a new password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   const p = principal(req);
-  const temporary = await publicAuthClient().auth.signInWithPassword({
+  const temporary = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
     ...p.contact, password: valid.data.current_password,
     options: { captchaToken: valid.data.captchaToken },
   });
-  if (temporary.error || !temporary.data.session?.access_token ||
+  const proofError = temporary.error;
+  if (isAuthRetryableFetchError(proofError) || (proofError && (proofError.status ?? 0) >= 500)) {
+    res.status(503).json({ error: "password_proof_unavailable" }); return;
+  }
+  if (proofError || !temporary.data.session?.access_token ||
       temporary.data.user.id !== p.uid) {
     res.status(401).json({ error: "current_password_invalid" }); return;
   }

@@ -57,3 +57,11 @@ See [the scoped security notification evidence](security-notifications.md).
 Offline HTTP tests also distinguish provider reauthentication refusal and
 an unconfirmed response from success. They do not send real mail or change
 production provider settings.
+
+Current-password proof uses the existing bounded provider transport without
+following redirects or retrying. Provider unavailability is distinct from
+incorrect credentials and stops the request before any password mutation or
+success audit. Web and Flutter explain that the password was not changed.
+The offline HTTP contract checks the route's deadline and no-mutation
+behavior. The disposable provider regression separately verifies the
+unchanged successful password update and prior-session revocation.

@@ -38,6 +38,7 @@ test("account HTTP routes enforce session scope, security headers and password p
   let active = true;
   let localLogoutAllowed = true;
   let otherLogoutStatus = 204;
+  let passwordProofUnavailable = false;
   let passwordUpdatePolicy = null;
   let returnedPasswordUser = uid;
   let globalLogoutAllowed = true;
@@ -96,6 +97,11 @@ test("account HTTP routes enforce session scope, security headers and password p
         assert.equal(url.searchParams.get("grant_type"), "password");
         assert.equal(body.email, user.email);
         assert.equal(body.phone, user.phone);
+        assert.equal(options.redirect, "error", "password proof must not follow provider redirects");
+        assert.ok(options.signal instanceof AbortSignal, "password proof must have a deadline");
+        if (passwordProofUnavailable) {
+          return Response.json({ message: "private provider diagnostic" }, { status: 503 });
+        }
         if (body.password !== "current valid password") {
           return Response.json({ msg: "Invalid credentials" }, { status: 400 });
         }
@@ -250,6 +256,15 @@ test("account HTTP routes enforce session scope, security headers and password p
     subtest.after(() => new Promise(resolve => boundaryServer.close(resolve)));
     subtest.after(() => { passwordUpdatePolicy = null; returnedPasswordUser = uid; });
     await once(boundaryServer, "listening");
+
+    const beforeOutage = calls.length;
+    passwordProofUnavailable = true;
+    const proofUnavailable = await update("current valid password", boundaryServer).finally(() => { passwordProofUnavailable = false; });
+    assert.equal(proofUnavailable.status, 503);
+    assert.deepEqual(await proofUnavailable.json(), { error: "password_proof_unavailable" });
+    assert.equal(calls.slice(beforeOutage).filter(call => call.path.startsWith("/auth/v1/token")).length, 1);
+    assert.equal(calls.slice(beforeOutage).some(call => call.path.startsWith("/auth/v1/logout") ||
+      call.method === "PUT" || call.path === "/rest/v1/identity_audit_log"), false);
 
     passwordUpdatePolicy = "reauthentication_needed";
     const policyStart = calls.length;

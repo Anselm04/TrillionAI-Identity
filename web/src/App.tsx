@@ -299,6 +299,9 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         current_password:currentPassword,new_password:password,...proof,
       },session);
       if(!r.ok) {
+        if (r.error === "password_proof_unavailable") {
+          throw Error("Password verification is temporarily unavailable. Your password wasn't changed.");
+        }
         if (r.error === "password_reauthentication_required") {
           throw Error("Sign in again, complete any authenticator check, then change your password.");
         }
