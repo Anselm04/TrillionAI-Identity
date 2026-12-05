@@ -84,3 +84,23 @@ audit RPC and for the provider email request. It does not follow a redirect
 or repeat delivery automatically. A provider outage reports delivery as
 unavailable, not successful. The selected verified address and reset
 credentials remain absent from the API response.
+
+## Mounted browser recovery
+
+The reference web fixture exercises the normal reset from the visible
+sign-in form. It requests mail without signing in, follows the actual
+captured provider link to the exact loopback HTTPS `/reset` route, and
+waits for the web SDK recovery event to mount the password form. The
+callback leaves no query or fragment in navigation and the recovery
+view does not mount the ordinary profile controls. Saving the new
+password completes sign-out and returns the browser to sign-in. A
+separate, earlier session cannot renew; the former password fails and
+the replacement signs in the same synthetic account.
+
+Run `bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link`
+with the reviewed local Chromium, Playwright, and provider toolchain.
+The browser blocks off-origin requests, uses a disposable inbox and
+does not share the account used for magic-link testing because Auth
+shares their per-account mail timer. This is reference browser evidence,
+not hosted delivery, installed products, signed devices, already-issued
+access-token invalidation, or owner recovery.
