@@ -25,3 +25,14 @@ test("deadline aborts and holds slot for non-cooperative probe",async()=>{
  assert.equal(await check(),true);assert.equal(calls,2);
 });
 test("invalid deadline rejected",()=>assert.throws(()=>createReadinessCheck(async()=>true,0)));
+
+test("one actual readiness probe emits once to its observer, even with shared callers",async()=>{
+ const observations=[];
+ let finish;
+ const check=createReadinessCheck(()=>new Promise(resolve=>{finish=resolve;}),1000,ok=>observations.push(ok));
+ const first=check(), second=check();
+ await Promise.resolve();
+ finish(false);
+ assert.deepEqual(await Promise.all([first,second]),[false,false]);
+ assert.deepEqual(observations,[false]);
+});
