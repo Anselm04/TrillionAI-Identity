@@ -1,0 +1,89 @@
+# Owner recovery credential lifecycle
+
+Requirements ID-070 (lost factor recovery) and ID-101 (support-assisted recovery)
+share the independently authorized owner lockout ceremony. The existing
+[completion register](current-requirements.json) and
+[checkpoint](engineering-checkpoint.json) track both requirements.
+
+At `d36aa856503c69aeeb3c348a2fd05046b0ac45e0`, the ceremony migration stores
+enrollment generations, challenges and single-use proof receipts.
+`backend/src/owner-recovery-record.ts` verifies both signatures while holding the
+stored challenge and current enrollment. The existing customer and non-owner
+reset paths retain their owner exclusions. There is no supported operator
+operation for enrollment, credential rotation or revocation, or challenge
+issuance. Direct table writes have no lifecycle audit or expected-generation
+check. Owner enrollment and safe factor replacement remain open.
+
+## Reference inspection
+
+Appwrite's BSD-3-Clause
+`src/Appwrite/Platform/Modules/Account/Http/Account/MFA/Challenges/Update.php`
+in the owner's reference tree `9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d`, blob
+`1f6e8744717780b4fbacf3b3022798b08307f921`, uses a transactional user lock
+before consuming an MFA challenge. Appwrite documents a paying customer in
+its [Creators Mind case study](https://appwrite.io/blog/post/customer-story-creators-mind).
+Identity reuses the transaction and expiry principles with its existing
+operator-side PostgreSQL boundary and independent Ed25519 proofs.
+No upstream code was copied.
+
+## Operator procedure
+
+Use a separately controlled database operator session in the authorized
+environment. The normal Identity API, service role, and Supabase Auth role
+have zero execute grants on the lifecycle functions. Confirm the current
+owner UUID and the exact configured Supabase Auth issuer independently.
+An operator must verify custody and proof of possession for both public
+keys against the approved enrollment record. Treat the issuer and evidence
+digest as controlled inputs from that record. Keep private keys and
+signature custody with their respective people.
+
+1. Obtain the owner's approval of the independent custodian and the operator
+   authorized to administer the ceremony. Verify the public keys are distinct,
+   independently held Ed25519 keys. Use the 32-byte raw public keys in
+   lowercase hex. Record who approved the enrollment in the independently
+   retained operator evidence before enrollment.
+2. After authorization to apply
+   `supabase/migrations/20261205120000_identity_owner_recovery_lifecycle.sql`,
+   use parameterized SQL to call
+   `identity_set_owner_recovery_enrollment(owner_uuid, NULL, owner_public_hex, approver_public_hex)`.
+   A successful result is the active generation UUID. A null result means
+   the state or keys did not qualify. Capture the resulting audit event using
+   the independent [audit checkpoint procedure](audit-checkpoint-01.md).
+3. For an approved rotation, call the same function with the existing
+   generation UUID and the new key pair. A key retained in its current role
+   can stay. Replaced or revoked keys cannot be reused or moved between roles.
+   When replacing a custodian, establish the replacement's independence and
+   retain the approval evidence before executing the change. A rotation
+   revokes the old generation in the same transaction.
+4. For revocation or owner transfer, call
+   `identity_revoke_owner_recovery_enrollment(owner_uuid, generation_uuid)`
+   with the exact active generation and retain its audit event. This also
+   permits cleanup of a demoted account's enrollment. Verify revocation before
+   later restoring an owner's role. Following complete revocation, enrollment
+   requires a fresh key pair.
+5. To prepare a case, use
+   `identity_issue_owner_recovery_challenge(owner_uuid, generation_uuid, issuer, evidence_sha256)`.
+   The operator verifies the returned challenge against the evidence shared
+   with the two holders. Its deadline is 15 minutes from the database clock.
+   Use the existing separately signed transcript and
+   `recordVerifiedOwnerRecoveryProof` to record proof against this challenge.
+   A retry of a credential change must first read the current generation if the
+   transaction outcome is unknown.
+
+## Verification and remaining dependency
+
+The existing ceremony fixture and the lifecycle regression passed against
+disposable PostgreSQL 17.5 (PGlite). The new regression covers default grants,
+non-owner rejection, stale generation, key reuse, custody role separation,
+superseded challenges and rollback on audit failure. In Node, the 14 existing
+proof and operator transaction tests passed, as did the backend typecheck and
+build. The normal PostgreSQL CI job also runs the lifecycle regression.
+
+Owner recovery remains partial. Approved custodians, live enrollment and
+independently retained activation evidence are pending. A proof receipt
+alone does not authorize removing a factor. The remaining engineering
+decision is how to bind a verified replacement factor to the independently
+approved claimant before revoking the old factor and sessions. Removing the
+last factor first would leave an interval where a password holder could
+attempt to enroll their own factor. TestLab needs the eventual protected
+replacement flow and a rehearsed approved ceremony for full qualification.
