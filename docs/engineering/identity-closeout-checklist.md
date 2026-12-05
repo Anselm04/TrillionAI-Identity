@@ -120,7 +120,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 64 | Email MFA | Trace | Current source and tests still need tracing; absence not established. |
 | 65 | TOTP | Partial | Primary and backup TOTP verified against disposable Auth. [Separate reference web code inputs](web-authenticator-code-inputs.md) have offline tests. Hosted, mounted browser and signed-device acceptance remain open. |
 | 66 | Push approval | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
-| 67 | Hardware security keys | Trace | Current source and tests still need tracing; absence not established. |
+| 67 | Hardware security keys | Partial | [Disposable virtual USB key](usb-security-key-qualification.md) passed enrollment, verified sign-in and removal in the mounted web app. Physical keys and hosted or signed-device acceptance remain open. |
 | 68 | Backup codes | Partial | Identity offers independently verified backup TOTP, not recovery codes. [Default and privilege tests](backup-totp-qualification.md#provider-code-capability-versus-identity-policy-68); hosted provider settings and all-factor loss remain open. |
 | 69 | MFA enrollment/removal | Partial | Disposable Auth denied AAL1 add/remove and preserved the verified backup after AAL2 primary removal. Hosted and signed-device acceptance remain open. |
 | 70 | Lost factor recovery | Open engineering | Owner recovery proof and single-use receipts merged in #79–#81. Safe replacement and enrollment still open; independent authority required for activation. |
