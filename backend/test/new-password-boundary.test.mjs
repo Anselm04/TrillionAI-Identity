@@ -13,7 +13,19 @@ test('registration enforces the code-point minimum and UTF-8 maximum before the 
   const providerByteLengths = [];
   globalThis.fetch = async (input, init) => {
     assert.equal(new URL(input).pathname, '/auth/v1/signup');
-    providerByteLengths.push(Buffer.byteLength(JSON.parse(init.body).password, 'utf8'));
+    const password = JSON.parse(init.body).password;
+    if (password === 'weak-policy-test-only') {
+      return Response.json({
+        code: 'weak_password',
+        message: 'Fixture provider diagnostics must not be returned.',
+        weak_password: { reasons: ['pwned'] },
+      }, { status: 422, headers: { 'x-supabase-api-version': '2024-01-01' } });
+    }
+    if (password === 'policy-unavailable-test-only') {
+      return Response.json({ code: 'unexpected_failure', message: 'Fixture diagnostics' },
+        { status: 500, headers: { 'x-supabase-api-version': '2024-01-01' } });
+    }
+    providerByteLengths.push(Buffer.byteLength(password, 'utf8'));
     return Response.json({ user: null, session: null });
   };
   t.after(() => { globalThis.fetch = loopbackFetch; });
@@ -36,4 +48,10 @@ test('registration enforces the code-point minimum and UTF-8 maximum before the 
     assert.equal((await signup([...fitting].slice(1).join(''))).status, 400);
   }
   assert.deepEqual(providerByteLengths, [72, 72, 12, 48]);
+  const weak = await signup('weak-policy-test-only');
+  assert.equal(weak.status, 422);
+  assert.deepEqual(await weak.json(), { error: 'new_password_not_accepted' });
+  const unavailable = await signup('policy-unavailable-test-only');
+  assert.equal(unavailable.status, 503);
+  assert.deepEqual(await unavailable.json(), { error: 'registration_unavailable' });
 });
