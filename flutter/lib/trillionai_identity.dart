@@ -13,6 +13,7 @@ export 'identity_policy_receipts.dart';
 export 'identity_api.dart' show IdentityApi, IdentityRequestException;
 export 'identity_native_passkeys.dart';
 export 'communication_preferences.dart' show CommunicationPreferences, CommunicationPreferenceRequest;
+export 'native_auth_storage.dart' show identityFlutterAuthOptions, IdentityCredentialStorageUnavailable;
 export 'identity_native_local_unlock.dart' show IdentityNativeLocalUnlock;
 export 'signup_waitlist.dart' show SignupWaitlist, nativeSignupWaitlistEnabled;
 

@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'identity_api.dart';
-import 'native_auth_storage.dart';
 import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
 import 'account_first_steps.dart';
@@ -24,6 +23,8 @@ import 'communication_preferences.dart';
 import 'password_field.dart';
 import 'validation.dart';
 import 'recovery_approval.dart';
+
+const rememberNativeSession = bool.fromEnvironment('IDENTITY_NATIVE_REMEMBER_SESSION', defaultValue: true);
 
 const redirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
 const verificationLink = String.fromEnvironment('AUTH_VERIFICATION_URL');
@@ -43,7 +44,7 @@ Future<void> main() async {
   }
   final callbacks = configuredCallbacks();
   try {
-    final authOptions = await identityFlutterAuthOptions(url);
+    final authOptions = await identityFlutterAuthOptions(url, rememberSession: rememberNativeSession);
     await Supabase.initialize(url: url, anonKey: key, authOptions: authOptions);
   } on IdentityCredentialStorageUnavailable {
     runApp(const MaterialApp(home: Scaffold(body: Center(
