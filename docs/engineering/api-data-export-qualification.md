@@ -44,3 +44,10 @@ The Flutter entry retains the existing account-operation guard.
 The disposable API fixture verifies both adapter states, the subject
 boundary and required audit. No product data, hosted policy, or retention
 certification is inferred from these results.
+
+The mounted reference browser additionally delayed a synthetic export
+response while the authenticated account signed out in another tab. The
+stale response produced no download. A fresh sign-in of the same synthetic
+account then received one download with the expected filename. This proves
+the browser guard separately from the real backend adapter checks; it does
+not add any product export claim or authorize an installed environment.
