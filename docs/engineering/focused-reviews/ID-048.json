@@ -1,0 +1,150 @@
+{
+  "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Optional provider single-session policy applies to renewal. The separately optional Identity database cap rejects older eligible credentials at the Identity API; it does not revoke provider sessions.",
+  "scope": [
+    "backend/src/checked-session-inventory.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261206120015_identity_access_session_capacity.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "path": "supabase/migrations/20261206120015_identity_access_session_capacity.sql",
+      "start": 1,
+      "end": 53,
+      "symbol": "Opt-in cap over eligible first-party sessions"
+    },
+    {
+      "path": "backend/src/checked-session-inventory.ts",
+      "start": 1,
+      "end": 18,
+      "symbol": "Identity optional active-session policy"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 278,
+      "end": 311,
+      "symbol": "Refresh returns credentials only after independent principal/session validation"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 3006,
+      "end": 3086,
+      "symbol": "Fresh login and original session identities under both Auth policies"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2865,
+      "end": 2937,
+      "symbol": "Disposable optional Identity API expiry and cap"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Pinned disposable provider and database runner"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "backend/src/checked-session-inventory.ts",
+      1,
+      18
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "supabase/migrations/20261206120015_identity_access_session_capacity.sql",
+      1,
+      53
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2721,
+      2880
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2881,
+      3040
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      3041,
+      3200
+    ]
+  ],
+  "qualification": [
+    {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "targeted pass",
+      "check_id": "provider-single-session",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-single",
+      "evidence": "Second login received a different session. Optional provider single-session policy denied only older renewal; its already-issued in-window bearer remained bound to the old session.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "targeted pass",
+      "check_id": "provider-multiple-sessions",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-multiple",
+      "evidence": "Default policy allowed both fresh and prior sessions to renew under distinct original session IDs; unrelated account was unaffected.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "targeted pass",
+      "check_id": "identity-access-windows",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-identity-access-windows",
+      "evidence": "Optional database policy denied expired access and enforced the API session cap for older access and renewal without revoking the provider session.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Hosted policy, external API consumers and provider session behavior on signed devices remain unverified."
+  ]
+}

@@ -1,9 +1,9 @@
 {
-  "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+  "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "implementation": "implemented",
-  "rationale": "Identity checks configured absolute and idle windows for guarded API access. Absolute expiry also withholds renewal. Idle expiry for provider refresh must be enforced by the configured provider; API checks alone do not qualify that policy.",
+  "rationale": "Identity checks optional API absolute and idle access windows; pinned Auth owns enforcement of the separate configured refresh deadlines.",
   "scope": [
     "backend/src/checked-session-inventory.ts",
     "backend/src/guards.ts",
@@ -36,13 +36,13 @@
       "path": "web/scripts/qualify-email-change-loopback.mjs",
       "start": 2865,
       "end": 2937,
-      "symbol": "Actual optional access windows and denied renewal on absolute expiry"
+      "symbol": "Disposable optional Identity API expiry and cap"
     },
     {
       "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 2940,
-      "end": 2999,
-      "symbol": "Actual modern token expires and only same active login renews"
+      "start": 3088,
+      "end": 3137,
+      "symbol": "Pinned Auth rejects expired renewal and preserves active control"
     }
   ],
   "dependencies": [
@@ -50,7 +50,7 @@
       "path": "scripts/qualify-email-change-loopback.sh",
       "start": 1,
       "end": 673,
-      "symbol": "Disposable pinned Auth/PostgreSQL checkout and validation"
+      "symbol": "Pinned disposable provider and database runner"
     }
   ],
   "integration": [],
@@ -104,24 +104,47 @@
       "web/scripts/qualify-email-change-loopback.mjs",
       2881,
       3040
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      3041,
+      3200
     ]
   ],
   "qualification": [
     {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
       "status": "targeted pass",
-      "check_id": "absolute-and-idle-api-window",
+      "check_id": "identity-access-windows",
       "command": "bash scripts/qualify-email-change-loopback.sh --qualify-identity-access-windows",
-      "evidence": "Missing policy failed closed; configured idle and absolute windows denied otherwise unexpired access; absolute expiration withheld refreshed credentials.",
-      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "evidence": "Optional database policy denied expired access and enforced the API session cap for older access and renewal without revoking the provider session.",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
-      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "targeted pass",
+      "check_id": "provider-idle-renewal",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-idle",
+      "evidence": "After provider idle expiry, the inactive session returned session_expired without replacement; the refreshed control still renewed.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "targeted pass",
+      "check_id": "provider-absolute-renewal",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-timebox",
+      "evidence": "Refreshing before the absolute deadline did not extend it; the expired session could not renew, while a newer control did.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
       "status": "external pending"
     }
   ],
   "blockers": [
-    "Configure and qualify the provider inactivity/refresh policy and installed product bearer enforcement separately. No hosted settings were changed."
+    "Hosted operator policy alignment and installed consumer acceptance remain unverified."
   ]
 }
