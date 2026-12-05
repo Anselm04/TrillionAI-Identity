@@ -347,6 +347,15 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await history.getByRole('button', { name: 'View recorded sign-ins', exact: true }).click();
         await history.locator('time').waitFor();
         assert.equal(await history.locator('time').count(), 1, 'only the completed Identity API password sign-in is shown');
+        await page.route(SITE+'/account/recorded-password-sign-ins', route =>
+          route.fulfill({status:503,json:{error:'recorded_sign_ins_unavailable'}}),{times:1});
+        await history.getByRole('button', { name: 'View recorded sign-ins', exact: true }).click();
+        await history.getByText('Recorded sign-ins couldn’t be loaded. Try again.',{exact:true}).waitFor();
+        assert.equal(await history.locator('time').count(),0,'unavailable refresh removes stale dates');
+        assert.equal(await history.getByText('No sign-ins were recorded from this source in the last 30 days.',{exact:true}).count(),0,
+          'unavailable history is not presented as empty');
+        await history.getByRole('button', { name: 'View recorded sign-ins', exact: true }).click();
+        await history.locator('time').waitFor();
         await page.getByRole('button', { name: 'Sign out', exact: true }).click();
         await page.getByRole('heading', { name: 'Verify your email', exact: true }).waitFor();
         assert.equal(await history.count(), 0, 'sign-out removes the account history');

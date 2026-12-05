@@ -11,6 +11,8 @@ authorization. Its private database function checks that session again
 against the requested account and projects only the existing `login` records
 for that account. The response is not cached. Both reference screens bind the
 result to the current session and remove it on sign-out or account switch.
+The read has a four-second database deadline. An unavailable or malformed
+response never becomes an empty history, and a revoked session stays distinct.
 There is no exposure of raw audit payloads, IP addresses, browser details,
 provider identifiers, or another account's data.
 
@@ -42,6 +44,7 @@ documented in the project.
   revoked-session denial; direct Auth sign-in does not appear in this view.
 - `bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link`:
   browser loads the empty view, refreshes after an actual recorded password
-  sign-in, and hides the data on sign-out.
+  sign-in, distinguishes an unavailable refresh from an empty result, and
+  hides the data on sign-out.
 - The Flutter GitHub job executes a network-free refresh/same-session widget
   regression. No signed device, provider log retention, or deployment tested.
