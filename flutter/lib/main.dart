@@ -137,6 +137,9 @@ class _IdentityScreenState extends State<IdentityScreen> {
   IdentityApi get api => IdentityApi(supabase);
   bool busy = false;
   final accountOperations = AccountOperationGeneration();
+  Session? observedLogin;
+  int loginGeneration = 0;
+  int localSignOutGeneration = 0;
   final mfaChecks = MfaCheckGeneration();
   int? operationTicket;
   bool needsMfa = false;
@@ -165,6 +168,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
       final changedAccount = presentation.observe(active?.user.id);
       final signedIn = state.event == AuthChangeEvent.signedIn;
       final signedOut = state.event == AuthChangeEvent.signedOut && active == null;
+      if (active != null && !sameIdentitySession(observedLogin?.accessToken,
+          observedLogin?.user.id, active.accessToken, active.user.id)) {
+        loginGeneration++;
+      }
+      observedLogin = active;
+      if (signedOut) localSignOutGeneration++;
       final refreshed = state.event == AuthChangeEvent.tokenRefreshed;
 
       if (changedAccount || signedIn || signedOut) {
@@ -371,6 +380,10 @@ class _IdentityScreenState extends State<IdentityScreen> {
 
   Future<void> savePassword() => perform(() async {
     final started = supabase.auth.currentSession;
+    final generation = loginGeneration;
+    void clearPasswordFields() {
+      password.clear(); confirm.clear(); currentPassword.clear();
+    }
     bool sameActiveSession() {
       final active = supabase.auth.currentSession;
       return sameIdentitySession(started?.accessToken, started?.user.id,
@@ -400,9 +413,10 @@ class _IdentityScreenState extends State<IdentityScreen> {
       final replacement = password.text;
       final ticket = operationTicket!;
       final proof = await identityCaptchaToken(widget.requestCaptcha, IdentityCaptchaAction.changePassword);
-      if (!mounted || !accountOperations.isCurrent(ticket)) return;
+      if (!mounted || !accountOperations.isCurrent(ticket) || started == null ||
+          !sameActiveSession()) return;
       try {
-        final changed = await api.request('POST', '/auth/change-password', {
+        final changed = await requestForSession(started, 'POST', '/auth/change-password', {
           'current_password': current, 'new_password': replacement,
           if (proof != null) 'captchaToken': proof,
         });
@@ -420,7 +434,10 @@ class _IdentityScreenState extends State<IdentityScreen> {
           throw StateError('Sign in again, complete any authenticator check, then change your password.');
         }
         if (error.error == 'password_changed_session_revoke_unconfirmed') {
-          throw StateError('The password changed, but prior sign-out could not be confirmed. Sign in again and review active sessions.');
+          if (!mounted || !accountOperations.isCurrent(ticket) || !sameActiveSession()) return;
+          clearPasswordFields();
+          setState(() => message = 'Your password changed, but signing out prior sessions could not be verified. Sign in with the new password and review active sessions.');
+          return;
         }
         if (error.error == 'password_update_unconfirmed') {
           throw StateError('The password change could not be confirmed. Check which password works before trying again.');
@@ -430,11 +447,32 @@ class _IdentityScreenState extends State<IdentityScreen> {
         }
         rethrow;
       }
-      if (!mounted || !accountOperations.isCurrent(ticket) || !sameActiveSession()) return;
-      await supabase.auth.signOut(scope: SignOutScope.local);
+      if (!mounted || !accountOperations.isCurrent(ticket) ||
+          generation != loginGeneration || !sameActiveSession()) return;
+      final priorSignOutGeneration = localSignOutGeneration;
+      var sdkCompleted = false;
+      try {
+        await supabase.auth.signOut(scope: SignOutScope.local);
+        sdkCompleted = true;
+      } catch (_) {
+        // GoTrue may remove local state and emit signedOut before a provider
+        // request finishes. The API already proved remote revocation.
+      }
+      if (!mounted || generation != loginGeneration ||
+          (supabase.auth.currentSession != null && !sameActiveSession())) return;
+      if (!confirmedLocalPasswordSignOut(
+          hasSession: supabase.auth.currentSession != null,
+          sdkCompleted: sdkCompleted,
+          signOutObserved: localSignOutGeneration != priorSignOutGeneration)) {
+        if (supabase.auth.currentSession != null && !accountOperations.isCurrent(ticket)) return;
+        clearPasswordFields();
+        setState(() => message = 'Prior sessions were signed out, but sign-out on this device could not be verified. Sign out here, then use the new password.');
+        return;
+      }
     }
-    if (!mounted || (supabase.auth.currentSession != null && !sameActiveSession())) return;
-    password.clear(); confirm.clear(); currentPassword.clear();
+    if (!mounted || generation != loginGeneration ||
+        (supabase.auth.currentSession != null && !sameActiveSession())) return;
+    clearPasswordFields();
     setState(() { page = 'signin'; message = 'Password updated.'; });
   });
 
