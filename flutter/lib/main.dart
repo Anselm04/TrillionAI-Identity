@@ -1008,8 +1008,20 @@ class _IdentityScreenState extends State<IdentityScreen> {
   Widget teamAdministration() {
     final session = supabase.auth.currentSession;
     final id = session == null ? null : clientSessionId(session.accessToken);
-    return TeamAdministration(key:ValueKey(('team',session?.user.id,id)),api:api,
-      domainReview: !nativeDomainJoinReview || session == null || id == null ? null : (organisation) =>
+    if (session == null || id == null) return const SizedBox.shrink();
+    bool current() {
+      final latest=supabase.auth.currentSession;
+      return sameIdentitySession(session.accessToken,session.user.id,
+          latest?.accessToken,latest?.user.id);
+    }
+    return TeamAdministration(key:ValueKey(('team',session.user.id,id)),
+      request:(method,path,body)=>requestForSession(session,method,path,body),
+      requestMutation:(method,path,status,body) {
+        if (!current()) throw StateError('Session changed. Please retry.');
+        return api.requestTeamMutation(method,path,status,body);
+      },
+      isCurrentSession:current,
+      domainReview: !nativeDomainJoinReview ? null : (organisation) =>
         DomainJoinReview(key:ValueKey((session.user.id,id,organisation)),
           load:(after) => requestForSession(session,'GET',domainJoinReviewPath(organisation,after))));
   }
