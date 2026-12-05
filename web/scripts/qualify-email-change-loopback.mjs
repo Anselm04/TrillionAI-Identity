@@ -572,6 +572,33 @@ async function qualifySignupLinkLifecycle() {
   }
 }
 
+// The test reads only narrow aggregate counts from its dedicated loopback DB.
+async function assertCommittedRecoveryAudit(uid, requests, completions) {
+  const psql = process.env.LOCAL_RECOVERY_AUDIT_PSQL;
+  if (!psql) return;
+  assertState(typeof uid === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(uid),
+    'fixture account has a valid identifier');
+  const { stdout } = await promisify(execFile)(psql, [
+    '-XwAt', '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-p', '38432', '-U', 'postgres', '-d', 'postgres',
+    '-c', `SELECT count(*) FILTER (WHERE payload->>'action' = 'user_recovery_requested')
+                  || ':' ||
+                  count(*) FILTER (WHERE payload->>'action' = 'user_updated_password')
+           FROM auth.audit_log_entries WHERE payload->>'actor_id' = '${uid}'`,
+  ], {
+    cwd: process.cwd(),
+    env: {
+      HOME: process.cwd(),
+      PGPASSWORD: readFileSync('pg-password', 'utf8').trim(),
+      PGOPTIONS: '-c default_transaction_read_only=on -c statement_timeout=3000',
+      PGCONNECT_TIMEOUT: '3',
+    },
+    timeout: 4000,
+    maxBuffer: 4096,
+  });
+  assertState(stdout.trim() === `${requests}:${completions}`,
+    'committed recovery request and password-update audit counts match this phase');
+}
+
 async function qualifyPasswordRecovery() {
   let step = 'confirm synthetic sign-up';
   try {
@@ -629,13 +656,17 @@ async function qualifyPasswordRecovery() {
     }
 
     step = 'request and redeem recovery through the exact local HTTPS callback';
+    await assertCommittedRecoveryAudit(uid, 0, 0);
     const requested = await recovery.flow.requestRecovery(email);
     assertState(!requested.error && !(await recovery.flow.getSession()).data.session, 'request alone does not create a recovery session');
+    await assertCommittedRecoveryAudit(uid, 1, 0);
     await expectRecoveryNoticeCount(0);
     const recoveryMail = await localMail([email], 'recovery', recoveryUrl);
     const resumed = await follow(recoveryMail.get(email), recoveryUrl);
     const exchanged = await recovery.flow.exchangeCallbackCode(resumed.searchParams.get('code') ?? '');
     assertState(!exchanged.error && exchanged.data.session?.user.id === uid, 'the provider issues a recovery session for the same account');
+
+    await assertCommittedRecoveryAudit(uid, 1, 0);
 
     if (ttl > 0) {
       step = 'verify a consumed recovery link is no longer available';
@@ -665,6 +696,11 @@ async function qualifyPasswordRecovery() {
     assertState(oldLogin.error && !oldLogin.data.session, 'provider no longer accepts the old password');
     const newLogin = await verifier.flow.signIn(email, newPassword);
     assertState(!newLogin.error && newLogin.data.session?.user.id === uid, 'new password signs in the same account');
+    step = 'reconcile committed provider audit after independent recovery checks';
+    await assertCommittedRecoveryAudit(uid, 1, 1);
+    if (process.env.LOCAL_RECOVERY_AUDIT_PSQL) {
+      console.log('PASS recovery audit: one committed request, no password update before completion, one update for the recovered account');
+    }
     console.log('PASS standard password recovery: same account on HTTPS callback, new password works, old password and prior session refresh are denied');
     if (notificationAssertions) {
       await expectRecoveryNoticeCount(1);
