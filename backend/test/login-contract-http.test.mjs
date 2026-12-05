@@ -15,10 +15,17 @@ test("public password sign-in keeps credential denials generic and operational e
   const loopbackFetch = globalThis.fetch;
   let grant;
   let called = 0;
+  let audits = 0;
   let observedSignal;
   let observedRedirect;
   globalThis.fetch = async (input, init) => {
-    assert.equal(new URL(input).href, "https://supabase.invalid/auth/v1/token?grant_type=password");
+    const url = new URL(input);
+    if (url.href === "https://supabase.invalid/rest/v1/identity_audit_log") {
+      audits++;
+      assert.equal(JSON.parse(init.body).action, "login");
+      return new Response(null, {status:201});
+    }
+    assert.equal(url.href, "https://supabase.invalid/auth/v1/token?grant_type=password");
     called++;
     observedSignal = init?.signal;
     observedRedirect = init?.redirect;
@@ -89,4 +96,23 @@ test("public password sign-in keeps credential denials generic and operational e
   assert.equal(observedRedirect, "error");
   assert.equal(observedSignal?.aborted, true, "the upstream grant is actually aborted");
   assert.equal(called, 7, "no retry or audit occurs for an incomplete grant");
+
+  const uid="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const credential = (isAnonymous=false) => {
+    const token="header."+Buffer.from(JSON.stringify({sub:uid,is_anonymous:isAnonymous})).toString("base64url")+".fixture";
+    return {status:200,body:{access_token:token,refresh_token:"fixture-refresh",expires_in:300,token_type:"bearer",
+      user:{id:uid,email_confirmed_at:"2026-01-01T00:00:00Z"}}};
+  };
+  grant=credential(true);
+  const guest=await login(credentials);
+  assert.equal(guest.status,401);
+  assert.deepEqual(await guest.json(),denied);
+  assert.equal(audits,0,"guest credentials never produce a successful-login audit");
+
+  grant=credential(false);
+  const permanent=await login(credentials);
+  assert.equal(permanent.status,200);
+  const issued=await permanent.json();
+  assert.equal(issued.access_token,grant.body.access_token);
+  assert.equal(audits,1,"verified permanent credential is returned only after audit");
 });

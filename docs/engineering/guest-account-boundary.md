@@ -42,3 +42,12 @@ mailbox through the existing PKCE callback, the new permanent credential
 belongs to the same account ID and reaches only its normal customer
 access. This is provider-path evidence, not an embedded signup or
 conversion UI/API, hosted activation, or product qualification.
+
+### Password credential issuance
+
+The Identity HTTP password endpoint also withholds a provider response
+that is marked as a guest credential. A generic credential denial
+contains no tokens and does not write a successful-login audit for
+that response. Normal verified permanent credentials still return
+only after the required audit write. The focused synthetic HTTP
+contract checks both outcomes; real provider activation is unchanged.

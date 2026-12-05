@@ -22,6 +22,7 @@ import { z } from "zod";
 import { config } from "./config.js";
 import { admin, publicAuthClient } from "./supabase.js";
 import { guard, type AuthRequest } from "./guards.js";
+import { authenticatedPermanentIdentity } from "./session-id.js";
 import { refreshCredentialSchema, refreshedSessionBinding, refreshedSessionDecision } from "./refresh-session-guard.js";
 import { hooks } from "./hooks.js";
 import { initializeStripeBilling } from "./stripe-bootstrap.js";
@@ -255,7 +256,8 @@ app.post("/auth/login", limiter, wrap(async (req, res) => {
   }
   // Keep the public credential response uniform without weakening the provider's
   // verification gate or translating throttling and outages into bad passwords.
-  if (error || !data.session || !data.user?.email_confirmed_at) {
+  if (error || !data.session || !data.user?.email_confirmed_at ||
+      !authenticatedPermanentIdentity(data.session.access_token, data.user.id, data.user.is_anonymous)) {
     res.status(401).json(denied);
     if (config.IDENTITY_LOGIN_DENIAL_SIGNAL) {
       void observePasswordDenial(config.IDENTITY_RATE_SECRET??"",ipKeyGenerator(req.ip??""),error);
