@@ -186,8 +186,8 @@ test("account HTTP routes enforce session scope, security headers and password p
   assert.deepEqual(calls.find(call => call.path === "/rest/v1/identity_profiles" && call.method === "POST")?.body,
     { user_id: uid, display_name: "New name" });
 
-  const update = (current_password, listener = server) => request("/auth/change-password", {
-    method: "POST", listener, body: { current_password, new_password: "replacement password" },
+  const update = (current_password, listener = server, captchaToken) => request("/auth/change-password", {
+    method: "POST", listener, body: { current_password, new_password: "replacement password", captchaToken },
   });
   const denied = await update("incorrect password");
   assert.equal(denied.status, 401);
@@ -202,13 +202,15 @@ test("account HTTP routes enforce session scope, security headers and password p
   localLogoutAllowed = true;
   globalLogoutAllowed = false;
   const start = calls.length;
-  const unconfirmed = await update("current valid password");
+  const unconfirmed = await update("current valid password", server, "password-proof-captcha");
   assert.equal(unconfirmed.status, 502);
   assert.deepEqual(await unconfirmed.json(), { error: "password_changed_session_revoke_unconfirmed" });
   assert.deepEqual(calls.slice(start).map(call => call.path.split("?")[0]).slice(-6), [
     "/auth/v1/token", "/auth/v1/logout", "/auth/v1/user", "/auth/v1/logout",
     "/rest/v1/rpc/identity_confirm_no_sessions", "/rest/v1/identity_audit_log",
   ]);
+  const passwordProof = calls.slice(start).find(call => call.path.startsWith("/auth/v1/token"));
+  assert.equal(passwordProof?.body.gotrue_meta_security.captcha_token, "password-proof-captcha");
   assert.deepEqual(calls.find(wrotePassword)?.body,
     { password: "replacement password", current_password: "current valid password" });
 
@@ -356,9 +358,10 @@ test("account HTTP routes enforce session scope, security headers and password p
   recoveryUnavailable = true;
   assert.equal((await initiateRecovery()).status, 503);
   recoveryUnavailable = false;
-  const initiated = await initiateRecovery();
+  const initiated = await initiateRecovery({ captchaToken: "customer-recovery-captcha" });
   assert.equal(initiated.status, 202);
   assert.doesNotMatch(JSON.stringify(await initiated.json()), /verified@example|token|reset\?/);
   assert.equal(sends().length, 2);
+  assert.equal(sends().at(-1).body.gotrue_meta_security.captcha_token, "customer-recovery-captcha");
 
 });

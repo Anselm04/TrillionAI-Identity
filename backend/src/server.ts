@@ -87,6 +87,7 @@ function distributedLimiter(req:Request,res:Response,next:NextFunction){
 }
 const limiter=[localLimiter,distributedLimiter];
 const email = z.string().trim().email().max(254).transform(v => v.toLowerCase());
+const captchaToken = z.string().min(1).max(8192).refine(value => !/\s/.test(value)).optional();
 // Supabase Auth bcrypt accepts no more than 72 UTF-8 bytes for a new password.
 const newPassword = z.string().min(12).refine(value => Buffer.byteLength(value,"utf8") <= 72);
 function wrap(fn: (req: Request, res: Response) => Promise<unknown>) {
@@ -142,10 +143,12 @@ app.get("/ready",wrap(async(_req,res)=>{
  res.status(ready?200:503).json({status:ready?"ready":"not_ready"});
 }));
 app.post("/auth/register", limiter, wrap(async (req, res) => {
-  const v = z.object({ email, password: newPassword }).safeParse(req.body);
+  const v = z.object({ email, password: newPassword, captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Use a valid email and a password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
-  const { error } = await publicAuthClient().auth.signUp({ ...v.data, options: { emailRedirectTo: new URL("/verified", config.APP_URL).href } });
+  const { email: address, password, captchaToken: proof } = v.data;
+  const { error } = await publicAuthClient().auth.signUp({ email: address, password,
+    options: { emailRedirectTo: new URL("/verified", config.APP_URL).href, captchaToken: proof } });
   // The pinned provider rejects weak signup passwords before any account lookup.
   // Report only the password policy outcome, not provider diagnostics or account state.
   if (error?.status === 422 && error.code === "weak_password") {
@@ -159,10 +162,11 @@ app.post("/auth/register", limiter, wrap(async (req, res) => {
   res.status(202).json(neutral);
 }));
 app.post("/auth/resend", limiter, wrap(async (req, res) => {
-  const v = z.object({ email }).safeParse(req.body);
+  const v = z.object({ email, captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Valid email required" }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
-  const { error } = await publicAuthClient().auth.resend({ email: v.data.email, type: "signup", options: { emailRedirectTo: new URL("/verified", config.APP_URL).href } });
+  const { error } = await publicAuthClient().auth.resend({ email: v.data.email, type: "signup",
+    options: { emailRedirectTo: new URL("/verified", config.APP_URL).href, captchaToken: v.data.captchaToken } });
   if (error) {
     if (verificationResendIsNeutral(error.code)) {
       res.status(202).json(neutral); return;
@@ -173,18 +177,19 @@ app.post("/auth/resend", limiter, wrap(async (req, res) => {
 }));
 // Existing accounts only; delivery outcomes are deliberately indistinguishable.
 app.post("/auth/passwordless/email", limiter, wrap(async (req, res) => {
-  const parsed = z.object({ email }).strict().safeParse(req.body);
+  const parsed = z.object({ email, captchaToken }).strict().safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Valid email required" }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",parsed.data.email))return;
   const options = passwordlessRequestOptions(new URL("/verified", config.APP_URL).href);
   try {
-    await publicAuthClient().auth.signInWithOtp({ email: parsed.data.email, options });
+    await publicAuthClient().auth.signInWithOtp({ email: parsed.data.email,
+      options: { ...options, captchaToken: parsed.data.captchaToken } });
   } catch { /* Do not expose account-dependent delivery errors. */ }
   res.status(202).json(neutral);
 }));
 app.post("/auth/passwordless/link", limiter, wrap(async (req, res) => {
   if (!config.IDENTITY_EMAIL_LINK_SIGN_IN) { res.status(404).json({ error: "not_found" }); return; }
-  const parsed = z.object({ email, codeChallenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict().safeParse(req.body);
+  const parsed = z.object({ email, codeChallenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/), captchaToken }).strict().safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "invalid_email_link_request" }); return; }
   if (!await permitAccountAttempt(req, res, "email-delivery", parsed.data.email)) return;
   await deliverEmailSignInLink({
@@ -195,10 +200,12 @@ app.post("/auth/passwordless/link", limiter, wrap(async (req, res) => {
   res.status(202).json(neutral);
 }));
 app.post("/auth/forgot", limiter, wrap(async (req, res) => {
-  const v = z.object({ email }).safeParse(req.body);
+  const v = z.object({ email, captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Valid email required" }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
-  const { error } = await publicAuthClient().auth.resetPasswordForEmail(v.data.email, { redirectTo: new URL("/reset", config.APP_URL).href });
+  const { error } = await publicAuthClient().auth.resetPasswordForEmail(v.data.email, {
+    redirectTo: new URL("/reset", config.APP_URL).href, captchaToken: v.data.captchaToken,
+  });
   if (error) {
     if (["user_not_found", "email_not_found"].includes(error.code ?? "")) {
       res.status(202).json(neutral); return;
@@ -208,11 +215,13 @@ app.post("/auth/forgot", limiter, wrap(async (req, res) => {
   res.status(202).json(neutral);
 }));
 app.post("/auth/login", limiter, wrap(async (req, res) => {
-  const v = z.object({ email, password: z.string().max(128) }).safeParse(req.body);
+  const v = z.object({ email, password: z.string().max(128), captchaToken }).safeParse(req.body);
   const denied = { error: "invalid_credentials" };
   if (!v.success) { res.status(401).json(denied); return; }
   if(!await permitAccountAttempt(req,res,"login",v.data.email))return;
-  const { data, error } = await publicAuthClient().auth.signInWithPassword(v.data);
+  const { email: address, password, captchaToken: proof } = v.data;
+  const { data, error } = await publicAuthClient().auth.signInWithPassword({ email: address, password,
+    options: { captchaToken: proof } });
   if (error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
   if (error && (error.status ?? 0) >= 500) { res.status(503).json({ error: "authentication_unavailable" }); return; }
   // Keep the public credential response uniform without weakening the provider's
@@ -268,11 +277,12 @@ app.post("/auth/logout", guard("customer", true), wrap(async (req, res) => {
 }));
 app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
   const valid = z.object({ current_password: z.string().min(1).max(128),
-    new_password: newPassword }).safeParse(req.body);
+    new_password: newPassword, captchaToken }).safeParse(req.body);
   if (!valid.success) { res.status(400).json({ error: "Enter your current password and a new password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   const p = principal(req);
   const temporary = await publicAuthClient().auth.signInWithPassword({
     ...p.contact, password: valid.data.current_password,
+    options: { captchaToken: valid.data.captchaToken },
   });
   if (temporary.error || !temporary.data.session?.access_token ||
       temporary.data.user.id !== p.uid) {
@@ -621,9 +631,11 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
     res.status(501).json({ error: "account_deletion_not_configured" }); return;
   }
   const v = z.object({ password: z.string().min(1).max(128), confirm: z.literal("DELETE"),
-    acknowledge_store_subscriptions: z.boolean().default(false) }).safeParse(req.body);
+    acknowledge_store_subscriptions: z.boolean().default(false), captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Confirmation and password required" }); return; }
-  const { data: reauth, error: passwordError } = await publicAuthClient().auth.signInWithPassword({ ...p.contact, password: v.data.password });
+  const { data: reauth, error: passwordError } = await publicAuthClient().auth.signInWithPassword({
+    ...p.contact, password: v.data.password, options: { captchaToken: v.data.captchaToken },
+  });
   if (passwordError || !reauth.session?.access_token || reauth.user.id !== p.uid) {
     res.status(401).json({ error: "reauthentication_failed" }); return;
   }
@@ -1094,7 +1106,8 @@ app.post("/owner/customers/:id/password-recovery", limiter, guard("owner"), wrap
     return;
   }
   const subject = z.string().uuid().safeParse(req.params.id);
-  if (!subject.success || !z.object({}).strict().safeParse(req.body ?? {}).success) {
+  const input = z.object({ captchaToken }).strict().safeParse(req.body ?? {});
+  if (!subject.success || !input.success) {
     res.status(400).json({ error: "invalid_recovery_request" });
     return;
   }
@@ -1116,6 +1129,7 @@ app.post("/owner/customers/:id/password-recovery", limiter, guard("owner"), wrap
   if (!await permitAccountAttempt(req, res, "email-delivery", contact.data)) return;
   const { error: deliveryError } = await publicAuthClient().auth.resetPasswordForEmail(contact.data, {
     redirectTo: new URL("/reset/assisted", config.APP_URL).href,
+    captchaToken: input.data.captchaToken,
   });
   if (deliveryError) {
     res.status(deliveryError.status === 429 ? 429 : 503).json({ error: "recovery_delivery_unavailable" });
