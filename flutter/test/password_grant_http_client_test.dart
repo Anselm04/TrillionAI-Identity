@@ -68,6 +68,59 @@ void main() {
   });
 
   test(
+    'actual SDK recovery and resend body stalls terminate without repeating a mail request',
+    () async {
+      final called = <String>[];
+      final aborted = <String>[];
+      final client = PasswordGrantHttpClient(
+        provider,
+        FixtureClient((request) async {
+          final action = request.url.path;
+          called.add(action);
+          expect(request.followRedirects, isFalse);
+          final body = StreamController<List<int>>();
+          final abortable = request as http.AbortableRequest;
+          unawaited(
+            abortable.abortTrigger!.then((_) {
+              aborted.add(action);
+              unawaited(body.close());
+            }),
+          );
+          return http.StreamedResponse(body.stream, 200);
+        }),
+        recoveryMailDeadline: const Duration(milliseconds: 80),
+      );
+      final providerClient = SupabaseClient(
+        provider,
+        'fixture-public-key',
+        httpClient: client,
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+      addTearDown(() async {
+        await providerClient.dispose();
+        client.close();
+      });
+      final identity = IdentityAuth(
+        supabase: providerClient,
+        verificationUrl: 'https://app.example.invalid/verified',
+        recoveryUrl: 'https://app.example.invalid/reset',
+      );
+      await expectLater(
+        identity.requestRecovery('synthetic@example.invalid'),
+        throwsA(isA<AuthException>()),
+      );
+      await expectLater(
+        identity.resendVerification('synthetic@example.invalid'),
+        throwsA(isA<AuthException>()),
+      );
+      const expected = ['/gateway/auth/v1/recover', '/gateway/auth/v1/resend'];
+      expect(called, expected);
+      expect(aborted, expected);
+      expect(providerClient.auth.currentSession, isNull);
+    },
+  );
+
+  test(
     'other provider traffic retains its request and cancellation object',
     () async {
       http.BaseRequest? seen;
@@ -86,6 +139,12 @@ void main() {
           Uri.parse('$provider/auth/v1/token?grant_type=refresh_token'),
         ),
         http.Request('POST', Uri.parse('$provider/auth/v1/otp')),
+        http.Request('GET', Uri.parse('$provider/auth/v1/recover')),
+        http.Request(
+          'POST',
+          Uri.parse('https://other.example.invalid/gateway/auth/v1/resend'),
+        ),
+
         http.Request(
           'POST',
           Uri.parse(
