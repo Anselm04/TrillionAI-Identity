@@ -1307,6 +1307,25 @@ if (config.IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW) {
     res.json({requests:rows.data,next:last ? {after_id:last.request_id,after_time:last.requested_at} : null});
   }));
 }
+if (config.IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW && config.IDENTITY_OWNER_SIGNUP_WAITLIST_DECISION) {
+  app.post("/owner/signup-waitlist/:id/decision", limiter, guard("owner"), wrap(async (req, res) => {
+    const id = z.string().uuid().safeParse(req.params.id);
+    const action = z.discriminatedUnion("decision", [
+      z.strictObject({decision:z.literal("approve"),confirmation:z.literal("APPROVE_24_HOURS")}),
+      z.strictObject({decision:z.literal("decline"),confirmation:z.literal("DECLINE")}),
+    ]).safeParse(req.body);
+    if (!id.success || !action.success) { res.status(400).json({error:"invalid_waitlist_decision"}); return; }
+    const actor=principal(req);
+    const expected=action.data.decision==="approve" ? "approved" : "declined";
+    const result=await admin.rpc("identity_owner_decide_signup_waitlist", {
+      p_actor:actor.uid,p_session:actor.sessionId,p_request:id.data,p_decision:action.data.decision,
+    }).abortSignal(AbortSignal.timeout(4000)).then(value=>value,()=>null);
+    if (!result || result.error) { res.status(503).json({error:"waitlist_decision_unavailable"}); return; }
+    if (result.data===null) { res.status(409).json({error:"waitlist_decision_not_confirmed"}); return; }
+    if (result.data!==expected) { res.status(503).json({error:"waitlist_decision_unavailable"}); return; }
+    res.json({decision:expected});
+  }));
+}
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));
 app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (_err instanceof BrowserOriginDenied) {
