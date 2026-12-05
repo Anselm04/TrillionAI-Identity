@@ -24,7 +24,7 @@ const { outputFiles: [script] } = await build({
       createRoot(document.getElementById("root")).render(<DeveloperApplications session={session}/>);
     `,
   },
-  define: { "import.meta.env": "{}" },
+  define: { "import.meta.env": JSON.stringify({ VITE_IDENTITY_API_URL: "https://identity-api.example.invalid" }) },
   plugins: [{ name: "fixture-auth", setup(builder) {
     builder.onResolve({ filter: /^\.\/(src\/)?supabase$/ }, () => ({ path: "auth", namespace: "fixture" }));
     builder.onLoad({ filter: /^auth$/, namespace: "fixture" }, () => ({

@@ -1,23 +1,16 @@
-function safeApiOrigin(raw: string) {
-  const url = new URL(raw);
-  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-  if (url.username || url.password || url.search || url.hash ||
-      (url.protocol !== "https:" && !(loopback && url.protocol === "http:"))) {
-    throw new Error("Email link sign-in requires a valid Identity API origin");
-  }
-  return url.origin;
-}
+import { resolveBrowserIdentityApiOrigin } from "./identity-api-origin.ts";
 
 /** Route only the SDK's opt-in PKCE mail request through Identity's neutral delivery API. */
 export function emailLinkTransport(options: {
   providerUrl: string;
-  apiUrl: string;
+  apiUrl?: string;
+  development?: boolean;
   callbackUrl: string;
   transport?: typeof fetch;
 }): typeof fetch {
   const outbound = options.transport ?? globalThis.fetch.bind(globalThis);
   const path = new URL("auth/v1/otp", options.providerUrl.replace(/\/+$/, "") + "/");
-  const endpoint = new URL("/auth/passwordless/link", safeApiOrigin(options.apiUrl));
+  const endpoint = new URL("/auth/passwordless/link", resolveBrowserIdentityApiOrigin(options.apiUrl, options.development === true));
   return async (input, init) => {
     let url: URL;
     try { url = new URL(input instanceof Request ? input.url : String(input)); }
