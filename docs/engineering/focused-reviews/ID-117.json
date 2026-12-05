@@ -1,0 +1,202 @@
+{
+  "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Web and Flutter scope security forms and authenticator setup to the current login, including replacement login for the same account. A normal access-token refresh does not change presentation identity.",
+  "scope": [
+    "flutter/lib/account_operation_generation.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/test/account_presentation_boundary_test.dart",
+    "flutter/test/session_continuity_test.dart",
+    "web/src/App.tsx",
+    "web/src/account-operation-gate.ts",
+    "web/src/session-continuity.ts",
+    "web/test/account-operation-gate.test.mjs",
+    "web/test/observe-browser-session.test.mjs",
+    "web/test/session-continuity.test.mjs"
+  ],
+  "source": [
+    {
+      "path": "web/src/App.tsx",
+      "start": 110,
+      "end": 154,
+      "symbol": "Observe current login and discard old private state"
+    },
+    {
+      "path": "web/src/App.tsx",
+      "start": 228,
+      "end": 319,
+      "symbol": "Guard asynchronous MFA result presentation by current operation"
+    },
+    {
+      "path": "flutter/lib/main.dart",
+      "start": 160,
+      "end": 235,
+      "symbol": "Clear old presentation and recovery scope on login replacement"
+    },
+    {
+      "path": "web/src/session-continuity.ts",
+      "start": 1,
+      "end": 32,
+      "symbol": "Web account and provider-session identity"
+    },
+    {
+      "path": "flutter/lib/session_continuity.dart",
+      "start": 1,
+      "end": 36,
+      "symbol": "Native account and provider-session identity"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/session-continuity.test.mjs",
+      "start": 1,
+      "end": 31,
+      "symbol": "Replacement and same-session refresh checks"
+    },
+    {
+      "path": "web/test/observe-browser-session.test.mjs",
+      "start": 1,
+      "end": 52,
+      "symbol": "Startup cannot override a newer authentication state"
+    },
+    {
+      "path": "web/test/account-operation-gate.test.mjs",
+      "start": 1,
+      "end": 31,
+      "symbol": "Late operation ticket suppressed when superseded"
+    },
+    {
+      "path": "flutter/test/session_continuity_test.dart",
+      "start": 1,
+      "end": 37,
+      "symbol": "Native fresh same-account login vs same-session renewal"
+    },
+    {
+      "path": "flutter/test/account_presentation_boundary_test.dart",
+      "start": 1,
+      "end": 31,
+      "symbol": "Native change-of-user presentation invariants"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "web/src/account-operation-gate.ts",
+      "start": 1,
+      "end": 24,
+      "symbol": "Account operation generation"
+    },
+    {
+      "path": "flutter/lib/account_operation_generation.dart",
+      "start": 1,
+      "end": 25,
+      "symbol": "Native account operation generation"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "flutter/lib/account_operation_generation.dart",
+      1,
+      25
+    ],
+    [
+      "flutter/lib/main.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/main.dart",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/session_continuity.dart",
+      1,
+      36
+    ],
+    [
+      "flutter/test/account_presentation_boundary_test.dart",
+      1,
+      31
+    ],
+    [
+      "flutter/test/session_continuity_test.dart",
+      1,
+      37
+    ],
+    [
+      "web/src/App.tsx",
+      1,
+      160
+    ],
+    [
+      "web/src/App.tsx",
+      161,
+      320
+    ],
+    [
+      "web/src/account-operation-gate.ts",
+      1,
+      24
+    ],
+    [
+      "web/src/session-continuity.ts",
+      1,
+      32
+    ],
+    [
+      "web/test/account-operation-gate.test.mjs",
+      1,
+      31
+    ],
+    [
+      "web/test/observe-browser-session.test.mjs",
+      1,
+      52
+    ],
+    [
+      "web/test/session-continuity.test.mjs",
+      1,
+      31
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "account-transition-web",
+      "command": "node --experimental-strip-types --test web/test/session-continuity.test.mjs web/test/observe-browser-session.test.mjs web/test/account-operation-gate.test.mjs web/test/confirmed-session-sign-out.test.mjs",
+      "evidence": "Fourteen focused exact browser session and operation checks passed.",
+      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "account-transition-flutter",
+      "command": "flutter test",
+      "evidence": "Pinned exact candidate CI 47560078709 passed the Flutter suite.",
+      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "account-transition-logout",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-logout-scopes",
+      "evidence": "Disposable API verified local, other and global logout only affected the intended sessions; unrelated account remained usable.",
+      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Signed-device and integrated-product account switching remain unverified."
+  ]
+}

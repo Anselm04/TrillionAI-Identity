@@ -1,0 +1,148 @@
+{
+  "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "provider-delegated",
+  "rationale": "Supabase Auth owns token issuance and renewal; Identity verifies the resulting principal and active session before returning a rotated credential.",
+  "scope": [
+    "backend/src/checked-session-inventory.ts",
+    "backend/src/guards.ts",
+    "backend/src/refresh-session-guard.test.ts",
+    "backend/src/refresh-session-guard.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 278,
+      "end": 311,
+      "symbol": "Bounded refresh, independently verified returned user and active session"
+    },
+    {
+      "path": "backend/src/checked-session-inventory.ts",
+      "start": 1,
+      "end": 18,
+      "symbol": "Active and optional access-window check for the exact session"
+    },
+    {
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "end": 73,
+      "symbol": "Provider-verified protected route and active session check"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2940,
+      "end": 2999,
+      "symbol": "Actual modern token expires and only same active login renews"
+    },
+    {
+      "path": "backend/src/refresh-session-guard.test.ts",
+      "start": 1,
+      "end": 54,
+      "symbol": "Malformed or unverified refresh credentials are withheld"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Disposable pinned Auth/PostgreSQL checkout and validation"
+    },
+    {
+      "path": "backend/src/refresh-session-guard.ts",
+      "start": 1,
+      "end": 36,
+      "symbol": "Identity refresh binding to a verified principal"
+    }
+  ],
+  "integration": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 278,
+      "end": 308,
+      "symbol": "Identity performs refresh and the same provider re-verifies the new bearer"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/checked-session-inventory.ts",
+      1,
+      18
+    ],
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "backend/src/refresh-session-guard.test.ts",
+      1,
+      54
+    ],
+    [
+      "backend/src/refresh-session-guard.ts",
+      1,
+      36
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2881,
+      3040
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "modern-expiry-renewal",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-access-token-modern",
+      "evidence": "Expired modern access bearer denied; checked refresh restored the same active session on the same disposable account.",
+      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Hosted consumers need to exercise the active-session and refresh contract in their own approved test environment."
+  ],
+  "provider": "Pinned Supabase Auth and SDK are the sole token source."
+}
