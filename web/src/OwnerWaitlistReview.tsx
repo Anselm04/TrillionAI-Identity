@@ -27,7 +27,7 @@ export function OwnerWaitlistReview({ load, decide }: {
       let response: ApiResult | null = null;
       try { response = await load(after); } catch { /* only fixed messages are displayed */ }
       if (!operation.current(ticket)) return;
-      const result = response?.ok ? validatedWaitlistPage(response.data) : null;
+      const result = response?.ok && response.status===200 ? validatedWaitlistPage(response.data,after) : null;
       if (!result) {
         operation.setMessage(response && !response.ok && (response.status === 401 || response.status === 403)
           ? "Verify private owner access before reviewing requests."
@@ -54,7 +54,7 @@ export function OwnerWaitlistReview({ load, decide }: {
       let response: ApiResult | null = null;
       try { response = await decide(action.path, action.body); } catch { /* outcome remains unconfirmed */ }
       if (!operation.current(ticket)) return;
-      if (response?.ok && verifiedWaitlistDecision(response.data, selection.choice)) {
+      if (response?.ok && response.status===200 && verifiedWaitlistDecision(response.data, selection.choice)) {
         operation.setMessage(selection.choice === "approve"
           ? "Approved a 24-hour signup attempt. No account was created or email sent. Reload to see remaining requests."
           : "Request declined. Reload to see remaining requests.");
