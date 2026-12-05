@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'session_continuity.dart';
 import 'session_inventory_receipt.dart';
+import 'developer_client_receipt.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
     defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
@@ -121,8 +122,18 @@ class IdentityApi {
       requireRevocationReceipt: true);
   }
 
+  Future<Map<String, dynamic>> requestDeveloperMutation(
+      String method, String path, int expectedStatus, [Object? body]) {
+    if (!((method == 'POST' && expectedStatus == 201) ||
+          (method == 'DELETE' && expectedStatus == 204))) {
+      throw ArgumentError('Unsupported developer registry receipt status.');
+    }
+    return _request(method, path, body: body, developerReceiptStatus: expectedStatus);
+  }
+
   Future<Map<String, dynamic>> _request(String method, String path,
-      {Object? body, bool requireRevocationReceipt = false}) async {
+      {Object? body, bool requireRevocationReceipt = false,
+       int? developerReceiptStatus}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -140,6 +151,10 @@ class IdentityApi {
     if (requireRevocationReceipt &&
         !sessionRevocationConfirmed(response.statusCode, response.body)) {
       throw StateError('Session revocation could not be verified. Reload sessions before trying again.');
+    }
+    if (developerReceiptStatus != null && !developerMutationReceiptConfirmed(
+        developerReceiptStatus, response.statusCode, response.body)) {
+      throw StateError('The application registry response could not be verified.');
     }
     final decoded = response.statusCode == 204 && response.body.trim().isEmpty ? <String,dynamic>{} : jsonDecode(response.body);
     final data = decoded is Map<String, dynamic>

@@ -1,10 +1,14 @@
+import 'developer_client_receipt.dart';
 import 'service_credentials.dart';
 import 'package:flutter/material.dart';
 
 
 class DeveloperApplications extends StatefulWidget {
-  const DeveloperApplications({super.key, required this.request, required this.isCurrentSession});
+  const DeveloperApplications({
+    super.key, required this.request, required this.requestMutation, required this.isCurrentSession,
+  });
   final Future<Map<String,dynamic>> Function(String,String,Object?) request;
+  final Future<Map<String,dynamic>> Function(String,String,int,Object?) requestMutation;
   final bool Function() isCurrentSession;
   @override State<DeveloperApplications> createState()=>_DeveloperApplicationsState();
 }
@@ -17,7 +21,6 @@ class _DeveloperApplicationsState extends State<DeveloperApplications> {
   bool get current => mounted && widget.isCurrentSession();
   @override void dispose(){name.dispose();redirects.dispose();super.dispose();}
   String path(String id)=>'/v1/organisations/${Uri.encodeComponent(id)}/clients';
-  List<Map<String,dynamic>> rows(dynamic value)=>(value as List).map((v)=>Map<String,dynamic>.from(v as Map)).toList();
   Future<void> run(Future<void> Function() action) async {
     if(busy||!current)return;
     setState((){busy=true;message='';});
@@ -25,28 +28,60 @@ class _DeveloperApplicationsState extends State<DeveloperApplications> {
     finally{if(current)setState(()=>busy=false);}
   }
   Future<void> loadOrgs() async {
+    setState((){orgs=[];org=null;clients=[];cursor=null;});
     final r=await widget.request('GET','/v1/organisations',null);
     if(!current)return;
-    setState((){orgs=rows(r['organisations']).where((o)=>['owner','admin'].contains(o['role'])).toList();org=null;clients=[];cursor=null;});
+    final choices=readDeveloperOrganisations(r);
+    if(choices==null) throw StateError('The organisation list could not be verified.');
+    setState(()=>orgs=choices);
   }
   Future<void> load(String id,{String? after}) async {
-    final r=await widget.request('GET',path(id)+(after==null?'':'?after=${Uri.encodeComponent(after)}'),null);
-    if(!current||org!=id)return;
-    setState((){clients=after==null?rows(r['clients']):[...clients,...rows(r['clients'])];cursor=r['next_cursor'] as String?;});
+    final old=clients;
+    try {
+      final r=await widget.request('GET',path(id)+(after==null?'':'?after=${Uri.encodeComponent(after)}'),null);
+      if(!current||org!=id)return;
+      final page=readDeveloperClients(r,after);
+      if(page==null) throw StateError('Application registry could not be verified.');
+      setState((){clients=after==null?page.clients:[...old,...page.clients];cursor=page.cursor;});
+    } catch (_) {
+      if(current&&org==id)setState((){clients=[];cursor=null;});
+      throw StateError('Application registry could not be verified. Refresh the organisation before trying again.');
+    }
   }
   Future<void> register() async {
     final id=org;
     if(id==null||name.text.trim().isEmpty)return;
     final urls=redirects.text.split(RegExp(r'\r?\n')).map((v)=>v.trim()).where((v)=>v.isNotEmpty).toList();
     if(urls.isEmpty)throw StateError('Enter at least one HTTPS callback URL.');
-    await widget.request('POST',path(id),{'name':name.text.trim(),'client_type':kind,'redirect_uris':urls});
+    final expectedName=name.text.trim(), expectedKind=kind;
+    Map<String,dynamic> receipt;
+    try {
+      receipt=await widget.requestMutation('POST',path(id),201,
+        {'name':expectedName,'client_type':expectedKind,'redirect_uris':urls});
+    } catch (_) {
+      if(current) setState((){clients=[];cursor=null;});
+      throw StateError('Registration status is unknown. Refresh the application registry before trying again.');
+    }
     if(!current)return;
-    name.clear();redirects.clear();await load(id);
-    if(current)setState(()=>message='Application registered.');
+    if(!registeredDeveloperClient(receipt,expectedName,expectedKind,urls)){
+      setState((){clients=[];cursor=null;});
+      throw StateError('Registration status is unknown. Refresh the application registry before trying again.');
+    }
+    name.clear();redirects.clear();
+    setState(()=>message='Application registered.');
+    await load(id);
   }
   Future<void> revoke(String id,String client) async {
-    await widget.request('DELETE','${path(id)}/${Uri.encodeComponent(client)}',null);
-    if(current)await load(id);
+    try {
+      await widget.requestMutation('DELETE','${path(id)}/${Uri.encodeComponent(client)}',204,null);
+    } catch (_) {
+      if(current) setState((){clients=[];cursor=null;});
+      throw StateError('Revocation could not be verified. Refresh the application registry before trying again.');
+    }
+    if(!current)return;
+    setState(()=>clients=clients.where((row)=>row['id']!=client).toList());
+    await load(id);
+    if(current)setState(()=>message='Application registration revoked.');
   }
   @override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
     const Divider(),const Text('Developer applications',style:TextStyle(fontWeight:FontWeight.bold)),
@@ -54,6 +89,7 @@ class _DeveloperApplicationsState extends State<DeveloperApplications> {
     OutlinedButton(onPressed:busy?null:()=>run(loadOrgs),child:const Text('Refresh organisations')),
     DropdownButton<String>(isExpanded:true,value:org,hint:const Text('Select organisation'),items:orgs.map((o)=>DropdownMenuItem<String>(value:o['id'] as String,child:Text(o['name'] as String))).toList(),onChanged:busy?null:(id){setState((){org=id;clients=[];cursor=null;});if(id!=null)run(()=>load(id));}),
     if(org!=null)...[
+      OutlinedButton(onPressed:busy?null:()=>run(()=>load(org!)),child:const Text('Refresh application registry')),
       TextField(controller:name,maxLength:100,enabled:!busy,decoration:const InputDecoration(labelText:'Application name')),
       DropdownButton<String>(value:kind,items:const [DropdownMenuItem(value:'public',child:Text('Public')),DropdownMenuItem(value:'confidential',child:Text('Confidential'))],onChanged:busy?null:(v){if(v!=null)setState(()=>kind=v);}),
       TextField(controller:redirects,enabled:!busy,maxLines:4,decoration:const InputDecoration(labelText:'HTTPS callback URLs (one per line)')),

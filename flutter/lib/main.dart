@@ -1033,14 +1033,19 @@ class _IdentityScreenState extends State<IdentityScreen> {
     final started = supabase.auth.currentSession;
     final id = started == null ? null : clientSessionId(started.accessToken);
     if (started == null || id == null) return const SizedBox.shrink();
+    bool current() {
+      final active = supabase.auth.currentSession;
+      return sameIdentitySession(started.accessToken, started.user.id,
+        active?.accessToken, active?.user.id);
+    }
     return DeveloperApplications(
       key: ValueKey(('clients', started.user.id, id)),
       request: (method, path, body) => requestForSession(started, method, path, body),
-      isCurrentSession: () {
-        final active = supabase.auth.currentSession;
-        return sameIdentitySession(started.accessToken, started.user.id,
-          active?.accessToken, active?.user.id);
+      requestMutation: (method, path, status, body) {
+        if (!current()) throw StateError('Session changed. Please retry.');
+        return api.requestDeveloperMutation(method,path,status,body);
       },
+      isCurrentSession: current,
     );
   }
 
