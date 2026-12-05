@@ -3133,6 +3133,7 @@ async function qualifySessionExpiry(mode) {
 
 async function qualifyMagicLink() {
   const linkCallback = base + '/sign-in/link';
+  const ttl = Number(process.env.LOCAL_EMAIL_LINK_TTL ?? 0);
   const newClient = () => createClient(base, 'synthetic-local-publishable-key', {
     auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
   });
@@ -3178,6 +3179,7 @@ async function qualifyMagicLink() {
     });
     assertState(!unknown.error && !unknown.data.session, 'neutral API receipt for unregistered address');
     const browser = begin();
+    const issuedAfter = performance.now();
     const attempt = await browser.auth.signInWithOtp({
       email, options: { emailRedirectTo: linkCallback, shouldCreateUser: false },
     });
@@ -3205,6 +3207,46 @@ async function qualifyMagicLink() {
     assertState(usedLink.status >= 400 || (afterUse?.origin === base && !afterUse.searchParams.has('code') &&
       !afterUse.hash.includes('access_token')), 'the used email link does not issue another session credential');
     console.log('PASS disposable magic link: neutral API, verified account, same-client PKCE, no bearer in URL, and used link denied');
+    if (ttl > 0) {
+      assertState(Number.isSafeInteger(ttl) && ttl >= 10 && ttl <= 30,
+        'a bounded disposable magic-link lifetime is configured');
+      const hasNoCredentials = destination => {
+        const fragment = new URLSearchParams(destination.hash.slice(1));
+        return [destination.searchParams, fragment].every(part =>
+          ['code','access_token','refresh_token'].every(key => !part.has(key)));
+      };
+      assertState(performance.now() - issuedAfter < ttl * 1000,
+        'the consumed magic link is denied inside its original lifetime');
+      const replay = await follow(captured.get(email), linkCallback);
+      assertState(hasNoCredentials(replay),
+        'the consumed magic link does not return any callback credential');
+
+      const delayedAddress = `link-expiry-${randomUUID()}@identity.invalid`;
+      const delayedSignupClient = newClient();
+      const delayedIdentity = createIdentityAuth({supabase:delayedSignupClient,
+        verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const delayedSignup = await delayedIdentity.signUp(delayedAddress,randomUUID()+'N5!');
+      assertState(!delayedSignup.error && delayedSignup.data.user?.id,
+        'a distinct synthetic signup exists before the expiry probe');
+      const signUpLink = (await localMail([delayedAddress],'signup')).get(delayedAddress);
+      const verifiedLink = await follow(signUpLink);
+      const verified = await delayedIdentity.exchangeCallbackCode(verifiedLink.searchParams.get('code') ?? '');
+      assertState(!verified.error &&
+        verified.data.user?.id === delayedSignup.data.user?.id,
+        'expiry probe has a distinct verified account');
+      const delayedBrowser = begin();
+      const delayed = await delayedBrowser.auth.signInWithOtp({email:delayedAddress,
+        options:{emailRedirectTo:linkCallback,shouldCreateUser:false}});
+      assertState(!delayed.error && !delayed.data.session,'an unused synthetic link is issued while signed out');
+      const unused = (await localMail([delayedAddress],'magiclink',linkCallback)).get(delayedAddress);
+      await sleep(ttl * 1000 + 250);
+      const expired = await follow(unused,linkCallback);
+      const fragment = new URLSearchParams(expired.hash.slice(1));
+      assertState((expired.searchParams.get('error_code') ?? fragment.get('error_code')) === 'otp_expired' &&
+        hasNoCredentials(expired) && !(await delayedBrowser.auth.getSession()).data.session,
+        'an unused expired magic link yields no callback credential and no session');
+      console.log('PASS magic-link lifecycle: consumed inside its lifetime and unused after expiry are both denied without credentials');
+    }
     if (process.env.LOCAL_MOUNTED_EMAIL_LINK === 'true') {
       const { createMountedEmailLinkFixture } = await import('./qualify-mounted-email-link.mjs');
       mountedEmailLinkFixture = await createMountedEmailLinkFixture(api.address().port);

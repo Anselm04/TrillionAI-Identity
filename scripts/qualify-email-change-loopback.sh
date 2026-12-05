@@ -63,6 +63,7 @@ for option in "$@"; do
     --include-security-notifications) security_notification_mode=true; api_session_mode=true; api_password_mode=true; totp_mode=true ;;
     --include-mounted-magic-link) mounted_magic_link_mode=true; magic_link_mode=true; api_session_mode=true ;;
     --include-magic-link) magic_link_mode=true; api_session_mode=true ;;
+    --include-magic-link-lifecycle) magic_link_mode=true; api_session_mode=true; email_link_ttl=15 ;;
     --qualify-api-guest-boundary) api_session_mode=true; api_guest_boundary_mode=true ;;
     --qualify-api-password-denial-signal) api_session_mode=true; api_denial_signal_mode=true ;;
     --qualify-provider-captcha-required) provider_captcha_mode=true ;;
