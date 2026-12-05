@@ -1,6 +1,7 @@
 import 'developer_applications.dart';
 import 'domain_join.dart';
 import 'customer_support_view.dart';
+import 'confirmed_session_sign_out.dart';
 import 'team_administration.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -736,6 +737,17 @@ class _IdentityScreenState extends State<IdentityScreen> {
   ]);
 
   Future<void> revokeSessions(SignOutScope scope) => perform(() async {
+    if (scope != SignOutScope.others && scope != SignOutScope.global) {
+      throw const FormatException('Unexpected sign-out scope.');
+    }
+    final started = supabase.auth.currentSession;
+    final ticket = operationTicket!;
+    if (started == null) return;
+    bool current() {
+      final active = supabase.auth.currentSession;
+      return mounted && accountOperations.isCurrent(ticket) &&
+        sameIdentitySession(started.accessToken,started.user.id,active?.accessToken,active?.user.id);
+    }
     final approved = await showDialog<bool>(context: context, builder: (ctx) =>
       AlertDialog(title: const Text('Sign out devices?'),
         content: Text(scope == SignOutScope.others
@@ -745,32 +757,47 @@ class _IdentityScreenState extends State<IdentityScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sign out')),
         ]));
-    if (approved != true || !mounted) return;
-    await supabase.auth.signOut(scope: scope);
-    if (scope == SignOutScope.others && mounted) {
+    if (approved != true || !current()) return;
+    final outcome = await confirmScopedSessionSignOut(
+      scope:scope == SignOutScope.others ? 'others' : 'global',
+      isCurrent:current,
+      request:(scope)=>requestForSession(started,'POST','/auth/logout',{'scope':scope}),
+      clearLocal:() async {
+        if (!current()) return;
+        await supabase.auth.signOut(scope:SignOutScope.local);
+      },
+    );
+    if (!current()) return;
+    if (outcome == ConfirmedSessionSignOut.otherSessions) {
       setState(() { accountSessions = null; message = 'Other sessions signed out.'; });
+    } else if (outcome == ConfirmedSessionSignOut.serverConfirmedLocalUnconfirmed) {
+      setState(() => message = 'The server ended the sessions, but this device could not clear local sign-in.');
     }
   });
 
   Future<void> loadAccountSessions() => perform(() async {
-    final userId = supabase.auth.currentUser?.id;
-    final result = await api.request('GET', '/account/sessions');
+    final session = supabase.auth.currentSession;
+    final ticket = operationTicket!;
+    if (session == null) return;
+    final result = await requestForSession(session,'GET','/account/sessions');
     final rows = result['sessions'];
     if (rows is! List) throw StateError('Invalid session response.');
-    if (!mounted || userId == null || supabase.auth.currentUser?.id != userId) return;
+    if (!mounted || !accountOperations.isCurrent(ticket)) return;
     setState(() => accountSessions = rows.map((row) => Map<String,dynamic>.from(row as Map)).toList());
   });
 
   Future<void> revokeAccountSession(String id) => perform(() async {
-    final userId = supabase.auth.currentUser?.id;
+    final session = supabase.auth.currentSession;
+    final ticket = operationTicket!;
+    if (session == null) return;
     final approved = await showDialog<bool>(context: context, builder: (ctx) =>
       AlertDialog(title: const Text('Revoke this session?'), actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
         TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Revoke')),
       ]));
-    if (approved != true || !mounted || userId == null || supabase.auth.currentUser?.id != userId) return;
-    await api.request('DELETE', '/account/sessions/' + Uri.encodeComponent(id));
-    if (!mounted || supabase.auth.currentUser?.id != userId) return;
+    if (approved != true || !mounted || !accountOperations.isCurrent(ticket)) return;
+    await requestForSession(session,'DELETE','/account/sessions/'+Uri.encodeComponent(id));
+    if (!mounted || !accountOperations.isCurrent(ticket)) return;
     setState(() {
       accountSessions?.removeWhere((row) => row['id'] == id);
       message = 'Session revoked.';
