@@ -21,6 +21,7 @@ import 'recorded_password_sign_ins.dart';
 import 'owner_step_up_context.dart';
 import 'email_sign_in_code.dart';
 import 'profile_editor.dart';
+import 'public_auth_key.dart';
 import 'communication_preferences.dart';
 import 'password_field.dart';
 import 'password_grant_http_client.dart';
@@ -44,6 +45,9 @@ Future<void> main() async {
   const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
   if (url.isEmpty || key.isEmpty) {
     throw StateError('Missing Supabase URL or publishable key');
+  }
+  if (isPrivilegedSupabaseKey(key)) {
+    throw StateError('SUPABASE_PUBLISHABLE_KEY must not contain a privileged Supabase key.');
   }
   final callbacks = configuredCallbacks();
   try {
