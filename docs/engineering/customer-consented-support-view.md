@@ -20,3 +20,16 @@ again inside the database transaction. The synthetic disposable fixture
 verifies the restricted response, denial without owner authority and fresh
 MFA, another account's inability to revoke, expiry, customer sign-out and
 that audit failure prevents disclosure. No live account, installed UI or broader impersonation is qualified.
+
+## Reference web controls
+
+A default-off setting enables the customer and owner controls. The
+customer must explicitly check consent before the app requests a
+reference. The reference is only in memory, hides at expiration or
+sign-out, and is not automatically copied or shared. Revocation is a
+separate action. The owner manually enters the opaque reference; only
+the two allowed booleans can appear and logout clears old results.
+
+Mounted Chromium exercises consent, expiry, revocation, and discarding
+late owner results. Hosted support operations and signed devices still
+need independent qualification.
