@@ -26,3 +26,26 @@ copying upstream code. Baseline: `a2fd78ca41a28e6a615afa003fcd83675370455c`.
 The HTTP fixture uses a synthetic provider; disposable PostgreSQL tests
 cover scope, revoked or invalid session boundaries and mandatory audit.
 No hosted activation or database change was made.
+
+## Optional web owner console
+
+The web build flag `VITE_IDENTITY_OWNER_CUSTOMER_LOOKUP` is also false by
+default. Set it only for an approved operator environment with the backend
+gate and migration ready. The panel renders only for the matching owner
+profile in an AAL2 session. This is a display condition, not authorization:
+fresh MFA and all server-side checks remain mandatory per request.
+
+The form sends a single explicit selector and clears it immediately. It does
+not store search inputs, list customers, auto-run a lookup, or take account
+actions. It displays only the returned, validated UUID and suppresses stale
+results when the signed-in session changes. The operator can clear the result.
+
+Reference-first: GitHub's MIT [Primer React FormControl](https://github.com/primer/react/blob/f71dce4869dedf4cb8460ed2fa8e18edc0604198/packages/react/src/FormControl/FormControl.tsx),
+revision `f71dce4869dedf4cb8460ed2fa8e18edc0604198` and blob
+`2b4b597e865841b7ef61ec3a57830310638c529f`, separates visible labels,
+associated hints and validation. Identity uses native controls and an
+announced status, without copying source or adding a dependency.
+Baseline: `1fc54e222a596b33ceb222db6fc4b4973f9f80b7`. The mounted
+`web/scripts/qualify-owner-lookup-console.mjs` synthetic browser fixture
+checks keyboard submit, response validation and session-switch cleanup.
+No live operator environment or installed product was qualified.
