@@ -9,23 +9,17 @@ closeout areas and the work performed after that checkpoint.
 
 ## Revision and inventory
 
-The preserved machine-readable checkpoint is pinned to
-`03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e`. It contains 25 implemented,
-37 provider-delegated and 31 partial records, with 42 awaiting a first
-structured review. Seven source reviews were added without replacing earlier records. Zero records had confirmed absence. New migrations and
-shared files trigger conservative refresh flags in the evidence tooling.
-An indexed inventory was regenerated for configuration candidate
-`888fc093428dce52b3127ec028796705e3cd4a20`, covering 426 blobs and 30
-directories. The previous requirement reviews were retained at their pinned
-revision to preserve the provenance of earlier test results.
+The machine-readable checkpoint is pinned to
+`77ddbd8b1fae856b4158efb8852f89fb798ede08`. It has 135 structured
+reviews: 41 implemented, 44 provider-delegated, 32 partial, nine confirmed
+missing and nine outside the current source scope. Earlier reviewed
+revisions and executed results are retained in the existing archive. Each
+current review identifies its source and pending verification. The known
+missing and partial requirements remain in the engineering backlog.
 
-To resume, use `python3 scripts/engineering-evidence.py status` for active
-requirements and refresh flags, `queue` for first-pass investigations,
-and `search '<symbol>' <directory>` for pinned source. Use
-`git ls-tree -r --full-tree HEAD` for the current tracked file inventory.
-The next evidence action is to update ID-070, ID-101, ID-041 and ID-128
-against the qualified commits below, then reconcile the first-review queue
-by the component scopes in the [completion protocol](completion-protocol.md).
+Use `python3 scripts/engineering-evidence.py status` for the backlog and
+refresh flags, and `search '<symbol>' <directory>` for pinned source.
+Use `git ls-tree -r --full-tree HEAD` for the current tracked file inventory.
 
 ## Scope trace
 
@@ -40,12 +34,12 @@ by the component scopes in the [completion protocol](completion-protocol.md).
 | Role permissions and tenant/account isolation, 112, 113, 116, 133–134 | Scoped membership, invites and service credentials in `backend/src/organisation.ts`, `backend/src/server.ts` and `supabase/migrations/20261113000001_identity_organisations.sql`. [Tenant qualification](api-tenant-qualification.md) and [credential fixture](service-credential-qualification.md). Real consumer tenancy remains a product acceptance dependency. |
 | Privileged password reset, 101, 106 | The owner-assisted customer flow authorizes and audits the request before calling provider recovery. See `supabase/migrations/20261202000002_identity_owner_password_recovery.sql` and `scripts/test-owner-password-recovery.sql`. The customer proves receipt of the provider email and chooses their password. |
 | Security-change invalidation, 044–046, 060, 069, 070, 106 | Guarded password change checks global logout or confirms an empty provider session inventory. Non-owner lost-factor reset removes the scoped TOTP factors and old sessions transactionally. See `supabase/migrations/20261203000003_identity_confirm_session_revocation.sql` and `20261130000007_identity_recovery_reset.sql` in the same directory. [Password and security notice evidence](security-notifications.md). |
-| Owner recovery governance, self-approval prevention and credential lifecycle, 070, 101 | The separate owner proof requires two independently held keys and single-use consumption. The new operator functions add initial enrollment, expected-generation rotation and revocation, and challenge issuance with transactional audit. See [lifecycle evidence and procedure](owner-recovery-lifecycle.md), merge `77ac7a8a44ba9d2fda6fa2b85a0a9eda3d34e1c0`. All-factor-loss replacement remains an engineering gap. Current owner-only recovery paths still deny that case. |
+| Owner recovery governance, self-approval prevention and credential lifecycle, 070, 101 | The separate owner proof requires two independently held keys and single-use consumption. The new operator functions add initial enrollment, expected-generation rotation and revocation, and challenge issuance with transactional audit. See [lifecycle evidence and procedure](owner-recovery-lifecycle.md), merge `77ac7a8a44ba9d2fda6fa2b85a0a9eda3d34e1c0`. An independently authorized, isolated TOTP replacement path is implemented. A lost or expired recovery session remains held, with approved operator incident handling pending. |
 | OAuth PKCE, managed clients and revocation, 029, 032, 083, 127, 134 | `sdk/typescript/oauth.ts`, `backend/src/managed-oauth-provider.ts`, and `supabase/migrations/20261130000001_identity_managed_oauth.sql`. [Disposable managed OAuth and consent evidence](managed-oauth-local-qualification.md). Actual registered origins, callbacks and client rollout remain external. |
 | Native callbacks and cross-product embedding, 040, 049, 127, 130 | `flutter/lib/auth_callbacks.dart`, `flutter/lib/trillionai_identity.dart`, `web/src/IdentityAuth.tsx`, `sdk/typescript/oauth.ts` and `scripts/generate-native-auth-associations.py`. Product teams own verified domain association files, signing identities, and application configuration. See the [embedding instructions](../../README.md). |
 | Account deletion and export governance, 100, 121–123 | `backend/src/account-lifecycle.ts`, `backend/src/deletion.ts`, and `supabase/migrations/20261130000002_identity_product_erasure_barrier.sql` implement fail-closed checks and verified product erasure receipts. [Deletion evidence](api-account-deletion-qualification.md). Product-owned mapping, cleanup, retention, billing and export evidence remain external. |
 | Audit controls, 085–087, 131 | `backend/src/required-audit.ts`, `backend/src/audit-checkpoint.ts`, and `supabase/migrations/20261203000002_identity_audit_capture.sql`. [Independent checkpoint verification](audit-checkpoint-01.md) and [provider reconciliation](provider-audit-reconciliation.md) exist. Live evidence requires an approved independent witness and authorized provider records. |
-| Rate limits, abuse protection and failure behavior, 022, 027, 041–042, 057, 073–076, 079, 081, 083, 129 | `backend/src/shared-rate.ts`, `backend/src/passwordless.ts`, `backend/src/server.ts` and disposable quota SQL. [Origin qualification](browser-origin-qualification.md). Shared production quota configuration and provider-level protection need host evidence. The [CAPTCHA transport](provider-captcha.md) carries a host proof to Supabase. Product challenge rendering and verification with the chosen provider remain open. The wider abuse-control items still require scoped review. |
+| Rate limits, abuse protection and failure behavior, 022, 027, 041–042, 057, 073–076, 079, 081, 083, 129 | `backend/src/shared-rate.ts`, `backend/src/passwordless.ts`, `backend/src/server.ts` and disposable quota SQL. [Origin qualification](browser-origin-qualification.md). Shared production quota configuration and provider-level protection need host evidence. The [CAPTCHA transport](provider-captcha.md) carries a host proof to Supabase. Reusable React and Flutter challenge hooks are implemented. Installed-product rendering and configured provider verification remain open. The wider abuse-control items still require scoped review. |
 | Configuration validation, 040, 041, 084, 128 | `backend/src/config.ts`, `backend/test/config-boundaries.test.mjs`, and `backend/test/browser-origin.test.mjs`. [Configuration evidence](backend-url-configuration.md) documents the malformed URL and invalid allowlist defects and their fix. Actual independent environments and secret provenance remain external. |
 
 ## Engineering status
@@ -70,13 +64,18 @@ backend unit and contract tests passed, with typecheck and production build.
 The test environment required loopback and child-process access. Retry with
 those permissions produced the recorded results.
 
-Engineering completion is open. For the owner all-factor-loss case,
-Supabase's existing enrollment API requires AAL2 while a verified factor
-remains. A password-only replacement window would violate the approved
-security boundary. Complete a verified factor replacement path with
-independent approval before activating the ceremony. Custodian approval,
-enrollment, migration rollout and independent audit retention are owner
-actions, as detailed in the lifecycle runbook.
+PR [#219](https://github.com/Anselm04/TrillionAI-Identity/pull/219)
+integrated the host CAPTCHA callback in React and Flutter. PR
+[#220](https://github.com/Anselm04/TrillionAI-Identity/pull/220) added
+operator-only TOTP replacement on a single isolated provider session.
+Both passed the required engineering jobs. The pinned main
+[validation run](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47489767708)
+passed.
+
+Engineering completion is open. The register separates pending source
+capabilities, scope-held capabilities and external activation. Owner
+recovery requires approved custodians, enrollment, authorized migration
+rollout and an operational rehearsal in the configured Auth project.
 
 Use the [TestLab boundary and preflight](testlab-identity-boundary.md) and
 [local qualification instructions](../LOCAL_QUALIFICATION.md) for candidate
