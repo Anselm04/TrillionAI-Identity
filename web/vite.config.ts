@@ -17,6 +17,32 @@ const responsePolicy = {
   staticAssets: staticAssetHeaders,
 };
 
+// Prevent a misplaced Supabase server key from reaching a reference browser
+// build (or its development server) via Vite's resolved public environment.
+function isPrivilegedSupabaseKey(value: string): boolean {
+  if (value.startsWith("sb_secret_")) return true;
+  const parts = value.split(".");
+  const payload = parts[1];
+  if (parts.length !== 3 || !payload || !/^[A-Za-z0-9_-]+$/.test(payload)) return false;
+  try {
+    const role = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")))?.role;
+    // Classification only. The provider, not this code, validates credentials.
+    return role === "service_role" || role === "supabase_admin";
+  } catch {
+    return false;
+  }
+}
+
+const referencePublicKeyBoundary: Plugin = {
+  name: "identity-reference-public-key-boundary",
+  configResolved(config) {
+    const key = config.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if (typeof key === "string" && isPrivilegedSupabaseKey(key.trim())) {
+      throw new Error("VITE_SUPABASE_PUBLISHABLE_KEY must not contain a privileged Supabase key.");
+    }
+  },
+};
+
 // Only the built reference document owns this static policy. Dev React
 // refresh and any application embedding the Identity SDK have their own HTML.
 const referenceScriptPolicy: Plugin = {
@@ -41,4 +67,4 @@ const referenceScriptPolicy: Plugin = {
   },
 };
 
-export default defineConfig({ plugins: [react(), referenceScriptPolicy], server: { port: 5173 } });
+export default defineConfig({ plugins: [react(), referencePublicKeyBoundary, referenceScriptPolicy], server: { port: 5173 } });
