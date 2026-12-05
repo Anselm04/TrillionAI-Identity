@@ -61,3 +61,22 @@ bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link
 
 Screen-reader announcements, other input modes, native and installed
 product behavior, and broad accessibility conformance remain unverified.
+
+## Authenticator challenge after password sign-in
+
+The focused password form was removed when the two-step prompt appeared,
+leaving keyboard focus at the document body. The reference app now tracks
+the locally completed password sign-in by account and provider session.
+When that exact session opens the challenge and focus was lost, it moves
+focus to the new heading. The heading is not an extra Tab stop. A peer tab
+that only receives a session update does not move focus, and neither does
+a page that already has focus on another control. Authorization and MFA
+verification are unchanged.
+
+Reviewed the same pinned Primer CSS keyboard pattern above and the W3C
+focus-order guidance. This is original React wiring and imports no
+reference code. The mounted Chromium test reproduced the lost focus
+before the fix and checks Enter on the password form, heading focus, Tab
+to the code for the one-authenticator case, an unfocused peer prompt,
+and completion of actual disposable provider MFA. This is keyboard
+evidence, not a screen-reader or installed-product sign-off.

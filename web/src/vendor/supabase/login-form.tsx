@@ -1,11 +1,12 @@
 // Derived from Supabase LoginForm, Apache-2.0. Modified for shared client, native markup and server-gated navigation.
 import { useState, type Ref } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import { useLoginIntent } from '../../login-intent'
 import { PasswordField } from './password-field'
 
 import { passwordSignInMessage, type createIdentityAuth } from '../../identity-auth-client'
 
-export function LoginForm({ auth, onForgot, onSignUp, headingRef }: { auth: ReturnType<typeof createIdentityAuth>; onForgot: () => void; onSignUp: () => void; headingRef?: Ref<HTMLHeadingElement> }) {
+export function LoginForm({ auth, onForgot, onSignUp, headingRef, onPasswordSignIn }: { auth: ReturnType<typeof createIdentityAuth>; onForgot: () => void; onSignUp: () => void; headingRef?: Ref<HTMLHeadingElement>; onPasswordSignIn?: (session: Session) => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -25,9 +26,10 @@ export function LoginForm({ auth, onForgot, onSignUp, headingRef }: { auth: Retu
     setError(null)
 
     try {
-      const { error } = await auth.signIn(email, password)
+      const { data, error } = await auth.signIn(email, password)
       if (error) throw error
       setPassword('')
+      if (data.session) onPasswordSignIn?.(data.session)
       // Parent verifies server authorization and MFA before redirecting.
     } catch (error: unknown) {
       setError(passwordSignInMessage(error))
