@@ -3,6 +3,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'flutter_auth_project.dart';
+
 /// Do not display or log platform exception details from a credential store.
 class IdentityCredentialStorageUnavailable implements Exception {
   const IdentityCredentialStorageUnavailable();
@@ -40,18 +42,9 @@ Future<FlutterAuthClientOptions> _nativeAuthOptions(
   String projectUrl, {
   required bool rememberSession,
 }) async {
-  final project = Uri.tryParse(projectUrl);
-  if (project == null ||
-      project.scheme != 'https' ||
-      project.host.isEmpty ||
-      project.authority.contains('@') ||
-      project.hasQuery ||
-      project.hasFragment) {
-    throw ArgumentError('Native Identity requires an unambiguous HTTPS provider URL.');
-  }
-  final namespace = 'trillionai.identity.v1.${Uri.encodeComponent(
-    project.toString().replaceFirst(RegExp(r'/+$'), ''),
-  )}';
+  final normalized = resolveFlutterAuthProject(projectUrl, allowDebugLoopback: false);
+  final project = Uri.parse(normalized);
+  final namespace = 'trillionai.identity.v1.${Uri.encodeComponent(normalized)}';
   final sessionStorage = _SessionStore(namespace);
   try {
     // Confirm the protected store is readable before Auth can restore state.
