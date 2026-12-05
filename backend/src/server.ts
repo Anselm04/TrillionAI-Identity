@@ -13,6 +13,7 @@ import { credentialIssueInput, issueServiceKey, digestServiceKey } from "./servi
 import { developerClientInput } from "./developer-client.js";
 import { createCheckoutProvider, parseCheckoutPlans } from "./stripe-checkout.js";
 import { initializeAccountLifecycle } from "./account-lifecycle.js";
+import { createAccountExportReader } from "./account-export-reader.js";
 import { verifyStripeEvent, subscriptionEvent } from "./stripe-webhook.js";
 import { issueInvitation, invitationDigest } from "./invitations.js";
 import { collectPages } from "./pagination.js";
@@ -782,6 +783,7 @@ async function exportPolicyReceipts(uid: string, session: string | undefined, si
   }
 }
 
+const readAccountExport = createAccountExportReader();
 const membershipExportPage = z.array(z.strictObject({
   organisation_id: z.string().uuid(),
   role: z.enum(["owner", "admin", "staff", "customer"]),
@@ -814,7 +816,10 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   }, row => row.organisation_id).catch(() => null);
   if (!ownMemberships) { res.status(503).json({ error: "membership_export_unavailable" }); return; }
   const exportAdapter = hooks.exportUserData;
-  const appData = exportAdapter ? await exportAdapter.call(hooks,p.uid) : {};
+  const appData = exportAdapter
+    ? await readAccountExport(signal => exportAdapter.call(hooks,p.uid,signal))
+    : {};
+  if (appData === null) { res.status(503).json({error:"additional_export_unavailable"}); return; }
   // An adapter may supply Identity-owned billing records or a host-defined
   // subset. Its presence does not attest to a complete ecosystem export.
   const exportScope = {
