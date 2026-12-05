@@ -84,6 +84,16 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   const [factorIds,setFactorIds]=useState<string[]>([]);
   const [assurance,setAssurance]=useState<"aal1"|"aal2"|null>(null);
   const [mfaPending,setMfaPending]=useState(false);
+  const mfaHeading=useRef<HTMLHeadingElement>(null);
+  const [focusAfterPasswordSignIn,setFocusAfterPasswordSignIn]=useState<string|null>(null);
+  useEffect(()=>{
+    if(!mfaPending || !mfaHeading.current || !session || !connectedAccountKey ||
+      focusAfterPasswordSignIn!==session.user.id+":"+connectedAccountKey)return;
+    setFocusAfterPasswordSignIn(null);
+    // Only the originating sign-in can move lost focus. A shared session
+    // event in another tab must not move it, even if that tab reports focus.
+    if(document.hasFocus() && document.activeElement===document.body)mfaHeading.current.focus();
+  },[mfaPending,session?.user.id,connectedAccountKey,focusAfterPasswordSignIn,mode,showRecoveryLink]);
   const [enrolling,setEnrolling]=useState<{id:string;qr:string;secret:string}|null>(null);
   const [subscriptions,setSubscriptions]=useState<Subscription[]|null>(null);
   const [passkeyRows,setPasskeyRows]=useState<PasskeyRow[]|null>(null);
@@ -113,7 +123,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         setRecovery(createPasswordRecovery(supabase,current));
         setMode("recover");
       }
-      if(event==="SIGNED_OUT")setRecovery(null);
+      if(event==="SIGNED_OUT"){setRecovery(null);setFocusAfterPasswordSignIn(null);}
       if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
     });
     return ()=>{
@@ -401,11 +411,15 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       verificationUrl={verificationUrl}
       recoveryUrl={recoveryUrl}
       requestCaptcha={requestCaptcha}
+      onPasswordSignIn={signedIn=>{
+        const id=clientSessionId(signedIn.access_token);
+        if(id)setFocusAfterPasswordSignIn(signedIn.user.id+":"+id);
+      }}
       passkeyOrigin={import.meta.env.VITE_IDENTITY_PASSKEY_ORIGIN}
       browserSessionPreference={<BrowserSignInPreference/>}
       signupWaitlist={import.meta.env.VITE_IDENTITY_SIGNUP_WAITLIST === "true" ? <SignupWaitlist/> : undefined}
       passwordless={<><PasswordlessSignIn requestCaptcha={requestCaptcha}/><EmailLinkSignIn requestCaptcha={requestCaptcha}/></>}/>:
-    mfaPending?<section><h2>Two-step verification required</h2>
+    mfaPending?<section><h2 ref={mfaHeading} tabIndex={-1}>Two-step verification required</h2>
       {factorIds.length>1&&<label>Choose authenticator
         <select value={factor ?? ""} onChange={e=>setFactor(e.target.value)}>
           {factorIds.map((id,index)=><option key={id} value={id}>Authenticator {index+1}</option>)}

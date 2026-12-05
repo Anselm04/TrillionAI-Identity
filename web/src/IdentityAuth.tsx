@@ -1,6 +1,6 @@
 import type { RequestIdentityCaptcha } from "./captcha";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { LoginIntentContext, useLoginIntentProvider } from "./login-intent";
 import { passkeyBrowserEnabled, signInWithConfiguredPasskey } from "./passkey-context";
 import { createIdentityAuth } from "./identity-auth-client";
@@ -16,7 +16,7 @@ const labels = {
   resend: "Resend verification",
 };
 
-export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, signupWaitlist, passkeyOrigin, browserSessionPreference, requestCaptcha }: {
+export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, signupWaitlist, passkeyOrigin, browserSessionPreference, requestCaptcha, onPasswordSignIn }: {
   supabase: SupabaseClient;
   verificationUrl: string;
   recoveryUrl: string;
@@ -25,6 +25,7 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
   requestCaptcha?: RequestIdentityCaptcha;
   passkeyOrigin?: string;
   browserSessionPreference?: ReactNode;
+  onPasswordSignIn?: (session: Session) => void;
 }) {
   const [page, setPage] = useState<keyof typeof labels>("login");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -79,7 +80,7 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
     </nav>
     {page === "login" ? <>
       {browserSessionPreference}
-      <LoginForm auth={auth} headingRef={heading} onForgot={() => selectPage("forgot", true)} onSignUp={() => selectPage("signup", true)}/>
+      <LoginForm auth={auth} onPasswordSignIn={onPasswordSignIn} headingRef={heading} onForgot={() => selectPage("forgot", true)} onSignUp={() => selectPage("signup", true)}/>
       {passkeysAllowed && <section aria-label="Passkey sign-in">
         <button type="button" disabled={intent.active !== null} onClick={() => void signInWithPasskey()}>Sign in with a passkey</button>
         {intent.active === "passkey" && <button type="button" onClick={intent.cancelPasskey}>Cancel passkey prompt</button>}

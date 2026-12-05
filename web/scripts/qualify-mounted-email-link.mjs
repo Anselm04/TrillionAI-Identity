@@ -313,13 +313,21 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await sharedPrimary.getByText('1 verified authenticator enrolled',{exact:true}).waitFor();
         await sharedPrimary.getByRole('button',{name:'Sign out',exact:true}).click();
         await sharedPeer.locator('#login-email').waitFor();
+        await sharedPrimary.bringToFront();
         await sharedPrimary.locator('#login-email').fill(registration.email);
         await sharedPrimary.locator('input[autocomplete="current-password"]').fill(registration.password);
-        await sharedPrimary.locator('button[type="submit"]').filter({hasText:/^Sign in$/}).click();
+        await sharedPrimary.locator('input[autocomplete="current-password"]').press('Enter');
         const mfaHeading = tab => tab.getByRole('heading',{name:'Two-step verification required',exact:true});
         const privateControl = tab => tab.getByRole('heading',{name:'Session management',exact:true});
         await mfaHeading(sharedPrimary).waitFor();
         await mfaHeading(sharedPeer).waitFor();
+        await sharedPrimary.waitForFunction(() => document.activeElement?.textContent === 'Two-step verification required',
+          undefined,{timeout:3000});
+        assert.equal(await mfaHeading(sharedPeer).evaluate(node => node === document.activeElement),false,
+          'passive tab synchronization does not move focus to the challenge');
+        await sharedPrimary.keyboard.press('Tab');
+        assert.equal(await sharedPrimary.getByLabel('Six-digit authenticator code',{exact:true})
+          .evaluate(node => node === document.activeElement),true,'Tab from challenge heading reaches the authenticator code');
         assert.equal(await privateControl(sharedPrimary).count(),0,'password-only session hides private controls');
         assert.equal(await privateControl(sharedPeer).count(),0,'password-only peer hides private controls');
         assert.equal(await signedInAs(sharedPrimary,registration.email).count(),0);
