@@ -39,7 +39,8 @@ void main() {
               isCurrentSession: () => captured == session,
               request: (method, path, body) async {
                 requests++;
-                return held == null ? response : await held!.future;
+                final pending = held;
+                return pending == null ? response : await pending.future;
               },
             ),
           ),
@@ -66,11 +67,12 @@ void main() {
     await tap('Accept invitation');
     expect(find.text('Invitation accepted.'), findsOneWidget);
 
-    held = Completer();
+    final pending = Completer<Map<String, dynamic>>();
+    held = pending;
     await tap('Create invitation');
     session = 'replacement';
     await tester.pumpWidget(view());
-    held!.complete(valid);
+    pending.complete(valid);
     await tester.pump();
     expect(find.byType(SelectableText), findsNothing);
     expect(
