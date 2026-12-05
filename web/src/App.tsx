@@ -6,7 +6,7 @@ import { PasswordField } from "./vendor/supabase/password-field";
 import { createIdentityAuth, createPasswordRecovery, type PasswordRecovery } from "./identity-auth-client";
 import { IdentityAuth, IdentityPasswordRecovery } from "./IdentityAuth";
 import { OAuthConsent } from "./OAuthConsent";
-import { clientSessionId, sameClientSession } from "./session-continuity";
+import { clientSessionId, presentedLoginReplaced, sameClientSession } from "./session-continuity";
 import { BrowserSignInPreference } from "./BrowserSignInPreference";
 import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
@@ -121,10 +121,11 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       const {data:{subscription}}=supabase.auth.onAuthStateChange(listener);
       return ()=>subscription.unsubscribe();
     }, (event,current)=>{
+      const replaced=presentedLoginReplaced(observedLogin.current,current);
       if (current && !sameClientSession(observedLogin.current,current)) loginGeneration.current++;
       observedLogin.current=current;
       setReady(true);
-      if(event==="SIGNED_OUT" || event==="SIGNED_IN"){
+      if(replaced || event==="SIGNED_OUT" || event==="SIGNED_IN"){
         pendingPasskeyEnrollment.current?.abort();
         setPasskeyRows(null);
         accountReload.current.invalidate();
@@ -135,12 +136,15 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         setSubscriptions(null);
       }
       setSession(current);
+      if(replaced || event==="SIGNED_OUT"){
+        setRecovery(null);setFocusAfterPasswordSignIn(null);setFactor(null);setFactorIds([]);
+        setAssurance(null);setMfaPending(false);setEnrolling(null);setPassword("");
+        setCurrentPassword("");setConfirm("");setMessage("");setMode("normal");
+      }
       if(event==="PASSWORD_RECOVERY" && current){
         setRecovery(createPasswordRecovery(supabase,current));
         setMode("recover");
       }
-      if(event==="SIGNED_OUT"){setRecovery(null);setFocusAfterPasswordSignIn(null);}
-      if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
     });
     return ()=>{
       pendingPasskeyEnrollment.current?.abort();
@@ -233,8 +237,9 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     e.preventDefault();
     const form=e.currentTarget,code=readAuthenticatorCode(new FormData(form));
     if(!factor||code===null)return;
-    await submit(async()=>{
+    await submit(async current=>{
       const {error}=await embeddedAuth.mfa.verifyTotp(factor, code);
+      if (!current()) return;
       if(error)throw Error(error.message);
       form.reset();setEnrolling(null);await reload();
     });
@@ -293,11 +298,12 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       }
     });
   }
-  async function setupMfa(){await submit(async()=>{
+  async function setupMfa(){await submit(async current=>{
     if(!mayEnrollBackupTotp(factorIds.length > 0, assurance)){
       throw Error("Verify an existing authenticator before enrolling a backup.");
     }
     const {data,error}=await embeddedAuth.mfa.enrollTotp(factorIds.length > 0 ? "TrillionAI backup authenticator" : "TrillionAI authenticator");
+    if (!current()) return;
     if(error)throw Error(error.message);
     if(!data.totp?.qr_code || !data.totp.secret)throw Error("Authenticator setup did not return enrollment details");
     setEnrolling({id:data.id,qr:data.totp.qr_code,secret:data.totp.secret});
@@ -306,8 +312,9 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     e.preventDefault();
     const form=e.currentTarget,code=readAuthenticatorCode(new FormData(form));
     if(!enrolling||code===null)return;
-    await submit(async()=>{
+    await submit(async current=>{
       const {error}=await embeddedAuth.mfa.verifyTotp(enrolling.id, code);
+      if (!current()) return;
       if(error)throw Error(error.message);
       form.reset();setEnrolling(null);await reload();
     });
