@@ -1206,22 +1206,25 @@ app.post("/admin/mfa-recovery/requests/:caseId/reviews",limiter,guard("admin"),w
  const caseId=z.string().uuid().safeParse(req.params.caseId);
  const input=recoveryReviewInput.safeParse(req.body);
  if(!caseId.success||!input.success){res.status(400).json({error:"invalid_recovery_review"});return;}
- const {data:caseRow,error:caseError}=await admin.from("identity_mfa_recovery_cases")
-   .select("user_id,status").eq("case_id",caseId.data).maybeSingle();
- if(caseError){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const signal=AbortSignal.timeout(4_000);
+ const opened=await admin.from("identity_mfa_recovery_cases")
+   .select("user_id,status").eq("case_id",caseId.data).abortSignal(signal).maybeSingle()
+   .then(value=>value,()=>null);
+ if(signal.aborted||!opened||opened.error){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const caseRow=opened.data;
  if(!caseRow||caseRow.status!=="pending"){res.status(404).json({error:"recovery_case_not_pending"});return;}
  const p=principal(req);
  if(!mayAttestRecoveryReview({
    reviewerId:p.uid,caseUserId:caseRow.user_id,reviewerRole:p.role,
    reviewerSession:p.sessionId,aal:p.aal,recentMfaAt:p.recentMfaAt
  })){res.status(403).json({error:"recovery_review_forbidden"});return;}
- const {data,error}=await admin.rpc("identity_record_mfa_recovery_review",{
+ const result=await admin.rpc("identity_record_mfa_recovery_review",{
    p_actor:p.uid,p_session:p.sessionId,p_case:caseId.data,
    p_outcome:input.data.outcome,p_method:input.data.method,
    p_evidence_sha256:input.data.evidence_reference_sha256
- });
- if(error){res.status(503).json({error:"recovery_review_unavailable"});return;}
- if(data!==true){res.status(409).json({error:"recovery_review_rejected"});return;}
+ }).abortSignal(signal).then(value=>value,()=>null);
+ if(signal.aborted||!result||result.error){res.status(503).json({error:"recovery_review_unavailable"});return;}
+ if(result.data!==true){res.status(409).json({error:"recovery_review_rejected"});return;}
  res.status(201).json({recorded:true,authorizationGranted:false,mfaChanged:false});
 }));
 // Summarize independent review *evidence only*. This endpoint never approves
@@ -1270,20 +1273,23 @@ app.post("/owner/mfa-recovery/requests/:caseId/reject",limiter,guard("owner"),wr
  const caseId=recoveryRejectionCaseId.safeParse(req.params.caseId);
  const input=recoveryRejectionInput.safeParse(req.body);
  if(!caseId.success||!input.success){res.status(400).json({error:"invalid_recovery_rejection"});return;}
- const {data:claimant,error:caseError}=await admin.from("identity_mfa_recovery_cases")
-   .select("user_id,status").eq("case_id",caseId.data).maybeSingle();
- if(caseError){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const signal=AbortSignal.timeout(4_000);
+ const opened=await admin.from("identity_mfa_recovery_cases")
+   .select("user_id,status").eq("case_id",caseId.data).abortSignal(signal).maybeSingle()
+   .then(value=>value,()=>null);
+ if(signal.aborted||!opened||opened.error){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const claimant=opened.data;
  if(!claimant||claimant.status!=="pending"){res.status(404).json({error:"recovery_case_not_pending"});return;}
  const p=principal(req);
  if(!mayRejectRecovery({
    actorId:p.uid,caseUserId:claimant.user_id,sessionId:p.sessionId,
    role:p.role,aal:p.aal,recentMfaAt:p.recentMfaAt,
  })){res.status(403).json({error:"recovery_rejection_forbidden"});return;}
- const {data,error}=await admin.rpc("identity_reject_mfa_recovery",{
+ const result=await admin.rpc("identity_reject_mfa_recovery",{
    p_actor:p.uid,p_session:p.sessionId,p_case:caseId.data
- });
- if(error){res.status(503).json({error:"recovery_rejection_unavailable"});return;}
- if(data!==true){res.status(409).json({error:"recovery_rejection_ineligible"});return;}
+ }).abortSignal(signal).then(value=>value,()=>null);
+ if(signal.aborted||!result||result.error){res.status(503).json({error:"recovery_rejection_unavailable"});return;}
+ if(result.data!==true){res.status(409).json({error:"recovery_rejection_ineligible"});return;}
  res.json({closed:true,decision:"rejected",authorizationGranted:false,mfaChanged:false});
 }));
 app.post("/owner/mfa-recovery/requests/:caseId/approve",limiter,guard("owner"),wrap(async(req,res)=>{
@@ -1291,11 +1297,12 @@ app.post("/owner/mfa-recovery/requests/:caseId/approve",limiter,guard("owner"),w
  const caseId=z.string().uuid().safeParse(req.params.caseId);
  if(!inputs.success||!caseId.success){res.status(400).json({error:"invalid_recovery_approval"});return;}
  const p=principal(req);
- const {data,error}=await admin.rpc("identity_approve_mfa_recovery",{
+ const signal=AbortSignal.timeout(4_000);
+ const result=await admin.rpc("identity_approve_mfa_recovery",{
    p_actor:p.uid,p_session:p.sessionId,p_case:caseId.data
- });
- if(error){res.status(503).json({error:"recovery_approval_unavailable"});return;}
- if(data!==true){res.status(409).json({error:"recovery_approval_ineligible"});return;}
+ }).abortSignal(signal).then(value=>value,()=>null);
+ if(signal.aborted||!result||result.error){res.status(503).json({error:"recovery_approval_unavailable"});return;}
+ if(result.data!==true){res.status(409).json({error:"recovery_approval_ineligible"});return;}
  res.status(201).json({decision:"approved",mfaChanged:false,unlockAuthorized:false});
 }));
 app.get("/owner/mfa-recovery/requests/:caseId/reset-preview", limiter, guard("owner"), wrap(async (req, res) => {
@@ -1337,14 +1344,15 @@ app.post("/owner/mfa-recovery/requests/:caseId/reset", limiter, guard("owner"), 
     return;
   }
   const actor = principal(req);
-  const { data, error } = await admin.rpc("identity_execute_mfa_recovery_reset", {
+  const signal=AbortSignal.timeout(4_000);
+  const result = await admin.rpc("identity_execute_mfa_recovery_reset", {
     p_actor: actor.uid, p_session: actor.sessionId, p_case: caseId.data,
-  });
-  if (error || typeof data !== "boolean") {
+  }).abortSignal(signal).then(value=>value,()=>null);
+  if (signal.aborted || !result || result.error || typeof result.data !== "boolean") {
     res.status(503).json({ error: "recovery_reset_unconfirmed" });
     return;
   }
-  if (!data) {
+  if (!result.data) {
     res.status(409).json({ error: "recovery_reset_ineligible" });
     return;
   }
