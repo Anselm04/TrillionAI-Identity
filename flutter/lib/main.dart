@@ -68,7 +68,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const url = String.fromEnvironment('SUPABASE_URL');
   const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-  if (url.isEmpty || key.isEmpty || isPrivilegedSupabaseKey(key)) {
+  final keyKind = classifySupabaseClientKey(key);
+  if (url.isEmpty || key.isEmpty || keyKind == SupabaseClientKeyKind.privileged ||
+      (!kDebugMode && keyKind != SupabaseClientKeyKind.publicKey)) {
     _showStartupMessage(_startupUnavailable);
     return;
   }

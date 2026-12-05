@@ -22,14 +22,24 @@ void main(List<String> args) {
     if (key is! String || key.trim().isEmpty) {
       throw const FormatException('Missing public key');
     }
-    if (isPrivilegedSupabaseKey(key)) {
+    final kind = classifySupabaseClientKey(key);
+    if (kind == SupabaseClientKeyKind.privileged) {
       stderr.writeln(
         'SUPABASE_PUBLISHABLE_KEY must not contain a privileged Supabase key.',
       );
       exitCode = 1;
       return;
     }
-    stdout.writeln('No recognized privileged key in SUPABASE_PUBLISHABLE_KEY.');
+    if (kind != SupabaseClientKeyKind.publicKey) {
+      stderr.writeln(
+        'SUPABASE_PUBLISHABLE_KEY must use a documented Supabase public key format.',
+      );
+      exitCode = 1;
+      return;
+    }
+    stdout.writeln(
+      'SUPABASE_PUBLISHABLE_KEY uses a recognized public key format.',
+    );
   } catch (_) {
     stderr.writeln(
       'Could not read a JSON configuration with a Supabase publishable key.',
