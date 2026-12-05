@@ -650,7 +650,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       <section><h2>Your data</h2>
         <p>This export contains Identity account records and any configured additions. It does not certify a complete export from every product.</p>
         <button onClick={exportData}>Export Identity data</button></section>
-      <section><h2>Delete account</h2><DeletionReadiness key={session.user.id}/><p>Permanent deletion must first verify that connected subscriptions are cancelled and product data is removed.</p>
+      <section><h2>Delete account</h2><DeletionReadiness key={"deletion:"+session.user.id+":"+connectedAccountKey} session={session}/><p>Permanent deletion must first verify that connected subscriptions are cancelled and product data is removed.</p>
         <button className="danger" disabled={busy} onClick={()=>void deleteAccount()}>Delete my account</button></section>
     </>}
   </main>;
