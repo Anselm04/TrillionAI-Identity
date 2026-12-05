@@ -495,6 +495,14 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         const verifyPreviousSession = await recovery.priorSession();
         await isolated.getByRole('button',{name:'Forgot your password?',exact:true}).click();
         await isolated.getByLabel('Email',{exact:true}).fill(recovery.email);
+        const neutralMailNotice = 'If this address is eligible, check your email. If nothing arrives, try again later.';
+        await isolated.route(url=>url.origin===SITE && url.pathname==='/auth/v1/recover', async route=>{
+          assert.equal(route.request().method(),'POST');
+          await route.fulfill({status:429,json:{error_code:'over_email_send_rate_limit',msg:'Fixture mail cooldown'}});
+        },{times:1});
+        await isolated.getByRole('button',{name:'Send recovery link',exact:true}).click();
+        await isolated.getByText(neutralMailNotice,{exact:true}).waitFor();
+        assert.equal(await isolated.getByRole('alert').count(),0,'cooldown never shows an address-specific failure');
         const recoveryRequest = isolated.waitForResponse(response =>
           new URL(response.url()).pathname==='/auth/v1/recover' && response.request().method()==='POST');
         await isolated.getByRole('button',{name:'Send recovery link',exact:true}).click();
@@ -502,7 +510,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         const responseCode = recoveryResponse.ok() ? null : (await recoveryResponse.json().catch(()=>({}))).error_code;
         assert.ok(recoveryResponse.ok(), 'disposable recovery request failed: ' +
           recoveryResponse.status() + (typeof responseCode==='string' && /^[a-z_]+$/.test(responseCode) ? ': '+responseCode : ''));
-        await isolated.getByText('If this address is eligible, an email has been requested.',{exact:true}).waitFor();
+        await isolated.getByText(neutralMailNotice,{exact:true}).waitFor();
         assert.equal(await signedInAs(isolated,recovery.email).count(),0,'requesting a link alone does not sign in');
         const recoveryLink = await recovery.capture();
         assert.ok(recoveryLink instanceof URL && recoveryLink.origin===SITE &&
