@@ -95,13 +95,13 @@ function wrap(fn: (req: Request, res: Response) => Promise<unknown>) {
 }
 const principal = (req: Request) => (req as AuthRequest).principal!;
 const neutral = { message: "If this address is eligible, an email has been requested." };
-async function permitAccountAttempt(req:Request,res:Response,scope:AccountRateScope,address:string):Promise<boolean>{
+async function permitAccountAttempt(req:Request,res:Response,scope:AccountRateScope,address:string,acknowledgement=neutral):Promise<boolean>{
  if(config.IDENTITY_RATE_MODE!=="shared")return true;
  let decision=null;
  try{decision=await sharedRateCheck(accountRateKey(config.IDENTITY_RATE_SECRET??"",scope,address,scope==="login"?ipKeyGenerator(req.ip??""):undefined));}catch{/* fail closed */}
  const outcome=accountRateOutcome(scope,decision);
  if(outcome==="allow")return true;
- if(outcome==="neutral"){res.status(202).json(neutral);return false;}
+ if(outcome==="neutral"){res.status(202).json(acknowledgement);return false;}
  if(outcome==="unavailable"){res.status(503).json({error:"rate_limit_unavailable"});return false;}
  res.setHeader("Retry-After",String(Math.max(1,Math.min(900,decision!.reset_epoch-Math.floor(Date.now()/1000)))));
  res.status(429).json({error:"too_many_requests"});return false;
@@ -161,6 +161,23 @@ app.post("/auth/register", limiter, wrap(async (req, res) => {
   }
   res.status(202).json(neutral);
 }));
+// This queue only records a request for invitation review. It does not call
+// Auth, send mail, confirm an account, or write an admission.
+if (config.IDENTITY_SIGNUP_WAITLIST) {
+  app.post("/auth/waitlist", limiter, wrap(async (req, res) => {
+    const input = z.strictObject({
+      email: email.refine(value => /^[!-~]+$/.test(value)),
+      request_invite_contact: z.literal(true),
+    }).safeParse(req.body);
+    if (!input.success) { res.status(400).json({error:"invalid_waitlist_request"}); return; }
+    const acknowledgement = {message:"If eligible, your waitlist request may be reviewed."};
+    if (!await permitAccountAttempt(req,res,"signup-waitlist",input.data.email,acknowledgement)) return;
+    const result = await admin.rpc("identity_request_signup_waitlist", {p_email:input.data.email})
+      .abortSignal(AbortSignal.timeout(4000)).then(value=>value,()=>null);
+    if (!result || result.error) { res.status(503).json({error:"waitlist_unavailable"}); return; }
+    res.status(202).json(acknowledgement);
+  }));
+}
 app.post("/auth/resend", limiter, wrap(async (req, res) => {
   const v = z.object({ email, captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Valid email required" }); return; }
