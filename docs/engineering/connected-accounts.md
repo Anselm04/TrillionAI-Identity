@@ -151,3 +151,16 @@ The offline unlink contract additionally checks provider outage during
 password proof and requires confirmed temporary-session sign-out before
 removal. Unlink completion still depends on checking the remaining
 fallback identity and confirming sign-out of prior sessions.
+
+### Bound the reference views' wait
+
+After eight seconds without a confirmed read, the web and Flutter
+connected-account views show unavailable and offer an explicit retry.
+They do not automatically retry, treat timeout as an empty list, or
+display a late result. The provider SDK's read is not cancelled by this
+UI deadline. The account, token and projection checks are unchanged.
+
+Supabase Auth MIT `de07a71a7245e11076c5cc385afd6cd55b71ef76`
+`internal/api/user.go` blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`
+still owns the authenticated provider lookup. This is a reference-UI
+wait bound, not a provider transport or authorization change.

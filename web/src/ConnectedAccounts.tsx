@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { observeConnectedAccounts } from "./connected-account-load";
 import type { ConnectedAccountProvider } from "./identity-auth-client";
 
 const labels: Record<ConnectedAccountProvider, string> = {
@@ -11,12 +12,8 @@ export function ConnectedAccounts({ load }: { load: () => Promise<ConnectedAccou
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<Result>(null);
   useEffect(() => {
-    let live = true;
-    void load().then(
-      accounts => { if (live) setResult({ accounts }); },
-      () => { if (live) setResult("unavailable"); },
-    );
-    return () => { live = false; };
+    setResult(null);
+    return observeConnectedAccounts(load, setResult);
   }, [load, revision]);
   return <section>
     <h2>Connected accounts</h2>
