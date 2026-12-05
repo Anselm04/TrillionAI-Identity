@@ -133,7 +133,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 74 | Account lockout | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
 | 75 | Brute-force protection | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
 | 76 | Credential stuffing protection | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
-| 77 | Suspicious login detection | Trace | [Source trace](password-provider-deadline.md#suspicious-sign-in-evidence-id-77) confirms throttling and successful-login audit, not detection. Dedicated detection and operator alert delivery remain unverified. |
+| 77 | Suspicious login detection | Partial | [Default-off repeated password-denial signal](repeated-password-denial-signal.md) emits a fixed operator event without identifying an account or changing authorization. Hosted activation, alert routing and broader coverage remain open. |
 | 78 | IP restrictions | Trace | Current source and tests still need tracing; absence not established. |
 | 79 | Bot detection | Trace | Current source and tests still need tracing; absence not established. |
 | 80 | Breach monitoring | Trace | Current source and tests still need tracing; absence not established. |

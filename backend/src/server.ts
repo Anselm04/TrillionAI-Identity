@@ -1,3 +1,4 @@
+import { createPasswordDenialSignal } from "./password-denial-signal.js";
 import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
 import { boundedAuthProviderFetch } from "./auth-provider-fetch.js";
@@ -76,6 +77,13 @@ const sharedRateCheck=createSharedRateCheck((key,signal)=>enforceCombinedRate(ke
   const {data,error}=await admin.rpc("identity_rate_rolling_hit",{p_key:key}).abortSignal(signal);
   return error?null:data;
  }));
+const observePasswordDenial = createPasswordDenialSignal(
+  createSharedRateCheck(async (key, signal) => {
+    const {data,error}=await admin.rpc("identity_rate_rolling_hit",{p_key:key}).abortSignal(signal);
+    return error?null:data;
+  }, 8, 1000),
+  name => { console.warn(JSON.stringify({event:name})); },
+);
 function distributedLimiter(req:Request,res:Response,next:NextFunction){
  if(config.IDENTITY_RATE_MODE!=="shared"){next();return;}
  void (async()=>{
@@ -248,7 +256,11 @@ app.post("/auth/login", limiter, wrap(async (req, res) => {
   // Keep the public credential response uniform without weakening the provider's
   // verification gate or translating throttling and outages into bad passwords.
   if (error || !data.session || !data.user?.email_confirmed_at) {
-    res.status(401).json(denied); return;
+    res.status(401).json(denied);
+    if (config.IDENTITY_LOGIN_DENIAL_SIGNAL) {
+      void observePasswordDenial(config.IDENTITY_RATE_SECRET??"",ipKeyGenerator(req.ip??""),error);
+    }
+    return;
   }
   await audit("login", data.user.id);
   res.json({ access_token: data.session.access_token, refresh_token: data.session.refresh_token,

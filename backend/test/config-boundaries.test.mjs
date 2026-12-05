@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 
 const moduleUrl = new URL("../src/config.ts", import.meta.url).href;
-const argv = ["--experimental-strip-types", "--input-type=module", "--eval", `const { config } = await import(${JSON.stringify(moduleUrl)}); console.log(JSON.stringify({ provider: config.SUPABASE_URL, origins: config.ALLOWED_ORIGINS, ownerSuspension: config.IDENTITY_OWNER_CUSTOMER_SUSPENSION }))`];
+const argv = ["--experimental-strip-types", "--input-type=module", "--eval", `const { config } = await import(${JSON.stringify(moduleUrl)}); console.log(JSON.stringify({ provider: config.SUPABASE_URL, origins: config.ALLOWED_ORIGINS, ownerSuspension: config.IDENTITY_OWNER_CUSTOMER_SUSPENSION, denialSignal: config.IDENTITY_LOGIN_DENIAL_SIGNAL }))`];
 const baseline = {
   NODE_ENV: "production",
   APP_URL: "https://identity.example.test",
@@ -89,4 +89,17 @@ test("owner customer suspension is disabled unless explicitly configured", () =>
   assert.equal(JSON.parse(loadConfig({}).stdout).ownerSuspension,false);
   assert.equal(JSON.parse(loadConfig({IDENTITY_OWNER_CUSTOMER_SUSPENSION:"true"}).stdout).ownerSuspension,true);
   assert.equal(loadConfig({IDENTITY_OWNER_CUSTOMER_SUSPENSION:"1"}).status,1);
+});
+
+
+test("repeated password denial signals are opt-in and require shared rates", () => {
+  const normal=loadConfig({});
+  assert.equal(normal.status,0);
+  assert.equal(JSON.parse(normal.stdout).denialSignal,false);
+  const enabled=loadConfig({IDENTITY_LOGIN_DENIAL_SIGNAL:"true"});
+  assert.equal(enabled.status,0,enabled.stderr);
+  assert.equal(JSON.parse(enabled.stdout).denialSignal,true);
+  const local=loadConfig({IDENTITY_LOGIN_DENIAL_SIGNAL:"true",NODE_ENV:"development",IDENTITY_RATE_MODE:"local"});
+  assert.equal(local.status,1);
+  assert.match(local.stderr,/Password denial signal requires shared rate limiting/);
 });
