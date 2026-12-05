@@ -2,7 +2,7 @@ import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
 import { boundedAuthProviderFetch } from "./auth-provider-fetch.js";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
-import { passwordlessRequestOptions, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
+import { passwordlessRequestOptions, passwordRecoveryRequestIsNeutral, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
 import { deliverEmailSignInLink } from "./email-link-delivery.js";
 import { requireAudit, AuditUnavailableError } from "./required-audit.js";
 import { credentialIssueInput, issueServiceKey, digestServiceKey } from "./service-credentials.js";
@@ -222,11 +222,11 @@ app.post("/auth/forgot", limiter, wrap(async (req, res) => {
   const v = z.object({ email, captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Valid email required" }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
-  const { error } = await publicAuthClient().auth.resetPasswordForEmail(v.data.email, {
+  const { error } = await publicAuthClient(boundedAuthProviderFetch()).auth.resetPasswordForEmail(v.data.email, {
     redirectTo: new URL("/reset", config.APP_URL).href, captchaToken: v.data.captchaToken,
   });
   if (error) {
-    if (["user_not_found", "email_not_found"].includes(error.code ?? "")) {
+    if (passwordRecoveryRequestIsNeutral(error.code)) {
       res.status(202).json(neutral); return;
     }
     res.status(error.status === 429 ? 429 : 503).json({ error: "recovery_delivery_unavailable" }); return;
