@@ -91,6 +91,7 @@ async function openFixtureIdentityApi() {
       IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
       IDENTITY_OWNER_SIGNUP_WAITLIST_DECISION: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
       IDENTITY_OWNER_EMAIL_RECOVERY: String(process.env.LOCAL_API_ASSISTED === 'true'),
+      IDENTITY_OWNER_CUSTOMER_SUSPENSION: String(process.env.LOCAL_API_OWNER_SUSPENSION === 'true'),
       IDENTITY_OWNER_CUSTOMER_LOOKUP: String(process.env.LOCAL_API_OWNER_LOOKUP === 'true'),
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
       IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
@@ -1372,6 +1373,62 @@ async function qualifyOwnerStepup() {
       assertState(!confirmed.error && confirmed.data.session?.user.id===admitted.data.user.id,'provider confirms only the same separately verified account');
       console.log('PASS owner waitlist end to end: neutral intake, separate fresh TOTP, exact one-time decisions and audit, provider-controlled email verification');
     }
+    if (process.env.LOCAL_API_OWNER_SUSPENSION === 'true') {
+      step = 'create one separate synthetic customer and exercise owner suspension';
+      const customer = await createFixtureAccount();
+      const root = new URL(apiUrl).origin;
+      const authHeaders = token => ({authorization:'Bearer '+token,'content-type':'application/json'});
+      const path = root+'/owner/customers/'+customer.uid+'/suspension';
+      const action = (token,body) => get(path,{
+        method:body?'POST':'GET',headers:authHeaders(token),...(body?{body:JSON.stringify(body)}:{}),
+      });
+      const suspend={action:'suspend',confirmation:'SUSPEND_CUSTOMER'};
+      assertState((await action(owner.session.access_token,suspend)).status===401,'unstepped owner cannot suspend');
+      assertState((await action(ordinaryToken,suspend)).status===403,'unrelated MFA account cannot suspend');
+      const suspended=await action(ownerToken,suspend);
+      const held=await suspended.json();
+      assertState(suspended.ok && held.state==='suspended' && typeof held.suspension_id==='string',
+        'authorized owner received a confirmed hold identifier');
+      const inspection=await action(ownerToken);
+      assertState(inspection.ok && JSON.stringify(await inspection.json())===JSON.stringify(held),
+        'read-only inspection reports the exact held generation');
+
+      const old=customer.session;
+      const profile = token => get(root+'/me',{headers:authHeaders(token)});
+      const refresh = token => get(root+'/auth/refresh',{method:'POST',
+        headers:{'content-type':'application/json'},body:JSON.stringify({refresh_token:token})});
+      const login = () => get(root+'/auth/login',{method:'POST',
+        headers:{'content-type':'application/json'},body:JSON.stringify({email:customer.email,password:customer.password})});
+      step = 'verify authenticated provider blocks the held customer but preserves a separate account';
+      assertState((await profile(old.access_token)).status===401,'old bearer cannot reach the protected account');
+      assertState((await refresh(old.refresh_token)).status===401,'old refresh is denied while held');
+      assertState((await login()).status===401,'password login is denied while held');
+      assertState((await profile(ordinaryToken)).ok,'separate synthetic account remains active');
+
+      step = 'restore the exact generation and require a newly authenticated session';
+      const restore={action:'restore',confirmation:'RESTORE_CUSTOMER',suspension_id:held.suspension_id};
+      assertState((await action(ownerToken,{...restore,suspension_id:randomUUID()})).status===409,'wrong hold ID does not restore');
+      const restored=await action(ownerToken,restore);
+      assertState(restored.ok && (await restored.json()).state==='restored','specific hold was restored');
+      assertState((await profile(old.access_token)).status===401,'restoration did not revive the old bearer');
+      assertState((await refresh(old.refresh_token)).status===401,'restoration did not revive the old refresh token');
+      const fresh=await login();
+      const pair=await fresh.json();
+      assertState(fresh.ok && typeof pair.access_token==='string' && pair.access_token!==old.access_token,
+        'fresh password sign-in obtains a new provider session');
+      const recovered=await profile(pair.access_token);
+      assertState(recovered.ok && (await recovered.json()).id===customer.uid,'fresh session still belongs to the exact same customer');
+
+      step = 'check commits were attributed without including customer contact';
+      const audit=await get(base+'/rest/v1/identity_audit_log?select=action,user_id,subject_user_id&action=in.(customer_suspended,customer_reactivated,customer_suspension_inspected)',{
+        headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+      });
+      const entries=await audit.json();
+      assertState(audit.ok && entries.length===3 &&
+        entries.every(row=>row.user_id===owner.uid && row.subject_user_id===customer.uid) &&
+        new Set(entries.map(row=>row.action)).size===3,'all three distinct operations were audited against the exact customer');
+      console.log('PASS owner customer suspension: genuine fresh owner MFA, audited hold and restore, old credentials remain revoked, unrelated account unaffected');
+    }
     if (process.env.LOCAL_API_OWNER_LOOKUP === 'true') {
       step = 'verify exact lookup is restricted to the provider-authenticated owner';
       const target = await createFixtureAccount();
@@ -2556,7 +2613,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();

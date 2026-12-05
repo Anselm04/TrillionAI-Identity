@@ -1218,6 +1218,45 @@ if (config.IDENTITY_OWNER_CUSTOMER_LOOKUP) {
   }));
 }
 
+if (config.IDENTITY_OWNER_CUSTOMER_SUSPENSION) {
+  const outcome = z.discriminatedUnion("state", [
+    z.strictObject({state:z.literal("suspended"),suspension_id:z.string().uuid()}),
+    z.strictObject({state:z.literal("restored")}),
+    z.strictObject({state:z.literal("not_suspended_by_workflow")}),
+    z.strictObject({state:z.literal("restricted_by_provider_or_conflict")}),
+  ]);
+  const action = z.discriminatedUnion("action", [
+    z.strictObject({action:z.literal("suspend"),confirmation:z.literal("SUSPEND_CUSTOMER")}),
+    z.strictObject({action:z.literal("restore"),confirmation:z.literal("RESTORE_CUSTOMER"),suspension_id:z.string().uuid()}),
+  ]);
+  const handler = (isMutation: boolean) => wrap(async (req,res) => {
+    const subject = z.string().uuid().safeParse(req.params.id);
+    const request = isMutation ? action.safeParse(req.body) : null;
+    if (!subject.success || (request && !request.success)) {
+      res.status(400).json({error:"invalid_customer_suspension_request"}); return;
+    }
+    const actor = principal(req);
+    const change = request?.success ? request.data : null;
+    const result = await admin.rpc("identity_owner_customer_suspension", {
+      p_actor:actor.uid,p_session:actor.sessionId,p_customer:subject.data,
+      p_action:change?.action ?? "inspect",p_suspension_id:change?.action==="restore" ? change.suspension_id : null,
+    }).abortSignal(AbortSignal.timeout(4000)).then(value=>value,()=>null);
+    if (!result) { res.status(503).json({error:"customer_suspension_unavailable"}); return; }
+    const {data,error} = result;
+    if (!error && data===null) { res.status(isMutation?409:404).json({error:"customer_suspension_not_confirmed"}); return; }
+    const confirmed = outcome.safeParse(data);
+    if (error || !confirmed.success ||
+        (change?.action==="suspend" && confirmed.data.state!=="suspended") ||
+        (change?.action==="restore" && confirmed.data.state!=="restored") ||
+        (!change && confirmed.data.state==="restored")) {
+      res.status(503).json({error:"customer_suspension_unavailable"}); return;
+    }
+    res.json(confirmed.data);
+  });
+  app.get("/owner/customers/:id/suspension",limiter,guard("owner"),handler(false));
+  app.post("/owner/customers/:id/suspension",limiter,guard("owner"),handler(true));
+}
+
 app.delete("/owner/customers/:id/sessions", limiter, guard("owner"), wrap(async (req, res) => {
   const subject = z.string().uuid().safeParse(req.params.id);
   if (!subject.success) {

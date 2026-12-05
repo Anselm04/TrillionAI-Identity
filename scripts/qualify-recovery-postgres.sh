@@ -83,6 +83,8 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120004_identity_signup
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-signup-waitlist-owner-page.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120005_identity_waitlist_decisions.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-signup-waitlist-decisions.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120007_identity_owner_customer_suspension.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-customer-suspension.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000002_identity_audit_capture.sql
 bash scripts/qualify-audit-capture.sh

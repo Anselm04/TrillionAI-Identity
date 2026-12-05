@@ -21,6 +21,7 @@ policy_receipt_mode=false
 api_owner_mode=false
 api_owner_revoke_mode=false
 api_owner_lookup_mode=false
+api_owner_suspension_mode=false
 api_owner_waitlist_mode=false
 api_assisted_mode=false
 session_expiry_mode=none
@@ -67,6 +68,7 @@ for option in "$@"; do
     --include-policy-receipts) policy_receipt_mode=true; api_session_mode=true ;;
     --include-api-export) api_session_mode=true; api_export_mode=true ;;
     --include-api-owner-stepup) api_session_mode=true; api_owner_mode=true ;;
+    --include-api-owner-suspension) api_session_mode=true; api_owner_mode=true; api_owner_suspension_mode=true ;;
     --include-api-owner-lookup) api_session_mode=true; api_owner_mode=true; api_owner_lookup_mode=true ;;
     --include-api-owner-waitlist) domain_mode=true; api_session_mode=true; api_owner_mode=true; api_owner_waitlist_mode=true ;;
     --include-api-owner-revoke) api_session_mode=true; api_owner_mode=true; api_owner_revoke_mode=true ;;
@@ -189,8 +191,8 @@ if "$password_storage_mode"; then
   : "${PSQL_BIN:?set PSQL_BIN to the PostgreSQL client executable}"
   [[ "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
 fi
-if "$api_owner_lookup_mode" && [[ "$#" != 1 ]]; then
-  echo 'Run disposable owner lookup qualification separately.' >&2
+if { "$api_owner_lookup_mode" || "$api_owner_suspension_mode"; } && [[ "$#" != 1 ]]; then
+  echo 'Run disposable owner lookup or suspension qualification separately.' >&2
   exit 2
 fi
 if "$api_owner_waitlist_mode" && [[ "$#" != 1 ]]; then
@@ -440,6 +442,11 @@ SQL
     if "$api_owner_revoke_mode" || "$api_assisted_mode" || "$api_owner_lookup_mode"; then
       cat "$root/supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql"
     fi
+    if "$api_owner_suspension_mode"; then
+      cat "$root/supabase/migrations/20261113000001_identity_organisations.sql" \
+          "$root/supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql" \
+          "$root/supabase/migrations/20261206120007_identity_owner_customer_suspension.sql"
+    fi
     if "$api_assisted_mode"; then cat "$root/supabase/migrations/20261202000002_identity_owner_password_recovery.sql"; fi
     if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
     if "$security_notification_mode"; then cat "$root/scripts/test-password-reauth-session-fixture.sql"; fi
@@ -490,7 +497,7 @@ fi
 cd -- "$run"
 env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_REGISTRATION_PASSWORD_POLICY="$registration_password_policy_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
-  LOCAL_API_OWNER_WAITLIST="$api_owner_waitlist_mode" LOCAL_WAITLIST_PSQL="${PSQL_BIN:-}" \
+  LOCAL_API_OWNER_SUSPENSION="$api_owner_suspension_mode" LOCAL_API_OWNER_WAITLIST="$api_owner_waitlist_mode" LOCAL_WAITLIST_PSQL="${PSQL_BIN:-}" \
   "${recovery_audit_env[@]}" timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
 
 if "$password_storage_mode"; then
