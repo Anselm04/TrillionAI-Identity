@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { z } from "zod";
+import { privilegedNetworkPolicy } from "./privileged-network.js";
 
 const httpUrl = z.string().transform((input, ctx) => {
   const authority = /^https?:\/\/([^/]+)/i.exec(input)?.[1];
@@ -20,6 +21,13 @@ export const config = z.object({
   ALLOWED_ORIGINS: z.string().default("").transform(input => input.split(",").map(value => value.trim()).filter(Boolean))
     .pipe(z.array(webOrigin)),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(3).default(0),
+  IDENTITY_PRIVILEGED_NETWORKS: z.string().default("").transform((value,ctx)=>{
+    try { return privilegedNetworkPolicy(value); }
+    catch {
+      ctx.addIssue({code:"custom",message:"Use explicit IPv4 or IPv6 CIDRs for privileged networks."});
+      return z.NEVER;
+    }
+  }),
   IDENTITY_SOCIAL_UNLINK: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_SIGNUP_WAITLIST: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW: z.enum(["true", "false"]).default("false").transform(value => value === "true"),

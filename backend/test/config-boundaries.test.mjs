@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 
 const moduleUrl = new URL("../src/config.ts", import.meta.url).href;
-const argv = ["--experimental-strip-types", "--input-type=module", "--eval", `const { config } = await import(${JSON.stringify(moduleUrl)}); console.log(JSON.stringify({ provider: config.SUPABASE_URL, origins: config.ALLOWED_ORIGINS, ownerSuspension: config.IDENTITY_OWNER_CUSTOMER_SUSPENSION, denialSignal: config.IDENTITY_LOGIN_DENIAL_SIGNAL }))`];
+const argv = ["--import", "tsx", "--input-type=module", "--eval", `const { config } = await import(${JSON.stringify(moduleUrl)}); console.log(JSON.stringify({ provider: config.SUPABASE_URL, origins: config.ALLOWED_ORIGINS, ownerSuspension: config.IDENTITY_OWNER_CUSTOMER_SUSPENSION, denialSignal: config.IDENTITY_LOGIN_DENIAL_SIGNAL, privilegedNetworks: Boolean(config.IDENTITY_PRIVILEGED_NETWORKS) }))`];
 const baseline = {
   NODE_ENV: "production",
   APP_URL: "https://identity.example.test",
@@ -102,4 +102,15 @@ test("repeated password denial signals are opt-in and require shared rates", () 
   const local=loadConfig({IDENTITY_LOGIN_DENIAL_SIGNAL:"true",NODE_ENV:"development",IDENTITY_RATE_MODE:"local"});
   assert.equal(local.status,1);
   assert.match(local.stderr,/Password denial signal requires shared rate limiting/);
+});
+
+
+test("privileged networks require explicit valid configuration and are otherwise off", () => {
+  assert.equal(JSON.parse(loadConfig({}).stdout).privilegedNetworks,false);
+  const approved=loadConfig({IDENTITY_PRIVILEGED_NETWORKS:"192.0.2.0/24,2001:db8:1::/48"});
+  assert.equal(approved.status,0,approved.stderr);
+  assert.equal(JSON.parse(approved.stdout).privilegedNetworks,true);
+  const invalid=loadConfig({IDENTITY_PRIVILEGED_NETWORKS:"0.0.0.0/0"});
+  assert.equal(invalid.status,1);
+  assert.match(invalid.stderr,/Use explicit IPv4 or IPv6 CIDRs for privileged networks/);
 });

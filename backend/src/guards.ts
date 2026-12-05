@@ -62,6 +62,10 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
       } else if (needsMfa) {
         // allow only MFA completion and logout while still at AAL1.
       }
+      if (required !== "customer" && config.IDENTITY_PRIVILEGED_NETWORKS &&
+          !config.IDENTITY_PRIVILEGED_NETWORKS(req.ip)) {
+        res.status(403).json({error:"privileged_network_required"}); return;
+      }
       req.principal = { sessionId, uid: user.id, email: "email" in contact ? contact.email : "", contact, role, token, aal, recentMfaAt: latestTotp, totpFactorId: factor?.id };
       next();
     } catch (error) { next(error); }
