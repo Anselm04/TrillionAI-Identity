@@ -1,0 +1,130 @@
+{
+  "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "A fresh password login establishes a new provider session; Identity verifies a rotated bearer and never adopts an unrelated prior session.",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/refresh-session-guard.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "end": 73,
+      "symbol": "Provider-verified principal and checked active session"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 278,
+      "end": 311,
+      "symbol": "Refresh returns credentials only after independent principal/session validation"
+    },
+    {
+      "path": "backend/src/refresh-session-guard.ts",
+      "start": 1,
+      "end": 36,
+      "symbol": "Provider-verified renewal bound to the intended account"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 3006,
+      "end": 3086,
+      "symbol": "Fresh login and original session identities under both Auth policies"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Pinned disposable provider and database runner"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "backend/src/refresh-session-guard.ts",
+      1,
+      36
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2881,
+      3040
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      3041,
+      3200
+    ]
+  ],
+  "qualification": [
+    {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "targeted pass",
+      "check_id": "provider-multiple-sessions",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-multiple",
+      "evidence": "Default policy allowed both fresh and prior sessions to renew under distinct original session IDs; unrelated account was unaffected.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "targeted pass",
+      "check_id": "provider-single-session",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-single",
+      "evidence": "Second login received a different session. Optional provider single-session policy denied only older renewal; its already-issued in-window bearer remained bound to the old session.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Hosted consumer storage and signed-device sessions need separate acceptance."
+  ]
+}
