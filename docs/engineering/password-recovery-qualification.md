@@ -104,3 +104,19 @@ does not share the account used for magic-link testing because Auth
 shares their per-account mail timer. This is reference browser evidence,
 not hosted delivery, installed products, signed devices, already-issued
 access-token invalidation, or owner recovery.
+
+### Unavailable links in the reference browser
+
+The pinned Auth implementation's `prepErrorRedirectURL` in
+`internal/api/verify.go` (blob `90708b9efd374de55dca7c11c6e0727f8bd12afd`)
+may return the same PKCE denial code in the query and fragment. The
+reference browser recognizes only a consistent `otp_expired` indication
+on the exact standard reset route, without credentials or ambiguous
+parameters. It clears provider URL details, displays fixed guidance to
+request a fresh link, and does not show the password form. The denial is
+only a UI state; it cannot create a browser session or grant access.
+Valid standard callback handling and the assisted route are unchanged.
+
+The mounted disposable provider returned this denial for a previously
+used link. The browser showed the guidance and returned to sign-in.
+Separate provider-only expiry evidence remains documented above.
