@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 
 const moduleUrl = new URL("../src/config.ts", import.meta.url).href;
-const argv = ["--experimental-strip-types", "--input-type=module", "--eval", `await import(${JSON.stringify(moduleUrl)})`];
+const argv = ["--experimental-strip-types", "--input-type=module", "--eval", `const { config } = await import(${JSON.stringify(moduleUrl)}); console.log(JSON.stringify({ provider: config.SUPABASE_URL, origins: config.ALLOWED_ORIGINS }))`];
 const baseline = {
   NODE_ENV: "production",
   APP_URL: "https://identity.example.test",
@@ -39,4 +39,39 @@ test("production requires HTTPS and isolated public and privileged keys", () => 
   assert.equal(loadConfig({
     NODE_ENV: "development", APP_URL: "http://localhost:5173", IDENTITY_RATE_MODE: "local",
   }).status, 0);
+});
+
+
+test("Auth bases reject ambiguous URL components while preserving HTTPS gateway paths", () => {
+  for (const value of [
+    "https://auth.example.test?next=elsewhere",
+    "https://auth.example.test/#",
+    "https://name@auth.example.test",
+    "https:///auth.example.test",
+    "https://auth.example.test /gateway",
+  ]) {
+    const result = loadConfig({ SUPABASE_URL: value });
+    assert.equal(result.status, 1, value);
+    assert.match(result.stderr, /SUPABASE_URL/);
+  }
+  const gateway = loadConfig({ SUPABASE_URL: "https://auth.example.test/gateway/" });
+  assert.equal(gateway.status, 0, gateway.stderr);
+  assert.equal(JSON.parse(gateway.stdout).provider, "https://auth.example.test/gateway");
+});
+
+test("CORS allowlist validates and normalizes browser origins at startup", () => {
+  for (const value of ["null", "https://product.example.test/path", "https://*.example.test", "https://product.example.test?"]) {
+    const result = loadConfig({ NODE_ENV: "development", ALLOWED_ORIGINS: value });
+    assert.equal(result.status, 1, value);
+    assert.match(result.stderr, /ALLOWED_ORIGINS/);
+  }
+  const configured = loadConfig({
+    NODE_ENV: "development",
+    APP_URL: "http://localhost:5173/",
+    ALLOWED_ORIGINS: " https://Product.example.test:443/, http://localhost:4000 ",
+  });
+  assert.equal(configured.status, 0, configured.stderr);
+  assert.deepEqual(JSON.parse(configured.stdout).origins, [
+    "https://product.example.test", "http://localhost:4000",
+  ]);
 });

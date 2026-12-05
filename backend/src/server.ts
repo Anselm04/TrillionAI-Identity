@@ -38,8 +38,7 @@ app.disable("x-powered-by");
 if(config.TRUST_PROXY_HOPS>0)app.set("trust proxy",config.TRUST_PROXY_HOPS);
 app.use(helmet());
 app.use((_, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
-const allowedOrigins = new Set([new URL(config.APP_URL).origin,
-  ...(config.ALLOWED_ORIGINS ?? "").split(",").map(s=>s.trim()).filter(Boolean)]);
+const allowedOrigins = new Set([new URL(config.APP_URL).origin, ...config.ALLOWED_ORIGINS]);
 app.use(cors({ origin: (origin, callback) => {
   if (!origin || allowedOrigins.has(origin)) callback(null, true);
   else callback(new BrowserOriginDenied());
@@ -121,7 +120,7 @@ async function audit(action: string, uid?: string) {
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 // Both provider paths are needed for authentication. Neither response is
 // exposed by this endpoint; the Auth listener uses only the publishable key.
-const authHealthURL=config.SUPABASE_URL.replace(/\/+$/,"")+"/auth/v1/health";
+const authHealthURL=config.SUPABASE_URL+"/auth/v1/health";
 const checkReadiness=createReadinessCheck(async signal=>{
  const authProbe=async()=>{
   const response=await fetch(authHealthURL,{

@@ -6,7 +6,7 @@ import { register } from 'tsx/esm/api';
 test('browser origin policy rejects disallowed origins without treating them as service failures', async t => {
   Object.assign(process.env, {
     NODE_ENV: 'test', APP_URL: 'https://identity.invalid', SUPABASE_URL: 'https://provider.invalid',
-    ALLOWED_ORIGINS: 'https://product.invalid', SUPABASE_PUBLISHABLE_KEY: 'offline-public-key',
+    ALLOWED_ORIGINS: 'https://Product.invalid:443/', SUPABASE_PUBLISHABLE_KEY: 'offline-public-key',
     SUPABASE_SERVICE_ROLE_KEY: 'offline-service-role-key', IDENTITY_RATE_MODE: 'local',
   });
   register();
