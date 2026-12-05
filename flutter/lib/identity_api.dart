@@ -13,6 +13,7 @@ import 'recovery_approval_receipt.dart';
 import 'communication_preference_receipt.dart';
 import 'profile_response_receipt.dart';
 import 'owner_step_up_context.dart';
+import 'recorded_password_sign_ins_receipt.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
     defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
@@ -143,6 +144,16 @@ class IdentityApi {
         requireSessionInventoryReceipt: true);
   }
 
+  Future<Map<String, dynamic>> readRecordedPasswordSignIns(Session expected) {
+    final active = client.auth.currentSession;
+    if (!sameIdentitySession(expected.accessToken, expected.user.id,
+        active?.accessToken, active?.user.id)) {
+      throw StateError('Session changed. Please retry.');
+    }
+    return _request('GET', '/account/recorded-password-sign-ins',
+        requireRecordedPasswordSignInsReceipt: true);
+  }
+
   Future<void> revokeAccountSession(String id) async {
     await _request('DELETE', '/account/sessions/' + Uri.encodeComponent(id),
       requireRevocationReceipt: true);
@@ -196,7 +207,8 @@ class IdentityApi {
        int? recoveryExpectedStatus, bool requirePreferenceReceipt = false,
        bool requireProfileReceipt = false,
        bool requireSessionInventoryReceipt = false,
-       bool requireOwnerStepUpReceipt = false}) async {
+       bool requireOwnerStepUpReceipt = false,
+       bool requireRecordedPasswordSignInsReceipt = false}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -258,6 +270,10 @@ class IdentityApi {
     if (requireOwnerStepUpReceipt &&
         !ownerStepUpReceiptConfirmed(response.statusCode, data)) {
       throw StateError('Privileged access not confirmed.');
+    }
+    if (requireRecordedPasswordSignInsReceipt &&
+        confirmedRecordedPasswordSignIns(response.statusCode, data) == null) {
+      throw StateError('The recorded sign-ins response could not be confirmed.');
     }
     return data;
   }

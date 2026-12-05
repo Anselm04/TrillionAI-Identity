@@ -13,7 +13,7 @@ for that account. The response is not cached. Both reference screens bind the
 result to the current session and remove it on sign-out or account switch.
 The read has a four-second database deadline. An unavailable or malformed
 response never becomes an empty history, and a revoked session stays distinct.
-The web reference accepts only a final HTTP 200 with the bounded date-only
+The web and Flutter references accept only a final HTTP 200 with the bounded date-only
 envelope. A partial response clears the old list and is shown as unavailable,
 not as an empty history. This does not change what the server records.
 There is no exposure of raw audit payloads, IP addresses, browser details,

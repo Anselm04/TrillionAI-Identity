@@ -62,6 +62,14 @@ void main() {
     request = Completer<Map<String, dynamic>>();
     await tester.tap(find.text(button));
     await tester.pump();
+    request.complete({...reply([]), 'error': 'fixture incomplete'});
+    await tester.pumpAndSettle();
+    expect(find.text('Recorded sign-ins couldn’t be loaded. Try again.'), findsOneWidget);
+    expect(find.text(empty), findsNothing);
+
+    request = Completer<Map<String, dynamic>>();
+    await tester.tap(find.text(button));
+    await tester.pump();
     await show('replacement');
     request.complete(reply([{'signed_in_at': '2026-12-05T14:00:00Z'}]));
     await tester.pumpAndSettle();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'identity_operation_status.dart';
+import 'recorded_password_sign_ins_receipt.dart';
 
 class RecordedPasswordSignIns extends StatefulWidget {
   const RecordedPasswordSignIns({super.key, required this.load});
@@ -25,17 +26,9 @@ class _RecordedPasswordSignInsState extends State<RecordedPasswordSignIns> {
     });
     try {
       final data = await widget.load();
-      final rows = data['entries'];
-      if (data['source'] != 'identity_api_password' || data['days'] != 30 ||
-          rows is! List || rows.length > 25) {
+      final result = recordedPasswordSignInDates(data);
+      if (result == null) {
         throw const FormatException('Invalid recorded sign-in list');
-      }
-      final result = <DateTime>[];
-      for (final row in rows) {
-        final stamp = row is Map ? row['signed_in_at'] : null;
-        final date = stamp is String ? DateTime.tryParse(stamp) : null;
-        if (date == null) throw const FormatException('Invalid sign-in timestamp');
-        result.add(date.toLocal());
       }
       if (mounted) setState(() => dates = result);
     } catch (_) {
