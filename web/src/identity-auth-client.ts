@@ -88,6 +88,7 @@ type Options = {
   verificationUrl: string;
   recoveryUrl: string;
   requestCaptcha?: RequestIdentityCaptcha;
+  accountLinkUrl?: string;
   saml?: { providerId: string; redirectTo: string };
   social?: { providers: readonly SocialProvider[]; redirectTo: string };
 };
@@ -123,10 +124,11 @@ function authCallback(redirectTo: string) {
 }
 
 /** Bind the product's existing Auth client to its registered callbacks. */
-export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml, social, requestCaptcha }: Options) {
+export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml, social, requestCaptcha, accountLinkUrl }: Options) {
   const { auth } = supabase;
   const sso = saml ? samlConfiguration(saml) : undefined;
   const socialRedirect = social && authCallback(social.redirectTo);
+  const linkRedirect = accountLinkUrl && authCallback(accountLinkUrl);
   const enabledSocialProviders = new Set(social?.providers);
   if ([...enabledSocialProviders].some(provider => !socialProviders.has(provider))) {
     throw Error("Unsupported social authentication provider.");
@@ -153,6 +155,33 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
         provider,
         options: { redirectTo: socialRedirect, skipBrowserRedirect: true },
       });
+    },
+    async startSocialAccountLink(provider: SocialProvider, expectedSession: ClientSessionSnapshot) {
+      if (!linkRedirect || !enabledSocialProviders.has(provider)) {
+        throw Error("Account linking is unavailable for this provider.");
+      }
+      async function requireSession() {
+        const current = await auth.getSession();
+        if (current.error || !sameClientSession(expectedSession, current.data.session)) {
+          throw Error("The authentication session changed.");
+        }
+      }
+      await requireSession();
+      const assurance = await auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance.error || assurance.data.currentLevel !== "aal2") {
+        throw Error("Complete two-step verification before connecting an account.");
+      }
+      await requireSession();
+      const result = await auth.linkIdentity({
+        provider, options: { redirectTo: linkRedirect, skipBrowserRedirect: true },
+      });
+      await requireSession();
+      const url = result.data?.url ? URL.parse(result.data.url) : null;
+      if (result.error || result.data.provider !== provider || !url ||
+          url.protocol !== "https:" || url.username || url.password || url.hash) {
+        throw Error("Could not start account linking.");
+      }
+      return { url: url.href, accountId: expectedSession.user.id };
     },
     async signInWithSaml() {
       if (!sso) throw Error("SAML sign-in is not configured.");

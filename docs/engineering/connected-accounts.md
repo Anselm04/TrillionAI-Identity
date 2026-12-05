@@ -32,3 +32,67 @@ web build and type check passed. Native SDK HTTP fixture and widget coverage
 are included in the Flutter validation job. This is read-only source and
 offline qualification, not acceptance against linked Google or Apple
 identities in a hosted application, nor signed Android or iOS acceptance.
+
+## Opt-in social account linking
+
+Embedded web and Flutter clients can provide a separate HTTPS
+`accountLinkUrl` and use `startSocialAccountLink`. The selected social
+provider must be explicitly enabled in the same host configuration.
+The client checks the same active session before and after starting the
+provider flow and requires AAL2. It returns an HTTPS authorization URL
+and the originating account ID for the host's flow state. The host must
+use its existing provider callback handling and verify the callback
+account against that bound ID before displaying any account information.
+Do not enable the provider's global manual-linking setting until the
+configured environment's direct-provider assurance boundary and
+identity-conflict behavior have been qualified.
+
+Inspected MIT-licensed Supabase Auth at
+`0725a1d90cd9fbbb2a26f3baf18afd400a436f66`,
+`internal/api/identity.go` and `internal/api/external.go`. The provider
+binds the requested link to an authenticated target and controls OAuth
+authorization, account collisions and audit. The locked Auth JS
+`GoTrueClient.ts` and Dart `gotrue_client.dart` use that provider
+authorization route. The Identity fixtures cover opt-in, assurance,
+account continuity and callback binding. The provider's manual-linking
+activation and safe unlinking are distinct acceptance items.
+
+## Removing a secondary social identity
+
+When the provider configuration has passed its independent checks,
+`IDENTITY_SOCIAL_UNLINK=true` exposes
+`DELETE /account/connected-identities/:id`. Pass the provider identity UUID
+for a supported social connection and the account's `current_password`
+in the JSON body. Include a fresh `captchaToken` if the host asks for one.
+The route needs a verified email, a TOTP-authenticated session and a
+retained email identity. It checks the password using that same primary
+email, immediately closes the temporary proof session and delegates
+removal to the provider's audited endpoint. The host should present this
+as a destructive account action.
+
+Success requires confirmed global session revocation. If the unlink
+response or revocation is unconfirmed, inspect the account state after
+re-authentication before offering a retry. The provider owns the
+atomic identity mutation. Qualify concurrent interactions with
+direct-provider unlink and email changes on the deployed project before
+activation. The Identity path cannot unlink an email or phone identity.
+
+An accepted provider response alone is not reported as completion. Before
+revoking sessions, Identity reads the provider account again and requires
+the exact removed identity to be absent and the original verified email
+and matching email identity to remain. If the account state cannot be
+confirmed, it still attempts global sign-out, records an unconfirmed
+result, and requires a fresh sign-in and account review before any retry.
+
+Reference: pinned Supabase Auth MIT source at
+`de07a71a7245e11076c5cc385afd6cd55b71ef76`: `internal/api/identity.go`
+(`40136a8fbbb90451eca9acf14aaa51264d3b80da`) owns credential membership;
+`internal/api/user.go` (`f96b174ef7fcc1df90660aed9eb7ada6858840f8`) and
+`internal/models/identity.go` (`1f5ee5f853828e7dde741b308167b53c15d17f57`)
+define the authenticated account and provider identity ID response;
+`internal/api/logout.go` (`310b7c0d60688fff3d62ca73b2c71b616c88b882`)
+defines transaction-backed logout. The original change is based on
+`f24f03169085bf991c791170b8e8f175eb45471e`. Synthetic HTTP tests check both
+unconfirmed removal responses and session revocation. The post-check
+does not make two provider calls atomic or establish production MFA
+enforcement, which remains a separate prerequisite for activation.

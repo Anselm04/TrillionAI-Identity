@@ -349,3 +349,44 @@ test("host CAPTCHA proofs are fresh, scoped and required before a configured pro
   await assert.rejects(() => client.signIn(address, "fixture"), /session changed/);
   assert.equal(calls.length, 8);
 });
+
+test("manual social linking requires opt-in, account continuity and verified MFA", async () => {
+  const identity = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" };
+  const session = {
+    user: identity,
+    access_token: "header." + Buffer.from(JSON.stringify({
+      session_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    })).toString("base64url") + ".signature",
+  };
+  let current = session;
+  let aal = "aal1";
+  let rotateDuringRequest = false;
+  const calls = [];
+  const auth = {
+    getSession: async () => ({ data: { session: current }, error: null }),
+    mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: aal }, error: null }) },
+    linkIdentity: async input => {
+      calls.push(input);
+      if (rotateDuringRequest) current = null;
+      return { data: { provider: "google", url: "https://accounts.example.test/authorize" }, error: null };
+    },
+  };
+  const options = {
+    supabase: { auth },
+    verificationUrl: "https://product.example/verified",
+    recoveryUrl: "https://product.example/reset",
+    social: { providers: ["google"], redirectTo: "https://product.example/sign-in/callback" },
+  };
+  await assert.rejects(() => createIdentityAuth(options).startSocialAccountLink("google", session), /unavailable/);
+  const client = createIdentityAuth({ ...options, accountLinkUrl: "https://product.example/link/callback" });
+  await assert.rejects(() => client.startSocialAccountLink("apple", session), /unavailable/);
+  await assert.rejects(() => client.startSocialAccountLink("google", session), /two-step/);
+  assert.equal(calls.length, 0);
+  aal = "aal2";
+  assert.deepEqual(await client.startSocialAccountLink("google", session),
+    { url: "https://accounts.example.test/authorize", accountId: identity.id });
+  assert.deepEqual(calls[0], { provider: "google",
+    options: { redirectTo: "https://product.example/link/callback", skipBrowserRedirect: true } });
+  rotateDuringRequest = true;
+  await assert.rejects(() => client.startSocialAccountLink("google", session), /session changed/);
+});

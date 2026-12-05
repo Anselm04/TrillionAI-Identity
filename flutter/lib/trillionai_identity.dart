@@ -82,6 +82,7 @@ class IdentityAuth {
     this.saml,
     this.social,
     this.requestCaptcha,
+    this.accountLinkUrl,
   }) : _supabase = supabase;
 
   final SupabaseClient _supabase;
@@ -90,6 +91,7 @@ class IdentityAuth {
   final SamlSignInConfiguration? saml;
   final SocialSignInConfiguration? social;
   final RequestIdentityCaptcha? requestCaptcha;
+  final String? accountLinkUrl;
 
   Future<String?> _captcha(IdentityCaptchaAction action) async {
     final before = _supabase.auth.currentSession;
@@ -128,6 +130,37 @@ class IdentityAuth {
       redirectTo: configuration.redirectTo,
     );
     return response.url;
+  }
+
+  /// Start a manually approved link. The host owns the browser and callback.
+  Future<({String url, String accountId})> startSocialAccountLink(
+    IdentitySocialProvider provider, Session expectedSession,
+  ) async {
+    final configured = accountLinkUrl;
+    if (configured == null || !(social?.providers.contains(provider) ?? false)) {
+      throw StateError('Account linking is unavailable for this provider.');
+    }
+    final redirectTo = validateAuthCallbackUrl(configured);
+    void requireSession() {
+      final current = _supabase.auth.currentSession;
+      if (!sameIdentitySession(expectedSession.accessToken, expectedSession.user.id,
+          current?.accessToken, current?.user.id)) {
+        throw StateError('The authentication session changed.');
+      }
+    }
+
+    requireSession();
+    if (assurance.currentLevel != AuthenticatorAssuranceLevels.aal2) {
+      throw StateError('Complete two-step verification before connecting an account.');
+    }
+    final result = await _supabase.auth.getLinkIdentityUrl(provider.provider, redirectTo: redirectTo);
+    requireSession();
+    final url = Uri.tryParse(result.url);
+    if (result.provider != provider.provider || url == null || url.scheme != 'https' ||
+        url.host.isEmpty || url.authority.contains('@') || url.hasFragment) {
+      throw StateError('Could not start account linking.');
+    }
+    return (url: url.toString(), accountId: expectedSession.user.id);
   }
 
   Future<AuthResponse> signIn(String email, String password) async {
