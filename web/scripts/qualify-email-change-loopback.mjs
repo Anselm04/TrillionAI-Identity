@@ -91,7 +91,10 @@ async function openFixtureIdentityApi() {
       NODE_ENV: 'test', APP_URL: base, SUPABASE_URL: base,
       SUPABASE_PUBLISHABLE_KEY: 'synthetic-local-publishable-key',
       SUPABASE_SERVICE_ROLE_KEY: process.env.LOCAL_PGRST_SERVICE_KEY || 'synthetic-unused-fixture-admin-key',
-      IDENTITY_RATE_MODE: process.env.LOCAL_API_OWNER_WAITLIST === 'true' ? 'shared' : 'local', TRUST_PROXY_HOPS: '0',
+      IDENTITY_RATE_MODE: process.env.LOCAL_API_OWNER_WAITLIST === 'true' || process.env.LOCAL_API_DENIAL_SIGNAL === 'true'
+        ? 'shared' : 'local',
+      IDENTITY_LOGIN_DENIAL_SIGNAL: String(process.env.LOCAL_API_DENIAL_SIGNAL === 'true'),
+      TRUST_PROXY_HOPS: '0',
       IDENTITY_RATE_SECRET: randomUUID() + randomUUID(),
       IDENTITY_SIGNUP_WAITLIST: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
       IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
@@ -109,6 +112,58 @@ async function openFixtureIdentityApi() {
       api = app.listen(0, '127.0.0.1', resolve).once('error', reject);
     });
     return api;
+}
+
+async function qualifyPasswordDenialSignal() {
+  let api;
+  const originalWarning = console.warn;
+  const notices = [];
+  try {
+    const provider = createClient(base,'synthetic-local-publishable-key',{
+      auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+    });
+    const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+    const email = `denial-signal-${randomUUID()}@identity.invalid`;
+    const password = randomUUID()+'A8!';
+    const signup = await flow.signUp(email,password);
+    assertState(!signup.error && signup.data.user?.id,'synthetic signup succeeds');
+    const landing = await follow((await localMail([email],'signup')).get(email));
+    const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code')??'');
+    assertState(!confirmed.error && confirmed.data.session?.user.id===signup.data.user.id,
+      'the expected test account is verified');
+    console.warn = (...args) => {
+      if(typeof args[0]==='string' && args[0].includes('identity.repeated_password_denials')) notices.push(args);
+      else originalWarning(...args);
+    };
+    api = await openFixtureIdentityApi();
+    const login = candidate => get(`http://127.0.0.1:${api.address().port}/auth/login`, {
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:candidate}),
+    });
+    const denied = async () => {
+      const response = await login(randomUUID()+'B8!');
+      const body = await response.json();
+      assertState(response.status===401 && Object.keys(body).join()==='error' && body.error==='invalid_credentials',
+        'the signal does not change the synthetic public credential response');
+    };
+    for(let i=0;i<4;i++) { await denied(); await sleep(75); }
+    assertState(notices.length===0,'the provider denial threshold has not been reached');
+    await denied();
+    for(let i=0;i<40&&notices.length===0;i++)await sleep(25);
+    assertState(notices.length===1 && notices[0].length===1 &&
+      notices[0][0]===JSON.stringify({event:'identity.repeated_password_denials'}),
+      'only a fixed event is emitted by the exact threshold');
+    await denied();
+    const success = await login(password);
+    const result = await success.json();
+    const after = await provider.auth.getUser(result.access_token);
+    assertState(success.ok && !after.error && after.data.user?.id===signup.data.user.id,
+      'the same synthetic account still signs in with verified credentials');
+    assertState(notices.length===1,'the signal does not repeat in the same count progression');
+    console.log('PASS disposable password-denial signal: fixed threshold event, unchanged denials, no lockout, same verified account signs in');
+  } finally {
+    console.warn = originalWarning;
+    if(api) await new Promise(resolve=>api.close(resolve));
+  }
 }
 
 async function qualifyRequiredProviderCaptcha() {
@@ -2783,7 +2838,9 @@ async function qualifyBrowserPasskey() {
 }
 
 try {
-  if (process.env.LOCAL_PROVIDER_CAPTCHA_REQUIRED === 'true') {
+  if (process.env.LOCAL_API_DENIAL_SIGNAL === 'true') {
+    await qualifyPasswordDenialSignal();
+  } else if (process.env.LOCAL_PROVIDER_CAPTCHA_REQUIRED === 'true') {
     await qualifyRequiredProviderCaptcha();
   } else if (process.env.LOCAL_MAGIC_LINK === 'true') {
     await qualifyMagicLink();
@@ -2814,7 +2871,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();

@@ -35,3 +35,14 @@ single threshold event, fixed payload, separate digest, unchanged
 public replies, and behavior on a failed observation. Hosting
 activation, alert routing and broader suspicious-sign-in signals
 remain unqualified.
+
+## Disposable Auth and rolling-store qualification
+
+Run `bash scripts/qualify-email-change-loopback.sh --qualify-api-password-denial-signal`
+with the built Identity backend and pinned loopback binaries. The fixture
+enables the signal only on the disposable API and uses the actual Auth
+and shared PostgreSQL rate store. A single verified synthetic customer
+remains eligible to sign in after the test. The threshold produces one
+fixed event without changing a denied login response or creating a
+lockout; a subsequent correct password signs the same synthetic customer
+in. No real account, log destination or external provider is involved.
