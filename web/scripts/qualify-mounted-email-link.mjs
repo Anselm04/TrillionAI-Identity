@@ -46,7 +46,8 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         return true;
       }
       if ((req.method === 'POST' && url.pathname === '/auth/passwordless/link') ||
-          (req.method === 'GET' && (url.pathname === '/me' || url.pathname === '/account/recorded-password-sign-ins'))) {
+          (req.method === 'GET' && (url.pathname === '/me' || url.pathname === '/account/recorded-password-sign-ins')) ||
+          (['GET','PATCH'].includes(req.method) && url.pathname === '/account/communication-preferences')) {
         const upstream = request({
           hostname: '127.0.0.1', port: identityApiPort, path: url.pathname,
           method: req.method, headers: req.headers,
@@ -106,6 +107,48 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(callback.pathname, '/sign-in/link');
         assert.equal(callback.search, '', 'SDK removes the one-time callback code from navigation');
         assert.equal(callback.hash, '');
+
+        const updates = page.getByRole('checkbox', {name:'Optional account email updates',exact:true});
+        const savePreference = page.getByRole('button', {name:'Save communication preference',exact:true});
+        const savedNotice = page.getByText('Communication preference saved.', {exact:true});
+        const preferencePath = '/account/communication-preferences';
+        let mutations = 0;
+        page.on('request', request => {
+          if (new URL(request.url()).pathname === preferencePath && request.method() === 'PATCH') mutations++;
+        });
+        await updates.waitFor();
+        assert.equal(await updates.isChecked(), false, 'no account is opted in by default');
+        assert.equal(await savePreference.isEnabled(), false, 'there is nothing to save before changing the choice');
+        await updates.check();
+        assert.equal(mutations, 0, 'toggling alone never submits consent');
+        await savePreference.click();
+        await savedNotice.waitFor();
+        assert.equal(mutations, 1, 'one explicit save sends one write');
+        await page.reload();
+        await updates.waitFor();
+        assert.equal(await updates.isChecked(), true, 'confirmed opt-in survives reload');
+        await updates.uncheck();
+        assert.equal(mutations, 1, 'editing opt-out does not write until saved');
+        await savePreference.click();
+        await savedNotice.waitFor();
+        assert.equal(mutations, 2, 'explicit opt-out sends one more write');
+        await page.reload();
+        await updates.waitFor();
+        assert.equal(await updates.isChecked(), false, 'confirmed opt-out survives reload');
+        await page.route(SITE+preferencePath, route => route.fulfill({
+          status:503, contentType:'application/json', body:'{"error":"disposable_write_uncertain"}',
+        }), {times:1});
+        await updates.check();
+        await savePreference.click();
+        const reloadPreference = page.getByRole('button', {name:'Reload communication preferences',exact:true});
+        await reloadPreference.waitFor();
+        assert.equal(await updates.count(), 0, 'an unconfirmed write hides the stale control');
+        assert.equal(await savedNotice.count(), 0, 'an unconfirmed write never reports saved');
+        await reloadPreference.click();
+        await updates.waitFor();
+        assert.equal(await updates.isChecked(), false, 'reloading reads the stored value, not the draft');
+        console.log('PASS mounted web preferences: explicit save, durable opt-in/out, and uncertain writes require reload');
+
         const otherTab = await context.newPage();
         try {
           await otherTab.goto(SITE);
@@ -147,6 +190,8 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(await welcome.count(), 0, 'a provider session alone is not enough when account access is unconfirmed');
         await page.getByRole('button', { name: 'Retry', exact: true }).click();
         await page.getByText('Signed in as ' + registration.email, { exact: true }).waitFor();
+        await updates.waitFor();
+        assert.equal(await updates.isChecked(), false, 'the second account loads its own default');
         await welcome.waitFor();
         const confirmed = new URL(page.url());
         assert.equal(confirmed.pathname, '/verified');
@@ -168,6 +213,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await page.getByRole('button', { name: 'Sign out', exact: true }).click();
         await page.getByRole('heading', { name: 'Verify your email', exact: true }).waitFor();
         assert.equal(await history.count(), 0, 'sign-out removes the account history');
+        assert.equal(await updates.count(), 0, 'sign-out removes private preferences');
         assert.equal(await welcome.count(), 0, 'sign-out removes the verified-account panel');
       } finally {
         await browser.close();
