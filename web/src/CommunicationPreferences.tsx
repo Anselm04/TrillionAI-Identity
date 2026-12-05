@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
-import { readOptionalEmailPreference } from "./communication-preference";
+import { confirmedOptionalEmailPreference } from "./communication-preference";
 import { RequestGeneration } from "./request-generation";
 import { IdentityStatus } from "./IdentityStatus";
 import type { ClientSessionSnapshot } from "./session-continuity";
@@ -23,7 +23,7 @@ export function CommunicationPreferences({ session }: { session: ClientSessionSn
     setWorking(true);
     const result = await api(path, "GET", undefined, snapshot);
     if (!generations.current.isCurrent(ticket)) return;
-    const value = result.ok ? readOptionalEmailPreference(result.data) : null;
+    const value = result.ok ? confirmedOptionalEmailPreference(result.status,result.data) : null;
     setSaved(value);
     if (value === null) setMessage("Could not load your communication preferences.");
     else setDraft(value);
@@ -43,7 +43,7 @@ export function CommunicationPreferences({ session }: { session: ClientSessionSn
     const ticket = generations.current.begin();
     const result = await api(path, "PATCH", { optional_email_updates: draft }, session);
     if (!generations.current.isCurrent(ticket)) return;
-    if (result.ok && readOptionalEmailPreference(result.data) === draft) {
+    if (result.ok && confirmedOptionalEmailPreference(result.status,result.data) === draft) {
       setSaved(draft);
       setMessage("Communication preference saved.");
     } else {
