@@ -56,19 +56,20 @@ class IdentityRequestException implements Exception {
 
 /// One deadline covers response headers and body; no second attempt is made.
 @visibleForTesting
-Future<http.Response> readAuthenticatedIdentityResponse(
+Future<http.Response> readIdentityHttpResponse(
   String method,
   Future<http.StreamedResponse> Function(Future<void> abortTrigger) send, {
   Duration deadline = const Duration(seconds: 30),
+  String? timeoutMessage,
 }) async {
   final abort = Completer<void>();
   Future<http.Response> read() async => http.Response.fromStream(await send(abort.future));
   return read().timeout(deadline, onTimeout: () {
     abort.complete();
     final readOnly = const {'GET', 'HEAD'}.contains(method.toUpperCase());
-    throw IdentityRequestException(0, readOnly
+    throw IdentityRequestException(0, timeoutMessage ?? (readOnly
       ? 'The Identity server took too long to respond.'
-      : 'The request timed out. Check the current state before retrying.', {});
+      : 'The request timed out. Check the current state before retrying.'), {});
   });
 }
 
@@ -81,12 +82,14 @@ class IdentityApi {
     const allowedPaths = {'/auth/passwordless/email'};
     if (!allowedPaths.contains(path)) throw ArgumentError('Unsupported public API path');
     final target = resolveIdentityApiTarget(apiUrl, path, debugBuild: kDebugMode);
-    final req = http.Request('POST', target);
-    req.followRedirects = false;
-    req.headers['Content-Type'] = 'application/json';
-    req.body = jsonEncode(body);
-    final response = await http.Response.fromStream(
-      await req.send().timeout(const Duration(seconds: 20))).timeout(const Duration(seconds: 20));
+    final response = await readIdentityHttpResponse('POST', (abortTrigger) {
+      final req = http.AbortableRequest('POST', target, abortTrigger: abortTrigger);
+      req.followRedirects = false;
+      req.headers['Content-Type'] = 'application/json';
+      req.body = jsonEncode(body);
+      return req.send();
+    }, deadline: const Duration(seconds: 20),
+       timeoutMessage: 'Email delivery could not be confirmed.');
     Map<String, dynamic> data = {};
     try {
       final decoded = jsonDecode(response.body);
@@ -100,7 +103,10 @@ class IdentityApi {
       throw IdentityRequestException(response.statusCode,
         data['error']?.toString() ?? 'Request failed', data);
     }
-    if (data.isEmpty) throw StateError('Invalid identity API response.');
+    final receipt = data['message'];
+    if (response.statusCode != 202 || receipt is! String || receipt.trim().isEmpty) {
+      throw StateError('Invalid identity API response.');
+    }
     return data;
   }
 
@@ -110,7 +116,7 @@ class IdentityApi {
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
     final target = resolveIdentityApiTarget(apiUrl, path, debugBuild: kDebugMode);
-    final response = await readAuthenticatedIdentityResponse(method, (abortTrigger) {
+    final response = await readIdentityHttpResponse(method, (abortTrigger) {
       final req = http.AbortableRequest(method, target, abortTrigger: abortTrigger);
       req.followRedirects = false;
       req.headers.addAll({

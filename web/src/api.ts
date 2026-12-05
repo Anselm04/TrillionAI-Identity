@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity";
 import { IdentityApiDeadlineExceeded, identityApiDeadlineMessage, readIdentityApiResponse } from "./api-deadline";
+import { acceptedPasswordlessEmailReceipt } from "./passwordless-email-request-result";
 const apiUrl = import.meta.env.VITE_IDENTITY_API_URL ?? "http://localhost:3000";
 function endpoint(path: string): URL {
   const base = new URL(apiUrl);
@@ -12,7 +13,7 @@ function endpoint(path: string): URL {
   if (target.origin !== base.origin) throw new Error("Cross-origin API path");
   return target;
 }
-export type ApiResult<T=unknown> = { ok: true; data: T } | { ok: false; status: number; error: string; data?: unknown };
+export type ApiResult<T=unknown> = { ok: true; data: T } | { ok: false; status: number; error: string; data?: unknown; timedOut?: true };
 export async function api<T=unknown>(path: string, method="GET", body?: unknown,
   expectedSession?: ClientSessionSnapshot): Promise<ApiResult<T>> {
   try {
@@ -48,8 +49,18 @@ export async function api<T=unknown>(path: string, method="GET", body?: unknown,
 export async function publicPost(path:string, body:unknown):Promise<ApiResult> {
   if(path !== '/auth/passwordless/email') return {ok:false,status:400,error:'Unsupported public API path'};
   try {
-    const res=await fetch(endpoint(path),{redirect:"error",cache:"no-store",method:"POST",credentials:"omit",signal:AbortSignal.timeout(20000),headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-    const data=await res.json().catch(()=>({}));
-    return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error??"Request failed"};
-  } catch {return {ok:false,status:0,error:"Cannot reach the Identity server"};}
+    const {response: res,data}=await readIdentityApiResponse(endpoint(path),{
+      redirect:"error",cache:"no-store",method:"POST",credentials:"omit",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
+    },20_000);
+    const error = typeof data === "object" && data !== null && "error" in data && typeof data.error === "string"
+      ? data.error : "Request failed";
+    if (acceptedPasswordlessEmailReceipt(res.status,data)) return {ok:true,data};
+    return res.ok ? {ok:false,status:0,error:"Email delivery unavailable."} : {ok:false,status:res.status,error};
+  } catch (error) {
+    if (error instanceof IdentityApiDeadlineExceeded) {
+      return {ok:false,status:0,timedOut:true,error:"Email delivery could not be confirmed."};
+    }
+    return {ok:false,status:0,error:"Cannot reach the Identity server"};
+  }
 }
