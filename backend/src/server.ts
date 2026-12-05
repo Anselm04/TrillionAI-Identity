@@ -760,7 +760,7 @@ const policyExportPage = z.array(z.strictObject({
   kind: z.enum(["terms", "privacy_notice"]), version: policyVersion,
   document_sha256: policyDigest, recorded_at: policyRecordedAt,
 })).max(200);
-async function exportPolicyReceipts(uid: string, session: string | undefined) {
+async function exportPolicyReceipts(uid: string, session: string | undefined, signal: AbortSignal) {
   if (!session) return null;
   try {
     const pages = [];
@@ -768,9 +768,9 @@ async function exportPolicyReceipts(uid: string, session: string | undefined) {
       pages.push(await collectPages(async after => {
         const { data, error } = await admin.rpc("identity_export_policy_receipt_page", {
           p_user: uid, p_session: session, p_kind: kind, p_after: after, p_limit: 200,
-        }).abortSignal(AbortSignal.timeout(4000));
+        }).abortSignal(signal);
         const parsed = policyExportPage.safeParse(data);
-        if (error || !parsed.success || parsed.data.some(row => row.kind !== kind)) {
+        if (signal.aborted || error || !parsed.success || parsed.data.some(row => row.kind !== kind)) {
           throw new Error("policy_receipt_export_unavailable");
         }
         return parsed.data;
@@ -782,6 +782,12 @@ async function exportPolicyReceipts(uid: string, session: string | undefined) {
   }
 }
 
+const membershipExportPage = z.array(z.strictObject({
+  organisation_id: z.string().uuid(),
+  role: z.enum(["owner", "admin", "staff", "customer"]),
+  status: z.enum(["active", "invited", "suspended"]),
+  created_at: z.iso.datetime({offset:true}),
+})).max(200);
 app.get("/account/export", guard(), wrap(async (req, res) => {
   const p = principal(req);
   const profile = await readIdentityProfile(p.uid);
@@ -790,18 +796,23 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   if (!communicationPreferences) {
     res.status(503).json({ error: "communication_preferences_export_unavailable" }); return;
   }
+  // All export pages share one budget, rather than allowing each page
+  // and record kind to start a fresh timer.
+  const pagesSignal = AbortSignal.timeout(8_000);
   // Historical receipts remain exportable even if new records are disabled.
-  const policyReceipts = await exportPolicyReceipts(p.uid, p.sessionId ?? undefined);
+  const policyReceipts = await exportPolicyReceipts(p.uid, p.sessionId, pagesSignal);
   if (!policyReceipts) { res.status(503).json({ error: "policy_receipt_export_unavailable" }); return; }
   const ownMemberships = await collectPages(async after => {
     let query = admin.from("identity_memberships")
       .select("organisation_id,role,status,created_at").eq("user_id", p.uid)
       .order("organisation_id").limit(200);
     if (after !== null) query = query.gt("organisation_id", after);
-    const { data, error } = await query;
-    if (error || !data) throw new Error("membership_export_unavailable");
-    return data;
-  }, row => row.organisation_id as string);
+    const {data,error} = await query.abortSignal(pagesSignal);
+    const page = membershipExportPage.safeParse(data);
+    if (pagesSignal.aborted || error || !page.success) throw Error("membership_export_unavailable");
+    return page.data;
+  }, row => row.organisation_id).catch(() => null);
+  if (!ownMemberships) { res.status(503).json({ error: "membership_export_unavailable" }); return; }
   const exportAdapter = hooks.exportUserData;
   const appData = exportAdapter ? await exportAdapter.call(hooks,p.uid) : {};
   // An adapter may supply Identity-owned billing records or a host-defined
