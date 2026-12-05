@@ -962,14 +962,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (id == null) return const SizedBox.shrink();
     return RecordedPasswordSignIns(
       key: ValueKey((started.user.id, id)),
-      load: () async {
-        final current = supabase.auth.currentSession;
-        if (!sameIdentitySession(started.accessToken, started.user.id,
-            current?.accessToken, current?.user.id)) {
-          throw StateError('Session changed.');
-        }
-        return api.request('GET', '/account/recorded-password-sign-ins');
-      },
+      load: () => api.readRecordedPasswordSignIns(started),
     );
   }
 
