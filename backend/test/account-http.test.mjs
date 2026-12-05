@@ -185,9 +185,9 @@ test("account HTTP routes enforce session scope, security headers and password p
           return Response.json(syntheticMembershipPages.shift());
         }
         return Response.json([]);
-      case "/rest/v1/rpc/identity_list_members":
-      case "/rest/v1/rpc/identity_list_invitations":
-        assert.deepEqual(body,{p_actor:uid,p_org:unrelated,p_after:null});
+      case "/rest/v1/rpc/identity_private_organisation_page":
+        assert.ok(body.p_kind==="members" || body.p_kind==="invitations");
+        assert.deepEqual(body,{p_actor:uid,p_current:session,p_org:unrelated,p_after:null,p_kind:body.p_kind});
         assert.ok(options.signal instanceof AbortSignal);
         return Response.json(tenantListReply);
       case "/rest/v1/rpc/identity_organisation_detail":

@@ -544,7 +544,8 @@ SQL
           "$root/supabase/migrations/20261128000001_identity_invitation_audit.sql"
     fi
     if "$api_tenant_mode"; then
-      cat "$root/supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql"
+      cat "$root/supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql" \
+          "$root/supabase/migrations/20261206120020_identity_private_organisation_page.sql"
     fi
     if "$api_domain_join_mode"; then
       cat "$root/supabase/migrations/20261206120011_identity_domain_join_requests.sql" \
