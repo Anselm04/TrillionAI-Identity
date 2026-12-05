@@ -6,11 +6,12 @@ import test from "node:test";
 const uid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const unrelated = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const session = "11111111-1111-4111-8111-111111111111";
-function sessionBearer(aal, amr) {
+function sessionBearer(aal, amr, sessionId = session) {
   return "header." + Buffer.from(JSON.stringify({
-    sub: uid, session_id: session, aal, amr,
+    sub: uid, session_id: sessionId, aal, amr,
   })).toString("base64url") + ".fixture";
 }
+const temporaryBearer = sessionBearer("aal1", [], "22222222-2222-4222-8222-222222222222");
 const providerUser = { id: uid, email: "identity@example.test", email_confirmed_at: "2026-01-01T00:00:00Z" };
 
 test("account HTTP routes enforce session scope, security headers and password proof", async t => {
@@ -98,12 +99,12 @@ test("account HTTP routes enforce session scope, security headers and password p
           return Response.json({ msg: "Invalid credentials" }, { status: 400 });
         }
         return Response.json({
-          access_token: "temporary-reauth-token", refresh_token: "fixture-refresh",
+          access_token: temporaryBearer, refresh_token: "fixture-refresh",
           expires_in: 300, token_type: "bearer", user,
         });
       case "/auth/v1/logout":
         if (url.searchParams.get("scope") === "local") {
-          assert.equal(authorization, "Bearer temporary-reauth-token");
+          assert.equal(authorization, "Bearer " + temporaryBearer);
           return new Response(null, { status: localLogoutAllowed ? 204 : 503 });
         }
         assert.equal(url.searchParams.get("scope"), "global");
