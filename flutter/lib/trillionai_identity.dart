@@ -10,6 +10,7 @@ import 'validation.dart';
 export 'auth_callbacks.dart' show AuthCallbacks;
 export 'identity_captcha.dart';
 export 'identity_policy_receipts.dart';
+export 'identity_policy_review.dart' show IdentityPolicyReview;
 export 'identity_api.dart' show IdentityApi, IdentityRequestException;
 export 'identity_native_passkeys.dart';
 export 'communication_preferences.dart' show CommunicationPreferences, CommunicationPreferenceRequest;
