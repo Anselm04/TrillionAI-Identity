@@ -103,12 +103,30 @@ tenant membership and privileged MFA on protected resources.
 
 Use the provider SDK's automatic PKCE callback handling, or call `exchangeCallbackCode` once from a manually handled callback route. For a Supabase email template that sends a token hash to a product route, call `verifyEmailLink` with the purpose selected by that route. The callback parameters do not control product navigation. Token-hash verification is an alternative to PKCE code exchange for email flows whose templates are configured for it.
 
-Product servers can call `verifyAccessToken` to resolve the user through Supabase Auth. Apply product access rules before returning protected data. Client session state is for presentation and navigation.
+Product servers can call `verifyAccessToken` with the request bearer to
+resolve the user through the configured Supabase Auth project. For first-party
+Identity sessions, send that same bearer to a guarded Identity API endpoint
+such as `GET /account/profile` before authorizing protected product requests
+that require Identity session enforcement. Identity checks the provider
+session is still active, confirmed contact and applicable MFA assurance. A
+failed, timed-out or unavailable check denies access. Keep the Identity API
+origin and Supabase issuer in trusted server configuration. Apply the
+product's own account, tenant, role and resource permissions to the
+provider-verified subject on the server.
+
+For cross-domain OAuth clients, follow the [OAuth token integration](sdk/typescript/README.md)
+and use only tokens intended for the product resource server. The first-party
+Identity API rejects OAuth client tokens. Product-specific revocation
+behavior must be qualified before relying on immediate cross-product logout.
+Client session state is for presentation and navigation.
 
 ## Source and qualification
 
 Identity reuses the password-authentication implementations from the [Supabase reference](https://github.com/Anselm04/Supabase-Source-Code-Reference) with product-supplied clients and callbacks. See the [web source notices](web/src/vendor/supabase/NOTICE.md) and [Flutter source notices](flutter/third_party/supabase/NOTICE.md).
 
 The repository includes a qualification and integration harness. Run `bash scripts/qualify-local.sh` with the [pinned toolchain](docs/LOCAL_QUALIFICATION.md). Configured email delivery and native callbacks require environment-specific acceptance. Products that need cross-domain OAuth can separately use the [PKCE integration](sdk/typescript/README.md).
+
+For current engineering evidence, external activation dependencies and the
+TestLab preflight, see the [engineering handover](docs/engineering/completion-handover.md).
 
 Original code copyright © 2026 TrillionAI Tech. Third-party code retains its applicable license.
