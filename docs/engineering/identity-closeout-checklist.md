@@ -191,4 +191,4 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 132 | Provider selection | Trace | Current source and tests still need tracing; absence not established. |
 | 133 | Authorization and permissions | Partial | Tenant and invitation fixtures remain. Actual local owner route denied AAL1 and non-owners even with MFA. Hosted and product tenancy acceptance remain open. |
 | 134 | API keys and service accounts | Partial | Disposable confidential-client keys and tenant isolation verified. [Evidence](service-credential-qualification.md); consumer and configured entitlement coverage remains. |
-| 135 | Subscription entitlements | Partial | Scoped credentials and billing contracts tested; configured entitlement coverage remains. |
+| 135 | Subscription entitlements | Partial | Scoped credentials and billing contracts are exercised. [Offline account API](subscription-entitlement-list-boundary.md) grants only valid caller-scoped access and refuses incomplete or duplicate Stripe listings. Configured product entitlements remain open. |

@@ -30,13 +30,17 @@ export function mapStripeSubscription(s: StripeSubscription): Subscription {
     accessUntil: !terminal && active ? iso(Math.min(s.cancel_at ?? end,end)) : null};
 }
 export function createStripeBilling(secret: string, lookup: CustomerLookup, request: Fetcher = fetch): Pick<AppHooks,"listSubscriptions"|"cancelSubscription"> {
-  async function call<T>(path: string, method = "GET", body?: URLSearchParams): Promise<T> {
-    const response = await request("https://api.stripe.com/v1"+path,{method,redirect:"error",signal:AbortSignal.timeout(15000),headers:{
+  async function call<T>(path: string, method = "GET", body?: URLSearchParams,
+    signal:AbortSignal = AbortSignal.timeout(15_000)): Promise<T> {
+    signal.throwIfAborted();
+    const response = await request("https://api.stripe.com/v1"+path,{method,redirect:"error",signal,headers:{
       Authorization:"Bearer "+secret,"Stripe-Version":"2025-02-24.acacia",
       ...(body ? {"Content-Type":"application/x-www-form-urlencoded"} : {})
     },...(body ? {body} : {})});
     if(!response.ok) throw new Error("stripe_request_failed");
-    return await response.json() as T;
+    const data = await response.json() as T;
+    signal.throwIfAborted();
+    return data;
   }
   async function customer(uid:string) {
     const id=await lookup(uid);
@@ -54,14 +58,24 @@ export function createStripeBilling(secret: string, lookup: CustomerLookup, requ
       const cus=await customer(uid);
       if(!cus)return [];
       const rows:Subscription[]=[];
+      const seen = new Set<string>();
+      // Start after the mapping read. All Stripe pages share one
+      // response/body deadline rather than resetting it on every page.
+      const signal = AbortSignal.timeout(15_000);
       let after:string|undefined;
       for(let page=0;page<1000;page++){
         const query: URLSearchParams = new URLSearchParams({customer:cus,status:"all",limit:"100"});
         if(after)query.set("starting_after",after);
-        const result: { data: StripeSubscription[]; has_more: boolean } = await call<{data:StripeSubscription[];has_more:boolean}>("/subscriptions?"+query);
-        if(!Array.isArray(result.data))throw Error("invalid_subscription_response");
+        const result = await call<{data:StripeSubscription[];has_more:boolean}>("/subscriptions?"+query,"GET",undefined,signal);
+        if(!Array.isArray(result?.data) || typeof result.has_more!=="boolean" || result.data.length>100) {
+          throw Error("invalid_subscription_response");
+        }
         for(const s of result.data){
-          if(s.customer!==cus || !subscriptionPattern.test(s.id) || s.items.has_more)throw Error("invalid_subscription_response");
+          if(!s || s.customer!==cus || !subscriptionPattern.test(s.id) || s.items?.has_more!==false ||
+             !Array.isArray(s.items.data) || seen.has(s.id)) {
+            throw Error("invalid_subscription_response");
+          }
+          seen.add(s.id);
           rows.push(mapStripeSubscription(s));
         }
         if(!result.has_more)return rows;
