@@ -17,6 +17,7 @@ signup_link_mode=false
 domain_mode=false
 admission_mode=false
 scope_mode=false
+api_logout_scopes_mode=false
 api_session_mode=false
 api_password_mode=false
 api_export_mode=false
@@ -69,6 +70,7 @@ for option in "$@"; do
     --include-signup-link-lifecycle) signup_link_mode=true; email_link_ttl=15 ;;
     --include-signup-domains) domain_mode=true ;;
     --include-signup-admission) domain_mode=true; admission_mode=true ;;
+    --qualify-api-logout-scopes) scope_mode=true; api_session_mode=true; api_logout_scopes_mode=true ;;
     --include-session-scopes) scope_mode=true ;;
     --include-api-sessions) api_session_mode=true ;;
     --include-api-password-change) api_session_mode=true; api_password_mode=true ;;
@@ -139,6 +141,10 @@ if "$signup_link_mode" && [[ "$#" != 1 ]]; then
 fi
 if { "$api_account_state_mode" || "$api_social_unlink_mode"; } && [[ "$#" != 1 ]]; then
   echo 'Run disposable account-state or social-unlink qualification by itself.' >&2
+  exit 2
+fi
+if "$api_logout_scopes_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run disposable API logout scopes by itself.' >&2
   exit 2
 fi
 if "$api_guest_boundary_mode" && [[ "$#" != 1 ]]; then
@@ -528,7 +534,7 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_API_SOCIAL_UNLINK="$api_social_unlink_mode" LOCAL_PROVIDER_CAPTCHA_REQUIRED="$provider_captcha_mode" LOCAL_API_DENIAL_SIGNAL="$api_denial_signal_mode" LOCAL_API_GUEST_BOUNDARY="$api_guest_boundary_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_LOGOUT_SCOPES="$api_logout_scopes_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_API_SOCIAL_UNLINK="$api_social_unlink_mode" LOCAL_PROVIDER_CAPTCHA_REQUIRED="$provider_captcha_mode" LOCAL_API_DENIAL_SIGNAL="$api_denial_signal_mode" LOCAL_API_GUEST_BOUNDARY="$api_guest_boundary_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_REGISTRATION_PASSWORD_POLICY="$registration_password_policy_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
   LOCAL_API_OWNER_SUSPENSION="$api_owner_suspension_mode" LOCAL_API_OWNER_WAITLIST="$api_owner_waitlist_mode" LOCAL_WAITLIST_PSQL="${PSQL_BIN:-}" LOCAL_EVIDENCE_PSQL="${PSQL_BIN:-}" \
   "${recovery_audit_env[@]}" timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
