@@ -19,6 +19,7 @@ admission_mode=false
 scope_mode=false
 api_logout_scopes_mode=false
 api_session_mode=false
+user_database_restore_mode=false
 api_password_mode=false
 api_export_mode=false
 policy_receipt_mode=false
@@ -98,6 +99,7 @@ for option in "$@"; do
     --include-managed-oauth) api_session_mode=true; managed_oauth_mode=true ;;
     --include-oauth-consent) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true ;;
     --include-oidc-claims) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true; oidc_claims_mode=true ;;
+    --qualify-user-database-restore) api_session_mode=true; user_database_restore_mode=true ;;
     --include-api-deletion) api_session_mode=true; api_deletion_mode=true ;;
     --include-testlab-boundary) testlab_mode=true ;;
     --include-password-storage) password_storage_mode=true ;;
@@ -235,6 +237,21 @@ if "$api_session_mode"; then
   : "${POSTGREST_BIN:?set POSTGREST_BIN to the pinned PostgREST executable}"
   : "${PSQL_BIN:?set PSQL_BIN to the PostgreSQL client executable}"
   [[ "$POSTGREST_BIN" = /* && -x "$POSTGREST_BIN" && "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
+fi
+if "$user_database_restore_mode"; then
+  [[ "$#" = 1 ]] || { echo 'Run the disposable user database restore check separately.' >&2; exit 2; }
+  : "${PG_DUMP_BIN:?set PG_DUMP_BIN to the pinned PostgreSQL dump executable}"
+  : "${PG_RESTORE_BIN:?set PG_RESTORE_BIN to the pinned PostgreSQL restore executable}"
+  [[ "$PG_DUMP_BIN" = /* && -x "$PG_DUMP_BIN" && "$PG_RESTORE_BIN" = /* && -x "$PG_RESTORE_BIN" ]] || exit 2
+  postgres_major() {
+    "$1" --version | sed -nE 's/^[^ ]+ \(PostgreSQL\) ([0-9]+)\..*$/\1/p'
+  }
+  restore_major="$(postgres_major "$PG_BIN/postgres")"
+  [[ -n "$restore_major" && "$(postgres_major "$PG_DUMP_BIN")" = "$restore_major" &&
+    "$(postgres_major "$PG_RESTORE_BIN")" = "$restore_major" ]] || {
+    echo 'Use dump and restore tools with the disposable PostgreSQL server major version.' >&2
+    exit 2
+  }
 fi
 # Refuse to start if a test port already belongs to another process.
 LOCAL_API_SESSIONS="$api_session_mode" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" node --input-type=module <<'JS'
@@ -554,4 +571,33 @@ if "$password_storage_mode"; then
   )" || { echo 'Disposable password storage check did not execute.' >&2; exit 1; }
   [[ "$password_check" = t ]] || { echo 'Disposable password verifiers did not meet the expected storage boundary.' >&2; exit 1; }
   echo 'PASS disposable Auth stores independently salted one-way password verifiers'
+fi
+
+if "$user_database_restore_mode"; then
+  # Only connect to this run's PostgreSQL. The archive contains synthetic
+  # provider state and is private to the directory removed by the EXIT trap.
+  fixture_pg() {
+    local executable="$1"
+    shift
+    env -i PATH="$PATH" HOME="$run" PGPASSWORD="$(cat "$run/pg-password")" \
+      PGOPTIONS='-c statement_timeout=18000 -c lock_timeout=3000' \
+      timeout 30s "$executable" -h 127.0.0.1 -p 38432 -U postgres "$@"
+  }
+  restore_step() {
+    local description="$1"
+    shift
+    if ! fixture_pg "$@" >>"$run/check-user-restore.log" 2>&1; then
+      printf 'Disposable Identity database %s failed.\n' "$description" >&2
+      return 1
+    fi
+  }
+  restore_step 'fixture seeding' "$PSQL_BIN" -d postgres -X -v ON_ERROR_STOP=1 \
+    -f "$root/scripts/test-user-database-restore-seed.sql"
+  restore_step 'archive' "$PG_DUMP_BIN" -d postgres --format=custom --file="$run/users.dump"
+  restore_step 'target creation' "$PSQL_BIN" -d postgres -X -v ON_ERROR_STOP=1 \
+    -c 'CREATE DATABASE identity_restore_fixture TEMPLATE template0'
+  restore_step 'restore' "$PG_RESTORE_BIN" -d identity_restore_fixture --exit-on-error --single-transaction "$run/users.dump"
+  restore_step 'verification' "$PSQL_BIN" -d identity_restore_fixture -X -v ON_ERROR_STOP=1 \
+    -f "$root/scripts/test-user-database-restore-check.sql"
+  echo 'PASS disposable user database restore preserves provider accounts, profile and role links, and access boundaries'
 fi
