@@ -579,9 +579,12 @@ app.get("/account/profile", guard(), wrap(async (req, res) => {
 app.patch("/account/profile", limiter, guard(), wrap(async (req, res) => {
   const v = z.strictObject({ display_name: z.string().trim().max(80) }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Invalid display name" }); return; }
-  const { error } = await admin.from("identity_profiles").upsert({ user_id: principal(req).uid, display_name: v.data.display_name });
-  if (error) { res.status(503).json({ error: "profile_not_saved" }); return; }
-  res.json({ message: "Profile saved" });
+  const { data, error } = await admin.from("identity_profiles")
+    .upsert({ user_id: principal(req).uid, display_name: v.data.display_name }).select("display_name").single();
+  if (error || data?.display_name !== v.data.display_name) {
+    res.status(503).json({ error: "profile_save_not_confirmed" }); return;
+  }
+  res.json({ message: "Profile saved", display_name: data.display_name });
 }));
 const communicationPreferencesInput = z.object({ optional_email_updates: z.boolean() }).strict();
 async function readCommunicationPreferences(uid: string) {

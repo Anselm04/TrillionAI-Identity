@@ -93,7 +93,11 @@ test("account HTTP routes enforce session scope, security headers and password p
         assert.equal(body.email, "verified@example.test");
         return Response.json({}, { status: recoveryUnavailable ? 503 : 200 });
       case "/rest/v1/identity_profiles":
-        if (options.method === "POST") return new Response(null, { status: 201 });
+        if (options.method === "POST") {
+          assert.equal(url.searchParams.get("select"), "display_name");
+          return Response.json({ display_name: body.display_name === "Unconfirmed name"
+            ? "Different stored name" : body.display_name }, { status: 201 });
+        }
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         return Response.json([{ display_name: "Existing name" }]);
       case "/auth/v1/token":
@@ -208,14 +212,20 @@ test("account HTTP routes enforce session scope, security headers and password p
       method: "PATCH", body: { display_name: "  New name  ", user_id: unrelated }, listener: profileServer,
     });
     assert.equal(rejected.status, 400);
-    assert.equal(calls.slice(since).some(call => call.path === "/rest/v1/identity_profiles" && call.method === "POST"), false);
+    assert.equal(calls.slice(since).some(call => call.path.startsWith("/rest/v1/identity_profiles") && call.method === "POST"), false);
+    const unconfirmed = await request("/account/profile", {
+      method: "PATCH", body: { display_name: "Unconfirmed name" }, listener: profileServer,
+    });
+    assert.equal(unconfirmed.status, 503);
+    assert.deepEqual(await unconfirmed.json(), { error: "profile_save_not_confirmed" });
   });
   const saved = await request("/account/profile", {
     method: "PATCH", body: { display_name: "  New name  " },
   });
   assert.equal(saved.status, 200);
-  assert.deepEqual(calls.find(call => call.path === "/rest/v1/identity_profiles" && call.method === "POST")?.body,
-    { user_id: uid, display_name: "New name" });
+  assert.deepEqual(await saved.json(), { message: "Profile saved", display_name: "New name" });
+  assert.deepEqual(calls.find(call => call.path.startsWith("/rest/v1/identity_profiles") && call.method === "POST" &&
+    call.body.display_name === "New name")?.body, { user_id: uid, display_name: "New name" });
 
   await t.test("logout only reports the provider's exact confirmation and never follows redirects", async subtest=>{
     subtest.after(()=>{otherLogoutStatus=204;});
