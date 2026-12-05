@@ -51,3 +51,14 @@ an independently controlled operator environment. Disposable SQL
 checked the role boundary, and a signed synthetic receipt plus matching
 artifact passed through the complete operator command on loopback TLS.
 No real product artifact or operational authorization has been assumed.
+
+Signed product account mapping uses the same independent operator
+connection. Application credentials cannot write the dependency table
+directly or submit an unverified mapping batch. The signed mapping
+fixture records a dependency for only the exact synthetic account over
+verified loopback TLS. The real disposable account-deletion fixture then
+checks the revised schema: an operator-registered dependency still
+prevents deletion, and a separately eligible account still follows the
+audited deletion path. The provider, TestLab and other product repositories
+are unchanged. This does not establish the completeness of any live
+product's mapping export.

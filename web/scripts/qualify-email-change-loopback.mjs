@@ -2063,11 +2063,14 @@ async function qualifyApiDeletion() {
       ...options,headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY,...options.headers},
     });
     const blocked = await createAccount();
-    const seeded = await rest('identity_product_erasure_dependencies',{
-      method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({user_id:blocked.uid,product:'fixture-product'}),
-    });
-    assertState(seeded.ok,'the disposable registry contains an unresolved product dependency');
+    assertState(/^[0-9a-f-]{36}$/.test(blocked.uid),'the synthetic provider returned an account UUID');
+    // Only the separately trusted fixture database operator seeds this row.
+    // The app's service provider connection cannot register product mappings.
+    await promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL, [
+      '-XwAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432','-U','postgres','-d','postgres','-c',
+      `insert into public.identity_product_erasure_dependencies(user_id,product) values ('${blocked.uid}'::uuid,'fixture-product')`,
+    ], {cwd:process.cwd(),env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+      PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096});
     await checkError(await attempt(blocked),409,'product_cleanup_pending');
     assertState(hookCalls.length===0,'no billing or cleanup executes for any denied request');
 

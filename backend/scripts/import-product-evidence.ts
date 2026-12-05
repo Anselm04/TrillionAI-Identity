@@ -13,9 +13,12 @@ async function main() {
     readProductEvidenceFile(trustPath, 4096), readProductEvidenceFile(payloadPath, 96_000), readProductEvidenceFile(signaturePath, 64),
   ]);
   const trusted = productEvidenceTrust.parse(JSON.parse(trust.toString("utf8")));
-  const operatorIssuer = process.env.IDENTITY_PRODUCT_EVIDENCE_ISSUER;
-  const issuer = offlineIssuer ?? operatorIssuer ??
-    new URL("/auth/v1", (await import("../src/config.js")).config.SUPABASE_URL).href;
+  const issuer = offlineIssuer ?? process.env.IDENTITY_PRODUCT_EVIDENCE_ISSUER;
+  if (!issuer) throw Error("A trusted issuer is required.");
+  const origin = new URL(issuer);
+  if (origin.protocol !== "https:" || origin.href !== origin.origin + "/auth/v1") {
+    throw Error("A canonical HTTPS Auth issuer is required.");
+  }
   const { packet, sha256 } = verifyProductLifecycleEvidence(payload, signature, { ...trusted, issuer });
   if (packet.kind === "mapping-inventory") {
     throw Error("Use the mapping inventory verifier.");
@@ -31,39 +34,26 @@ async function main() {
     return;
   }
 
-  if (packet.kind === "account-mapping") {
-    const { admin } = await import("../src/supabase.js");
-    // In mapping mode keep the same application service and configured issuer.
-    const { config } = await import("../src/config.js");
-    if (issuer !== new URL("/auth/v1", config.SUPABASE_URL).href) throw Error("Unexpected mapping issuer.");
-    const result = await admin.rpc("identity_import_product_account_mapping", {
-      p_product: packet.product, p_batch: packet.batchId, p_evidence_sha256: sha256,
-      p_users: packet.userIds,
-    }).abortSignal(AbortSignal.timeout(10_000));
-    if (result.error || result.data !== true) throw Error("The account mapping could not be committed.");
-  } else {
-    // No application service token is used for erasure completion.
-    if (!operatorIssuer || issuer !== operatorIssuer) throw Error("A trusted operator issuer is required.");
-    const origin = new URL(operatorIssuer);
-    if (origin.protocol !== "https:" || origin.href !== origin.origin + "/auth/v1") {
-      throw Error("A canonical HTTPS Auth issuer is required.");
-    }
-    const database = new URL(process.env.IDENTITY_PRODUCT_EVIDENCE_DATABASE_URL ?? "");
-    if (!["postgres:", "postgresql:"].includes(database.protocol) || !database.hostname ||
-        database.href.includes("?") || database.href.includes("#")) throw Error("Invalid operator database address.");
-    const { Client } = await import("pg");
-    const client = new Client({ connectionString: database.href, ssl: { rejectUnauthorized: true },
-      connectionTimeoutMillis: 5000, statement_timeout: 10000 });
-    await client.connect();
-    try {
-      const result = await client.query(
+  const database = new URL(process.env.IDENTITY_PRODUCT_EVIDENCE_DATABASE_URL ?? "");
+  if (!["postgres:", "postgresql:"].includes(database.protocol) || !database.hostname ||
+      database.href.includes("?") || database.href.includes("#")) throw Error("Invalid operator database address.");
+  const { Client } = await import("pg");
+  const client = new Client({ connectionString: database.href, ssl: { rejectUnauthorized: true },
+    connectionTimeoutMillis: 5000, statement_timeout: 10000 });
+  await client.connect();
+  try {
+    const result = packet.kind === "account-mapping"
+      ? await client.query(
+        "select public.identity_import_product_account_mapping($1::text,$2::uuid,$3::text,$4::uuid[]) as recorded",
+        [packet.product,packet.batchId,sha256,packet.userIds],
+      )
+      : await client.query(
         "select public.identity_record_product_erasure($1::uuid,$2::text,$3::text) as recorded",
         [packet.dependencyId,packet.product,packet.evidenceSha256],
       );
-      if (result.rows[0]?.recorded !== true) throw Error("Product erasure evidence could not be committed.");
-    } finally {
-      await client.end();
-    }
+    if (result.rows[0]?.recorded !== true) throw Error("Verified product evidence could not be committed.");
+  } finally {
+    await client.end();
   }
   console.info(JSON.stringify({ recorded: true, kind: packet.kind, product: packet.product }));
 }
