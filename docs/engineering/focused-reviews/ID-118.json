@@ -1,0 +1,180 @@
+{
+  "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Identity supports default-off versioned terms acceptance and privacy acknowledgment as distinct receipt actions with matching digests, persisted privately and exported only for the caller.",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "flutter/lib/identity_policy_review.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-policy-receipts.sql",
+    "supabase/migrations/20261205000002_identity_policy_receipts.sql",
+    "supabase/migrations/20261205000003_identity_policy_receipt_status.sql",
+    "supabase/migrations/20261205000004_identity_policy_receipt_export.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/IdentityPolicyReview.tsx"
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 645,
+      "end": 688,
+      "symbol": "Default-off authenticated receipt validation and confirmed exact persisted result"
+    },
+    {
+      "path": "supabase/migrations/20261205000002_identity_policy_receipts.sql",
+      "start": 1,
+      "end": 77,
+      "symbol": "Version and digest matched with account and audit"
+    },
+    {
+      "path": "supabase/migrations/20261205000003_identity_policy_receipt_status.sql",
+      "start": 1,
+      "end": 28,
+      "symbol": "Current document status is private to the authenticated account"
+    },
+    {
+      "path": "supabase/migrations/20261205000004_identity_policy_receipt_export.sql",
+      "start": 1,
+      "end": 36,
+      "symbol": "Account-scoped verified receipt export"
+    },
+    {
+      "path": "web/src/IdentityPolicyReview.tsx",
+      "start": 1,
+      "end": 92,
+      "symbol": "Reference policy display and explicit acknowledgment"
+    },
+    {
+      "path": "flutter/lib/identity_policy_review.dart",
+      "start": 1,
+      "end": 135,
+      "symbol": "Native policy presentation and explicit acknowledgment"
+    }
+  ],
+  "tests": [
+    {
+      "path": "scripts/test-policy-receipts.sql",
+      "start": 1,
+      "end": 144,
+      "symbol": "Disposable SQL receipt and audit scope"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1409,
+      "end": 1504,
+      "symbol": "Actual authenticated provider case with version/digest, separate actions, repeated receipt and revocation"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "end": 73,
+      "symbol": "Pinned provider account and active session verification"
+    },
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Pinned isolated Auth and PostgREST fixture configuration"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "flutter/lib/identity_policy_review.dart",
+      1,
+      135
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "scripts/test-policy-receipts.sql",
+      1,
+      144
+    ],
+    [
+      "supabase/migrations/20261205000002_identity_policy_receipts.sql",
+      1,
+      77
+    ],
+    [
+      "supabase/migrations/20261205000003_identity_policy_receipt_status.sql",
+      1,
+      28
+    ],
+    [
+      "supabase/migrations/20261205000004_identity_policy_receipt_export.sql",
+      1,
+      36
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1281,
+      1440
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1441,
+      1600
+    ],
+    [
+      "web/src/IdentityPolicyReview.tsx",
+      1,
+      92
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "consent-disposable",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-policy-receipts",
+      "evidence": "Real disposable Auth and PostgreSQL qualified private status, exact enabled document, separate terms/privacy actions, stable repeat, attributed audit and revoked-session refusal.",
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Owner-approved legal document text and installed-client delivery, retention and hosted acceptance require separate evidence."
+  ]
+}
