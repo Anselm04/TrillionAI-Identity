@@ -1,11 +1,24 @@
 import "dotenv/config";
 import { z } from "zod";
+
+const httpUrl = z.string().transform((input, ctx) => {
+  const authority = /^https?:\/\/([^/]+)/i.exec(input)?.[1];
+  if (!authority || authority.includes("@") || /[\s?#\\*]/.test(input) || !URL.canParse(input)) {
+    ctx.addIssue({ code: "custom", message: "Use an HTTP(S) URL without credentials, query, or fragment" });
+    return z.NEVER;
+  }
+  return new URL(input);
+});
+const endpoint = (url: URL) => url.href.replace(/\/+$/, "");
+const webOrigin = httpUrl.refine(url => url.pathname === "/", "Use only a web origin").transform(url => url.origin);
+
 export const config = z.object({
-  SUPABASE_URL: z.string().url().refine(s => s.startsWith("https://")),
+  SUPABASE_URL: httpUrl.refine(url => url.protocol === "https:", "Use an HTTPS Supabase URL").transform(endpoint),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(8),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(8),
-  APP_URL: z.string().url(),
-  ALLOWED_ORIGINS: z.string().optional(),
+  APP_URL: httpUrl.transform(endpoint),
+  ALLOWED_ORIGINS: z.string().default("").transform(input => input.split(",").map(value => value.trim()).filter(Boolean))
+    .pipe(z.array(webOrigin)),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(3).default(0),
   IDENTITY_POLICY_RECEIPTS: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_EMAIL_LINK_SIGN_IN: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
@@ -23,8 +36,7 @@ export const config = z.object({
   if(settings.IDENTITY_RATE_MODE==="shared"&&!settings.IDENTITY_RATE_SECRET)ctx.addIssue({code:z.ZodIssueCode.custom,path:["IDENTITY_RATE_SECRET"],message:"Shared rate limiting requires a common server-only secret"});
   if (process.env.NODE_ENV === "production") {
     if(settings.IDENTITY_RATE_MODE!=="shared")ctx.addIssue({code:z.ZodIssueCode.custom,path:["IDENTITY_RATE_MODE"],message:"Production requires shared rate limiting"});
-    const urls = [settings.APP_URL,
-      ...(settings.ALLOWED_ORIGINS ?? "").split(",").map(s => s.trim()).filter(Boolean)];
+    const urls = [settings.APP_URL, ...settings.ALLOWED_ORIGINS];
     for (const origin of urls) {
       try {
         if (new URL(origin).protocol !== "https:") throw Error("not HTTPS");
