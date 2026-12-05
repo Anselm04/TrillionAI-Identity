@@ -19,3 +19,25 @@ export function recoveryQueuePage(rows: RecoveryQueueCase[], limit: number): {
   const cases = rows.slice(0, limit);
   return { cases, nextCursor: rows.length > limit ? cases.at(-1)!.case_id : null };
 }
+
+const recoveryQueueRow = z.strictObject({
+  case_id:z.string().uuid(),
+  user_id:z.string().uuid(),
+  case_version:z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+  requested_role:z.enum(["customer","admin","owner"]),
+  created_at:z.string().datetime({offset:true}),
+});
+
+/** Bounded, ordered private projection from the existing database query. */
+export function readRecoveryQueueRows(data:unknown,after:string|undefined,limit:number){
+  if(!Number.isSafeInteger(limit)||limit<1||limit>50)return null;
+  const parsed=z.array(recoveryQueueRow).max(limit+1).safeParse(data);
+  if(!parsed.success)return null;
+  let previous=after?.toLowerCase()??"";
+  for(const row of parsed.data){
+    const key=row.case_id.toLowerCase();
+    if(key<=previous)return null;
+    previous=key;
+  }
+  return recoveryQueuePage(parsed.data,limit);
+}

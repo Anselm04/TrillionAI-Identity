@@ -34,7 +34,7 @@ import { initializeStripeBilling } from "./stripe-bootstrap.js";
 import { cancelDirectSubscriptionVerified, BillingVerificationError } from "./billing.js";
 import { directBillingIsCancelled, storeSubscriptionsRequireAcknowledgement } from "./deletion.js";
 import { canRequestLostMfaRecovery } from "./mfa-recovery.js";
-import { recoveryQueueQuery, recoveryQueuePage, type RecoveryQueueCase } from "./mfa-recovery-queue.js";
+import { recoveryQueueQuery, readRecoveryQueueRows } from "./mfa-recovery-queue.js";
 import { recoveryReviewInput, mayAttestRecoveryReview } from "./mfa-recovery-review.js";
 import { assessmentCaseId, assessRecoveryEvidence } from "./mfa-recovery-assessment.js";
 import { mayRejectRecovery, recoveryRejectionInput, recoveryRejectionCaseId } from "./mfa-recovery-rejection.js";
@@ -1177,45 +1177,27 @@ app.post("/v1/service-credentials/introspect",limiter,wrap(async(req,res)=>{
 // are issued; the output deliberately omits provider factor and session tokens.
 // Reviewers need the same metadata to attest independently. Access requires a
 // current global admin/owner role and freshly verified MFA, not tenant roles.
-app.get("/admin/mfa-recovery/requests",guard("admin"),wrap(async(req,res)=>{ const parsed=recoveryQueueQuery.safeParse(req.query);
- if(!parsed.success){res.status(400).json({error:"invalid_recovery_queue_query"});return;}
- const {after,limit}=parsed.data;
- let query=admin.from("identity_mfa_recovery_cases")
-   .select("case_id,user_id,case_version,requested_role,created_at")
-   .eq("status","pending")
-   .order("case_id",{ascending:true})
-   .limit(limit+1);
- if(after)query=query.gt("case_id",after);
- const {data,error}=await query;
- if(error||!Array.isArray(data)){
-   res.status(503).json({error:"recovery_queue_unavailable"});return;
- }
- const valid=data.every(row=>typeof row.case_id==="string" && typeof row.user_id==="string" && Number.isSafeInteger(row.case_version) && row.case_version>=1
-   && ["customer","admin","owner"].includes(row.requested_role)
-   && typeof row.created_at==="string");
- if(!valid){res.status(503).json({error:"recovery_queue_invalid"});return;}
- res.json(recoveryQueuePage(data as RecoveryQueueCase[],limit));
-}));
-app.get("/owner/mfa-recovery/requests",guard("owner"),wrap(async(req,res)=>{
+const loadRecoveryQueue = wrap(async(req,res)=>{
  const parsed=recoveryQueueQuery.safeParse(req.query);
  if(!parsed.success){res.status(400).json({error:"invalid_recovery_queue_query"});return;}
  const {after,limit}=parsed.data;
+ const signal=AbortSignal.timeout(4_000);
  let query=admin.from("identity_mfa_recovery_cases")
    .select("case_id,user_id,case_version,requested_role,created_at")
    .eq("status","pending")
    .order("case_id",{ascending:true})
    .limit(limit+1);
  if(after)query=query.gt("case_id",after);
- const {data,error}=await query;
- if(error||!Array.isArray(data)){
+ const result=await query.abortSignal(signal).then(value=>value,()=>null);
+ if(signal.aborted||!result||result.error||!Array.isArray(result.data)){
    res.status(503).json({error:"recovery_queue_unavailable"});return;
  }
- const valid=data.every(row=>typeof row.case_id==="string" && typeof row.user_id==="string" && Number.isSafeInteger(row.case_version) && row.case_version>=1
-   && ["customer","admin","owner"].includes(row.requested_role)
-   && typeof row.created_at==="string");
- if(!valid){res.status(503).json({error:"recovery_queue_invalid"});return;}
- res.json(recoveryQueuePage(data as RecoveryQueueCase[],limit));
-}));
+ const page=readRecoveryQueueRows(result.data,after,limit);
+ if(!page){res.status(503).json({error:"recovery_queue_invalid"});return;}
+ res.json(page);
+});
+app.get("/admin/mfa-recovery/requests",guard("admin"),loadRecoveryQueue);
+app.get("/owner/mfa-recovery/requests",guard("owner"),loadRecoveryQueue);
 // An attestation records a privileged reviewer's assertion about independently
 // held verification evidence. It is NOT an approval, unlock or factor reset.
 // Guard enforces AAL2 + recent TOTP; database re-checks reviewer role, active
@@ -1247,28 +1229,35 @@ app.post("/admin/mfa-recovery/requests/:caseId/reviews",limiter,guard("admin"),w
 app.get("/admin/mfa-recovery/requests/:caseId/assessment",guard("admin"),wrap(async(req,res)=>{
  const caseId=assessmentCaseId.safeParse(req.params.caseId);
  if(!caseId.success){res.status(400).json({error:"invalid_recovery_case"});return;}
- const {data:caseRow,error:caseError}=await admin.from("identity_mfa_recovery_cases")
-   .select("user_id,requested_role,status").eq("case_id",caseId.data).maybeSingle();
- if(caseError){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const signal=AbortSignal.timeout(4_000);
+ const caseResult=await admin.from("identity_mfa_recovery_cases")
+   .select("user_id,requested_role,status").eq("case_id",caseId.data).abortSignal(signal)
+   .maybeSingle().then(value=>value,()=>null);
+ if(signal.aborted||!caseResult||caseResult.error){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const caseRow=caseResult.data;
  if(!caseRow||caseRow.status!=="pending"){res.status(404).json({error:"recovery_case_not_pending"});return;}
- if(!["customer","admin","owner"].includes(caseRow.requested_role)){
+ if(!z.string().uuid().safeParse(caseRow.user_id).success||!["customer","admin","owner"].includes(caseRow.requested_role)){
    res.status(503).json({error:"recovery_case_invalid"});return;
  }
  // Fetch one extra to fail closed on a truncated provider page.
- const {data:reviewRows,error:reviewError}=await admin.from("identity_mfa_recovery_case_reviews")
+ const reviewResult=await admin.from("identity_mfa_recovery_case_reviews")
    .select("reviewer_id,review_outcome").eq("case_id",caseId.data)
-   .order("reviewer_id",{ascending:true}).limit(51);
- if(reviewError||!Array.isArray(reviewRows)||reviewRows.length>50){
+   .order("reviewer_id",{ascending:true}).limit(51).abortSignal(signal).then(value=>value,()=>null);
+ const reviewRows=z.array(z.strictObject({reviewer_id:z.string().uuid(),
+   review_outcome:z.enum(["identity_evidence_sighted","insufficient_evidence"])})).max(50).safeParse(reviewResult?.data);
+ if(signal.aborted||!reviewResult||reviewResult.error||!reviewRows.success){
    res.status(503).json({error:"recovery_reviews_unavailable"});return;
  }
- const subjectAndReviewerIds=[...new Set([caseRow.user_id,...reviewRows.map(row=>row.reviewer_id)])];
- const {data:reviewerRoles,error:roleError}=await admin.from("identity_global_roles")
-   .select("user_id,role").in("user_id",subjectAndReviewerIds).limit(52);
- if(roleError||!Array.isArray(reviewerRoles)||reviewerRoles.length>51){
+ const subjectAndReviewerIds=[...new Set([caseRow.user_id,...reviewRows.data.map(row=>row.reviewer_id)])];
+ const roleResult=await admin.from("identity_global_roles")
+   .select("user_id,role").in("user_id",subjectAndReviewerIds).limit(52)
+   .abortSignal(signal).then(value=>value,()=>null);
+ const reviewerRoles=roleResult?.data;
+ if(signal.aborted||!roleResult||roleResult.error||!Array.isArray(reviewerRoles)||reviewerRoles.length>51){
    res.status(503).json({error:"recovery_roles_unavailable"});return;
  }
  try {
-   const assessment=assessRecoveryEvidence(caseRow.user_id,caseRow.requested_role,reviewRows,reviewerRoles);
+   const assessment=assessRecoveryEvidence(caseRow.user_id,caseRow.requested_role,reviewRows.data,reviewerRoles);
    res.json(assessment);
  } catch {
    res.status(503).json({error:"recovery_assessment_unavailable"});

@@ -60,6 +60,14 @@ test("account HTTP routes enforce session scope, security headers and password p
   let discoverySignals = null;
   let detailReply = null;
   let tenantListReply = null;
+  const reviewCaseId="cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const reviewCreated="2026-12-05T00:00:00Z";
+  const queueRow={case_id:reviewCaseId,user_id:unrelated,case_version:1,requested_role:"customer",created_at:reviewCreated};
+  let recoveryQueueReply=[queueRow];
+  let stallRecoveryQueue=false;
+  let abortedRecoveryQueue=false;
+  const assessmentSignals=[];
+
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://supabase.invalid");
@@ -90,8 +98,25 @@ test("account HTTP routes enforce session scope, security headers and password p
           ? Response.json({ message: "private provider detail" }, { status: 503 })
           : Response.json(sessionConfirmation);
       case "/rest/v1/identity_global_roles":
+        if (url.searchParams.get("select")==="user_id,role") {
+          assessmentSignals.push(options.signal);
+          return Response.json([]);
+        }
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         return Response.json(role ? [{ role }] : []);
+      case "/rest/v1/identity_mfa_recovery_cases":
+        assert.ok(options.signal instanceof AbortSignal);
+        if (url.searchParams.get("case_id")) {
+          assessmentSignals.push(options.signal);
+          return Response.json([{user_id:unrelated,requested_role:"customer",status:"pending"}]);
+        }
+        if (stallRecoveryQueue) return await new Promise((_,reject)=>options.signal.addEventListener("abort",()=>{
+          abortedRecoveryQueue=true;reject(options.signal.reason);
+        },{once:true}));
+        return Response.json(recoveryQueueReply);
+      case "/rest/v1/identity_mfa_recovery_case_reviews":
+        assessmentSignals.push(options.signal);
+        return Response.json([]);
       case "/rest/v1/rpc/identity_owner_revoke_customer_sessions":
         assert.deepEqual(body, { p_actor: uid, p_session: session, p_subject: unrelated });
         return Response.json(customerLogoutResult);
@@ -670,6 +695,30 @@ test("account HTTP routes enforce session scope, security headers and password p
   customerLogoutResult = true;
   assert.equal((await revokeCustomer()).status, 204);
   assert.equal(revocations().length, 2);
+
+  await t.test("private recovery queue and evidence assessment have bounded provider reads",async()=>{
+    const path="/owner/mfa-recovery/requests";
+    const ok=await request(path);
+    assert.equal(ok.status,200);
+    assert.deepEqual(await ok.json(),{cases:[queueRow],nextCursor:null});
+    recoveryQueueReply=null;
+    const missing=await request(path);
+    assert.equal(missing.status,503);
+    assert.deepEqual(await missing.json(),{error:"recovery_queue_unavailable"});
+    stallRecoveryQueue=true;
+    const timed=await request(path);
+    assert.equal(timed.status,503);
+    assert.deepEqual(await timed.json(),{error:"recovery_queue_unavailable"});
+    assert.equal(abortedRecoveryQueue,true);
+    stallRecoveryQueue=false;
+    const evidence=await request("/admin/mfa-recovery/requests/"+reviewCaseId+"/assessment");
+    assert.equal(evidence.status,200);
+    assert.deepEqual(await evidence.json(),{status:"awaiting_independent_reviews",
+      independentReviewCount:0,unlockAuthorized:false,mfaResetAuthorized:false});
+    assert.equal(assessmentSignals.length,3);
+    assert.ok(assessmentSignals[0] instanceof AbortSignal);
+    assert.ok(assessmentSignals.every(value=>value===assessmentSignals[0]));
+  });
 
   const initiateRecovery = body => request("/owner/customers/" + unrelated + "/password-recovery",
     { method: "POST", body });
