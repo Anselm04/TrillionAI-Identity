@@ -1,5 +1,5 @@
 {
-  "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+  "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "implementation": "implemented",
@@ -7,12 +7,15 @@
   "scope": [
     "backend/src/guards.ts",
     "backend/src/server.ts",
+    "flutter/lib/communication_preference_receipt.dart",
     "flutter/lib/communication_preferences.dart",
+    "flutter/lib/identity_api.dart",
     "flutter/test/communication_preferences_test.dart",
     "scripts/test-communication-preferences.sql",
     "supabase/migrations/20261205000001_identity_communication_preferences.sql",
     "web/scripts/qualify-email-change-loopback.mjs",
     "web/src/CommunicationPreferences.tsx",
+    "web/src/api.ts",
     "web/src/communication-preference.ts",
     "web/test/communication-preference.test.mjs"
   ],
@@ -33,14 +36,29 @@
       800
     ],
     [
+      "flutter/lib/communication_preference_receipt.dart",
+      1,
+      8
+    ],
+    [
       "flutter/lib/communication_preferences.dart",
       1,
-      103
+      104
+    ],
+    [
+      "flutter/lib/identity_api.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/identity_api.dart",
+      161,
+      233
     ],
     [
       "flutter/test/communication_preferences_test.dart",
       1,
-      56
+      81
     ],
     [
       "scripts/test-communication-preferences.sql",
@@ -68,14 +86,19 @@
       70
     ],
     [
+      "web/src/api.ts",
+      1,
+      67
+    ],
+    [
       "web/src/communication-preference.ts",
       1,
-      4
+      11
     ],
     [
       "web/test/communication-preference.test.mjs",
       1,
-      11
+      23
     ]
   ],
   "source": [
@@ -102,6 +125,12 @@
       "start": 1,
       "end": 103,
       "symbol": "Native preference editor and session guard"
+    },
+    {
+      "path": "flutter/lib/communication_preference_receipt.dart",
+      "start": 1,
+      "end": 8,
+      "symbol": "Exact 200 and single boolean result"
     }
   ],
   "tests": [
@@ -142,6 +171,18 @@
       "start": 1,
       "end": 4,
       "symbol": "Exact optional-setting contract"
+    },
+    {
+      "path": "flutter/lib/identity_api.dart",
+      "start": 1,
+      "end": 233,
+      "symbol": "Dedicated transport enforces completed preference response and current session"
+    },
+    {
+      "path": "web/src/api.ts",
+      "start": 1,
+      "end": 67,
+      "symbol": "Browser transports exact session-bound HTTP status"
     }
   ],
   "qualification": [
@@ -149,8 +190,17 @@
       "status": "targeted pass",
       "check_id": "optional-email-preference-disposable",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-export",
-      "evidence": "Verified opt-in, opt-out, default, unaffected peer, private export and one audit per actual change with real disposable stores.",
-      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "evidence": "Real disposable provider verified opt-in, opt-out, unaffected peer, private export and audit per actual transition.",
+      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "preference-receipt-web",
+      "command": "node --experimental-strip-types --test web/test/communication-preference.test.mjs",
+      "evidence": "Both standalone browser parser checks passed, including rejection of 202 and ambiguous payloads.",
+      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -158,17 +208,19 @@
       "status": "targeted pass",
       "check_id": "exact-reference-flutter",
       "command": "flutter test",
-      "evidence": "The exact merged main Flutter validation job 47551318706 completed successfully, including the recorded account-specific regression fixtures.",
-      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "evidence": "Pinned exact candidate Flutter validation passed (GitHub CI 47554205371), including the 200 receipt checks. Hosted and installed-device qualification remain separate.",
+      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
-      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
-      "status": "external pending"
+      "status": "external pending",
+      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772"
     }
   ],
   "blockers": [
     "Hosted consent installation and downstream mail delivery that consumes the preference were not established."
-  ]
+  ],
+  "prior_review_revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+  "dependency_review": "Compared the exact backend, web and Flutter entry points to the prior trace; both reference clients now require completed HTTP 200 acknowledgment. Reran relevant offline and disposable fixtures."
 }
