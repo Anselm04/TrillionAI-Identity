@@ -61,3 +61,37 @@ delta only; the previous requirement-specific executions remain in
 the archived reviews. ID-081 retains its passing API evidence; the wider
 header requirement remains partial. No new provider, mounted browser
 or hosted qualification is claimed.
+
+## Portable HTTP header policy (81)
+
+The production build emits `web/dist/identity-response-headers.json` for
+the **dedicated, top-level reference Identity document**. It is a contract
+for an existing host to adopt, not an automatically applied configuration.
+The HTML policy shares the existing script directives and adds response-only
+`frame-ancestors 'none'` (with `X-Frame-Options: DENY`), `no-referrer`,
+`nosniff`, and `no-store`. It intentionally leaves provider connections
+unchanged and does not replace API or product policies. Rechecked the exact
+Next.js middleware cited above for the response-header placement and the
+[W3C framing rule](https://www.w3.org/TR/2026/WD-CSP3-20261027/#directive-frame-ancestors)
+for why the existing HTML meta policy cannot serve this purpose. No source
+was copied or dependency added.
+
+Apply `html` to every reference HTML entry or fallback, including callbacks
+and direct loads of deep links. Apply the same policy to reference callback
+redirects and error responses. Configure any proxy/CDN to honour `no-store`
+on each of these paths, including query-bearing requests; do not cache by
+file extension or SPA rewrite order. Apply `staticAssets` only to real build
+assets and serve the correct media types. Keep unrelated content off the
+reference origin. This contract does not set HSTS, TLS, cross-origin API
+settings, CDN behavior, or host logging rules. Hosts must independently
+avoid logging callback secrets. It does not apply to a product's document
+just because it imports the Identity SDK.
+
+The web regression serves actual generated HTML and JS on loopback, applies
+the exact generated policy, and verifies HTTP GET and HEAD on the reference
+landing, signup verification, password reset, assisted reset, email link,
+and OAuth consent paths. It also checks uncached redirect and error
+responses and preserves the host's separate asset-caching choice. It is not
+a check of a hosted reverse proxy, an external callback, installed product
+headers, or browser behavior on real hosted origins. No host or provider
+configuration was changed.
