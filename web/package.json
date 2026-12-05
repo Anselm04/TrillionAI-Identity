@@ -25,12 +25,14 @@
   },
   "exports": {
     "./auth": "./src/IdentityAuth.tsx",
-    "./client": "./src/identity-auth-client.ts"
+    "./client": "./src/identity-auth-client.ts",
+    "./policy-receipts": "./src/policy-receipts.ts"
   },
   "files": [
     "src/IdentityAuth.tsx",
     "src/identity-auth-client.ts",
     "src/captcha.ts",
+    "src/policy-receipts.ts",
     "src/validation.ts",
     "src/session-continuity.ts",
     "src/login-intent.ts",
