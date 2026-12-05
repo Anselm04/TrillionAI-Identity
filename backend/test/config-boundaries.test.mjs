@@ -42,6 +42,15 @@ test("production requires HTTPS and isolated public and privileged keys", () => 
 });
 
 
+test("the optional signup waitlist cannot be activated without shared limits", () => {
+  const denied = loadConfig({
+    NODE_ENV: "development", IDENTITY_SIGNUP_WAITLIST: "true", IDENTITY_RATE_MODE: "local",
+  });
+  assert.equal(denied.status,1);
+  assert.match(denied.stderr,/Signup waitlist requires shared rate limiting/);
+  assert.equal(loadConfig({ IDENTITY_SIGNUP_WAITLIST:"true" }).status,0);
+});
+
 test("Auth bases reject ambiguous URL components while preserving HTTPS gateway paths", () => {
   for (const value of [
     "https://auth.example.test?next=elsewhere",
