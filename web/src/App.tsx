@@ -42,6 +42,7 @@ import { readRecoveryCallback } from "./recovery-callback";
 import { createPasskeyEnrollment, passkeyBrowserEnabled } from "./passkey-context";
 import {createPasskeyInventory, type PasskeyRow} from "./passkey-inventory";
 import { AccountOperationGate } from "./account-operation-gate";
+import { readAccountAccess, type AccountAccessProfile } from "./account-access-receipt";
 import { receivedOwnAccountExport } from "./account-export-receipt";
 import { confirmedAccountMutation, confirmedSubscriptionAccess } from "./account-mutation-receipt";
 import { safeNextPath } from "./vendor/supabase/safe-next-path";
@@ -62,7 +63,7 @@ if (recoveryCallback) {
 }
 let pendingRecoveryToken = recoveryCallback?.token ?? null;
 
-type Profile = { id:string; email:string; role:string; mfa_enabled:boolean };
+type Profile = AccountAccessProfile;
 type Subscription = {id:string;plan:string;amountLabel:string;status:string;renewsAt:string|null;accessUntil:string|null;store:string;manageUrl?:string};
 function AuthenticatorCodeInput({label,busy}:{label:string;busy:boolean}) {
   return <label>{label}<input name="authenticatorCode" type="text" inputMode="numeric"
@@ -150,15 +151,21 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   },[]);
   async function reload(){
     const ticket=accountReload.current.begin();
+    const expected=session;
+    if (!expected) return;
     setMessage("");
     const [me, aal, factors]=await Promise.all([
-      api<Profile|{mfa_required:true;mfa_factor_id:string}>("/me"),
+      api("/me","GET",undefined,expected),
       embeddedAuth.mfa.assurance(),
       embeddedAuth.mfa.listFactors()
     ]);
     if(!accountReload.current.isCurrent(ticket))return;
-    if(!me.ok){setProfile(null);setMessage(me.error);return;}
-    if(aal.error || factors.error){setProfile(null);setMessage("Account security check unavailable. Please retry.");return;}
+    if(!me.ok){setProfile(null);setMfaPending(false);setMessage(me.error);return;}
+    const access=readAccountAccess(me.data,expected.user.id);
+    if(!access){
+      setProfile(null);setMfaPending(false);setMessage("Account access could not be verified. Please retry.");return;
+    }
+    if(aal.error || factors.error){setProfile(null);setMfaPending(false);setMessage("Account security check unavailable. Please retry.");return;}
     const ids = verifiedTotpFactorIds(factors.data?.totp ?? []);
     const factorId = chooseVerifiedTotpFactor(ids, factor);
     const currentLevel = aal.data?.currentLevel === "aal2" ? "aal2" : "aal1";
@@ -168,8 +175,10 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     const pending = Boolean(factorId && currentLevel !== "aal2");
     setMfaPending(pending);
     if(pending){setProfile(null);return;}
-    if("mfa_required" in me.data){setMfaPending(true);return;}
-    setProfile(me.data);
+    if(access.kind==="mfa"){
+      setProfile(null);setMessage("Account security check unavailable. Please retry.");return;
+    }
+    setProfile(access.profile);
     const next = new URLSearchParams(window.location.search).get("next");
     if(next && window.location.pathname === "/") {
       const destination = safeNextPath(next, "/", window.location.origin);
@@ -306,11 +315,12 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     const started = session;
     if (!started || !window.confirm("Remove this authenticator? This reduces your account protection.")) return;
     await submit(async current => {
-      const me = await api<Profile | { mfa_required: true }>("/me");
+      const me = await api("/me","GET",undefined,started);
       if (!current()) return;
       const { data, error } = await supabase.auth.getSession();
       if (!current() || !sameClientSession(started, data.session)) return;
-      if (error || !me.ok || "mfa_required" in me.data || me.data.role !== "customer" || assurance !== "aal2") {
+      const access=me.ok?readAccountAccess(me.data,started.user.id):null;
+      if (error || access?.kind !== "profile" || access.profile.role !== "customer" || assurance !== "aal2") {
         throw Error("A verified customer session is required to remove an authenticator.");
       }
       await embeddedAuth.mfa.unenrollFactor(factorId);
