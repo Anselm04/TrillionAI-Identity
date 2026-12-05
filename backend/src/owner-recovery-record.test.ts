@@ -1,6 +1,6 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { expect, it, vi } from "vitest";
-import { recordVerifiedOwnerRecoveryProof } from "./owner-recovery-record.js";
+import { recordVerifiedOwnerRecoveryProof, startVerifiedOwnerReplacement } from "./owner-recovery-record.js";
 
 const owner = generateKeyPairSync("ed25519");
 const approver = generateKeyPairSync("ed25519");
@@ -80,4 +80,24 @@ it("fails closed when proofs do not match the database or the database clock", a
 it("does not report a consumed challenge as newly recorded", async () => {
   const { db } = fakeTransaction([stored], [enrollment], [{ recorded: false }]);
   expect(await recordVerifiedOwnerRecoveryProof(db, stored.challenge_id, proof)).toBeNull();
+});
+
+it("starts a factor replacement only after two signatures are recorded in the same transaction", async () => {
+  const { db, query } = fakeTransaction();
+  query.mockResolvedValueOnce({ rows: [{ started: true }] });
+  await expect(startVerifiedOwnerReplacement(db, stored.challenge_id, proof, stored.issuer))
+    .resolves.toEqual({ transcriptSha256: expect.stringMatching(/^[a-f0-9]{64}$/) });
+  expect(query.mock.calls[2]?.[0]).toContain("identity_record_owner_recovery_proof");
+  expect(query.mock.calls[3]?.[0]).toContain("identity_start_owner_replacement");
+  expect(query.mock.calls[3]?.[1]).toEqual([stored.challenge_id]);
+
+  const wrongIssuer = fakeTransaction();
+  await expect(startVerifiedOwnerReplacement(wrongIssuer.db, stored.challenge_id, proof, "https://different.example/auth/v1"))
+    .rejects.toThrow("different issuer");
+  expect(wrongIssuer.query).toHaveBeenCalledTimes(1);
+
+  const denied = fakeTransaction();
+  denied.query.mockResolvedValueOnce({ rows: [{ started: false }] });
+  await expect(startVerifiedOwnerReplacement(denied.db, stored.challenge_id, proof, stored.issuer))
+    .rejects.toThrow("could not be authorized");
 });

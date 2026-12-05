@@ -47,6 +47,7 @@ export async function recordVerifiedOwnerRecoveryProof(
   db: OwnerRecoveryOperatorDatabase,
   challengeId: string,
   proof: Parameters<typeof verifyOwnerRecoveryProof>[1],
+  expectedIssuer?: string,
 ): Promise<{ transcriptSha256: string } | null> {
   const requestedId = uuid.parse(challengeId).toLowerCase();
   return db.inTransaction(async tx => {
@@ -60,6 +61,9 @@ export async function recordVerifiedOwnerRecoveryProof(
     const [challenge] = storedChallenge.array().max(1).parse(challengeResult.rows);
     if (!challenge) return null;
     if (challenge.challenge_id !== requestedId) throw Error("Unexpected recovery challenge.");
+    if (expectedIssuer !== undefined && challenge.issuer !== expectedIssuer) {
+      throw Error("Recovery challenge belongs to a different issuer.");
+    }
 
     const enrollmentResult = await tx.query(
       `select e.claimant_key, e.approver_key,
@@ -92,5 +96,31 @@ export async function recordVerifiedOwnerRecoveryProof(
     );
     const result = z.tuple([z.object({ recorded: z.boolean() }).strict()]).parse(recorded.rows);
     return result[0].recorded ? receipt : null;
+  });
+}
+
+
+/** Start a separately issued factor replacement on an exact first-party Auth
+ * session. A failed transition rolls back both the proof and its audit. */
+export async function startVerifiedOwnerReplacement(
+  db: OwnerRecoveryOperatorDatabase,
+  challengeId: string,
+  proof: Parameters<typeof verifyOwnerRecoveryProof>[1],
+  expectedIssuer: string,
+): Promise<{ transcriptSha256: string } | null> {
+  if (!expectedIssuer) throw Error("The trusted recovery issuer is required.");
+  const id = uuid.parse(challengeId).toLowerCase();
+  return db.inTransaction(async tx => {
+    const receipt = await recordVerifiedOwnerRecoveryProof({
+      inTransaction: work => work(tx),
+    }, id, proof, expectedIssuer);
+    if (!receipt) return null;
+
+    const started = await tx.query(
+      "select public.identity_start_owner_replacement($1::uuid) as started", [id],
+    );
+    const [{ started: applied }] = z.tuple([z.strictObject({ started: z.boolean() })]).parse(started.rows);
+    if (!applied) throw Error("Owner factor replacement could not be authorized.");
+    return receipt;
   });
 }
