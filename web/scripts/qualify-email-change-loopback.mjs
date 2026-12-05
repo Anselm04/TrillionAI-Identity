@@ -1119,11 +1119,13 @@ async function qualifySessionScopes() {
       await stillRefreshes(unrelated);
       console.log('PASS Identity API scoped sign-out: local, others and global affect only intended sessions; separate account stays usable');
     } else {
-    console.log('PASS scoped sign-out: local affects only current session; others affects only other sessions of the same account; separate account remains active');
+      console.log('PASS scoped sign-out: local affects only current session; others affects only other sessions of the same account; separate account remains active');
     }
   } catch (error) {
     console.error(`FAIL scoped sign-out at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
+  } finally {
+    if(api)await new Promise(resolve=>{api.close(resolve);api.closeAllConnections();});
   }
 }
 
