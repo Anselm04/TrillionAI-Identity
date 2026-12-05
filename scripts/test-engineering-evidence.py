@@ -339,6 +339,14 @@ class EngineeringEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"must pin an ancestor"):
             tool["focused_reviews"](other_head,self.ids,self.old["reviews"])
 
+    def test_focused_review_never_reads_a_symbolic_link(self):
+        path = Path(tool["FOCUSED_REVIEWS"]) / "ID-001.json"
+        path.parent.mkdir(parents=True)
+        path.symlink_to("../../auth-unrelated.json")
+        at = self.commit()["revision"]
+        with self.assertRaisesRegex(ValueError,"non-regular focused review"):
+            tool["focused_reviews"](at,self.ids,self.old["reviews"])
+
     def test_manifest_and_qualification_validation(self):
         self.review["qualification"] = [{"status": "targeted pass"}]
         with self.assertRaisesRegex(ValueError, "Unsubstantiated qualification"):
