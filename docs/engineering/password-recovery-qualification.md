@@ -170,3 +170,19 @@ send email. The form asks the user to check their inbox before retrying.
 Offline tests exercise the actual pinned browser SDK against synthetic
 stalled requests. Mounted disposable provider recovery still passes.
 Hosted delivery and native-device acceptance are not certified.
+
+### Flutter recovery and resend deadlines
+
+The Flutter reference HTTP client applies its existing cancellable
+request/body bound to direct provider recovery and verification resend
+POSTs as well as the separately bounded password grant. The mail
+deadline is tied to the exact configured provider and path; unrelated
+auth requests, refresh and OTP calls still pass through unchanged.
+Provider PKCE/callback and CAPTCHA handling are not replaced. A timeout
+leaves delivery unconfirmed; the form asks the user to check their inbox
+before trying again.
+
+The pinned Flutter SDK regression uses a synthetic stalled response body
+to verify cancellation, one request per action, and no resulting session.
+This does not qualify hosted SMTP, signed-device callbacks, or release
+environment behavior.

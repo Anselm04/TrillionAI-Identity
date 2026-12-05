@@ -2,14 +2,16 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 
-/// Deadline for the reference app's exact Supabase password grant only.
-/// Supabase still verifies the credentials and owns session creation.
+/// Bound the reference app's exact provider password and public recovery
+/// mail POSTs. Supabase still owns credentials, PKCE and mail policy.
 class PasswordGrantHttpClient extends http.BaseClient {
   PasswordGrantHttpClient(
     String providerUrl,
     this._inner, {
     Duration deadline = const Duration(seconds: 8),
+    Duration recoveryMailDeadline = const Duration(seconds: 8),
   }) : _deadline = deadline,
+       _recoveryMailDeadline = recoveryMailDeadline,
        _target = Uri.parse(
          '${providerUrl.replaceFirst(RegExp(r'/+$'), '')}'
          '/auth/v1/token?grant_type=password',
@@ -17,17 +19,23 @@ class PasswordGrantHttpClient extends http.BaseClient {
 
   final http.Client _inner;
   final Duration _deadline;
+  final Duration _recoveryMailDeadline;
   final Uri _target;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    if (request.method.toUpperCase() != 'POST' || request.url != _target) {
-      return _inner.send(request);
-    }
+    if (request.method.toUpperCase() != 'POST') return _inner.send(request);
+    final url = request.url;
+    final passwordGrant = url == _target;
+    final authPath = _target.path.substring(0, _target.path.lastIndexOf('/'));
+    final recoveryMail =
+        url.scheme == _target.scheme &&
+        url.authority == _target.authority &&
+        (url.path == '$authPath/recover' || url.path == '$authPath/resend');
+    if (!passwordGrant && !recoveryMail) return _inner.send(request);
     if (request is! http.Request) {
       throw http.ClientException(
-        'Unsupported password grant request.',
-        _target,
+        'Unsupported provider authentication request.',
       );
     }
     final abort = Completer<void>();
@@ -55,12 +63,13 @@ class PasswordGrantHttpClient extends http.BaseClient {
     Future<http.Response> read() async =>
         http.Response.fromStream(await _inner.send(grant));
     final result = await read().timeout(
-      _deadline,
+      passwordGrant ? _deadline : _recoveryMailDeadline,
       onTimeout: () {
         cancel();
         throw http.ClientException(
-          'Password sign-in provider unavailable.',
-          _target,
+          passwordGrant
+              ? 'Password sign-in provider unavailable.'
+              : 'Provider email delivery could not be confirmed.',
         );
       },
     );
