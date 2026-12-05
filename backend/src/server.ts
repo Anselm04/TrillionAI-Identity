@@ -2,7 +2,7 @@ import { checkedSessionInventory } from "./checked-session-inventory.js";
 import { checkFreshAuthenticator } from "./authz.js";
 import { createPasswordDenialSignal } from "./password-denial-signal.js";
 import { verifiedContact } from "./verified-contact.js";
-import { createReadinessCheck } from "./readiness.js";
+import { authHealthReceipt, createReadinessCheck } from "./readiness.js";
 import { createReadinessTransitions } from "./readiness-events.js";
 import { boundedAuthProviderFetch, refreshProviderDeadline } from "./auth-provider-fetch.js";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
@@ -145,8 +145,7 @@ const checkReadiness=createReadinessCheck(async signal=>{
   const response=await fetch(authHealthURL,{
    headers:{apikey:config.SUPABASE_PUBLISHABLE_KEY},signal,redirect:"error",cache:"no-store",
   });
-  await response.body?.cancel();
-  return response.ok;
+  return authHealthReceipt(response);
  };
  // Do not release the single-flight slot while a sibling probe still runs.
  const [auth,roles]=await Promise.allSettled([

@@ -7,6 +7,11 @@ Before this change, the second path alone could keep Identity reporting ready
 while the Auth listener could not respond. Readiness now returns only a bounded,
 noncacheable ready/not-ready result. Redirects from the Auth probe are not
 followed, and the existing single-flight deadline remains shared across probes.
+The Auth response must be final HTTP 200 JSON with the pinned GoTrue service
+name and a string version (the pinned source build can leave it blank). The stream is capped at 4 KiB and unread data is
+cancelled, so a proxy placeholder, empty or partial success, or unbounded
+response cannot count as healthy. The version is not logged or returned.
+A managed provider or proxy must preserve that health response contract.
 
 [Supabase documents the Auth health endpoint and publishable-key header](https://supabase.com/kb/troubleshooting/how-do-i-check-gotrueapi-version-of-a-supabase-project-lQAnOR).
 The pinned Auth reference `de07a71a7245e11076c5cc385afd6cd55b71ef76` (MIT,
