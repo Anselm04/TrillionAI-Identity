@@ -150,6 +150,36 @@ async function qualifyGuestAccountBoundary() {
     assertState(allowed.ok && account.id===signup.data.user.id && account.role==='customer',
       'the permanent test account retains its existing scoped access');
     console.log('PASS disposable Auth guest boundary: provider guest refused protected access and renewal; verified customer unchanged');
+
+    // A separate guest exercises the provider's verified conversion,
+    // without enabling an anonymous signup or conversion UI in Identity.
+    const converting = client();
+    const before = await converting.auth.signInAnonymously();
+    const beforeSession = before.data.session;
+    assertState(!before.error && beforeSession && before.data.user?.is_anonymous===true,
+      'a separate disposable provider guest exists for conversion');
+    const originalId = beforeSession.user.id;
+    const convertedEmail = `verified-guest-${randomUUID()}@identity.invalid`;
+    const pending = await converting.auth.updateUser({email:convertedEmail,password:randomUUID()+'G7!'},
+      {emailRedirectTo:callback});
+    assertState(!pending.error && pending.data.user?.id===originalId && pending.data.user.is_anonymous===true,
+      'requesting conversion does not make the guest permanent');
+    const stillGuest = await me(beforeSession.access_token);
+    assertState(stillGuest.status===403,'pending confirmation cannot authorize account access');
+    const conversionLink=(await localMail([convertedEmail],'email_change')).get(convertedEmail);
+    const conversion = await follow(conversionLink);
+    const code = conversion.searchParams.get('code');
+    assertState(typeof code==='string' && code.length>0,'provider completed its PKCE email callback');
+    const complete = await converting.auth.exchangeCodeForSession(code);
+    const convertedSession = complete.data.session;
+    assertState(!complete.error && convertedSession?.user.id===originalId
+      && convertedSession.user.email===convertedEmail && convertedSession.user.email_confirmed_at
+      && convertedSession.user.is_anonymous===false,'provider confirms the mailbox and converts the same account');
+    const verifiedAccount = await me(convertedSession.access_token);
+    const details=await verifiedAccount.json();
+    assertState(verifiedAccount.ok && details.id===originalId && details.role==='customer',
+      'only the verified permanent credential reaches the same scoped account');
+    console.log('PASS disposable guest conversion: pending guest refused, verified provider callback yields same-account customer access');
   } finally { await new Promise(resolve=>api.close(resolve)); }
 }
 
