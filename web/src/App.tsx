@@ -9,6 +9,8 @@ import { BrowserSignInPreference } from "./BrowserSignInPreference";
 import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
 import { RecoveryReview } from "./RecoveryReview";
+import { OwnerCustomerLookup } from "./OwnerCustomerLookup";
+import { showOwnerCustomerLookup } from "./owner-customer-lookup";
 import { ProfileEditor } from "./ProfileEditor";
 import { CommunicationPreferences } from "./CommunicationPreferences";
 import { ConnectedAccounts } from "./ConnectedAccounts";
@@ -471,6 +473,10 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
           <button disabled={busy}>Verify private owner access</button>
         </form>
       </section>}
+      {showOwnerCustomerLookup(import.meta.env.VITE_IDENTITY_OWNER_CUSTOMER_LOOKUP,
+        profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
+        <OwnerCustomerLookup key={"lookup:" + session.user.id + ":" + connectedAccountKey} ownerId={session.user.id}
+          lookup={selector => api("/owner/customers/lookup", "POST", selector, session)}/>}
       {connectedAccountKey && <ConnectedAccounts key={session.user.id + ":" + connectedAccountKey} load={loadConnectedAccounts}/>}
       <ProfileEditor key={session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
       <CommunicationPreferences key={"comms:" + session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
