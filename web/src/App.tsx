@@ -42,6 +42,7 @@ import { readRecoveryCallback } from "./recovery-callback";
 import { createPasskeyEnrollment, passkeyBrowserEnabled } from "./passkey-context";
 import {createPasskeyInventory, type PasskeyRow} from "./passkey-inventory";
 import { AccountOperationGate } from "./account-operation-gate";
+import { receivedOwnAccountExport } from "./account-export-receipt";
 import { confirmedAccountMutation, confirmedSubscriptionAccess } from "./account-mutation-receipt";
 import { safeNextPath } from "./vendor/supabase/safe-next-path";
 const verificationUrl = new URL("/verified", window.location.origin).href;
@@ -381,9 +382,12 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   async function exportData(){await submit(async current=>{
     const expected=session;
     if(!expected || !current())return;
-    const r=await api<Record<string,unknown>>("/account/export","GET",undefined,expected);
+    const r=await api("/account/export","GET",undefined,expected);
     if(!current())return;
     if(!r.ok)throw Error(r.error);
+    if(!receivedOwnAccountExport(r.data,expected.user.id)) {
+      throw Error("Identity could not verify this export. No file was downloaded.");
+    }
     const url=URL.createObjectURL(new Blob([JSON.stringify(r.data,null,2)],{type:"application/json"}));
     const a=document.createElement("a");a.href=url;a.download="trillionai-my-data.json";a.click();
     URL.revokeObjectURL(url);
