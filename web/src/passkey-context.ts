@@ -1,3 +1,4 @@
+import { captchaFields, type RequestIdentityCaptcha } from "./captcha.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity.ts";
 
@@ -57,13 +58,14 @@ export function createPasskeyEnrollment(auth: EnrollmentAuth) {
 
 type PasskeySignInAuth = Pick<SupabaseClient["auth"], "getSession" | "signInWithPasskey">;
 /** Use the existing provider/browser ceremony. No second token store or manual session installation. */
-export async function signInWithConfiguredPasskey(auth: PasskeySignInAuth, signal: AbortSignal) {
+export async function signInWithConfiguredPasskey(auth: PasskeySignInAuth, signal: AbortSignal, requestCaptcha?: RequestIdentityCaptcha) {
   try {
     if (signal.aborted) return "cancelled";
+    const proof = requestCaptcha ? await captchaFields(requestCaptcha, "passkey") : {};
     const before = await auth.getSession();
     if (signal.aborted) return "cancelled";
     if (before.error || before.data.session) return "unavailable";
-    const result = await auth.signInWithPasskey({ options: { signal } });
+    const result = await auth.signInWithPasskey({ options: { signal, ...proof } });
     if (!result.error && result.data?.session?.user.id) return "signed-in";
     if (signal.aborted) return "cancelled";
     return result.error && "status" in result.error && result.error.status === 429 ? "try-later" : "unavailable";

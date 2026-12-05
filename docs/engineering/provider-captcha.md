@@ -43,3 +43,23 @@ suite separately verifies password-change and owner-assisted recovery
 transport. No provider was enabled or contacted by the fixture. End-to-end
 challenge rendering, configured provider verification and device acceptance
 remain open.
+
+The reusable React `IdentityAuth` form and headless `createIdentityAuth`
+client accept a `requestCaptcha(action)` callback. The Flutter
+`IdentityAuth`, `IdentityNativePasskeys` and `IdentityScreen` accept the
+equivalent `RequestIdentityCaptcha`. A host can pass its callback as a
+prop or constructor argument and run its approved challenge for each
+action. Return a fresh opaque provider token for that submission. If the
+callback throws or returns an invalid value, Identity never sends the
+protected request. The callback receives only the action, without account
+identifiers or credentials. A retry after a response, including retrying
+account deletion after acknowledging store billing, asks for a new proof.
+
+The web integration follows the locked Supabase SDK
+`@supabase/supabase-js` 2.117.1 / `@supabase/auth-js`
+`src/GoTrueClient.ts` (MIT). The Flutter integration follows the locked
+`gotrue` 2.27.3 archive (MIT), `lib/src/gotrue_client.dart`, checksum
+`cca816226824160e40d149816fd89740cc64dda1eaa3d9161e334330b18bba89`.
+Supabase Auth's router does not apply this challenge to OTP redemption,
+refresh, PKCE code exchange or social redirect initiation. Those flows
+keep their existing controls.

@@ -55,8 +55,9 @@ Future<void> main() async {
 }
 
 class IdentityScreen extends StatefulWidget {
-  const IdentityScreen({super.key, this.callbacks});
+  const IdentityScreen({super.key, this.callbacks, this.requestCaptcha});
   final AuthCallbacks? callbacks;
+  final RequestIdentityCaptcha? requestCaptcha;
   @override
   State<IdentityScreen> createState() => _IdentityScreenState();
 }
@@ -75,6 +76,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
   AuthState? recoveryEvent;
   late final IdentityAuth auth = IdentityAuth(
     supabase: supabase,
+    requestCaptcha: widget.requestCaptcha,
     verificationUrl: widget.callbacks?.verificationUrl ?? (redirectUrl.isEmpty ? null : redirectUrl),
     recoveryUrl: widget.callbacks?.recoveryUrl ?? (redirectUrl.isEmpty ? null : redirectUrl),
   );
@@ -255,9 +257,15 @@ class _IdentityScreenState extends State<IdentityScreen> {
       await auth.completeRecovery(recovery, password.text, confirm.text);
     } else {
       if (currentPassword.text.isEmpty) throw StateError('Enter your current password.');
+      final current = currentPassword.text;
+      final replacement = password.text;
+      final ticket = operationTicket!;
+      final proof = await identityCaptchaToken(widget.requestCaptcha, IdentityCaptchaAction.changePassword);
+      if (!mounted || !accountOperations.isCurrent(ticket)) return;
       try {
         final changed = await api.request('POST', '/auth/change-password', {
-          'current_password': currentPassword.text, 'new_password': password.text,
+          'current_password': current, 'new_password': replacement,
+          if (proof != null) 'captchaToken': proof,
         });
         if (changed['updated'] != true) throw StateError('Password change was not confirmed.');
       } on IdentityRequestException catch (error) {
@@ -452,13 +460,25 @@ class _IdentityScreenState extends State<IdentityScreen> {
 
   Future<void> deleteAccount() => perform(() async {
     final ticket = operationTicket!;
-    if (deletePassword.text.isEmpty || deleteConfirmation.text != 'DELETE') {
+    final passwordForDeletion = deletePassword.text;
+    if (passwordForDeletion.isEmpty || deleteConfirmation.text != 'DELETE') {
       throw StateError('Enter current password and type DELETE to confirm.');
     }
+    Future<Map<String, dynamic>> remove({bool acknowledgeStore = false}) async {
+      final proof = await identityCaptchaToken(widget.requestCaptcha, IdentityCaptchaAction.deleteAccount);
+      if (!mounted || !accountOperations.isCurrent(ticket)) {
+        throw StateError('Session changed. Please retry.');
+      }
+      return api.request('DELETE', '/account', {
+        'password': passwordForDeletion, 'confirm': 'DELETE',
+        if (proof != null) 'captchaToken': proof,
+        if (acknowledgeStore) 'acknowledge_store_subscriptions': true,
+      });
+    }
+
     Map<String, dynamic> result;
     try {
-      result = await api.request('DELETE', '/account',
-        {'password': deletePassword.text, 'confirm': 'DELETE'});
+      result = await remove();
     } on IdentityRequestException catch (error) {
       if (error.status != 409 ||
           error.error != 'store_subscription_needs_cancellation') rethrow;
@@ -476,10 +496,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
               child: const Text('Delete anyway')),
           ]));
       if (confirmed != true || !mounted || !accountOperations.isCurrent(ticket)) return;
-      result = await api.request('DELETE', '/account', {
-        'password': deletePassword.text, 'confirm': 'DELETE',
-        'acknowledge_store_subscriptions': true,
-      });
+      result = await remove(acknowledgeStore: true);
     }
     if (!mounted || !accountOperations.isCurrent(ticket)) return;
     if (result['deleted'] != true) throw StateError('Deletion not confirmed.');
@@ -505,7 +522,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if(!address.contains('@'))throw StateError('Enter a valid email.');
     if (supabase.auth.currentSession != null) throw StateError('Sign out first.');
     try {
-      await api.publicPost('/auth/passwordless/email', {'email': address});
+      final proof = await identityCaptchaToken(widget.requestCaptcha, IdentityCaptchaAction.emailCode);
+      if (!mounted || !accountOperations.isCurrent(ticket) ||
+          supabase.auth.currentSession != null) return;
+      await api.publicPost('/auth/passwordless/email', {
+        'email': address, if (proof != null) 'captchaToken': proof,
+      });
     } on IdentityRequestException catch (e) {
       if (e.status == 429) throw StateError('Too many requests. Try again later.');
       throw StateError('Email delivery unavailable. Try again later.');

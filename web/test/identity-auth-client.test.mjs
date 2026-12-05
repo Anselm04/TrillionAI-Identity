@@ -307,3 +307,45 @@ test("email change checks session continuity, redacts provider failures and refu
   outcome = "unexpected";
   await assert.rejects(client.requestEmailChange("next@example.test", active), /pending confirmation/);
 });
+
+test("host CAPTCHA proofs are fresh, scoped and required before a configured provider call", async () => {
+  const actions = [];
+  const calls = [];
+  let session = null;
+  let badProof = false;
+  let switchSession = false;
+  const auth = { getSession: async () => ({ data: { session }, error: null }) };
+  for (const method of ["signInWithPassword", "signUp", "resetPasswordForEmail", "resend", "signInWithOtp", "signInWithSSO"]) {
+    auth[method] = (...args) => { calls.push(args); return { error: null }; };
+  }
+  const client = createIdentityAuth({
+    supabase: { auth },
+    verificationUrl: "https://product.example/verified",
+    recoveryUrl: "https://product.example/reset",
+    saml: { providerId: "10a93949-13ea-46bf-a422-19df6ce911ef", redirectTo: "https://product.example/sso" },
+    requestCaptcha: async action => {
+      actions.push(action);
+      if (switchSession) session = { user: { id: "other-user" } };
+      return badProof ? "  " : `opaque-${actions.length}`;
+    },
+  });
+  const address = "candidate@example.test";
+  await client.signIn(address, "fixture");
+  await client.signUp(address, "fixture");
+  await client.signInWithPhone("+15551234567", "fixture");
+  await client.signUpWithPhone("+15551234567", "fixture");
+  await client.requestSmsSignIn("+15551234567");
+  await client.resendVerification(address);
+  await client.requestRecovery(address);
+  await client.signInWithSaml();
+  assert.deepEqual(actions, ["sign-in", "sign-up", "sign-in", "sign-up", "sms-code",
+    "resend-verification", "password-recovery", "saml"]);
+  assert.deepEqual(calls.map(([payload, options]) => (options ?? payload.options).captchaToken),
+    actions.map((_, index) => `opaque-${index + 1}`));
+  badProof = true;
+  await assert.rejects(() => client.signIn(address, "fixture"), /security challenge/);
+  badProof = false;
+  switchSession = true;
+  await assert.rejects(() => client.signIn(address, "fixture"), /session changed/);
+  assert.equal(calls.length, 8);
+});

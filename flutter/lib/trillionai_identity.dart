@@ -3,10 +3,12 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_callbacks.dart';
+import 'identity_captcha.dart';
 import 'session_continuity.dart';
 import 'validation.dart';
 
 export 'auth_callbacks.dart' show AuthCallbacks;
+export 'identity_captcha.dart';
 export 'identity_native_passkeys.dart';
 export 'communication_preferences.dart' show CommunicationPreferences, CommunicationPreferenceRequest;
 export 'identity_native_local_unlock.dart' show IdentityNativeLocalUnlock;
@@ -77,6 +79,7 @@ class IdentityAuth {
     this.recoveryUrl,
     this.saml,
     this.social,
+    this.requestCaptcha,
   }) : _supabase = supabase;
 
   final SupabaseClient _supabase;
@@ -84,6 +87,18 @@ class IdentityAuth {
   final String? recoveryUrl;
   final SamlSignInConfiguration? saml;
   final SocialSignInConfiguration? social;
+  final RequestIdentityCaptcha? requestCaptcha;
+
+  Future<String?> _captcha(IdentityCaptchaAction action) async {
+    final before = _supabase.auth.currentSession;
+    final token = await identityCaptchaToken(requestCaptcha, action);
+    final after = _supabase.auth.currentSession;
+    if ((before != null || after != null) && !sameIdentitySession(
+        before?.accessToken, before?.user.id, after?.accessToken, after?.user.id)) {
+      throw StateError('The authentication session changed.');
+    }
+    return token;
+  }
 
   Session? get session => _supabase.auth.currentSession;
 
@@ -96,6 +111,7 @@ class IdentityAuth {
     return _supabase.auth.getSSOSignInUrl(
       providerId: configuration.providerId,
       redirectTo: configuration.redirectTo,
+      captchaToken: requestCaptcha == null ? null : await _captcha(IdentityCaptchaAction.saml),
     );
   }
 
@@ -117,6 +133,7 @@ class IdentityAuth {
       return await _supabase.auth.signInWithPassword(
         email: email.trim(),
         password: password,
+        captchaToken: requestCaptcha == null ? null : await _captcha(IdentityCaptchaAction.signIn),
       );
     } on AuthException catch (error) {
       final status = int.tryParse(error.statusCode ?? '');
@@ -151,6 +168,7 @@ class IdentityAuth {
         email: email,
         password: password,
         emailRedirectTo: verificationUrl,
+        captchaToken: requestCaptcha == null ? null : await _captcha(IdentityCaptchaAction.signUp),
       );
     } on AuthException catch (error) {
       if (error.code == 'user_already_exists' ||
@@ -167,14 +185,17 @@ class IdentityAuth {
     }
   }
 
-  Future<AuthResponse> signUpWithPhone(String phone, String password) =>
-      _supabase.auth.signUp(phone: _internationalPhone(phone), password: password);
+  Future<AuthResponse> signUpWithPhone(String phone, String password) async =>
+      _supabase.auth.signUp(phone: _internationalPhone(phone), password: password,
+        captchaToken: requestCaptcha == null ? null : await _captcha(IdentityCaptchaAction.signUp));
 
-  Future<AuthResponse> signInWithPhone(String phone, String password) =>
-      _supabase.auth.signInWithPassword(phone: _internationalPhone(phone), password: password);
+  Future<AuthResponse> signInWithPhone(String phone, String password) async =>
+      _supabase.auth.signInWithPassword(phone: _internationalPhone(phone), password: password,
+        captchaToken: requestCaptcha == null ? null : await _captcha(IdentityCaptchaAction.signIn));
 
-  Future<void> requestSmsSignIn(String phone) =>
-      _supabase.auth.signInWithOtp(phone: _internationalPhone(phone), shouldCreateUser: false);
+  Future<void> requestSmsSignIn(String phone) async =>
+      _supabase.auth.signInWithOtp(phone: _internationalPhone(phone), shouldCreateUser: false,
+        captchaToken: requestCaptcha == null ? null : await _captcha(IdentityCaptchaAction.smsCode));
 
   Future<AuthResponse> verifySmsCode(String phone, String code) =>
       _supabase.auth.verifyOTP(phone: _internationalPhone(phone), token: _smsCode(code), type: OtpType.sms);
@@ -321,18 +342,20 @@ class IdentityAuth {
     };
   }
 
-  Future<ResendResponse> resendVerification(String email) {
+  Future<ResendResponse> resendVerification(String email) async {
     return _supabase.auth.resend(
       type: OtpType.signup,
       email: email.trim(),
       emailRedirectTo: verificationUrl,
+      captchaToken: requestCaptcha == null ? null : await _captcha(IdentityCaptchaAction.resendVerification),
     );
   }
 
-  Future<void> requestRecovery(String email) {
+  Future<void> requestRecovery(String email) async {
     return _supabase.auth.resetPasswordForEmail(
       email.trim(),
       redirectTo: recoveryUrl,
+      captchaToken: requestCaptcha == null ? null : await _captcha(IdentityCaptchaAction.passwordRecovery),
     );
   }
 

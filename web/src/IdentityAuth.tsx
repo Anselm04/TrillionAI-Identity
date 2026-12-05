@@ -1,3 +1,4 @@
+import type { RequestIdentityCaptcha } from "./captcha";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { LoginIntentContext, useLoginIntentProvider } from "./login-intent";
@@ -15,11 +16,12 @@ const labels = {
   resend: "Resend verification",
 };
 
-export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, passkeyOrigin, browserSessionPreference }: {
+export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, passkeyOrigin, browserSessionPreference, requestCaptcha }: {
   supabase: SupabaseClient;
   verificationUrl: string;
   recoveryUrl: string;
   passwordless?: ReactNode;
+  requestCaptcha?: RequestIdentityCaptcha;
   passkeyOrigin?: string;
   browserSessionPreference?: ReactNode;
 }) {
@@ -36,7 +38,7 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
     restoreHeadingFocus.current = replaceFocusedControl;
     setPage(next);
   }
-  const auth = createIdentityAuth({ supabase, verificationUrl, recoveryUrl });
+  const auth = createIdentityAuth({ supabase, verificationUrl, recoveryUrl, requestCaptcha });
 
   const intent = useLoginIntentProvider();
   const [passkeyMessage, setPasskeyMessage] = useState("");
@@ -59,7 +61,7 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
     if (!passkeysAllowed) return;
     await intent.run("passkey", async signal => {
       setPasskeyMessage("");
-      const outcome = await signInWithConfiguredPasskey(supabase.auth, signal);
+      const outcome = await signInWithConfiguredPasskey(supabase.auth, signal, requestCaptcha);
       if (outcome === "try-later") setPasskeyMessage("Too many sign-in attempts. Try again later.");
       if (outcome === "unavailable") setPasskeyMessage("Could not sign in with a passkey. Use another sign-in method or try again.");
     });

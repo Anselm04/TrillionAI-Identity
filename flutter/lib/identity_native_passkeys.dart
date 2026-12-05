@@ -5,6 +5,7 @@ import 'package:passkeys_platform_interface/passkey_authenticator_interface.dart
 import 'package:passkeys_platform_interface/types/types.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'identity_captcha.dart';
 import 'session_continuity.dart';
 
 export 'package:passkeys_platform_interface/passkey_authenticator_interface.dart'
@@ -18,11 +19,13 @@ class IdentityNativePasskeys {
   IdentityNativePasskeys({
     required SupabaseClient supabase,
     required PasskeyAuthenticatorInterface authenticator,
+    this.requestCaptcha,
   })  : _auth = supabase.auth,
         _authenticator = authenticator;
 
   final GoTrueClient _auth;
   final PasskeyAuthenticatorInterface _authenticator;
+  final RequestIdentityCaptcha? requestCaptcha;
   bool _pending = false;
 
   Future<T> _run<T>(Future<T> Function() action) async {
@@ -71,9 +74,12 @@ class IdentityNativePasskeys {
       _run(() async {
         bool canContinue() => isCurrent() && _auth.currentSession == null;
         _require(canContinue);
+        final proof = requestCaptcha == null ? captchaToken :
+            await identityCaptchaToken(requestCaptcha, IdentityCaptchaAction.passkey);
+        _require(canContinue);
         final response = await _auth.signInWithPasskey(
           _ContextBoundAuthenticator(_authenticator, canContinue),
-          captchaToken: captchaToken,
+          captchaToken: proof,
         );
         final session = response.session;
         if (session == null || !_same(session, _auth.currentSession)) {

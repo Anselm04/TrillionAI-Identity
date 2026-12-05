@@ -30,6 +30,7 @@
   "files": [
     "src/IdentityAuth.tsx",
     "src/identity-auth-client.ts",
+    "src/captcha.ts",
     "src/validation.ts",
     "src/session-continuity.ts",
     "src/login-intent.ts",
