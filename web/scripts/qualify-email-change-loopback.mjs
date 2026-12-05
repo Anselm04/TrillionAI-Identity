@@ -2523,7 +2523,7 @@ async function qualifyMagicLink() {
         const previous = new Set((listed.messages ?? []).map(message => message.ID));
         const registrationEmail = `mounted-registration-${randomUUID()}@identity.invalid`;
         const registrationPassword = randomUUID() + 'W4!';
-        await mountedEmailLinkFixture.run({ email: address, password: mountedPassword,
+        await mountedEmailLinkFixture.run({ email: address, password: mountedPassword, authenticatorCode: fixtureAuthenticatorCode,
           registration: { email: registrationEmail, password: registrationPassword,
             capture: async () => (await localMail([registrationEmail], 'signup')).get(registrationEmail),
             recordSignIn: async () => {
