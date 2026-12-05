@@ -1,0 +1,120 @@
+{
+  "revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/hooks.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/DeletionReadiness.tsx",
+    "web/src/api.ts",
+    "web/src/deletion-readiness-receipt.ts",
+    "web/test/deletion-readiness-receipt.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "The customer-owned deletion workflow checks password, ownership, product cleanup, billing and audit before permanent removal. The browser readiness message is advisory and bound to the verified signed-in session; it grants no deletion permission.",
+  "blockers": [
+    "Configured billing cancellation, product-owned erasure, retention and real installed workflows require separate authorized acceptance."
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 719,
+      "end": 731,
+      "symbol": "Advisory server readiness computed for the caller"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 835,
+      "end": 902,
+      "symbol": "Customer-owned deletion with reauthentication, holds, scoped billing and audit"
+    },
+    {
+      "path": "web/src/DeletionReadiness.tsx",
+      "start": 1,
+      "end": 61,
+      "symbol": "Captured browser session and unconfirmed readiness"
+    },
+    {
+      "path": "web/src/deletion-readiness-receipt.ts",
+      "start": 1,
+      "end": 26,
+      "symbol": "Strict five-field advisory receipt and inconsistent result rejection"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/deletion-readiness-receipt.test.mjs",
+      "start": 1,
+      "end": 20,
+      "symbol": "Pure browser advisory eligibility checks"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2605,
+      "end": 2690,
+      "symbol": "Synthetic Identity account deletion acceptance"
+    }
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "browser-deletion-readiness",
+      "command": "node --experimental-strip-types --test web/test/billing-entitlement-receipt.test.mjs web/test/subscription-list-receipt.test.mjs web/test/deletion-readiness-receipt.test.mjs",
+      "evidence": "Seven exact-source browser fixtures passed. Contradictory readiness no longer presents eligibility and an app-store acknowledgment still remains advisory.",
+      "revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "synthetic-disposable-account-deletion",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-deletion",
+      "evidence": "Actual disposable provider and Identity API verified missing hooks, invalid password, ownership and erasure holds, audit outage, and unconfirmed logout stop deletion. Only the eligible synthetic account was removed. No live action.",
+      "revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2561,
+      2720
+    ],
+    [
+      "web/src/DeletionReadiness.tsx",
+      1,
+      61
+    ],
+    [
+      "web/src/deletion-readiness-receipt.ts",
+      1,
+      26
+    ],
+    [
+      "web/test/deletion-readiness-receipt.test.mjs",
+      1,
+      20
+    ]
+  ]
+}
