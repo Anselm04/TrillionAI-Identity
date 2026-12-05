@@ -15,6 +15,7 @@ test("Identity forwards a bounded optional CAPTCHA proof only to its Auth provid
   });
   const request = globalThis.fetch;
   const calls = [];
+  let deletionProofMode = "wrong";
   let recoveryReply;
   const token = "synthetic-opaque-captcha-proof";
   const user = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", email: "candidate@example.test",
@@ -29,8 +30,22 @@ test("Identity forwards a bounded optional CAPTCHA proof only to its Auth provid
     if (url.pathname === "/rest/v1/rpc/identity_session_active") return Response.json(true);
     if (url.pathname === "/rest/v1/identity_global_roles") return Response.json([]);
     assert.equal(new Headers(init.headers).get("apikey"), "offline-public-key");
+    if (url.pathname === "/auth/v1/logout") {
+      assert.equal(init.redirect,"error");
+      assert.ok(init.signal instanceof AbortSignal);
+      assert.equal(new Headers(init.headers).get("authorization"),"Bearer temporary");
+      assert.equal(url.searchParams.get("scope"),"local");
+      calls.push({ path:url.pathname });
+      return new Response(null,{status:200});
+    }
     calls.push({ path: url.pathname, token: JSON.parse(init.body).gotrue_meta_security?.captcha_token });
     if (url.pathname === "/auth/v1/token") {
+      assert.equal(init.redirect,"error");
+      assert.ok(init.signal instanceof AbortSignal);
+      if (deletionProofMode === "offline") return Response.json({message:"private diagnostic"},{status:503});
+      if (deletionProofMode === "valid") return Response.json({
+        access_token:"temporary",refresh_token:"temporary-refresh",expires_in:300,user,
+      });
       return Response.json({ error_code: "captcha_failed", msg: "private CAPTCHA diagnostic" }, { status: 400 });
     }
     if (url.pathname === "/auth/v1/recover" && recoveryReply) {
@@ -92,12 +107,24 @@ test("Identity forwards a bounded optional CAPTCHA proof only to its Auth provid
   assert.equal((await post("/auth/resend", {})).status, 202);
   assert.deepEqual(calls.at(-1), { path: "/auth/v1/resend", token: undefined });
 
-  const deletion = await request(origin + "/account", {
+  const deleteAccount = () => request(origin + "/account", {
     method: "DELETE",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + bearer },
     body: JSON.stringify({ confirm: "DELETE", password: "password fixture", captchaToken: token }),
   });
+  const deletion = await deleteAccount();
   assert.equal(deletion.status, 401);
   assert.deepEqual(await deletion.json(), { error: "reauthentication_failed" });
   assert.deepEqual(calls.at(-1), { path: "/auth/v1/token", token });
+  deletionProofMode = "offline";
+  const offline = await deleteAccount();
+  assert.equal(offline.status, 503);
+  assert.deepEqual(await offline.json(), {error:"reauthentication_unavailable"});
+  const beforeCleanup = calls.length;
+  deletionProofMode = "valid";
+  const unclean = await deleteAccount();
+  assert.equal(unclean.status, 502);
+  assert.deepEqual(await unclean.json(), {error:"reauthentication_cleanup_failed"});
+  assert.deepEqual(calls.slice(beforeCleanup).map(call=>call.path),["/auth/v1/token","/auth/v1/logout"]);
+
 });
