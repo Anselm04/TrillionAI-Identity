@@ -1,5 +1,5 @@
 {
-  "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -111,18 +111,20 @@
       "status": "targeted pass",
       "check_id": "disposable-registration-resend",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
-      "evidence": "Exact disposable Auth/Identity kept resend cooldown neutral, verified the fresh confirmation and preserved the original principal on duplicate signup.",
-      "exit_code": 0,
+      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
       "date": "2026-12-05",
-      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
+      "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
     }
   ],
   "blockers": [
     "Hosted email delivery, callback, and real signed-device acceptance remain external."
   ],
-  "provider": "Supabase Auth"
+  "provider": "Supabase Auth",
+  "prior_review_revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed scoped current-session inventory and exact revocation-response changes; captured caller and API relationship remain intact; retained dependency scope and reran the requirement-specific suite."
 }

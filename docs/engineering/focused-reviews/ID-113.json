@@ -1,5 +1,5 @@
 {
-  "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -87,8 +87,8 @@
     },
     {
       "path": "flutter/lib/main.dart",
-      "start": 1001,
-      "end": 1015,
+      "start": 1017,
+      "end": 1031,
       "symbol": "Capture same active provider session for native invitations"
     }
   ],
@@ -204,15 +204,15 @@
       "check_id": "disposable-tenant-invitations",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-tenant",
       "evidence": "Actual disposable scoped discovery, assigned staff role, single-use invitation acceptance, pending revocation, last-owner protection, membership removal and matching audit.",
-      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
     }
   ],
-  "prior_review_revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
-  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed related profile-independent auth UI notice/session-cleanup changes and the separate disposable-only link mode; retained dependency scope and reran the requirement-specific suite."
+  "prior_review_revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed scoped current-session inventory and exact revocation-response changes; captured caller and API relationship remain intact; retained dependency scope and reran the requirement-specific suite."
 }

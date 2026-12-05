@@ -1,0 +1,117 @@
+{
+  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/config.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/server.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/account_first_steps.dart",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/password_grant_http_client.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/account_first_steps_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/templates/signup-confirmation.html",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/src/IdentityAuth.tsx",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts"
+  ],
+  "implementation": "implemented",
+  "rationale": "The reference web presents a verified-only welcome with account controls and Flutter offers scoped first steps. Pending or signed-out users do not enter the authorized flow.",
+  "source": [
+    {
+      "path": "web/src/App.tsx",
+      "start": 484,
+      "end": 544,
+      "symbol": "Pending verification and exact verified account welcome/first actions"
+    },
+    {
+      "path": "flutter/lib/account_first_steps.dart",
+      "start": 1,
+      "end": 36,
+      "symbol": "Reference account first steps after verified contact"
+    },
+    {
+      "path": "flutter/lib/main.dart",
+      "start": 1044,
+      "end": 1064,
+      "symbol": "Reference native authorized account view"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 307,
+      "end": 369,
+      "symbol": "Actual mounted pending / verified welcome and scoped account actions"
+    },
+    {
+      "path": "flutter/test/account_first_steps_test.dart",
+      "start": 1,
+      "end": 39,
+      "symbol": "Synthetic native onboarding presentation contract"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "flutter/lib/account_first_steps.dart",
+      1,
+      36
+    ],
+    [
+      "flutter/lib/main.dart",
+      961,
+      1120
+    ],
+    [
+      "flutter/test/account_first_steps_test.dart",
+      1,
+      39
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/src/App.tsx",
+      481,
+      640
+    ]
+  ],
+  "blockers": [
+    "Embedded host onboarding and signed-device installed acceptance remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-mounted-onboarding",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "evidence": "Actual mounted reference browser with disposable Auth verified signed-out and pending screens, HTTPS callback for the same verified user, account links and sign-out.",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
+    }
+  ]
+}

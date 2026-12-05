@@ -1,0 +1,131 @@
+{
+  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/config.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/server.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/password_grant_http_client.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/templates/signup-confirmation.html",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/IdentityAuth.tsx",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "web/test/identity-auth-client.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "The login boundary returns a generic credential rejection without exposing account state, while outages and throttling have different non-sensitive feedback.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 252,
+      "end": 277,
+      "symbol": "Authenticated verified email password route, provider denial and required audit"
+    },
+    {
+      "path": "web/src/identity-auth-client.ts",
+      "start": 250,
+      "end": 252,
+      "symbol": "Same protected provider session for web email sign-in"
+    },
+    {
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 260,
+      "end": 279,
+      "symbol": "Native provider email password and bounded neutral errors"
+    },
+    {
+      "path": "web/src/identity-auth-client.ts",
+      "start": 6,
+      "end": 15,
+      "symbol": "Uniform public password error feedback and distinct rate/outage notices"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2412,
+      "end": 2512,
+      "symbol": "Actual signup, confirmation, neutral duplicate and verified login"
+    },
+    {
+      "path": "web/test/identity-auth-client.test.mjs",
+      "start": 68,
+      "end": 78,
+      "symbol": "Neutral missing/wrong/unverified provider error feedback"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2401,
+      2560
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      1,
+      160
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      161,
+      320
+    ],
+    [
+      "web/test/identity-auth-client.test.mjs",
+      1,
+      160
+    ]
+  ],
+  "blockers": [
+    "Hosted provider-specific messages and installed interface acceptance remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-confirmed-registration",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "evidence": "Exact disposable Identity and Auth deny an unconfirmed signup without a token, verify the same original account with fresh email, allow authenticated login after confirmation, and preserve the original principal on duplicate.",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "web-registration-feedback-suite",
+      "command": "npm test --prefix web",
+      "evidence": "All 132 pinned web tests passed, including uniform missing-account, unconfirmed-address, and wrong-password messages and distinct throttle/outage notices.",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
+    }
+  ]
+}
