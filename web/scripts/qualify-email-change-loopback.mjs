@@ -1041,7 +1041,9 @@ async function qualifySignupDomains(admission = false) {
 
 async function qualifySessionScopes() {
   let step = 'create separate synthetic accounts and provider sessions';
+  let api;
   try {
+    if(process.env.LOCAL_API_LOGOUT_SCOPES==='true')api=await openFixtureIdentityApi();
     const newClient = () => {
       const provider = createClient(base, 'synthetic-local-publishable-key', {
         auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
@@ -1075,6 +1077,15 @@ async function qualifySessionScopes() {
       const refresh = await client.provider.auth.refreshSession(client.session);
       assertState(Boolean(refresh.error) && !refresh.data.session, 'signed-out session does not refresh');
     };
+    const logout=async (client,scope)=>{
+      if(!api){assertState(!(await client.flow.signOut(scope)).error,'direct provider logout succeeds');return;}
+      const response=await get(`http://127.0.0.1:${api.address().port}/auth/logout`,{
+        method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+client.session.access_token},
+        body:JSON.stringify({scope}),
+      });
+      const body=await response.json();
+      assertState(response.ok && body.scope===scope,'Identity accepts only the requested confirmed scope');
+    };
     const account = await register();
     const separate = await register();
     const a = await signIn(account);
@@ -1083,8 +1094,8 @@ async function qualifySessionScopes() {
     const unrelated = await signIn(separate);
 
     step = 'sign out only the current session';
-    assertState(!(await a.flow.signOut('local')).error, 'local logout succeeds');
-    assertState(!(await a.flow.getSession()).data.session, 'local client session clears');
+    await logout(a,'local');
+    if(!api)assertState(!(await a.flow.getSession()).data.session, 'local SDK session clears');
     await noLongerRefreshes(a);
     await stillRefreshes(b);
     await stillRefreshes(c);
@@ -1093,11 +1104,23 @@ async function qualifySessionScopes() {
     c.session = (await c.flow.getSession()).data.session;
 
     step = 'sign out other sessions of the same account';
-    assertState(!(await b.flow.signOut('others')).error, 'others logout succeeds');
+    b.session = (await b.flow.getSession()).data.session;
+    await logout(b,'others');
     await noLongerRefreshes(c);
     await stillRefreshes(b);
     await stillRefreshes(unrelated);
+    if(api){
+      step='sign out all sessions of the same account';
+      const d=await signIn(account);
+      b.session=(await b.flow.getSession()).data.session;
+      await logout(b,'global');
+      await noLongerRefreshes(b);
+      await noLongerRefreshes(d);
+      await stillRefreshes(unrelated);
+      console.log('PASS Identity API scoped sign-out: local, others and global affect only intended sessions; separate account stays usable');
+    } else {
     console.log('PASS scoped sign-out: local affects only current session; others affects only other sessions of the same account; separate account remains active');
+    }
   } catch (error) {
     console.error(`FAIL scoped sign-out at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
@@ -2942,7 +2965,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_API_LOGOUT_SCOPES !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();

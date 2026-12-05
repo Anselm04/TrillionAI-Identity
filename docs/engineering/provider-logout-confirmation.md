@@ -21,3 +21,15 @@ refusal to follow redirects, unexpected 200 and transport failure,
 audit only on confirmed sign-out, and existing password-change
 cleanup and session-confirmation behavior. Hosted gateway acceptance
 is separate.
+
+## Actual Identity API scope qualification
+
+`scripts/qualify-email-change-loopback.sh --qualify-api-logout-scopes`
+exercises the compiled Identity API with disposable Auth, PostgreSQL,
+PostgREST and two separately verified synthetic accounts. Local sign-out
+ends only the caller session. Other-session sign-out ends the peer sessions
+of that same account but preserves the caller. Global sign-out ends
+all remaining sessions for that account. A different account stays usable
+throughout. The tests check the provider's ability to refresh as well
+as Identity's success response. The direct-provider scope fixture is
+preserved separately. No hosted users or configuration are involved.
