@@ -16,6 +16,7 @@ import 'identity_credential_fields.dart';
 import 'identity_operation_status.dart';
 import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
+import 'account_mutation_receipt.dart';
 import 'account_presentation_boundary.dart';
 import 'account_first_steps.dart';
 import 'mfa_check_generation.dart';
@@ -404,7 +405,9 @@ class _IdentityScreenState extends State<IdentityScreen> {
           'current_password': current, 'new_password': replacement,
           if (proof != null) 'captchaToken': proof,
         });
-        if (changed['updated'] != true) throw StateError('Password change was not confirmed.');
+        if (!confirmedPasswordAndSessionRevocation(changed)) {
+          throw StateError('Password change status is unknown. Check which password works before trying again.');
+        }
       } on IdentityRequestException catch (error) {
         if (error.error == 'too_many_requests') {
           throw StateError('Too many password verification attempts. Try again later.');
@@ -414,6 +417,9 @@ class _IdentityScreenState extends State<IdentityScreen> {
         }
         if (error.error == 'password_reauthentication_required') {
           throw StateError('Sign in again, complete any authenticator check, then change your password.');
+        }
+        if (error.error == 'password_changed_session_revoke_unconfirmed') {
+          throw StateError('The password changed, but prior sign-out could not be confirmed. Sign in again and review active sessions.');
         }
         if (error.error == 'password_update_unconfirmed') {
           throw StateError('The password change could not be confirmed. Check which password works before trying again.');
@@ -781,11 +787,18 @@ class _IdentityScreenState extends State<IdentityScreen> {
   ]);
 
   Future<void> reportLostAuthenticators() => perform(() async {
-    final response = await api.request('POST', '/account/mfa/recovery-request', {});
+    final ticket = operationTicket!;
+    final started = supabase.auth.currentSession;
+    if (started == null || !mounted || !accountOperations.isCurrent(ticket)) return;
+    final response = await requestForSession(started, 'POST', '/account/mfa/recovery-request', {});
+    final active = supabase.auth.currentSession;
+    if (!mounted || !accountOperations.isCurrent(ticket) ||
+        !sameIdentitySession(started.accessToken, started.user.id,
+          active?.accessToken, active?.user.id)) return;
     if (response['requested'] != true) {
       throw StateError('Recovery intake was not confirmed.');
     }
-    if (mounted) setState(() =>
+    setState(() =>
       message = 'Lost-factor request recorded. Your account remains protected; MFA was not reset.');
   });
 
