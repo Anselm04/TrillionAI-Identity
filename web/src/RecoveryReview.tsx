@@ -1,19 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { api } from "./api";
 
-type RecoveryCase = {
-  case_id: string;
-  case_version: number;
-  user_id: string;
-  requested_role: "customer" | "admin" | "owner";
-  created_at: string;
-};
-type Page = { cases: RecoveryCase[]; nextCursor: string | null };
+import type { ClientSessionSnapshot } from "./session-continuity";
+import { confirmedRecoveryAction, readRecoveryAssessment, readRecoveryPage, readRecoveryPreview,
+  type RecoveryCase, type AssessmentStatus } from "./recovery-review-receipt";
 
 type Outcome = "identity_evidence_sighted" | "insufficient_evidence";
 type EvidenceMethod = "in_person" | "verified_callback" | "verified_external_record";
 
-function ReviewAttestation({caseId}:{caseId:string}) {
+function ReviewAttestation({caseId,session}:{caseId:string;session:ClientSessionSnapshot}) {
   const [outcome,setOutcome]=useState<Outcome>("insufficient_evidence");
   const [method,setMethod]=useState<EvidenceMethod>("in_person");
   const [digest,setDigest]=useState("");
@@ -28,9 +23,9 @@ function ReviewAttestation({caseId}:{caseId:string}) {
     try {
       const result=await api<{recorded:boolean;authorizationGranted:boolean;mfaChanged:boolean}>(
         "/admin/mfa-recovery/requests/"+encodeURIComponent(caseId)+"/reviews","POST",
-        {outcome,method,evidence_reference_sha256:digest});
+        {outcome,method,evidence_reference_sha256:digest},session);
       if(!result.ok){setStatus(result.error);return;}
-      if(!result.data.recorded || result.data.authorizationGranted || result.data.mfaChanged){
+      if(!confirmedRecoveryAction("review",result.status,result.data)){
         setStatus("Unexpected server review response. No reset requested.");return;
       }
       setDigest("");setRecorded(true);
@@ -61,34 +56,28 @@ function ReviewAttestation({caseId}:{caseId:string}) {
   </form>;
 }
 
-type Assessment = {
-  status: "awaiting_independent_reviews"|"evidence_disputed"|"owner_reviewer_required"|
-    "independent_review_recorded"|"owner_recovery_requires_external_governance";
-  independentReviewCount: number;
-  unlockAuthorized: false;
-  mfaResetAuthorized: false;
-};
-const explanations: Record<Assessment["status"],string> = {
+const explanations: Record<AssessmentStatus,string> = {
   awaiting_independent_reviews:"Fewer than two eligible independent reviews are recorded.",
   evidence_disputed:"At least one reviewer reported insufficient evidence. Further independent investigation is required.",
   owner_reviewer_required:"Two reviewers exist, but none is a current owner.",
   independent_review_recorded:"Independent review records satisfy the evidence-assessment threshold. This is NOT recovery authorization.",
   owner_recovery_requires_external_governance:"An owner cannot review their own case. Owner recovery requires a separate external governance process.",
 };
-function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
-  const [result,setResult]=useState<Assessment|null>(null);
+function RecoveryAssessment({caseId,isOwner,session}:{caseId:string;isOwner:boolean;session:ClientSessionSnapshot}) {
+  const [result,setResult]=useState<ReturnType<typeof readRecoveryAssessment>>(null);
   const [status,setStatus]=useState("");
   const [busy,setBusy]=useState(false);
   async function check(){
     if(busy)return;
-    setBusy(true);setStatus("");
+    setBusy(true);setStatus("");setResult(null);
     try {
-      const response=await api<Assessment>("/admin/mfa-recovery/requests/"+encodeURIComponent(caseId)+"/assessment");
+      const response=await api("/admin/mfa-recovery/requests/"+encodeURIComponent(caseId)+"/assessment","GET",undefined,session);
       if(!response.ok){setStatus(response.error);return;}
-      if(response.data.unlockAuthorized!==false||response.data.mfaResetAuthorized!==false){
+      const assessment=readRecoveryAssessment(response.status,response.data);
+      if(!assessment){
         setStatus("Unexpected authorization response; do not proceed.");return;
       }
-      setResult(response.data);
+      setResult(assessment);
     } finally {setBusy(false);}
   }
   async function approve(){
@@ -97,9 +86,9 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
     setBusy(true);setStatus("");
     try {
       const response=await api<{decision:string;mfaChanged:boolean;unlockAuthorized:boolean}>(
-        "/owner/mfa-recovery/requests/"+encodeURIComponent(caseId)+"/approve","POST",{confirm:"APPROVE"});
+        "/owner/mfa-recovery/requests/"+encodeURIComponent(caseId)+"/approve","POST",{confirm:"APPROVE"},session);
       if(!response.ok){setStatus(response.error);return;}
-      if(response.data.decision!=="approved"||response.data.mfaChanged!==false||response.data.unlockAuthorized!==false){
+      if(!confirmedRecoveryAction("approve",response.status,response.data)){
         setStatus("Unexpected recovery response. Inspect the recorded decision.");return;
       }
       setResult(null);setStatus("Recovery approval recorded. Account access and MFA have not changed.");
@@ -115,15 +104,15 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
         otherFactorCount: number;
         mfaChanged: false;
         unlockAuthorized: false;
-      }>("/owner/mfa-recovery/requests/" + encodeURIComponent(caseId) + "/reset-preview");
+      }>("/owner/mfa-recovery/requests/" + encodeURIComponent(caseId) + "/reset-preview","GET",undefined,session);
       if (!response.ok) {
         setStatus(response.error === "recovery_reset_preview_ineligible"
           ? "An active approval from this session is required."
           : "Unable to load the factor inventory.");
         return;
       }
-      const preview = response.data;
-      if (preview.mfaChanged !== false || preview.unlockAuthorized !== false) {
+      const preview = readRecoveryPreview(response.status,response.data);
+      if (!preview) {
         setStatus("Unexpected factor inventory response.");
         return;
       }
@@ -140,16 +129,16 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
     try {
       const response = await api<{ resetRecorded: boolean; sessionsRevokedAtReset: boolean }>(
         "/owner/mfa-recovery/requests/" + encodeURIComponent(caseId) + "/reset",
-        "POST", { confirm: "RESET_TOTP" },
+        "POST", { confirm: "RESET_TOTP" },session,
       );
       if (!response.ok) {
         setStatus(response.error === "recovery_reset_ineligible"
           ? "This case is not eligible for TOTP reset."
-          : "Reset outcome could not be confirmed. Retry from this session.");
+          : "Reset outcome could not be confirmed. Refresh the case before retrying.");
         return;
       }
-      if (response.data.resetRecorded !== true || response.data.sessionsRevokedAtReset !== true) {
-        setStatus("Unexpected reset response. Retry from this session.");
+      if (!confirmedRecoveryAction("reset",response.status,response.data)) {
+        setStatus("Unexpected reset response. Refresh the case before retrying.");
         return;
       }
       setResult(null);
@@ -164,10 +153,9 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
     setBusy(true);setStatus("");
     try {
       const response=await api<{closed:boolean;decision:string;authorizationGranted:boolean;mfaChanged:boolean}>(
-        "/owner/mfa-recovery/requests/"+encodeURIComponent(caseId)+"/reject","POST",{confirm:"REJECT"});
+        "/owner/mfa-recovery/requests/"+encodeURIComponent(caseId)+"/reject","POST",{confirm:"REJECT"},session);
       if(!response.ok){setStatus(response.error);return;}
-      if(!response.data.closed||response.data.decision!=="rejected"||
-        response.data.authorizationGranted!==false||response.data.mfaChanged!==false){
+      if(!confirmedRecoveryAction("reject",response.status,response.data)){
         setStatus("Unexpected closure response. Inspect the case status before retrying.");return;
       }
       setResult(null);setStatus("Case rejected and closed. No MFA or account access changes were made.");
@@ -189,7 +177,7 @@ function RecoveryAssessment({caseId,isOwner}:{caseId:string;isOwner:boolean}) {
 
 /** Reviewer queue is restricted by the API to privileged fresh-MFA sessions. */
 
-export function RecoveryReview({isOwner}:{isOwner:boolean}) {
+export function RecoveryReview({isOwner,session}:{isOwner:boolean;session:ClientSessionSnapshot}) {
   const [cases,setCases]=useState<RecoveryCase[]>([]);
   const [cursor,setCursor]=useState<string|null>(null);
   const [nextCursor,setNextCursor]=useState<string|null>(null);
@@ -198,12 +186,14 @@ export function RecoveryReview({isOwner}:{isOwner:boolean}) {
   const [loaded,setLoaded]=useState(false);
   async function load(after:string|null=null) {
     if (busy) return;
-    setBusy(true);setError("");
+    setBusy(true);setError("");setLoaded(false);setCases([]);setNextCursor(null);setCursor(null);
     try {
       const url="/admin/mfa-recovery/requests?limit=25"+(after?"&after="+encodeURIComponent(after):"");
-      const result=await api<Page>(url);
+      const result=await api(url,"GET",undefined,session);
       if(!result.ok){setError(result.error);return;}
-      setCases(result.data.cases);setCursor(after);setNextCursor(result.data.nextCursor);setLoaded(true);
+      const page=readRecoveryPage(result.status,result.data,after);
+      if(!page){setError("Recovery case list could not be verified.");return;}
+      setCases(page.cases);setCursor(after);setNextCursor(page.nextCursor);setLoaded(true);
     } finally {setBusy(false);}
   }
   return <section>
@@ -217,8 +207,8 @@ export function RecoveryReview({isOwner}:{isOwner:boolean}) {
       <p><strong>Recovery case:</strong> <code>{item.case_id}</code> (version {item.case_version})</p>
       <p>Role recorded at request: {item.requested_role}</p>
       <p>Requested: {new Date(item.created_at).toLocaleString()}</p>
-      <ReviewAttestation caseId={item.case_id}/>
-      <RecoveryAssessment caseId={item.case_id} isOwner={isOwner}/>
+      <ReviewAttestation caseId={item.case_id} session={session}/>
+      <RecoveryAssessment caseId={item.case_id} isOwner={isOwner} session={session}/>
     </div>)}
     {loaded&&cursor!==null&&<button className="secondary" disabled={busy} onClick={()=>void load()}>First page</button>}
     {loaded&&nextCursor&&<button className="secondary" disabled={busy} onClick={()=>void load(nextCursor)}>Next page</button>}

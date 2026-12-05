@@ -594,7 +594,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
           )}
         </>}
         <p className="muted">Only the server can assign owner permissions.</p></section>
-      {(profile?.role==="owner"||profile?.role==="admin")&&<RecoveryReview isOwner={profile.role==="owner"}/>}
+      {(profile?.role==="owner"||profile?.role==="admin")&&<RecoveryReview key={"mfa-review:"+session.user.id+":"+connectedAccountKey} isOwner={profile.role==="owner"} session={session}/>}
       {profile?.role==="owner"&&<section><h2>Private owner verification</h2>
         <p>The server requires a fresh authenticator challenge for privileged operations.</p>
         <form key={JSON.stringify(["owner",session.user.id,connectedAccountKey,factor])} onSubmit={verifyOwnerStepUp}>
