@@ -28,7 +28,7 @@ export function RecoveryEmailForm({ auth, mode, headingRef }: Props) {
       if (!neutralRecoveryRequest(error)) throw error
       setSuccess(true)
     } catch {
-      setError('Email delivery is unavailable. Try again later.')
+      setError('Email delivery could not be confirmed. Check your inbox before trying again.')
     } finally {
       setIsLoading(false)
     }
