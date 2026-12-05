@@ -402,13 +402,21 @@ def summary(checkpoint, ids):
         ),
         "chunks": sum(len(item.get("chunks", [])) for item in checkpoint["files"].values()),
         "inspected_chunks": len(covered),
+        # Retain the pinned historical view for existing callers. Today's
+        # work queue must not promote an affected old finding into a build task.
         "implementation": by_status,
+        "current_implementation": {
+            **{status: [item for item in rows if item not in unrefreshed]
+               for status, rows in by_status.items()},
+            "refresh required": sorted(unrefreshed),
+        },
         "engineering_backlog": {
             requirement: {
                 "gap": reviews[requirement].get("gap", reviews[requirement]["rationale"]),
                 "blockers": reviews[requirement].get("blockers", []),
             }
             for requirement in by_status["confirmed missing"] + by_status["partial"]
+            if requirement not in unrefreshed
         },
         "qualification": {
             requirement: reviews.get(requirement, {}).get("qualification") or [{"status": "not run"}]
@@ -421,9 +429,12 @@ def trace_queue(checkpoint, register):
     files = checkpoint["files"]
     reviews = checkpoint["reviews"]
     queue = {}
+    drift = review_drift(checkpoint, revision("HEAD"))
     for row in register["requirements"]:
         requirement = row["id"]
-        if reviews.get(requirement, {}).get("implementation", "uninspected") != "uninspected":
+        saved = reviews.get(requirement, {})
+        changed = drift.get(requirement)
+        if not changed and saved.get("implementation", "uninspected") != "uninspected":
             continue
         lead = row.get("historical_lead", {})
         paths = {}
@@ -433,7 +444,12 @@ def trace_queue(checkpoint, register):
         queue[requirement] = {
             "title": row["title"],
             "historical_status": lead.get("status"),
-            "next_action": lead.get("action"),
+            "queue_reason": "refresh required" if changed else "uninspected",
+            "next_action": (
+                "Review the changed paths at current HEAD before treating this finding as a build task."
+                if changed else lead.get("action")
+            ),
+            "changed_since_checkpoint": changed or [],
             "pinned_paths": {path: files[path]["oid"] for path in sorted(set(paths.values())) if path in files},
             "historical_locations": {
                 reference: path for reference, path in paths.items() if reference != path

@@ -102,3 +102,22 @@ separate backend, web, SDK and Flutter jobs. In the reviewed source, the named
 disposable database/auth scripts do not install or read Flutter packages.
 The aggregate local and TestLab web scripts do, and remain conservatively
 classified. The same rule runs in status, refresh and historical validation.
+
+### Refresh work is not build work
+
+The status output retains `implementation` as the pinned historical view
+for existing consumers. Use `current_implementation` for a revision-aware
+classification at the reported HEAD. A review whose dependencies changed
+appears under `refresh required`, with exact changed paths in
+`reviews_needing_refresh` and the `queue` command. Stale partial or
+confirmed-missing findings do not enter the current `engineering_backlog`.
+The completion gate still blocks on every impacted review until it is
+properly refreshed; this is not a way to discard or waive evidence.
+Qualification records remain tied to their recorded revision.
+
+This separation uses the reviewed GitHub setup-node commit
+`49933ea5288caeca8642d1e84afbd3f7d6820020` (MIT), exact
+`src/cache-restore.ts` blob `af12ad83c205c6a94ec01c302e2e4e7b4fd08280`
+as a precedent for distinguishing a valid input-keyed result from
+retained historical data. No upstream source was copied. Identity only
+changes the queue and reporting; no invalidation or gate rules are relaxed.
