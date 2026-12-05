@@ -955,6 +955,21 @@ class _IdentityScreenState extends State<IdentityScreen> {
           load:(after) => requestForSession(session,'GET',domainJoinReviewPath(organisation,after))));
   }
 
+  Widget organisationInvitations() {
+    final started = supabase.auth.currentSession;
+    final id = started == null ? null : clientSessionId(started.accessToken);
+    if (started == null || id == null) return const SizedBox.shrink();
+    return OrganisationInvitations(
+      key: ValueKey((started.user.id, id)),
+      request: (method, path, body) => requestForSession(started, method, path, body),
+      isCurrentSession: () {
+        final active = supabase.auth.currentSession;
+        return sameIdentitySession(started.accessToken, started.user.id,
+          active?.accessToken, active?.user.id);
+      },
+    );
+  }
+
   Widget accountForm() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Text(supabase.auth.currentUser?.email ?? 'Account'),
     AccountFirstSteps(
@@ -968,7 +983,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     teamAdministration(),
     DeveloperApplications(key: ValueKey('clients:'+ (supabase.auth.currentUser?.id ?? '')), api: api),
     const Divider(),
-    OrganisationInvitations(key: ValueKey(supabase.auth.currentUser?.id), api: api),
+    organisationInvitations(),
     const Divider(),
     const Text('Session management'),
     OutlinedButton(onPressed: busy ? null : loadAccountSessions,
