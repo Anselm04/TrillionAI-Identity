@@ -7,6 +7,7 @@ import 'session_continuity.dart';
 import 'session_inventory_receipt.dart';
 import 'developer_client_receipt.dart';
 import 'team_administration_receipt.dart';
+import 'support_view_payload.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
     defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
@@ -141,9 +142,19 @@ class IdentityApi {
     return _request(method, path, body: body, teamReceiptStatus: expectedStatus);
   }
 
+  Future<Map<String, dynamic>> requestSupportConsent({required bool revoke}) {
+    return _request(revoke ? 'DELETE' : 'POST', '/account/support-view',
+        body: revoke ? null : {'confirmation':'ALLOW_READ_ONLY_SUPPORT'},
+        supportConsentStatus: revoke ? 204 : 201);
+  }
+
+  Future<Map<String, dynamic>> readSupportView(String grantId) =>
+      _request('POST','/owner/support-view/read',
+          body:{'grant_id':grantId},supportConsentStatus:200);
+
   Future<Map<String, dynamic>> _request(String method, String path,
       {Object? body, bool requireRevocationReceipt = false,
-       int? developerReceiptStatus, int? teamReceiptStatus}) async {
+       int? developerReceiptStatus, int? teamReceiptStatus, int? supportConsentStatus}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -169,6 +180,10 @@ class IdentityApi {
     if (teamReceiptStatus != null && !confirmedTeamMutation(
         teamReceiptStatus, response.statusCode, response.body)) {
       throw StateError('The team change could not be confirmed. Refresh before trying again.');
+    }
+    if (supportConsentStatus != null && !confirmedSupportConsentResponse(
+        supportConsentStatus, response.statusCode, response.body)) {
+      throw StateError('The support consent change could not be confirmed.');
     }
     final decoded = response.statusCode == 204 && response.body.trim().isEmpty ? <String,dynamic>{} : jsonDecode(response.body);
     final data = decoded is Map<String, dynamic>

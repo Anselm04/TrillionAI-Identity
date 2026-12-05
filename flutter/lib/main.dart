@@ -986,13 +986,28 @@ class _IdentityScreenState extends State<IdentityScreen> {
     final id = session == null ? null : clientSessionId(session.accessToken);
     if (!nativeSupportView || session == null || id == null) return const SizedBox.shrink();
     if (accountRole == 'customer') {
+      Future<Map<String,dynamic>> consent({required bool revoke}) {
+        final now=supabase.auth.currentSession;
+        if (!sameIdentitySession(session.accessToken,session.user.id,
+            now?.accessToken,now?.user.id)) {
+          throw StateError('Session changed. Please retry.');
+        }
+        return api.requestSupportConsent(revoke:revoke);
+      }
       return CustomerSupportConsent(key:ValueKey(('consent',session.user.id,id)),
-        open:()=>requestForSession(session,'POST','/account/support-view',{'confirmation':'ALLOW_READ_ONLY_SUPPORT'}),
-        revoke:() async { await requestForSession(session,'DELETE','/account/support-view'); });
+        open:()=>consent(revoke:false),
+        revoke:() async { await consent(revoke:true); });
     }
     if (accountRole == 'owner' && auth.assurance.currentLevel == AuthenticatorAssuranceLevels.aal2) {
       return OwnerSupportView(key:ValueKey(('review',session.user.id,id)),
-        load:(grantId)=>requestForSession(session,'POST','/owner/support-view/read',{'grant_id':grantId}));
+        load:(grantId) {
+          final now=supabase.auth.currentSession;
+          if (!sameIdentitySession(session.accessToken,session.user.id,
+              now?.accessToken,now?.user.id)) {
+            throw StateError('Session changed. Please retry.');
+          }
+          return api.readSupportView(grantId);
+        });
     }
     return const SizedBox.shrink();
   }
