@@ -58,3 +58,18 @@ the owner Appwrite reference `9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d`
 resolve the target server-side and bound preference changes. Identity
 uses a typed, narrower shape and the existing Supabase account/session
 boundary; no upstream code or generic preference JSON was copied.
+
+### Require the completed response
+
+The reference web and Flutter clients now require the endpoint's HTTP 200
+and one boolean field before adopting or confirming a preference. A
+generic accepted response or an unrelated field is not a saved state.
+A missing acknowledgment requires reloading; it does not automatically
+retry the write or claim that nothing changed. Account export parsing,
+transactional audit and required security messages are unchanged.
+
+Reference: Supabase Auth MIT `de07a71a7245e11076c5cc385afd6cd55b71ef76`,
+`internal/api/user.go` blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`,
+returns an explicit successful status with the completed user resource.
+Identity retains its own single field and uses the existing route's 200
+response; no upstream code copied.

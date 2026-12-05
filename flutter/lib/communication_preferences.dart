@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'identity_operation_status.dart';
+import 'communication_preference_receipt.dart';
 
 typedef CommunicationPreferenceRequest = Future<Map<String, dynamic>> Function(
   String method, [Object? body]);
@@ -37,8 +38,8 @@ class _CommunicationPreferencesState extends State<CommunicationPreferences> {
   Future<void> _load() async {
     setState(() { _working = true; _message = ''; });
     try {
-      final value = (await widget.request('GET'))['optional_email_updates'];
-      if (value is! bool) throw StateError('Invalid communication preference.');
+      final value = exactOptionalEmailPreference(await widget.request('GET'));
+      if (value == null) throw StateError('Invalid communication preference.');
       if (!mounted) return;
       setState(() { _saved = value; _draft = value; _working = false; });
     } catch (_) {
@@ -56,7 +57,7 @@ class _CommunicationPreferencesState extends State<CommunicationPreferences> {
     setState(() { _working = true; _message = ''; });
     try {
       final result = await widget.request('PATCH', {'optional_email_updates': value});
-      if (result['optional_email_updates'] != value) throw StateError('Change unconfirmed.');
+      if (exactOptionalEmailPreference(result) != value) throw StateError('Change unconfirmed.');
       if (!mounted) return;
       setState(() {
         _saved = value;

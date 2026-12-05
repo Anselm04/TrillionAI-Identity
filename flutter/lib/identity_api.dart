@@ -10,6 +10,7 @@ import 'developer_client_receipt.dart';
 import 'team_administration_receipt.dart';
 import 'support_view_payload.dart';
 import 'recovery_approval_receipt.dart';
+import 'communication_preference_receipt.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
     defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
@@ -157,10 +158,15 @@ class IdentityApi {
       String method,String path,int expectedStatus,[Object? body]) =>
       _request(method,path,body:body,recoveryExpectedStatus:expectedStatus);
 
+  Future<Map<String, dynamic>> requestCommunicationPreferences(String method, [Object? body]) {
+    if (method != 'GET' && method != 'PATCH') throw ArgumentError('Unsupported preference request.');
+    return _request(method, '/account/communication-preferences', body: body, requirePreferenceReceipt: true);
+  }
+
   Future<Map<String, dynamic>> _request(String method, String path,
       {Object? body, bool requireRevocationReceipt = false,
        int? developerReceiptStatus, int? teamReceiptStatus, int? supportConsentStatus,
-       int? recoveryExpectedStatus}) async {
+       int? recoveryExpectedStatus, bool requirePreferenceReceipt = false}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -208,6 +214,9 @@ class IdentityApi {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw IdentityRequestException(response.statusCode,
         data['error']?.toString() ?? 'Request failed', data);
+    }
+    if (requirePreferenceReceipt && confirmedOptionalEmailPreference(response.statusCode, data) == null) {
+      throw StateError('The communication preference could not be confirmed.');
     }
     return data;
   }

@@ -626,7 +626,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
             current?.accessToken, current?.user.id)) {
           return Future.error(StateError('Session changed. Please retry.'));
         }
-        return api.request(method, '/account/communication-preferences', body);
+        return api.requestCommunicationPreferences(method, body);
       },
     );
   }
