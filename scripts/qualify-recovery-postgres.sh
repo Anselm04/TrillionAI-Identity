@@ -18,6 +18,8 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000004_identity_record
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-recorded-password-signins.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261205000001_identity_communication_preferences.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-communication-preferences.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261205000002_identity_policy_receipts.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-policy-receipts.sql
 
 # Invitation qualification uses the existing disposable CI database.
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261113000001_identity_organisations.sql
