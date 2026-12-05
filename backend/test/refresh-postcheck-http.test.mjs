@@ -21,7 +21,10 @@ test("refresh withholds rotated credentials when either read-only check is unava
     assert.equal(url.origin,base);
     if(url.pathname==="/auth/v1/token") {
       assert.equal(url.searchParams.get("grant_type"),"refresh_token");
+      assert.equal(init.redirect,"error");
+      assert.ok(init.signal instanceof AbortSignal);
       rotations++;
+      if (mode==="rotation-timeout") return Response.json({message:"private provider timeout"},{status:408});
       return Response.json({access_token:token,refresh_token:"rotated-fixture",expires_in:300, token_type:"bearer",user});
     }
     if(url.pathname==="/auth/v1/user") {
@@ -82,5 +85,13 @@ test("refresh withholds rotated credentials when either read-only check is unava
   assert.deepEqual(await revoked.json(),{error:"session_revoked"});
   assert.equal(rotations,4,"a failed postcheck does not repeat rotation");
   assert.equal(verifications,4);
+  assert.equal(reads,3);
+
+  mode="rotation-timeout";
+  const timedOut=await refresh();
+  assert.equal(timedOut.status,503);
+  assert.deepEqual(await timedOut.json(),{error:"authentication_unavailable"});
+  assert.equal(rotations,5,"the pinned SDK does not repeat a timeout-status rotation");
+  assert.equal(verifications,4,"no postcheck runs without successful rotation");
   assert.equal(reads,3);
 });

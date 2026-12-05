@@ -1,7 +1,7 @@
 import { createPasswordDenialSignal } from "./password-denial-signal.js";
 import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
-import { boundedAuthProviderFetch } from "./auth-provider-fetch.js";
+import { boundedAuthProviderFetch, refreshProviderDeadline } from "./auth-provider-fetch.js";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { passwordlessRequestOptions, passwordRecoveryRequestIsNeutral, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
 import { deliverEmailSignInLink } from "./email-link-delivery.js";
@@ -271,8 +271,12 @@ app.post("/auth/login", limiter, wrap(async (req, res) => {
 app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   const v = z.object({ refresh_token: refreshCredentialSchema }).safeParse(req.body);
   if (!v.success) { res.status(401).json({ error: "session_expired" }); return; }
-  const { data, error } = await publicAuthClient().auth.refreshSession({ refresh_token: v.data.refresh_token });
-  if (isAuthRetryableFetchError(error) || (error && (error.status ?? 0) >= 500)) { res.status(503).json({ error: "authentication_unavailable" }); return; }
+  const deadline = refreshProviderDeadline();
+  const { data, error } = await publicAuthClient(deadline.request).auth.refreshSession({ refresh_token: v.data.refresh_token });
+  if (deadline.signal.aborted || error?.status === 408 ||
+      isAuthRetryableFetchError(error) || (error && (error.status ?? 0) >= 500)) {
+    res.status(503).json({ error: "authentication_unavailable" }); return;
+  }
   if (error || !data.session || !data.user || !verifiedContact(data.user, config.IDENTITY_ALLOW_PHONE_ONLY)) { res.status(401).json({ error: "session_expired" }); return; }
   // A successful refresh by itself is insufficient: bind the returned JWT to
   // the provider-verified user, then require its session to remain active.
