@@ -24,16 +24,22 @@ const _legacyVerifierKey = 'supabase.auth.token-code-verifier';
 
 /// Keep existing web/desktop behavior. Android and iOS do not fall back to
 /// unprotected preference storage for either the session or PKCE verifier.
-Future<FlutterAuthClientOptions> identityFlutterAuthOptions(String projectUrl) {
+Future<FlutterAuthClientOptions> identityFlutterAuthOptions(
+  String projectUrl, {
+  bool rememberSession = true,
+}) {
   if (kIsWeb ||
       (defaultTargetPlatform != TargetPlatform.android &&
           defaultTargetPlatform != TargetPlatform.iOS)) {
     return Future.value(const FlutterAuthClientOptions());
   }
-  return _nativeAuthOptions(projectUrl);
+  return _nativeAuthOptions(projectUrl, rememberSession: rememberSession);
 }
 
-Future<FlutterAuthClientOptions> _nativeAuthOptions(String projectUrl) async {
+Future<FlutterAuthClientOptions> _nativeAuthOptions(
+  String projectUrl, {
+  required bool rememberSession,
+}) async {
   final project = Uri.tryParse(projectUrl);
   if (project == null ||
       project.scheme != 'https' ||
@@ -50,6 +56,14 @@ Future<FlutterAuthClientOptions> _nativeAuthOptions(String projectUrl) async {
   try {
     // Confirm the protected store is readable before Auth can restore state.
     await sessionStorage.initialize();
+    if (!rememberSession) {
+      // A previous remembered session for this project must not be restored
+      // if the host deliberately selects process-only authentication.
+      await sessionStorage.removePersistedSession();
+      if (await sessionStorage.hasAccessToken()) {
+        throw const IdentityCredentialStorageUnavailable();
+      }
+    }
     final preferences = await SharedPreferences.getInstance();
     await preferences.reload();
     // These identifiers are from the pinned Supabase and GoTrue defaults.
@@ -68,7 +82,7 @@ Future<FlutterAuthClientOptions> _nativeAuthOptions(String projectUrl) async {
     throw const IdentityCredentialStorageUnavailable();
   }
   return FlutterAuthClientOptions(
-    localStorage: sessionStorage,
+    localStorage: rememberSession ? sessionStorage : const EmptyLocalStorage(),
     pkceAsyncStorage: _PkceStore(namespace),
   );
 }
