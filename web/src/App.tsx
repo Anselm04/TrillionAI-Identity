@@ -82,7 +82,10 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   const [password,setPassword]=useState("");
   const [currentPassword,setCurrentPassword]=useState("");
   const [confirm,setConfirm]=useState("");
-  const [message,setMessage]=useState("");
+  const [notice,setNotice]=useState<{text:string;tone:"error"|"warning"|"success"}>({text:"",tone:"error"});
+  function setMessage(text:string,tone:"error"|"warning"|"success"="error"){
+    setNotice({text,tone});
+  }
   const [busy,setBusy]=useState(false);
   const [recovery,setRecovery]=useState<PasswordRecovery|null>(null);
   const [mode,setMode]=useState<"normal"|"recover">("normal");
@@ -107,6 +110,8 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   const [sessionInventoryRevision,setSessionInventoryRevision]=useState(0);
   const accountReload=useRef(new RequestGeneration());
   const accountOperations=useRef(new AccountOperationGate());
+  const observedLogin=useRef<Session|null>(null);
+  const loginGeneration=useRef(0);
   const pendingPasskeyEnrollment=useRef<AbortController|null>(null);
   const subscriptionsReload=useRef(new RequestGeneration());
   useEffect(()=>{
@@ -114,6 +119,8 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       const {data:{subscription}}=supabase.auth.onAuthStateChange(listener);
       return ()=>subscription.unsubscribe();
     }, (event,current)=>{
+      if (current && !sameClientSession(observedLogin.current,current)) loginGeneration.current++;
+      observedLogin.current=current;
       setReady(true);
       if(event==="SIGNED_OUT" || event==="SIGNED_IN"){
         pendingPasskeyEnrollment.current?.abort();
@@ -207,9 +214,9 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     if(!current())return;
     if(outcome==="others"){
       setSessionInventoryRevision(n=>n+1);
-      setMessage("Other sessions signed out. This session remains active.");
+      setMessage("Other sessions signed out. This session remains active.","success");
     }else if(outcome==="local-unconfirmed"){
-      setMessage("The server ended the sessions, but this browser could not clear local sign-in.");
+      setMessage("The server ended the sessions, but this browser could not clear local sign-in.","warning");
     }
   });}
   async function verifyMfa(e:FormEvent<HTMLFormElement>){
@@ -237,7 +244,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       if(!current())return;
       if(!approved.ok)throw Error(approved.error);
       if(approved.data?.ok!==true)throw Error("Owner verification was not confirmed.");
-      setMessage("Owner MFA verified. Server-side privileged access is active for this session.");
+      setMessage("Owner MFA verified. Server-side privileged access is active for this session.","success");
     });
   }
   async function addPasskey() {
@@ -249,7 +256,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       try {
         const result = await enrollPasskey(expected, controller.signal, current);
         if (!current() || result === "session-changed") return;
-        if (result === "added") { setPasskeyRows(null); setMessage("Passkey added to this account."); }
+        if (result === "added") { setPasskeyRows(null); setMessage("Passkey added to this account.","success"); }
         else if (result === "unconfirmed") setMessage("Could not confirm whether the passkey was added.");
         else if (result === "unavailable") setMessage("Could not add a passkey. Keep using your existing sign-in methods.");
       } finally {
@@ -267,7 +274,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       if (!current() || result.status === "changed") return;
       if (result.status === "loaded" || result.status === "removed") {
         setPasskeyRows(result.rows);
-        if (result.status === "removed") setMessage("Passkey removed from this account.");
+        if (result.status === "removed") setMessage("Passkey removed from this account.","success");
       } else {
         setPasskeyRows(null);
         setMessage(result.status === "unconfirmed"
@@ -324,40 +331,62 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   async function updatePassword(e:FormEvent){e.preventDefault();await submit(async current=>{
     const validation=validateNewPassword(password,confirm);
     if(validation)throw Error(validation);
-    {
-      if(!currentPassword)throw Error("Enter your current password");
-      if(!session)return;
-      const proof=await captchaFields(requestCaptcha,"change-password");
-      if(!current())return;
-      const r=await api<{updated:boolean}>("/auth/change-password","POST",{
-        current_password:currentPassword,new_password:password,...proof,
-      },session);
-      if(!r.ok) {
-        if (r.error === "too_many_requests") {
-          throw Error("Too many password verification attempts. Try again later.");
-        }
-        if (r.error === "password_proof_unavailable") {
-          throw Error("Password verification is temporarily unavailable. Your password wasn't changed.");
-        }
-        if (r.error === "password_reauthentication_required") {
-          throw Error("Sign in again, complete any authenticator check, then change your password.");
-        }
-        if (r.error === "password_update_unconfirmed") {
-          throw Error("The password change couldn't be confirmed. Check which password works before trying again.");
-        }
-        if (r.error === "new_password_not_accepted") {
-          throw Error("Choose a different password that meets the account password rules.");
-        }
-        throw Error(r.error);
+    if(!currentPassword)throw Error("Enter your current password");
+    const started=session;
+    if(!started)return;
+    const generation=loginGeneration.current;
+    const clearFields=()=>{setCurrentPassword("");setMode("normal");setPassword("");setConfirm("");};
+    const proof=await captchaFields(requestCaptcha,"change-password");
+    if(!current())return;
+    const r=await api("/auth/change-password","POST",{
+      current_password:currentPassword,new_password:password,...proof,
+    },started);
+    if(!current())return;
+    if(!r.ok) {
+      if (r.error === "too_many_requests") {
+        throw Error("Too many password verification attempts. Try again later.");
       }
-      if (!current()) return;
-      if (!confirmedAccountMutation("password", r.data)) {
-        throw Error("Password change status is unknown. Check which password works before trying again.");
+      if (r.error === "password_proof_unavailable") {
+        throw Error("Password verification is temporarily unavailable. Your password wasn't changed.");
       }
-      await supabase.auth.signOut({scope:"local"});
+      if (r.error === "password_reauthentication_required") {
+        throw Error("Sign in again, complete any authenticator check, then change your password.");
+      }
+      if (r.error === "password_changed_session_revoke_unconfirmed") {
+        clearFields();
+        setMessage("Your password changed, but signing out prior sessions could not be verified. Sign in with the new password and review active sessions.","warning");
+        return;
+      }
+      if (r.error === "password_update_unconfirmed") {
+        throw Error("The password change couldn't be confirmed. Check which password works before trying again.");
+      }
+      if (r.error === "new_password_not_accepted") {
+        throw Error("Choose a different password that meets the account password rules.");
+      }
+      throw Error(r.error);
     }
-    setCurrentPassword("");setMode("normal");setPassword("");setConfirm("");
-    setMessage("Password updated. Sign in again with the new password.");
+    if (!confirmedAccountMutation("password", r.data)) {
+      throw Error("Password change status is unknown. Check which password works before trying again.");
+    }
+    const before=await supabase.auth.getSession().catch(()=>null);
+    if (!current() || generation!==loginGeneration.current) return;
+    if (before?.data.session && !sameClientSession(started,before.data.session)) return;
+    if (before && !before.error && before.data.session) {
+      // Some SDK errors still clear local storage. Verify the resulting
+      // state, rather than treating the remote error alone as local failure.
+      await supabase.auth.signOut({scope:"local"}).catch(()=>null);
+    }
+    const after=await supabase.auth.getSession().catch(()=>null);
+    if (generation!==loginGeneration.current ||
+        (after?.data.session && !sameClientSession(started,after.data.session))) return;
+    if (!after || after.error || after.data.session) {
+      if (!current()) return;
+      clearFields();
+      setMessage("Prior sessions were signed out, but sign-out in this browser could not be verified. Sign out here, then use the new password.","warning");
+      return;
+    }
+    clearFields();
+    setMessage("Password updated. Sign in again with the new password.","success");
   });}
   async function cancelSubscription(s:Subscription){
     await submit(async current=>{
@@ -368,7 +397,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       if(!r.ok)throw Error(r.error);
       const access = confirmedSubscriptionAccess(r.data);
       if (!access) throw Error("Cancellation status is unknown. Review your subscription before trying again.");
-      setMessage("Cancellation confirmed. Access until "+(access.accessUntil??"end of current period"));
+      setMessage("Cancellation confirmed. Access until "+(access.accessUntil??"end of current period"),"success");
       await loadSubscriptions();
     });
   }
@@ -422,7 +451,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         throw Error("Account deletion status is unknown. Check your account status before trying again.");
       }
       await supabase.auth.signOut({scope:"local"});
-      setProfile(null);setMessage("Account deletion confirmed.");
+      setProfile(null);setMessage("Account deletion confirmed.","success");
     });
   }
   async function openRecoveryLink() {
@@ -462,8 +491,8 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   return <main>
     <h1>TrillionAI Identity</h1>
     <p className="muted">Secure account registration, verification and management</p>
-    <IdentityStatus message={message} className={message.includes("confirmed")?"good":"error"}/>
-    {mode==="recover" && session && recovery ? <IdentityPasswordRecovery recovery={recovery} onComplete={()=>{setMode("normal");setMessage("Password updated. Sign in again with your new password.");}}/>:
+    <IdentityStatus message={notice.text} className={notice.tone==="success"?"good":notice.tone==="warning"?"muted":"error"}/>
+    {mode==="recover" && session && recovery ? <IdentityPasswordRecovery recovery={recovery} onComplete={()=>{setMode("normal");setMessage("Password updated. Sign in again with your new password.","success");}}/>:
     !session?<IdentityAuth supabase={supabase}
       verificationUrl={verificationUrl}
       recoveryUrl={recoveryUrl}
@@ -494,7 +523,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         if (!confirmedAccountMutation("recovery", result.data)) {
           throw Error("Lost-factor request status is unknown. Your account remains protected.");
         }
-        setMessage("Lost-factor request recorded. Your account remains protected. No MFA reset has been approved.");
+        setMessage("Lost-factor request recorded. Your account remains protected. No MFA reset has been approved.","success");
       })}>I lost access to every authenticator</button>
       <p className="muted">This records a security review request only. It cannot unlock the account or reset an owner's MFA.</p>
       <button className="secondary" onClick={()=>void signOut()}>Sign out</button></section>:
@@ -592,7 +621,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         <button disabled={busy} onClick={()=>void submit(async(current)=>{
           const next=window.prompt("New email");if(!next||!current())return;
           await embeddedAuth.requestEmailChange(next,session);
-          if(current())setMessage("Email change requested. Follow the provider’s verification instructions to complete it.");
+          if(current())setMessage("Email change requested. Follow the provider’s verification instructions to complete it.","success");
         })}>Change email</button></section>
       <section><h2>Change password</h2><form onSubmit={updatePassword}>
         <PasswordField label="Current password" autoComplete="current-password" required maxLength={128} value={currentPassword} onChange={event=>setCurrentPassword(event.target.value)}/>

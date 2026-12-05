@@ -33,8 +33,12 @@ const { outputFiles: [script] } = await build({
           access_token: "fixture." + btoa(JSON.stringify({session_id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"})).replaceAll("=","") + ".unsigned",
           user: {id,email:"synthetic@example.invalid",identities:[]}
         };
-        const fixture = globalThis.fixture = { calls: [], clear: 0, receipt: {}, mfa: false, session: initial };
+        const fixture = globalThis.fixture = { calls: [], clear: 0, receipt: {}, responseStatus: 200, localOutcome: "untouched", mfa: false, session: initial };
         const listeners = new Set();
+        fixture.restore = () => {
+          fixture.session = initial;
+          for (const listener of listeners) listener("SIGNED_IN", fixture.session);
+        };
         fixture.switchMfa = () => {
           fixture.mfa = true;
           fixture.session = {...initial, access_token: initial.access_token.replace(".unsigned",".updated")};
@@ -51,7 +55,20 @@ const { outputFiles: [script] } = await build({
           },
           async getSession(){return {data:{session:fixture.session}};},
           async getUser(){return {data:{user:fixture.session?.user}};},
-          async signOut(){fixture.clear++; return {error:null};},
+          async signOut(){
+            fixture.clear++;
+            if(fixture.localOutcome==="cleared"){
+              fixture.session=null;
+              for(const listener of listeners) listener("SIGNED_OUT",null);
+            }
+            if(fixture.localOutcome==="replacement"){
+              const changedId="cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+              fixture.session={...initial,access_token:"fixture."+
+                btoa(JSON.stringify({session_id:changedId})).replaceAll("=","")+".unsigned"};
+              for(const listener of listeners) listener("SIGNED_IN",fixture.session);
+            }
+            return {error:fixture.localOutcome==="failed"?{message:"synthetic local storage failure"}:null};
+          },
           mfa:{
             async getAuthenticatorAssuranceLevel(){return {data:{currentLevel:"aal1"}};},
             async listFactors(){return {data:{totp:fixture.mfa?[{id,status:"verified"}]:[]}};}
@@ -69,7 +86,7 @@ const { outputFiles: [script] } = await build({
               (route === "/account/mfa/recovery-request" && method === "POST") ||
               (route === "/account/subscriptions/synthetic/cancel" && method === "POST")) {
             fixture.calls.push(route);
-            return Response.json(fixture.receipt);
+            return Response.json(fixture.receipt,{status:fixture.responseStatus});
           }
           return Response.json({error:"Not present in the synthetic fixture"},{status:404});
         };
@@ -115,19 +132,55 @@ try {
   await page.getByRole("button",{name:"View subscriptions"}).click();
   await page.getByRole("button",{name:"Cancel subscription"}).click();
   await found(/Cancellation status is unknown/);
-  await page.getByLabel("Current password",{exact:true}).fill("fixture-current-password");
-  await page.getByLabel("New password (12+ characters)",{exact:true}).fill("fixture-strong-replacement");
-  await page.getByLabel("Confirm password",{exact:true}).fill("fixture-strong-replacement");
-  await page.getByRole("button",{name:"Update password"}).click();
+  async function changePassword() {
+    await page.getByLabel("Current password",{exact:true}).fill("fixture-current-password");
+    await page.getByLabel("New password (12+ characters)",{exact:true}).fill("fixture-strong-replacement");
+    await page.getByLabel("Confirm password",{exact:true}).fill("fixture-strong-replacement");
+    await page.getByRole("button",{name:"Update password"}).click();
+  }
+  await changePassword();
   await found(/Password change status is unknown/);
   assert.equal(await page.evaluate(() => fixture.clear), 0);
+  await page.evaluate(() => {
+    fixture.receipt = {error:"password_changed_session_revoke_unconfirmed"};
+    fixture.responseStatus = 502;
+  });
+  await changePassword();
+  const partial = page.getByText(/Your password changed, but signing out prior sessions/);
+  await partial.waitFor({timeout:2500});
+  assert.equal(await partial.getAttribute("class"),"muted");
+  assert.equal(await page.evaluate(()=>fixture.clear),0);
+  await page.evaluate(() => {
+    fixture.receipt = {updated:true,signedOut:true};
+    fixture.localOutcome = "failed";
+    fixture.responseStatus = 200;
+  });
+  await changePassword();
+  const local = page.getByText(/Prior sessions were signed out, but sign-out in this browser/);
+  await local.waitFor({timeout:2500});
+  assert.equal(await local.getAttribute("class"),"muted");
+  assert.equal(await page.evaluate(()=>fixture.clear),1);
+  await page.evaluate(() => {fixture.localOutcome = "cleared";});
+  await changePassword();
+  const complete = page.getByText(/Password updated. Sign in again with the new password/);
+  await complete.waitFor({timeout:2500});
+  assert.equal(await complete.getAttribute("class"),"good");
+  assert.equal(await page.evaluate(()=>fixture.clear),2);
+  await page.evaluate(()=>{fixture.localOutcome="replacement";fixture.restore();});
+  await found(/Signed in as synthetic/);
+  await changePassword();
+  await page.waitForFunction(()=>fixture.clear===3);
+  await found(/Signed in as synthetic/);
+  assert.equal(await complete.count(),0);
+  await page.evaluate(()=>{fixture.localOutcome="untouched";});
+  await page.getByRole("button",{name:"View subscriptions"}).click();
   await page.evaluate(() => {fixture.receipt = {cancelled:true,accessUntil:null};});
   await page.getByRole("button",{name:"Cancel subscription"}).click();
   await found(/Cancellation confirmed/);
   await page.evaluate(() => {fixture.receipt = {deleted:true};});
   await page.getByRole("button",{name:"Delete my account"}).click();
   await found(/Account deletion confirmed/);
-  assert.equal(await page.evaluate(() => fixture.clear), 1);
+  assert.equal(await page.evaluate(() => fixture.clear), 4);
   await page.evaluate(() => fixture.switchMfa());
   const recovery = page.getByRole("button",{name:"I lost access to every authenticator"});
   await recovery.click();
@@ -137,10 +190,11 @@ try {
   await found(/Lost-factor request recorded/);
   assert.deepEqual(await page.evaluate(() => fixture.calls), [
     "/account","/account/subscriptions/synthetic/cancel","/auth/change-password",
+    "/auth/change-password","/auth/change-password","/auth/change-password","/auth/change-password",
     "/account/subscriptions/synthetic/cancel","/account",
     "/account/mfa/recovery-request","/account/mfa/recovery-request",
   ]);
-  console.log("PASS mounted account actions require distinct positive receipts; no automatic retry or sign-out on an ambiguous receipt");
+  console.log("PASS mounted account actions: distinct partial outcomes, one local cleanup attempt, no retry, and no message for a replacement session");
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));
