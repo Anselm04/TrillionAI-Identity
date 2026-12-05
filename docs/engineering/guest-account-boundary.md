@@ -32,3 +32,13 @@ when requesting Identity renewal. A different verified test customer
 still reaches their own account as a customer, and no hosted setting
 or account is used. This does not create a runtime signup option or
 qualify guest conversion.
+
+### Verified conversion in the same disposable provider
+
+The fixture separately uses the pinned provider's email-and-password
+update and email confirmation on a synthetic guest. Pending confirmation
+does not authorize account access. After the provider confirms the new
+mailbox through the existing PKCE callback, the new permanent credential
+belongs to the same account ID and reaches only its normal customer
+access. This is provider-path evidence, not an embedded signup or
+conversion UI/API, hosted activation, or product qualification.
