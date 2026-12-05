@@ -15,6 +15,7 @@ import { OwnerWaitlistReview } from "./OwnerWaitlistReview";
 import { ownerWaitlistPagePath } from "./owner-waitlist-page";
 import { OwnerCustomerSuspension } from "./OwnerCustomerSuspension";
 import { OwnerCustomerLookup } from "./OwnerCustomerLookup";
+import { CustomerSupportConsent, OwnerSupportView } from "./CustomerSupportView";
 import { showOwnerCustomerLookup } from "./owner-customer-lookup";
 import { ProfileEditor } from "./ProfileEditor";
 import { CommunicationPreferences } from "./CommunicationPreferences";
@@ -510,6 +511,14 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
           <button disabled={busy}>Verify private owner access</button>
         </form>
       </section>}
+      {connectedAccountKey && profile.role === "customer" && import.meta.env.VITE_IDENTITY_CUSTOMER_SUPPORT_VIEW === "true" &&
+        <CustomerSupportConsent key={"support-consent:"+session.user.id+":"+connectedAccountKey}
+          open={()=>api("/account/support-view","POST",{confirmation:"ALLOW_READ_ONLY_SUPPORT"},session)}
+          revoke={()=>api("/account/support-view","DELETE",undefined,session)}/>}
+      {showOwnerCustomerLookup(import.meta.env.VITE_IDENTITY_CUSTOMER_SUPPORT_VIEW,
+        profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
+        <OwnerSupportView key={"support-review:"+session.user.id+":"+connectedAccountKey}
+          load={grant_id=>api("/owner/support-view/read","POST",{grant_id},session)}/>}
       {showOwnerCustomerLookup(import.meta.env.VITE_IDENTITY_OWNER_CUSTOMER_LOOKUP,
         profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
         <OwnerCustomerLookup key={"lookup:" + session.user.id + ":" + connectedAccountKey} ownerId={session.user.id}
