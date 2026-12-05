@@ -16,6 +16,7 @@ import 'identity_credential_fields.dart';
 import 'identity_operation_status.dart';
 import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
+import 'session_inventory_receipt.dart';
 import 'account_export_receipt.dart';
 import 'account_mutation_receipt.dart';
 import 'account_presentation_boundary.dart';
@@ -914,24 +915,39 @@ class _IdentityScreenState extends State<IdentityScreen> {
     final session = supabase.auth.currentSession;
     final ticket = operationTicket!;
     if (session == null) return;
+    final id = clientSessionId(session.accessToken);
+    setState(() => accountSessions = null);
+    if (id == null) throw StateError('Session inventory could not be verified.');
     final result = await requestForSession(session,'GET','/account/sessions');
-    final rows = result['sessions'];
-    if (rows is! List) throw StateError('Invalid session response.');
     if (!mounted || !accountOperations.isCurrent(ticket)) return;
-    setState(() => accountSessions = rows.map((row) => Map<String,dynamic>.from(row as Map)).toList());
+    final rows = readSessionInventory(result,id);
+    if (rows == null) throw StateError('Session inventory could not be verified.');
+    setState(() => accountSessions = rows);
   });
 
   Future<void> revokeAccountSession(String id) => perform(() async {
     final session = supabase.auth.currentSession;
     final ticket = operationTicket!;
-    if (session == null) return;
+    if (session == null ||
+        !(accountSessions?.any((r) => r['id'] == id && r['current_session'] == false) ?? false)) return;
     final approved = await showDialog<bool>(context: context, builder: (ctx) =>
       AlertDialog(title: const Text('Revoke this session?'), actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
         TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Revoke')),
       ]));
-    if (approved != true || !mounted || !accountOperations.isCurrent(ticket)) return;
-    await requestForSession(session,'DELETE','/account/sessions/'+Uri.encodeComponent(id));
+    final active = supabase.auth.currentSession;
+    if (approved != true || !mounted || !accountOperations.isCurrent(ticket) ||
+        !sameIdentitySession(session.accessToken,session.user.id,active?.accessToken,active?.user.id)) return;
+    try {
+      await api.revokeAccountSession(id);
+    } catch (_) {
+      if (!mounted || !accountOperations.isCurrent(ticket)) return;
+      setState(() {
+        accountSessions = null;
+        message = 'Session revocation could not be verified. Reload sessions before trying again.';
+      });
+      return;
+    }
     if (!mounted || !accountOperations.isCurrent(ticket)) return;
     setState(() {
       accountSessions?.removeWhere((row) => row['id'] == id);

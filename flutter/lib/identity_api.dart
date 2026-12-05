@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'session_continuity.dart';
+import 'session_inventory_receipt.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
     defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
@@ -113,7 +114,15 @@ class IdentityApi {
   }
 
   Future<Map<String, dynamic>> request(String method, String path,
-      [Object? body]) async {
+      [Object? body]) => _request(method, path, body: body);
+
+  Future<void> revokeAccountSession(String id) async {
+    await _request('DELETE', '/account/sessions/' + Uri.encodeComponent(id),
+      requireRevocationReceipt: true);
+  }
+
+  Future<Map<String, dynamic>> _request(String method, String path,
+      {Object? body, bool requireRevocationReceipt = false}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -128,6 +137,10 @@ class IdentityApi {
       if (body != null) req.body = jsonEncode(body);
       return req.send();
     });
+    if (requireRevocationReceipt &&
+        !sessionRevocationConfirmed(response.statusCode, response.body)) {
+      throw StateError('Session revocation could not be verified. Reload sessions before trying again.');
+    }
     final decoded = response.statusCode == 204 && response.body.trim().isEmpty ? <String,dynamic>{} : jsonDecode(response.body);
     final data = decoded is Map<String, dynamic>
         ? decoded : <String, dynamic>{};
