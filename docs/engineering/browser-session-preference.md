@@ -41,3 +41,31 @@ out, and confirms same-tab reload and sign-out across reload. Unit
 tests check namespace isolation and fail-closed storage. This is not
 a signed-device, hosted browser-provider, or operating system session
 restore certification.
+
+## Shared tab session synchronization (ID-050)
+
+Reviewed the same locked Auth JS `GoTrueClient.ts` described above.
+The client opens its BroadcastChannel on the configured storage key
+and delivers same-project session events to subscribers. Identity's
+existing observer ignores late initial snapshots and clears account-
+scoped views and pending work on sign-out. This check does not add a
+browser credential cache, broadcast channel, or another authority.
+
+The mounted command below ran in isolated Chromium against the real
+disposable Identity API and Supabase Auth, with synthetic accounts and
+a temporary trusted HTTPS certificate. Two already-open default-mode
+tabs showed the same verified account after signing in on one. Signing
+out there removed the private account controls from the other without
+a navigation or reload. A third tab in the **same browser context** used
+tab storage and retained a different verified account through both
+events and its own subsequent reload. The private sign-in did not
+appear in the already-open shared tab. Existing link and numeric
+sign-in paths and mounted signup, preferences, and history were
+rerun in the same command.
+
+```sh
+bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link
+```
+
+This is not hosted, multi-browser, native or cross-device qualification;
+it does not change any product, browser-host or provider settings.

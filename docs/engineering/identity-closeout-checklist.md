@@ -103,7 +103,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 47 | Trusted devices | Trace | Current source and tests still need tracing; absence not established. |
 | 48 | Concurrent session caps | Partial | The opt-in provider policy denies older-session renewal, not already issued unexpired access. [Evidence](session-expiry-qualification.md#concurrent-session-policy-43-48); hosted policy and any immediate cap remain open. |
 | 49 | Mobile Keychain/Keystore | Trace | Current source and tests still need tracing; absence not established. |
-| 50 | Multi-tab sync | Trace | Current source and tests still need tracing; absence not established. |
+| 50 | Multi-tab sync | Partial | [Mounted disposable Chromium](browser-session-preference.md#shared-tab-session-synchronization-id-050) verifies shared sign-in and sign-out without reload, with a different tab-private account unaffected. Hosted and installed browsers remain open. |
 | 51 | Password rules | Partial | [New-password validation](password-storage-qualification.md#new-password-minimum-unicode-parity-12) uses a 12-code-point minimum and the same 72-byte maximum as disposable Auth. Hosted policies remain open. |
 | 52 | Strength meter | Partial | Embedded password feedback tested; browser/device acceptance remains. |
 | 53 | Show/hide password | Partial | Embedded password feedback tested; browser/device acceptance remains. |
