@@ -285,7 +285,8 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   }
   const binding=refreshedSessionBinding({
     accessToken:refreshedToken,refreshUserId:data.user.id,
-    verifiedUserId:verified.user.id,verifiedContactConfirmed:Boolean(verifiedContact(verified.user, config.IDENTITY_ALLOW_PHONE_ONLY)),
+    verifiedUserId:verified.user.id,verifiedUserAnonymous:verified.user.is_anonymous,
+    verifiedContactConfirmed:Boolean(verifiedContact(verified.user, config.IDENTITY_ALLOW_PHONE_ONLY)),
   });
   if(!binding){res.status(401).json({error:"session_expired"});return;}
   const {data:active,error:inventoryError}=await admin.rpc("identity_session_active",{

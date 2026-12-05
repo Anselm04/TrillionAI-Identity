@@ -1,0 +1,24 @@
+# Guest credentials are not permanent Identity sessions (ID 9)
+
+The reference Identity API requires a verified account for protected
+account actions. After Supabase verifies the bearer, Identity now rejects
+a provider guest-session claim or anonymous-user flag before reading
+account authorization. Its token refresh check also withholds a guest
+credential. A provider-side account update does not turn the original
+guest token into permanent authorization. Old non-guest test and provider
+tokens without the optional flag retain the existing verified-contact,
+role, session, and MFA rules.
+
+Pinned MIT Supabase Auth
+`de07a71a7245e11076c5cc385afd6cd55b71ef76` sets `is_anonymous` in its
+signed claims (`internal/tokens/service.go`, blob
+`6cf445cf119011a036cf8e3166329918aa91cceb`) and owns user transitions
+(`internal/api/user.go`, blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`).
+Identity never trusts the flag for granting access without provider
+verification and does not create or convert guest accounts here.
+
+The synthetic route test verifies the guest flag is denied before
+session/role authorization; the refresh tests distinguish explicit
+permanent, anonymous, malformed and supported legacy claims. Optional
+guest creation and verified conversion remain separate. No provider
+configuration or customer data was changed.

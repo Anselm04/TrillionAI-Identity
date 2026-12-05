@@ -11,7 +11,7 @@ test("protected account reads distinguish unavailable dependencies from rejected
   });
   const account={id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",email:"fixture@example.invalid",email_confirmed_at:"2026-01-01T00:00:00Z"};
   const claims={sub:account.id,session_id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",aal:"aal1",amr:[]};
-  const bearer="header."+Buffer.from(JSON.stringify(claims)).toString("base64url")+".fixture";
+  let bearer="header."+Buffer.from(JSON.stringify(claims)).toString("base64url")+".fixture";
   const loopback=globalThis.fetch;
   let mode="healthy", validated=0, sessions=0, roles=0;
   let aborted=false;
@@ -73,4 +73,12 @@ test("protected account reads distinguish unavailable dependencies from rejected
   assert.equal(sessions,3,"failed provider verification never reaches the session store");
   assert.equal(roles,2,"revoked or unverified sessions do not reach role lookup");
   assert.equal(aborted,true,"the stalled role lookup was cancelled");
+
+  mode="healthy";
+  bearer="header."+Buffer.from(JSON.stringify({...claims,is_anonymous:true})).toString("base64url")+".fixture";
+  const guest=await me();
+  assert.equal(guest.status,403);
+  assert.deepEqual(await guest.json(),{error:"verified_account_session_required"});
+  assert.equal(sessions,3,"the original guest session does not reach account authorization");
+
 });
