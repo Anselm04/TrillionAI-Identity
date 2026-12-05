@@ -178,6 +178,8 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         try { await page.goto(link.href); }
         catch { throw new Error('Disposable link navigation did not reach the callback'); }
         await page.getByText('Signed in as ' + email, { exact: true }).waitFor();
+        assert.equal(await page.getByRole('heading',{name:'Request to join an organisation',exact:true}).count(),0,
+          'reference domain intake is off unless explicitly enabled');
         const callback = new URL(page.url());
         assert.equal(callback.origin, SITE);
         assert.equal(callback.pathname, '/sign-in/link');

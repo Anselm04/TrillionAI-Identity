@@ -26,6 +26,8 @@ import { SessionInventory } from "./SessionInventory";
 import { DeletionReadiness } from "./DeletionReadiness";
 import { BillingCheckout } from "./BillingCheckout";
 import { TeamAdministration } from "./TeamAdministration";
+import { DomainJoinIntake, DomainJoinReview } from "./DomainJoin";
+import { domainJoinPagePath } from "./domain-join-page";
 import { OrganisationInvitations } from "./OrganisationInvitations";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
@@ -463,7 +465,13 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         <button disabled={busy} onClick={()=>{if(window.confirm("Sign out every device, including this one?"))void signOut("global");}}>Sign out all devices</button>
         <p className="muted">Revoked sessions are rejected by the Identity API. Other services may accept existing tokens until expiry.</p>
       </section>
-      <TeamAdministration key={"team:"+session.user.id}/>
+      {connectedAccountKey && import.meta.env.VITE_IDENTITY_DOMAIN_JOIN_INTAKE === "true" &&
+        <DomainJoinIntake key={"domain-intake:"+session.user.id+":"+connectedAccountKey}
+          submit={() => api("/v1/domain-join-requests","POST",{},session)}/>}
+      <TeamAdministration key={"team:"+session.user.id+":"+connectedAccountKey}
+        renderDomainReview={connectedAccountKey && import.meta.env.VITE_IDENTITY_DOMAIN_JOIN_REVIEW === "true"
+          ? org => <DomainJoinReview key={org} load={after => api(domainJoinPagePath(org,after),"GET",undefined,session)}/>
+          : undefined}/>
       <DeveloperApplications key={"clients:"+session.user.id}/>
       <OrganisationInvitations key={session.user.id}/>
       <section id="account-security"><h2>Account security</h2><p>Role: {profile?.role ?? "customer"}</p>
