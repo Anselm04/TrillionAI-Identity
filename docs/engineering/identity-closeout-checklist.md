@@ -134,7 +134,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 75 | Brute-force protection | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
 | 76 | Credential stuffing protection | Partial | Shared quotas exercised; direct provider routes, production capacity and applicable lockout policy remain. |
 | 77 | Suspicious login detection | Partial | [Default-off repeated password-denial signal](repeated-password-denial-signal.md) emits a fixed operator event without identifying an account or changing authorization; qualified with disposable Auth and the shared rate store. Hosted activation, alert routing and broader coverage remain open. |
-| 78 | IP restrictions | Trace | Current source and tests still need tracing; absence not established. |
+| 78 | IP restrictions | Partial | [Default-off privileged network rules](privileged-network-policy.md) apply in addition to role and MFA. Exact-family and HTTP fixture checks passed. Actual hosted proxy topology and activation remain open. |
 | 79 | Bot detection | Trace | Current source and tests still need tracing; absence not established. |
 | 80 | Breach monitoring | Trace | Current source and tests still need tracing; absence not established. |
 | 81 | Security headers | Partial | [Offline API](browser-origin-qualification.md) asserts Helmet and no-store; the [reference build](reference-web-script-policy.md) emits a document policy and a portable HTTP header policy tested over loopback. Configured host/CDN enforcement and installed-product policies remain open. |
