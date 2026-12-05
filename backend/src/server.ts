@@ -944,32 +944,47 @@ app.post("/v1/organisations", limiter, guard(), wrap(async (req, res) => {
   if (error || typeof data !== "string") { res.status(503).json({ error: "organisation_not_created" }); return; }
   res.status(201).json({ organisation: { id: data, name: parsed.data.name }, role: "owner" });
 }));
+const activeMembershipDiscoveryPage = z.array(z.strictObject({
+  organisation_id:z.string().uuid(), role:z.enum(["owner","admin","staff","customer"]),
+  status:z.literal("active"),
+})).max(200);
+const organisationDiscoveryPage = z.array(z.strictObject({
+  id:z.string().uuid(), name:z.string().min(1).refine(value=>[...value].length<=200),
+})).max(100);
 app.get("/v1/organisations", guard(), wrap(async (req, res) => {
   const p = principal(req);
   // Cursor through all memberships; avoid PostgREST's implicit 1,000-row cap
   // and unbounded URL lengths from a single large IN filter.
+  const signal = AbortSignal.timeout(8_000);
   const memberships = await collectPages(async after => {
     let query = admin.from("identity_memberships")
       .select("organisation_id,role,status").eq("user_id", p.uid)
       .eq("status", "active").order("organisation_id").limit(200);
     if (after !== null) query = query.gt("organisation_id", after);
-    const { data, error } = await query;
-    if (error || !data) throw new Error("tenant_memberships_unavailable");
-    return data;
-  }, row => row.organisation_id as string);
+    const {data,error} = await query.abortSignal(signal);
+    const page = activeMembershipDiscoveryPage.safeParse(data);
+    if (signal.aborted || error || !page.success) throw Error("organisations_unavailable");
+    return page.data;
+  }, row => row.organisation_id).catch(() => null);
+  if (!memberships) { res.status(503).json({error:"organisations_unavailable"}); return; }
   const organisations: { id: string; name: string; role: string }[] = [];
   for (let offset = 0; offset < memberships.length; offset += 100) {
     const batch = memberships.slice(offset, offset + 100);
-    const { data, error } = await admin.from("identity_organisations")
-      .select("id,name").in("id", batch.map(m => m.organisation_id));
-    if (error || !data) throw new Error("organisations_unavailable");
     const roles = new Map(batch.map(m => [m.organisation_id, m.role]));
-    for (const org of data) {
+    const result = await admin.from("identity_organisations").select("id,name")
+      .in("id", [...roles.keys()]).abortSignal(signal).then(value=>value, () => null);
+    const page = organisationDiscoveryPage.safeParse(result?.data);
+    if (signal.aborted || !result || result.error || !page.success ||
+        page.data.length !== roles.size || new Set(page.data.map(row=>row.id)).size !== roles.size ||
+        page.data.some(row=>!roles.has(row.id))) {
+      res.status(503).json({error:"organisations_unavailable"}); return;
+    }
+    for (const org of page.data) {
       const role = roles.get(org.id);
-      if (role) organisations.push({ id: org.id, name: org.name, role });
+      if (role) organisations.push({id:org.id,name:org.name,role});
     }
   }
-  res.json({ organisations });
+  res.json({organisations});
 }));
 app.get("/v1/organisations/:id", guard(), wrap(async (req, res) => {
   if (!z.string().uuid().safeParse(req.params.id).success) {
