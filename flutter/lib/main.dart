@@ -281,6 +281,9 @@ class _IdentityScreenState extends State<IdentityScreen> {
         });
         if (changed['updated'] != true) throw StateError('Password change was not confirmed.');
       } on IdentityRequestException catch (error) {
+        if (error.error == 'password_proof_unavailable') {
+          throw StateError('Password verification is temporarily unavailable. Your password was not changed.');
+        }
         if (error.error == 'password_reauthentication_required') {
           throw StateError('Sign in again, complete any authenticator check, then change your password.');
         }
