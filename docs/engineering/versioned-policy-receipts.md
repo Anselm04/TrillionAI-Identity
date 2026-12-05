@@ -96,3 +96,20 @@ evidence in AGENTS.md); adapted bounded paging with a mandatory subject
 filter. No source was copied. SQL covers historical and current pages,
 including page exhaustion and scope isolation. The real loopback API export
 checks caller receipts and a separately confirmed peer's empty history.
+
+## Reusable policy presentation binding
+
+A host can use the web package's `./policy-receipts` entry point or
+Flutter's `IdentityPolicyReceipts` to prepare an exact current document.
+Provide a loader for the host's approved UTF-8 document bytes. The
+client checks the account session and the SHA-256 digest before returning
+the text. Display that text and call `record()` only on the user's
+explicit action. The resulting receipt must still match the exact
+version, digest and action. On a stale-state error, fetch and present the
+new publication before offering another acknowledgement. Policies and
+the routes remain opt-in.
+
+The client follows the explicit action boundary in the reviewed
+Keycloak `TermsAndConditions.java` reference above. Identity adds binding
+to the exact document digest and account session. No upstream source was
+copied.
