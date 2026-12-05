@@ -1,0 +1,189 @@
+{
+  "revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/organisation.test.ts",
+    "backend/src/server.ts",
+    "backend/src/tenant-page-projection.test.ts",
+    "backend/src/tenant-page-projection.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/team_administration.dart",
+    "flutter/lib/team_administration_receipt.dart",
+    "flutter/test/team_administration_receipt_test.dart",
+    "supabase/migrations/20261113000001_identity_organisations.sql",
+    "supabase/migrations/20261206120020_identity_private_organisation_page.sql",
+    "web/src/App.tsx",
+    "web/src/TeamAdministration.tsx",
+    "web/src/team-admin-receipt.ts",
+    "web/src/use-scoped-operation.ts",
+    "web/test/team-admin-receipt.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "Identity implements tenant-bound creation, discovery, roster updates and removal. The reference web and Flutter consume verified results from the captured session without changing the database permissions or automatically repeating uncertain commits.",
+  "blockers": [
+    "Installed-product tenancy, real-account operations and signed-device acceptance are not established by focused offline tests."
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 944,
+      "end": 995,
+      "symbol": "Scoped creation and discovery"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 1018,
+      "end": 1048,
+      "symbol": "Role-checked membership mutation and active-session roster read"
+    },
+    {
+      "path": "backend/src/tenant-page-projection.ts",
+      "start": 1,
+      "end": 43,
+      "symbol": "Private bounded page projection"
+    },
+    {
+      "path": "supabase/migrations/20261113000001_identity_organisations.sql",
+      "start": 1,
+      "end": 75,
+      "symbol": "Database organisation membership and transaction authorization"
+    },
+    {
+      "path": "supabase/migrations/20261206120020_identity_private_organisation_page.sql",
+      "start": 1,
+      "end": 27,
+      "symbol": "Atomic role/session-bound private list"
+    },
+    {
+      "path": "web/src/team-admin-receipt.ts",
+      "start": 1,
+      "end": 58,
+      "symbol": "Browser typed organisation and member receipts"
+    },
+    {
+      "path": "flutter/lib/team_administration_receipt.dart",
+      "start": 1,
+      "end": 78,
+      "symbol": "Flutter typed organisation and member receipts"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/team-admin-receipt.test.mjs",
+      "start": 1,
+      "end": 25,
+      "symbol": "Strict confirmation and roster projection"
+    },
+    {
+      "path": "flutter/test/team_administration_receipt_test.dart",
+      "start": 1,
+      "end": 63,
+      "symbol": "Exact native status and matching receipt"
+    },
+    {
+      "path": "backend/src/organisation.test.ts",
+      "start": 1,
+      "end": 14,
+      "symbol": "Organisation and role routing fixtures"
+    },
+    {
+      "path": "backend/src/tenant-page-projection.test.ts",
+      "start": 1,
+      "end": 27,
+      "symbol": "Fail-closed member and invitation page decoding"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/organisation.test.ts",
+      1,
+      14
+    ],
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "backend/src/server.ts",
+      961,
+      1120
+    ],
+    [
+      "backend/src/tenant-page-projection.test.ts",
+      1,
+      27
+    ],
+    [
+      "backend/src/tenant-page-projection.ts",
+      1,
+      43
+    ],
+    [
+      "flutter/lib/team_administration_receipt.dart",
+      1,
+      78
+    ],
+    [
+      "flutter/test/team_administration_receipt_test.dart",
+      1,
+      63
+    ],
+    [
+      "supabase/migrations/20261113000001_identity_organisations.sql",
+      1,
+      75
+    ],
+    [
+      "supabase/migrations/20261206120020_identity_private_organisation_page.sql",
+      1,
+      27
+    ],
+    [
+      "web/src/team-admin-receipt.ts",
+      1,
+      58
+    ],
+    [
+      "web/test/team-admin-receipt.test.mjs",
+      1,
+      25
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "exact-browser-team-receipts",
+      "command": "node --experimental-strip-types --test web/test/team-admin-receipt.test.mjs web/test/api-deadline.test.mjs",
+      "evidence": "Four offline tests passed at the exact candidate revision. The team checks rejected ambiguous success and malformed or nonadvancing rows; transport preserved the bearer without ambient credentials or repeat attempts.",
+      "revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "backend-team-page-projection",
+      "command": "cd backend && npm exec --no -- vitest run src/tenant-page-projection.test.ts src/organisation.test.ts",
+      "evidence": "Six offline tests passed at the exact candidate revision, covering scoped organisation helpers and private page projection. This is not configured product acceptance.",
+      "revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "flutter-team-receipts-ci",
+      "command": "cd flutter && flutter test",
+      "evidence": "The exact candidate Flutter job in PR run 47540219053 passed the repository Flutter 3.50.1 suite, including exact team receipt and roster projection fixtures. No signed-client acceptance claimed.",
+      "revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b"
+    }
+  ]
+}
