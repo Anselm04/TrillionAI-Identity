@@ -21,4 +21,41 @@ void main() {
       isTrue,
     );
   });
+  test(
+    'local sign-out is uncertain without cleared state and positive evidence',
+    () {
+      expect(
+        confirmedLocalPasswordSignOut(
+          hasSession: false,
+          sdkCompleted: false,
+          signOutObserved: false,
+        ),
+        isFalse,
+      );
+      expect(
+        confirmedLocalPasswordSignOut(
+          hasSession: true,
+          sdkCompleted: true,
+          signOutObserved: true,
+        ),
+        isFalse,
+      );
+      expect(
+        confirmedLocalPasswordSignOut(
+          hasSession: false,
+          sdkCompleted: true,
+          signOutObserved: false,
+        ),
+        isTrue,
+      );
+      expect(
+        confirmedLocalPasswordSignOut(
+          hasSession: false,
+          sdkCompleted: false,
+          signOutObserved: true,
+        ),
+        isTrue,
+      );
+    },
+  );
 }
