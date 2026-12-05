@@ -90,3 +90,20 @@ The pinned Flutter CI suite exercises controlled asynchronous cases for
 an active or closed context, delayed provider or API response, and an
 unconfirmed API result. These tests do not run a signed-device, hosted,
 or mounted end-to-end owner login.
+
+## Mounted browser owner confirmation
+
+Run the pinned disposable browser and Auth stack with
+`bash scripts/qualify-email-change-loopback.sh --include-mounted-owner-stepup`,
+using the reviewed Playwright and Chrome binaries documented in the
+[browser qualification](passkey-browser-qualification.md). This opt-in
+fixture checks that an ordinary account with verified MFA has no owner
+form. It then assigns an owner role only to the exact synthetic account
+inside the disposable database, reloads the app, and completes a fresh
+authenticator challenge through the existing private owner form. A final
+HTTP 200 carrying exactly `{"ok":true}` and the success status in the
+browser are required. The role-setup credential is never given to the
+browser, and no privileged mutation is attempted through the mounted app.
+
+This qualification does not create an owner, authenticator or approval
+in a hosted project and does not establish signed-device acceptance.

@@ -3259,7 +3259,8 @@ async function qualifyMagicLink() {
     }
     if (process.env.LOCAL_MOUNTED_EMAIL_LINK === 'true') {
       const { createMountedEmailLinkFixture } = await import('./qualify-mounted-email-link.mjs');
-      mountedEmailLinkFixture = await createMountedEmailLinkFixture(api.address().port);
+      const verifyMountedOwner = process.env.LOCAL_MOUNTED_OWNER_STEPUP === 'true';
+      mountedEmailLinkFixture = await createMountedEmailLinkFixture(api.address().port, { verifyMountedOwner });
       try {
         const address = `mounted-link-${randomUUID()}@identity.invalid`;
         const newIdentity = createIdentityAuth({
@@ -3315,6 +3316,19 @@ async function qualifyMagicLink() {
         await mountedEmailLinkFixture.run({ email: address, password: mountedPassword, authenticatorCode: fixtureAuthenticatorCode,
           recovery,
           registration: { email: registrationEmail, password: registrationPassword,
+            grantSyntheticOwner: verifyMountedOwner ? async () => {
+              // This capability never enters the browser; the role lives only in the disposable database.
+              const signed = await newClient().auth.signInWithPassword({email:registrationEmail,password:registrationPassword});
+              const user = signed.data?.user;
+              assertState(!signed.error && user?.id && user.email === registrationEmail,
+                'owner fixture identifies exactly the newly registered synthetic account');
+              const granted = await get(base+'/rest/v1/identity_global_roles',{
+                method:'POST',headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY,'content-type':'application/json'},
+                body:JSON.stringify({user_id:user.id,role:'owner'}),
+              });
+              assertState(granted.ok,'the disposable database records the allowed synthetic owner');
+              await granted.body?.cancel();
+            } : undefined,
             capture: async () => (await localMail([registrationEmail], 'signup')).get(registrationEmail),
             recordSignIn: async () => {
               const response = await get(`http://127.0.0.1:${api.address().port}/auth/login`, {
