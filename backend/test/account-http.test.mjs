@@ -227,6 +227,54 @@ test("account HTTP routes enforce session scope, security headers and password p
   assert.deepEqual(calls.find(call => call.path.startsWith("/rest/v1/identity_profiles") && call.method === "POST" &&
     call.body.display_name === "New name")?.body, { user_id: uid, display_name: "New name" });
 
+  await t.test("entitlements require an authoritative complete caller-scoped billing result", async subtest => {
+    const { hooks } = await import("../src/hooks.ts");
+    const { createStripeBilling } = await import("../src/stripe-billing.ts");
+    subtest.after(() => { delete hooks.listSubscriptions; });
+    const read = () => request("/account/entitlements");
+    const notConfigured = await read();
+    assert.equal(notConfigured.status, 503);
+    assert.deepEqual(await notConfigured.json(), {error:"billing_not_connected"});
+    const future = new Date(Date.now()+60_000).toISOString();
+    const past = new Date(Date.now()-60_000).toISOString();
+    hooks.listSubscriptions = async caller => {
+      assert.equal(caller, uid);
+      return [
+        {id:"fixture-active",plan:"Active",status:"active",accessUntil:future},
+        {id:"fixture-grace",plan:"Grace",status:"cancelled",accessUntil:future},
+        {id:"fixture-expired",plan:"Expired",status:"active",accessUntil:past},
+        {id:"fixture-due",plan:"Due",status:"past_due",accessUntil:future},
+        {id:"fixture-invalid",plan:"Invalid",status:"active",accessUntil:"not-a-date"},
+        {id:"fixture-no-cutoff",plan:"No cutoff",status:"cancelled",accessUntil:null},
+      ];
+    };
+    const valid = await read();
+    assert.equal(valid.status, 200);
+    assert.deepEqual(await valid.json(), {active:true,grants:[
+      {subscriptionId:"fixture-active",plan:"Active",accessUntil:future},
+      {subscriptionId:"fixture-grace",plan:"Grace",accessUntil:future},
+    ]});
+
+    const stripeRow = {
+      id:"sub_fixture1",customer:"cus_fixture1",status:"active",
+      cancel_at_period_end:false,current_period_end:Math.floor(Date.now()/1000)+60,
+      items:{data:[],has_more:false},
+    };
+    let pages = 0;
+    hooks.listSubscriptions = createStripeBilling("fixture-only",async caller => {
+      assert.equal(caller,uid);
+      return stripeRow.customer;
+    }, async (_url,options) => {
+      assert.equal(options.method,"GET");
+      pages++;
+      return Response.json({data:[stripeRow],has_more:pages===1});
+    }).listSubscriptions;
+    const refused = await read();
+    assert.equal(refused.status, 500);
+    assert.deepEqual(await refused.json(), {error:"internal_error"});
+    assert.equal(pages,2);
+  });
+
   await t.test("logout only reports the provider's exact confirmation and never follows redirects", async subtest=>{
     subtest.after(()=>{otherLogoutStatus=204;});
     const logout=()=>request("/auth/logout",{method:"POST",body:{scope:"others"}});

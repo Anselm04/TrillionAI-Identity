@@ -42,3 +42,34 @@ test("rejects a provider response containing a subscription belonging to another
  const adapter=createStripeBilling("test",async()=>"cus_123",async()=>new Response(JSON.stringify({data:[{id:"sub_123",customer:"cus_other",items:{data:[],has_more:false}}],has_more:false}),{status:200}));
  await assert.rejects(adapter.listSubscriptions("u"),/invalid_subscription_response/);
 });
+
+test("Stripe listing uses the same request deadline across all pages",async()=>{
+ let signal;
+ const adapter=createStripeBilling("fixture",async()=> "cus_123",async(url,options)=>{
+  if(!signal){
+   signal=options.signal;
+   assert.ok(signal instanceof AbortSignal);
+   return response({data:[base],has_more:true});
+  }
+  assert.equal(options.signal,signal);
+  assert.equal(new URL(url).searchParams.get("starting_after"),base.id);
+  return response({data:[{...base,id:"sub_456"}],has_more:false});
+ });
+ assert.equal((await adapter.listSubscriptions("synthetic")).length,2);
+});
+
+test("Stripe does not return a partial or duplicate listing after an invalid later page",async()=>{
+ for(const later of [
+  {data:[base,{...base,id:"sub_456"}],has_more:false},
+  {data:[{...base,id:"sub_456"}],has_more:"false"},
+  {data:[{...base,id:"sub_456",items:{has_more:true,data:[]}}],has_more:false},
+ ]){
+  let calls=0;
+  const adapter=createStripeBilling("fixture",async()=> "cus_123",async()=>{
+   calls++;
+   return response(calls===1 ? {data:[base],has_more:true} : later);
+  });
+  await assert.rejects(adapter.listSubscriptions("synthetic"),/invalid_subscription_response/);
+  assert.equal(calls,2);
+ }
+});
