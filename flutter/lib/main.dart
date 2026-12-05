@@ -254,10 +254,23 @@ class _IdentityScreenState extends State<IdentityScreen> {
       await auth.completeRecovery(recovery, password.text, confirm.text);
     } else {
       if (currentPassword.text.isEmpty) throw StateError('Enter your current password.');
-      final changed = await api.request('POST', '/auth/change-password', {
-        'current_password': currentPassword.text, 'new_password': password.text,
-      });
-      if (changed['updated'] != true) throw StateError('Password change was not confirmed.');
+      try {
+        final changed = await api.request('POST', '/auth/change-password', {
+          'current_password': currentPassword.text, 'new_password': password.text,
+        });
+        if (changed['updated'] != true) throw StateError('Password change was not confirmed.');
+      } on IdentityRequestException catch (error) {
+        if (error.error == 'password_reauthentication_required') {
+          throw StateError('Sign in again, complete any authenticator check, then change your password.');
+        }
+        if (error.error == 'password_update_unconfirmed') {
+          throw StateError('The password change could not be confirmed. Check which password works before trying again.');
+        }
+        if (error.error == 'new_password_not_accepted') {
+          throw StateError('Choose a different password that meets the account password rules.');
+        }
+        rethrow;
+      }
       await supabase.auth.signOut(scope: SignOutScope.local);
     }
     password.clear(); confirm.clear(); currentPassword.clear();

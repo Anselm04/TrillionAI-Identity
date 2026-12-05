@@ -40,3 +40,20 @@ The shared signing setup is generated only in the disposable stack;
 no live key, customer data, hosted configuration or signed device is
 used. This does not promise the expiry of already-issued credentials
 accepted outside Identity.
+
+## Authenticated provider mutation and password-change notice
+
+The prior admin-backed mutation did not trigger the provider's
+password-change notice. Identity now uses the provider's authenticated
+self-service update with the original guarded access token; the temporary
+current-password proof session is closed before this update and is never
+used as the mutation credential. The tested provider implementation validates
+the original token's MFA/reauthentication policy, applies its password rules,
+and emits a notice only when configured. Identity does not fall back to
+administrative mutation if provider proof is required. It verifies the returned
+account, confirms global sign-out, and requires audit as before.
+
+See [the scoped security notification evidence](security-notifications.md).
+Offline HTTP tests also distinguish provider reauthentication refusal and
+an unconfirmed response from success. They do not send real mail or change
+production provider settings.

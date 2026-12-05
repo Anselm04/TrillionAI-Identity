@@ -282,10 +282,42 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
     signal: AbortSignal.timeout(8000),
   });
   if (!tempLogout.ok) { res.status(502).json({ error: "reauthentication_cleanup_failed" }); return; }
-  const { error } = await admin.auth.admin.updateUserById(p.uid, {
-    password: valid.data.new_password,
-  });
-  if (error) { res.status(503).json({ error: "password_not_updated" }); return; }
+  // Use the guarded original session, never the short-lived password-proof
+  // session or an admin key. Auth owns its own MFA/reauthentication policy and
+  // can emit its configured password-change notice on this self-service path.
+  const update = await fetch(`${config.SUPABASE_URL}/auth/v1/user`, {
+    method: "PUT",
+    headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${p.token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      password: valid.data.new_password,
+      current_password: valid.data.current_password,
+    }),
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => null);
+  if (!update || update.status >= 500) {
+    res.status(502).json({ error: "password_update_unconfirmed" }); return;
+  }
+  const providerResult: unknown = await update.json().catch(() => null);
+  if (!update.ok) {
+    const code = z.object({ error_code: z.string().optional() }).safeParse(providerResult);
+    const policy = code.success ? code.data.error_code : undefined;
+    if (policy === "reauthentication_needed" || policy === "insufficient_aal") {
+      res.status(409).json({ error: "password_reauthentication_required" }); return;
+    }
+    if (policy === "current_password_mismatch" || policy === "current_password_required") {
+      res.status(401).json({ error: "current_password_invalid" }); return;
+    }
+    if (policy === "same_password" || policy === "weak_password") {
+      res.status(400).json({ error: "new_password_not_accepted" }); return;
+    }
+    res.status(503).json({ error: "password_not_updated" }); return;
+  }
+  const owner = z.object({ id: z.string().uuid() }).safeParse(providerResult);
+  if (!owner.success || owner.data.id !== p.uid) {
+    res.status(502).json({ error: "password_update_unconfirmed" }); return;
+  }
   const logout = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=global`, {
     method: "POST",
     headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY,

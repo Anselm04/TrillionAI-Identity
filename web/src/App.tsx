@@ -277,7 +277,18 @@ export default function App(){
       const r=await api<{updated:boolean}>("/auth/change-password","POST",{
         current_password:currentPassword,new_password:password,
       });
-      if(!r.ok)throw Error(r.error);
+      if(!r.ok) {
+        if (r.error === "password_reauthentication_required") {
+          throw Error("Sign in again, complete any authenticator check, then change your password.");
+        }
+        if (r.error === "password_update_unconfirmed") {
+          throw Error("The password change couldn't be confirmed. Check which password works before trying again.");
+        }
+        if (r.error === "new_password_not_accepted") {
+          throw Error("Choose a different password that meets the account password rules.");
+        }
+        throw Error(r.error);
+      }
       await supabase.auth.signOut({scope:"local"});
     }
     setCurrentPassword("");setMode("normal");setPassword("");setConfirm("");

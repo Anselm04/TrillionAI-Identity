@@ -888,12 +888,52 @@ async function qualifyApiPasswordChange() {
     const initial = await follow(signupMail.get(email));
     const confirmation = await first.flow.exchangeCallbackCode(initial.searchParams.get('code') ?? '');
     assertState(!confirmation.error && confirmation.data.session?.user.id===uid,'expected account confirmed');
-    const original = await prior.flow.signIn(email,current);
+    let original = await prior.flow.signIn(email,current);
     assertState(!original.error && original.data.session?.user.id===uid,'separate prior session signed in');
-    const submit = password => get(apiUrl+'/auth/change-password',{
-      method:'POST',headers:{authorization:'Bearer '+confirmation.data.session.access_token,'content-type':'application/json'},
+    let authorized = confirmation.data.session.access_token;
+    const submit = (password, token = authorized) => get(apiUrl+'/auth/change-password',{
+      method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},
       body:JSON.stringify({current_password:password,new_password:replacement}),
     });
+    if (notificationAssertions) {
+      step = 'verify the password change needs the original checked MFA session';
+      const { data: factor, error } = await first.flow.mfa.enrollTotp('Synthetic password fixture');
+      assertState(!error && factor?.totp?.secret, 'synthetic MFA enrollment started');
+      const verified = await first.flow.mfa.verifyTotp(factor.id,
+        fixtureAuthenticatorCode(factor.totp.secret, Math.floor(Date.now() / 30_000)));
+      assertState(!verified.error, 'synthetic MFA proof succeeded');
+      const upgraded = await first.flow.getSession();
+      assertState(!upgraded.error && upgraded.data.session?.user.id === uid, 'MFA session is the same account');
+      authorized = upgraded.data.session.access_token;
+      // Enrollment itself can revoke earlier sessions. Obtain the separate AAL1
+      // control after enrolling so it tests the subsequent password boundary.
+      original = await prior.flow.signIn(email, current);
+      assertState(!original.error && original.data.session?.user.id === uid,
+        'separate post-enrollment AAL1 session belongs to the same account');
+      const lowerAssurance = await submit(current, original.data.session.access_token);
+      assertState([401,403].includes(lowerAssurance.status), 'old AAL1 session cannot change password');
+      step = 'verify an older authorized AAL2 session cannot bypass provider reauthentication';
+      const sessionId = JSON.parse(Buffer.from(authorized.split('.')[1], 'base64url')).session_id;
+      const setFixtureAge = async requires => {
+        const response = await get(base+'/rest/v1/rpc/fixture_identity_set_password_session_age', {
+          method: 'POST', headers: {
+            authorization: 'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY, 'content-type': 'application/json',
+          },
+          body: JSON.stringify({p_user: uid, p_session: sessionId, p_requires_reauthentication: requires}),
+        });
+        assertState(response.ok && await response.json() === true, 'disposable session fixture was set');
+      };
+      await setFixtureAge(true);
+      try {
+        const staleProof = await submit(current);
+        assertState(staleProof.status === 409 &&
+          (await staleProof.json()).error === 'password_reauthentication_required',
+          'actual provider reauthentication request is respected without admin fallback');
+        await expectSecurityNotices('security-password-changed', email, 0, [current, replacement], true);
+      } finally {
+        await setFixtureAge(false);
+      }
+    }
     step = 'reject an incorrect current password without changing the account';
     const denied = await submit('incorrect synthetic password');
     assertState(denied.status===401 && (await denied.json()).error==='current_password_invalid',
@@ -923,17 +963,9 @@ async function qualifyApiPasswordChange() {
     assertState(audit.ok && entries.length===1 && entries[0].user_id===uid,'successful password change is audited once');
     console.log('PASS authenticated password change: incorrect current password denied, new password verified for the same account, old sessions revoked, and one audit event');
     if (notificationAssertions) {
-      step = 'distinguish the admin-backed Identity API from the provider self-service notice';
-      await expectSecurityNotices('security-password-changed', email, 0, [current, replacement], true);
-      const selfServicePassword = randomUUID() + 'S4!';
-      const updated = await fresh.provider.auth.updateUser({
-        password: selfServicePassword, current_password: replacement,
-      });
-      assertState(!updated.error && updated.data.user?.id === uid,
-        'disposable provider self-service password update succeeded on the same account');
-      await expectSecurityNotices('security-password-changed', email, 1,
-        [current, replacement, selfServicePassword]);
-      console.log('PASS password-changed notice boundary: the provider self-service update sends one safe notice; the admin-backed Identity API does not issue this provider notice');
+      step = 'verify the existing device cannot change password below AAL2 and the successful API action alerts once';
+      await expectSecurityNotices('security-password-changed', email, 1, [current, replacement]);
+      console.log('PASS password-changed notice: guarded Identity update from the same AAL2 session sent one safe notice, not the rejected actions');
     }
   } catch (error) {
     console.error(`FAIL authenticated password change at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);

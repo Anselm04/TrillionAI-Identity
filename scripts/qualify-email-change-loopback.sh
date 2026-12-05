@@ -269,6 +269,8 @@ JS
   if "$security_notification_mode"; then
     template_config+=(GOTRUE_MAILER_NOTIFICATIONS_PASSWORD_CHANGED_ENABLED=true
       GOTRUE_MAILER_NOTIFICATIONS_MFA_FACTOR_ENROLLED_ENABLED=true
+      GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD=true
+      GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_REAUTHENTICATION=true
       GOTRUE_MAILER_TEMPLATES_PASSWORD_CHANGED_NOTIFICATION=http://127.0.0.1:38020/password-changed
       GOTRUE_MAILER_TEMPLATES_MFA_FACTOR_ENROLLED_NOTIFICATION=http://127.0.0.1:38020/authenticator-added)
   fi
@@ -350,6 +352,7 @@ if "$api_session_mode"; then
     fi
     if "$api_assisted_mode"; then cat "$root/supabase/migrations/20261202000002_identity_owner_password_recovery.sql"; fi
     if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
+    if "$security_notification_mode"; then cat "$root/scripts/test-password-reauth-session-fixture.sql"; fi
     if "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode" || "$api_deletion_mode" || "$service_credentials_mode"; then
       cat "$root/supabase/migrations/20261113000001_identity_organisations.sql"
     fi
