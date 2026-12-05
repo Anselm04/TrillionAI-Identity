@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trillionai_identity/trillionai_identity.dart';
 
@@ -14,30 +13,47 @@ const _secondSession = 'bbbbbbbb-cccc-4bbb-8bbb-bbbbbbbbbbbb';
 const _secretView = 'Private account view';
 const _unlock = 'Unlock with biometrics';
 
-SupabaseClient _provider() => SupabaseClient(
-  'https://identity.example',
-  'test-public-key',
-  authOptions: const AuthClientOptions(
-    authFlowType: AuthFlowType.implicit, autoRefreshToken: false,
-  ),
-  httpClient: MockClient((_) async => throw StateError('Unexpected network request')),
-);
+// The mounted tests own a synchronous provider-event seam, so no real-time
+// SDK transport or timers run inside Flutter's fake frame clock.
+class _FixtureAuth implements GoTrueClient {
+  final changes = StreamController<AuthState>.broadcast(sync: true);
 
-Future<void> _session(SupabaseClient client, String user, String id,
-    {bool anonymous = false, int lifetime = 3600}) async {
+  @override
+  Session? currentSession;
+
+  @override
+  Stream<AuthState> get onAuthStateChange => changes.stream;
+
+  void use(Session session) {
+    currentSession = session;
+    changes.add(AuthState(AuthChangeEvent.signedIn, session));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FixtureClient implements SupabaseClient {
+  @override
+  final auth = _FixtureAuth();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Session _session(String user, String id, {bool anonymous = false}) {
   final claims = base64Url.encode(utf8.encode(jsonEncode({
     'session_id': id,
-    'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + lifetime,
+    'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
   }))).replaceAll('=', '');
-  await client.auth.recoverSession(jsonEncode({
+  return Session.fromJson({
     'access_token': 'e30.$claims.fixture',
     'token_type': 'bearer',
-    'refresh_token': 'unused-synthetic-refresh',
     'user': {
       'id': user, 'aud': 'authenticated', 'created_at': '2026-01-01T00:00:00Z',
       'is_anonymous': anonymous,
     },
-  }));
+  })!;
 }
 
 Future<void> _show(
@@ -54,9 +70,9 @@ void _lifecycle(WidgetTester tester, AppLifecycleState state) =>
 void main() {
   testWidgets('biometric approval reveals only the same foreground session', (tester) async {
     _lifecycle(tester, AppLifecycleState.resumed);
-    final client = _provider();
-    addTearDown(client.dispose);
-    await _session(client, _account, _firstSession);
+    final client = _FixtureClient();
+    addTearDown(client.auth.changes.close);
+    client.auth.use(_session(_account, _firstSession));
     var result = Completer<bool>();
     var prompts = 0;
     final Future<bool> Function() prompt = () {
@@ -93,13 +109,13 @@ void main() {
     expect(find.text(_secretView), findsNothing);
     expect(find.text(_unlock), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
-  });
+  }, timeout: const Timeout(Duration(seconds: 45)));
 
   testWidgets('sign-out intent and replacement sessions reject late approval', (tester) async {
     _lifecycle(tester, AppLifecycleState.resumed);
-    final client = _provider();
-    addTearDown(client.dispose);
-    await _session(client, _account, _firstSession);
+    final client = _FixtureClient();
+    addTearDown(client.auth.changes.close);
+    client.auth.use(_session(_account, _firstSession));
     var calls = 0;
     var result = Completer<bool>();
     final Future<bool> Function() prompt = () => result.future;
@@ -114,19 +130,19 @@ void main() {
     result = Completer<bool>();
     await tester.tap(find.text(_unlock));
     await tester.pump();
-    await _session(client, _otherAccount, _secondSession);
+    client.auth.use(_session(_otherAccount, _secondSession));
     result.complete(true);
     await tester.pumpAndSettle();
     expect(find.text(_secretView), findsNothing);
     expect(find.text(_unlock), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
-  });
+  }, timeout: const Timeout(Duration(seconds: 45)));
 
   testWidgets('unavailable biometrics or an anonymous session never reveal content', (tester) async {
     _lifecycle(tester, AppLifecycleState.resumed);
-    final client = _provider();
-    addTearDown(client.dispose);
-    await _session(client, _account, _firstSession);
+    final client = _FixtureClient();
+    addTearDown(client.auth.changes.close);
+    client.auth.use(_session(_account, _firstSession));
     final Future<bool> Function() prompt = () async {
       throw StateError('private platform details');
     };
@@ -136,10 +152,10 @@ void main() {
     expect(find.text('Could not unlock this screen. Try again.'), findsOneWidget);
     expect(find.textContaining('private platform details'), findsNothing);
     expect(find.text(_secretView), findsNothing);
-    await _session(client, _otherAccount, _secondSession, anonymous: true);
+    client.auth.use(_session(_otherAccount, _secondSession, anonymous: true));
     await tester.pumpAndSettle();
     expect(find.text(_unlock), findsNothing);
     expect(find.text(_secretView), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
-  });
+  }, timeout: const Timeout(Duration(seconds: 45)));
 }
