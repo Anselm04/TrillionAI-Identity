@@ -24,3 +24,21 @@ reaches the fixture hooks and only the completed deletion produces an
 anonymous audit event. This is not evidence that a real product cleans
 up data or entitlements, nor that real subscriptions or customer accounts
 were touched. Hosted and authoritative product acceptance remain open.
+
+## Required audit before irreversible operations
+
+After verified reauthentication, ownership and product checks, and any
+required store acknowledgement, the API must record an anonymized deletion
+intent before cancelling billing or deleting. The intent is not a
+completion receipt. The existing anonymous completion event is still
+written only after provider deletion is confirmed. This does not make the
+billing vendor, provider deletion, and Identity audit log a single remote
+transaction, and does not resolve retention or real product cleanup.
+
+The disposable HTTP fixture interrupts audit writes for an otherwise
+eligible account with a synthetic active subscription. It verifies no
+cancellation or cleanup attempt occurs and its ordinary session remains
+active. With audit available, the fixture separately verifies actual
+deletion of the eligible synthetic account and one anonymous intent and
+one anonymous completion event. No real accounts or paid services are
+accessed.

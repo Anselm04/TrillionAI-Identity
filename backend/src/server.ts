@@ -785,6 +785,10 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
       manageUrls: subscriptions.filter(x=>x.store!=="direct" && x.status!=="cancelled").map(x=>x.manageUrl) });
     return;
   }
+  // Billing cancellation and provider deletion cannot be rolled back by
+  // Identity's database. Require an anonymized intent record before either.
+  // This event is not a completion receipt.
+  await audit("account_deletion_intent_recorded");
   for (const subscription of subscriptions.filter(x => x.store === "direct" && x.status !== "cancelled")) {
     try {
       await cancelDirectSubscriptionVerified(hooks, p.uid, subscription);
