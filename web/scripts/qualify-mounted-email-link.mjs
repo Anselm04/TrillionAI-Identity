@@ -36,7 +36,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
   return {
     serve(req, res, url) {
       if (url.origin !== SITE || req.headers.host !== '127.0.0.1:38444') return false;
-      if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/sign-in/link' || url.pathname === '/verified')) {
+      if (req.method === 'GET' && (['/', '/sign-in/link', '/verified', '/reset'].includes(url.pathname))) {
         res.writeHead(200, headers)
           .end('<!doctype html><meta charset="utf-8"><div id="root"></div><script defer src="/app.js"></script>');
         return true;
@@ -61,7 +61,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
       }
       return false;
     },
-    async run({ email, password, capture, registration, authenticatorCode }) {
+    async run({ email, password, capture, registration, recovery, authenticatorCode }) {
       assert.ok(email.endsWith('@identity.invalid'));
       // Trust only the fixture's certificate in this disposable browser home.
       const home = process.env.HOME;
@@ -492,6 +492,41 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal((await globalResponse.json()).scope,'global');
         await isolated.locator('#login-email').waitFor();
         console.log('PASS mounted web sign-out confirms all-session scope and clears this tab');
+        const verifyPreviousSession = await recovery.priorSession();
+        await isolated.getByRole('button',{name:'Forgot your password?',exact:true}).click();
+        await isolated.getByLabel('Email',{exact:true}).fill(recovery.email);
+        const recoveryRequest = isolated.waitForResponse(response =>
+          new URL(response.url()).pathname==='/auth/v1/recover' && response.request().method()==='POST');
+        await isolated.getByRole('button',{name:'Send recovery link',exact:true}).click();
+        const recoveryResponse = await recoveryRequest;
+        const responseCode = recoveryResponse.ok() ? null : (await recoveryResponse.json().catch(()=>({}))).error_code;
+        assert.ok(recoveryResponse.ok(), 'disposable recovery request failed: ' +
+          recoveryResponse.status() + (typeof responseCode==='string' && /^[a-z_]+$/.test(responseCode) ? ': '+responseCode : ''));
+        await isolated.getByText('If this address is eligible, an email has been requested.',{exact:true}).waitFor();
+        assert.equal(await signedInAs(isolated,recovery.email).count(),0,'requesting a link alone does not sign in');
+        const recoveryLink = await recovery.capture();
+        assert.ok(recoveryLink instanceof URL && recoveryLink.origin===SITE &&
+          recoveryLink.pathname==='/auth/v1/verify','local capture provided an exact provider link');
+        await isolated.goto(recoveryLink.href);
+        const savePassword = isolated.getByRole('button',{name:'Save new password',exact:true});
+        await savePassword.waitFor();
+        const recoveryLanding = new URL(isolated.url());
+        assert.equal(recoveryLanding.origin,SITE);
+        assert.equal(recoveryLanding.pathname,'/reset');
+        assert.equal(recoveryLanding.search,'','the SDK removes the one-time callback code');
+        assert.equal(recoveryLanding.hash,'','no auth credential is left in the URL fragment');
+        assert.equal(await isolated.getByRole('heading',{name:'Profile',exact:true}).count(),0,
+          'the recovery view does not mount ordinary account controls');
+        await isolated.getByLabel('New password',{exact:true}).fill(recovery.replacementPassword);
+        await isolated.getByLabel('Confirm password',{exact:true}).fill(recovery.replacementPassword);
+        await savePassword.click();
+        await isolated.getByText('Password updated. Sign in again with your new password.',{exact:true}).waitFor();
+        await isolated.locator('#login-email').waitFor();
+        await verifyPreviousSession();
+        await signIn(isolated,recovery.email,recovery.replacementPassword);
+        await isolated.getByRole('button',{name:'Sign out',exact:true}).click();
+        await isolated.locator('#login-email').waitFor();
+        console.log('PASS mounted password recovery: neutral request, exact callback, old credential and session retired, new sign-in works');
         assert.equal((await context.cookies()).length,0,'no cookies remain in the reference browser context');
         assert.ok(cookieHeaders.length > 0,'observed live fixture responses');
         assert.ok((await Promise.all(cookieHeaders)).every(count => count === 0),

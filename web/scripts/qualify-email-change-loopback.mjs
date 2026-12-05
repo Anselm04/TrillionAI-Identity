@@ -3224,7 +3224,44 @@ async function qualifyMagicLink() {
         const previous = new Set((listed.messages ?? []).map(message => message.ID));
         const registrationEmail = `mounted-registration-${randomUUID()}@identity.invalid`;
         const registrationPassword = randomUUID() + 'W4!';
+        // The pinned provider shares a per-account mail clock between
+        // magic links and recovery. Use a separate confirmed fixture.
+        const recoveryEmail = `mounted-recovery-${randomUUID()}@identity.invalid`;
+        const recoveryPassword = randomUUID() + 'V7!';
+        const replacementPassword = randomUUID() + 'Z8!';
+        const recoverySignup = createIdentityAuth({
+          supabase: newClient(), verificationUrl: callback, recoveryUrl: base + '/reset',
+        });
+        const recoveryCreated = await recoverySignup.signUp(recoveryEmail,recoveryPassword);
+        const recoveryId = recoveryCreated.data.user?.id;
+        assertState(!recoveryCreated.error && recoveryId, 'browser recovery fixture signup succeeds');
+        const recoverySignupMail = await localMail([recoveryEmail],'signup');
+        const recoveryConfirmed = await follow(recoverySignupMail.get(recoveryEmail));
+        const recoveryVerified = await recoverySignup.exchangeCallbackCode(recoveryConfirmed.searchParams.get('code') ?? '');
+        assertState(!recoveryVerified.error && recoveryVerified.data.user?.id===recoveryId,
+          'browser recovery fixture account is confirmed');
+        const recovery = {
+          email:recoveryEmail,
+          replacementPassword,
+          capture: async () => (await localMail([recoveryEmail], 'recovery', base + '/reset')).get(recoveryEmail),
+          priorSession: async () => {
+            const previousClient = newClient();
+            const previous = await previousClient.auth.signInWithPassword({email:recoveryEmail,password:recoveryPassword});
+            assertState(!previous.error && previous.data.session?.user.id===recoveryId,
+              'a separate session for the same disposable account exists before browser recovery');
+            return async () => {
+              const refreshed = await previousClient.auth.refreshSession(previous.data.session);
+              assertState(refreshed.error && !refreshed.data.session,'the prior session cannot renew after browser recovery');
+              const old = await newClient().auth.signInWithPassword({email:recoveryEmail,password:recoveryPassword});
+              assertState(old.error && !old.data.session,'the old password no longer works');
+              const newLogin = await newClient().auth.signInWithPassword({email:recoveryEmail,password:replacementPassword});
+              assertState(!newLogin.error && newLogin.data.session?.user.id===recoveryId,
+                'the new password signs in only the recovered disposable account');
+            };
+          },
+        };
         await mountedEmailLinkFixture.run({ email: address, password: mountedPassword, authenticatorCode: fixtureAuthenticatorCode,
+          recovery,
           registration: { email: registrationEmail, password: registrationPassword,
             capture: async () => (await localMail([registrationEmail], 'signup')).get(registrationEmail),
             recordSignIn: async () => {
