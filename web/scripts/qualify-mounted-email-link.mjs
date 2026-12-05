@@ -84,6 +84,45 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         const page = await context.newPage();
         page.setDefaultTimeout(10_000);
         await page.goto(SITE);
+        // Tab from a focused form control; Enter removes the form-local
+        // trigger, so the replacement must receive keyboard focus.
+        await page.locator('#login-email').focus();
+        await page.keyboard.press('Tab');
+        assert.ok(await page.locator('input[autocomplete="current-password"]').evaluate(el => el === document.activeElement));
+        await page.keyboard.press('Tab');
+        const reveal = page.getByRole('button', { name: 'Show password', exact: true });
+        assert.ok(await reveal.evaluate(el => el === document.activeElement));
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        const forgot = page.getByRole('button', { name: 'Forgot your password?', exact: true });
+        assert.ok(await forgot.evaluate(el => el === document.activeElement));
+        await page.keyboard.press('Enter');
+        const formEmail = page.getByLabel('Email', { exact: true });
+        await formEmail.waitFor();
+        const recoveryHeading = page.getByRole('heading', { name: 'Reset your password', exact: true });
+        assert.equal(await recoveryHeading.count(), 1, 'recovery form has a distinct heading');
+        await page.waitForFunction(() => document.activeElement?.textContent === 'Reset your password', null, {timeout: 1500});
+        await page.keyboard.press('Tab');
+        assert.ok(await formEmail.evaluate(el => el === document.activeElement), 'next Tab enters the replacement form');
+
+        const nav = page.getByRole('navigation', { name: 'Account authentication' });
+        const signInControl = nav.getByRole('button', { name: 'Sign in', exact: true });
+        await signInControl.focus();
+        await page.keyboard.press('Enter');
+        const loginEmail = page.locator('#login-email');
+        await loginEmail.waitFor();
+        assert.ok(await signInControl.evaluate(el => el === document.activeElement), 'surviving navigation retains focus');
+        await page.locator('form').getByRole('button', {name:'Create account',exact:true}).focus();
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => document.activeElement?.textContent === 'Create a new account', null, {timeout: 1500});
+        await page.getByRole('button', {name:'Already have an account? Sign in',exact:true}).focus();
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => document.activeElement?.textContent === 'Sign in', null, {timeout: 1500});
+        await page.keyboard.press('Tab');
+        // The reference app puts its optional session setting before the
+        // form; programmatic heading focus keeps subsequent Tab in the form.
+        assert.ok(await loginEmail.evaluate(el => el === document.activeElement));
+        console.log('PASS mounted keyboard focus: form-local transitions focus the new heading; persistent navigation retains focus');
         const preference = page.getByRole('checkbox', { name: 'Keep me signed in', exact: true });
         await preference.waitFor();
         assert.ok(await preference.isChecked(), 'existing shared-session default is preserved');

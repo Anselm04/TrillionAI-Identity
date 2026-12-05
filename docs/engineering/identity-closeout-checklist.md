@@ -178,7 +178,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 122 | Erasure | Partial | Signed receipt and inventory fixtures plus the [disposable API erasure hold](api-account-deletion-qualification.md) passed. Authoritative product cleanup, retention and billing remain open. |
 | 123 | Retention | Partial | [Disposable Identity API](api-account-deletion-qualification.md) verifies ownership and erasure holds, and hard deletion only for the eligible synthetic account. Authoritative product cleanup, retention and billing remain open. |
 | 124 | Child protection | Trace | Current source and tests still need tracing; absence not established. |
-| 125 | Accessibility | Partial | [Reference keyboard focus](web-keyboard-focus.md) passes built-style contrast checks; mounted keyboard, screen reader, touch, native and product acceptance remain open. |
+| 125 | Accessibility | Partial | [Reference keyboard focus](web-keyboard-focus.md) passes built-style contrast checks and mounted sign-in, recovery and signup form navigation. Screen reader, touch, native and product acceptance remain open. |
 | 126 | User database | Trace | Historical source located; refresh exact implementation and qualification evidence. |
 | 127 | Redirect allowlist | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 128 | Environment separation | Trace | Historical partial coverage; identify remaining behavior and test it. |

@@ -1,12 +1,12 @@
 // Derived from Supabase SignUpForm, Apache-2.0. Modified for Identity validation, callback, markup and session handling.
-import { useState } from 'react'
+import { useState, type Ref } from 'react'
 import { useLoginIntent } from '../../login-intent'
 import { PasswordField } from './password-field'
 
 import { registrationFeedback, type createIdentityAuth } from '../../identity-auth-client'
 import { validateRegistration } from '../../validation'
 
-export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createIdentityAuth>; onSignIn: () => void }) {
+export function SignUpForm({ auth, onSignIn, headingRef }: { auth: ReturnType<typeof createIdentityAuth>; onSignIn: () => void; headingRef?: Ref<HTMLHeadingElement> }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [repeatPassword, setRepeatPassword] = useState('')
@@ -66,7 +66,7 @@ export function SignUpForm({ auth, onSignIn }: { auth: ReturnType<typeof createI
         </div>
       ) : (
         <form onSubmit={handleSignUp}>
-          <h2>Create a new account</h2>
+          <h2 ref={headingRef} tabIndex={-1}>Create a new account</h2>
           <label htmlFor="signup-email">Email</label>
           <input id="signup-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
           <PasswordField showStrength label="Password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
