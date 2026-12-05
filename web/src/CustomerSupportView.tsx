@@ -1,7 +1,7 @@
 import {useEffect,useId,useState} from "react";
 import type {ApiResult} from "./api";
 import {IdentityStatus} from "./IdentityStatus";
-import {supportGrant,supportReference,supportSnapshot} from "./support-view";
+import {supportGrant,supportReceiptStatus,supportReference,supportSnapshot} from "./support-view";
 import {useScopedOperation} from "./use-scoped-operation";
 
 type Grant = NonNullable<ReturnType<typeof supportGrant>>;
@@ -28,7 +28,7 @@ export function CustomerSupportConsent({open,revoke}: {
       let result:ApiResult|null=null;
       try{result=await open();}catch{/* only fixed messages leave this component */}
       if(!operation.current(ticket))return;
-      const confirmed=result?.ok?supportGrant(result.data):null;
+      const confirmed=result?.ok&&supportReceiptStatus("grant",result.status)?supportGrant(result.data):null;
       setGrant(confirmed);
       setAgreed(false);
       operation.setMessage(confirmed?"Read-only support is available until the time shown.":"Could not confirm support consent.");
@@ -39,7 +39,7 @@ export function CustomerSupportConsent({open,revoke}: {
       let result:ApiResult|null=null;
       try{result=await revoke();}catch{/* do not claim revocation */}
       if(!operation.current(ticket))return;
-      if(result?.ok){setGrant(null);setAgreed(false);operation.setMessage("Read-only support revoked.");}
+      if(result?.ok&&supportReceiptStatus("revoke",result.status)){setGrant(null);setAgreed(false);operation.setMessage("Read-only support revoked.");}
       else operation.setMessage("Could not confirm revocation. Try again, or sign out to end this session.");
     });
   }
@@ -69,7 +69,7 @@ export function OwnerSupportView({load}:{load:(id:string)=>Promise<ApiResult>}) 
       let result:ApiResult|null=null;
       try{result=await load(id);}catch{/* keep results private and fixed */}
       if(!operation.current(ticket))return;
-      const view=result?.ok?supportSnapshot(result.data):null;
+      const view=result?.ok&&supportReceiptStatus("read",result.status)?supportSnapshot(result.data):null;
       if(view){setConfigured(view.authenticatorConfigured);operation.setMessage("Read-only status loaded.");}
       else operation.setMessage(result && !result.ok && result.status===401
         ? "Verify private owner access again." : "Could not confirm a current support view.");

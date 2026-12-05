@@ -24,3 +24,8 @@ export function supportSnapshot(data:unknown): {authenticatorConfigured:boolean}
       data.email_verified!==true || typeof data.authenticator_configured!=="boolean") return null;
   return {authenticatorConfigured:data.authenticator_configured};
 }
+
+/** Each status confirms only the corresponding server operation. */
+export function supportReceiptStatus(action:"grant"|"revoke"|"read", status:number|undefined):boolean{
+  return status===(action==="grant"?201:action==="revoke"?204:200);
+}

@@ -1,3 +1,4 @@
+import {supportReceiptStatus} from "../src/support-view.ts";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {supportGrant,supportReference,supportSnapshot} from '../src/support-view.ts';
@@ -14,4 +15,14 @@ test('support controls accept only a current opaque reference and two fixed fiel
   assert.equal(supportGrant({...grant,expires_at:'2027-01-01T00:00:00Z'},now),null);
   assert.deepEqual(supportSnapshot({email_verified:true,authenticator_configured:false}),{authenticatorConfigured:false});
   assert.equal(supportSnapshot({email_verified:true,authenticator_configured:true,email:'unexpected@example.invalid'}),null);
+});
+
+test("read-only support acknowledgment is specific to the requested action",()=>{
+  assert.equal(supportReceiptStatus("grant",201),true);
+  assert.equal(supportReceiptStatus("revoke",204),true);
+  assert.equal(supportReceiptStatus("read",200),true);
+  assert.equal(supportReceiptStatus("revoke",200),false);
+  assert.equal(supportReceiptStatus("grant",200),false);
+  assert.equal(supportReceiptStatus("read",201),false);
+  assert.equal(supportReceiptStatus("revoke",undefined),false);
 });
