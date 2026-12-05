@@ -484,7 +484,9 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       {showOwnerCustomerLookup(import.meta.env.VITE_IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW,
         profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
         <OwnerWaitlistReview key={"waitlist:" + session.user.id + ":" + connectedAccountKey}
-          load={after => api(ownerWaitlistPagePath(after), "GET", undefined, session)}/>}
+          load={after => api(ownerWaitlistPagePath(after), "GET", undefined, session)}
+          decide={import.meta.env.VITE_IDENTITY_OWNER_SIGNUP_WAITLIST_DECISION === "true"
+            ? (path, body) => api(path, "POST", body, session) : undefined}/>}
       {connectedAccountKey && <ConnectedAccounts key={session.user.id + ":" + connectedAccountKey} load={loadConnectedAccounts}/>}
       <ProfileEditor key={session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
       <CommunicationPreferences key={"comms:" + session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>

@@ -24,14 +24,19 @@ const { outputFiles: [script] } = await build({
       import { createRoot } from "react-dom/client";
       import { OwnerWaitlistReview } from "./src/OwnerWaitlistReview";
       const calls = [];
-      globalThis.fixture = { calls, finish: null, authEvent: null };
+      globalThis.fixture = { calls, finish: null, authEvent: null, decisions: [], finishDecision: null };
       function Harness() {
         const [owner, setOwner] = useState("${owner}");
-        return <><button onClick={() => setOwner("${next}")}>Switch fixture session</button>
+        const [enabled, setEnabled] = useState(false);
+        return <><button onClick={() => setOwner(current=>current==="${owner}"?"${next}":"${owner}")}>Switch fixture session</button>
+          <button onClick={() => setEnabled(true)}>Enable fixture controls</button>
           <OwnerWaitlistReview key={owner} load={cursor => {
             calls.push(cursor);
             return new Promise(resolve => { fixture.finish = resolve });
-          }}/></>;
+          }} decide={enabled ? (path, body) => {
+            fixture.decisions.push({path,body});
+            return new Promise(resolve => { fixture.finishDecision = resolve });
+          } : undefined}/></>;
       }
       createRoot(document.getElementById("root")).render(<Harness />);
     `,
@@ -109,7 +114,43 @@ try {
   await page.getByRole("button",{name:"Switch fixture session"}).click();
   await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
   assert.equal(await page.getByText(requests[0].email,{exact:false}).count(),0);
-  console.log("PASS mounted owner waitlist: explicit loading, exact paging, private-data rejection and session/clear isolation");
+  await load.click();
+  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
+  await page.getByText(requests[0].email,{exact:false}).waitFor();
+  assert.equal(await page.getByRole("button",{name:/Approve request/}).count(),0);
+  await page.getByRole("button",{name:"Enable fixture controls"}).click();
+  await page.getByRole("button",{name:/Approve request/}).click();
+  assert.equal(await page.getByRole("button",{name:"Cancel decision"}).evaluate(el=>document.activeElement===el),true);
+  assert.deepEqual(await page.evaluate(()=>fixture.decisions),[]);
+  await page.getByRole("button",{name:"Cancel decision"}).click();
+  assert.deepEqual(await page.evaluate(()=>fixture.decisions),[]);
+  await page.getByRole("button",{name:/Approve request/}).click();
+  await page.getByRole("button",{name:"Confirm approve"}).click();
+  await page.getByText("Recording the confirmed decision.").waitFor();
+  assert.deepEqual(await page.evaluate(()=>fixture.decisions),[{
+    path:"/owner/signup-waitlist/"+requests[0].request_id+"/decision",
+    body:{decision:"approve",confirmation:"APPROVE_24_HOURS"},
+  }]);
+  await page.evaluate(()=>fixture.finishDecision({ok:true,data:{decision:"declined"}}));
+  await page.getByText("The decision could not be confirmed.",{exact:false}).waitFor();
+  assert.equal(await page.getByRole("button",{name:/Approve request/}).count(),0);
+  await load.click();
+  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
+  await page.getByRole("button",{name:/Decline request/}).click();
+  await page.getByRole("button",{name:"Confirm decline"}).click();
+  await page.evaluate(()=>fixture.finishDecision({ok:true,data:{decision:"declined"}}));
+  await page.getByText("Request declined.",{exact:false}).waitFor();
+  assert.equal((await page.evaluate(()=>fixture.decisions)).length,2);
+  await load.click();
+  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
+  await page.getByRole("button",{name:/Approve request/}).click();
+  await page.getByRole("button",{name:"Confirm approve"}).click();
+  await page.getByText("Recording the confirmed decision.").waitFor();
+  await page.getByRole("button",{name:"Switch fixture session"}).click();
+  await page.evaluate(()=>fixture.finishDecision({ok:true,data:{decision:"approved"}}));
+  assert.equal(await page.getByText("Approved a 24-hour signup attempt.",{exact:false}).count(),0);
+  assert.equal(await page.getByText(requests[0].email,{exact:false}).count(),0);
+  console.log("PASS mounted owner waitlist: explicit loading, exact paging, private-data rejection, session/clear isolation, confirmation and ambiguous outcome");
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));
