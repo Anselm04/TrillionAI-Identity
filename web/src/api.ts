@@ -1,7 +1,7 @@
 import { supabase } from "./supabase";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity";
 import { IdentityApiDeadlineExceeded, identityApiDeadlineMessage, readIdentityApiResponse } from "./api-deadline";
-import { acceptedPasswordlessEmailReceipt } from "./passwordless-email-request-result";
+import { acceptedPasswordlessEmailReceipt, acceptedSignupWaitlistReceipt } from "./passwordless-email-request-result";
 import { resolveBrowserIdentityApiOrigin, resolveBrowserIdentityApiTarget } from "./identity-api-origin.ts";
 function endpoint(path: string): URL {
   const origin = resolveBrowserIdentityApiOrigin(
@@ -53,7 +53,10 @@ export async function publicPost(path:string, body:unknown):Promise<ApiResult> {
     },20_000);
     const error = typeof data === "object" && data !== null && "error" in data && typeof data.error === "string"
       ? data.error : "Request failed";
-    if (acceptedPasswordlessEmailReceipt(res.status,data)) return {ok:true,data};
+    const accepted=emailCode
+      ? acceptedPasswordlessEmailReceipt(res.status,data)
+      : acceptedSignupWaitlistReceipt(res.status,data);
+    if (accepted) return {ok:true,data};
     return res.ok ? {ok:false,status:0,error:emailCode?"Email delivery unavailable.":"Waitlist requests are unavailable."} : {ok:false,status:res.status,error};
   } catch (error) {
     if (error instanceof IdentityApiDeadlineExceeded) {

@@ -1,3 +1,4 @@
+import 'public_identity_acknowledgement.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
@@ -110,8 +111,7 @@ class IdentityApi {
       throw IdentityRequestException(response.statusCode,
         data['error']?.toString() ?? 'Request failed', data);
     }
-    final receipt = data['message'];
-    if (response.statusCode != 202 || receipt is! String || receipt.trim().isEmpty) {
+    if (!confirmedPublicIdentityAcknowledgement(path,response.statusCode,data)) {
       throw StateError('Invalid identity API response.');
     }
     return data;

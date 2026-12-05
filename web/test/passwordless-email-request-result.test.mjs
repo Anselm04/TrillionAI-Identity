@@ -1,9 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { acceptedPasswordlessEmailReceipt, passwordlessEmailRequestFeedback } from "../src/passwordless-email-request-result.ts";
+import { acceptedPasswordlessEmailReceipt, acceptedSignupWaitlistReceipt, passwordlessEmailRequestFeedback } from "../src/passwordless-email-request-result.ts";
 
 test("only a complete 202 acknowledgement is accepted", () => {
-  assert.equal(acceptedPasswordlessEmailReceipt(202,{message:"Neutral acknowledgement"}),true);
+  const email={message:"If this address is eligible, an email has been requested."};
+  const waitlist={message:"If eligible, your waitlist request may be reviewed."};
+  assert.equal(acceptedPasswordlessEmailReceipt(202,email),true);
+  assert.equal(acceptedSignupWaitlistReceipt(202,waitlist),true);
+  assert.equal(acceptedPasswordlessEmailReceipt(202,waitlist),false);
+  assert.equal(acceptedSignupWaitlistReceipt(202,email),false);
+  assert.equal(acceptedPasswordlessEmailReceipt(202,{...email,extra:true}),false);
   for (const [status,data] of [[202,{}],[202,{message:" "}],[200,{message:"ok"}],[500,{message:"ok"}]]) {
     assert.equal(acceptedPasswordlessEmailReceipt(status,data),false);
   }

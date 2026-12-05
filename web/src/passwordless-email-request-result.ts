@@ -1,9 +1,20 @@
 import type { ApiResult } from "./api";
 
-/** The endpoint's HTTP acknowledgement never proves account existence or delivery. */
-export function acceptedPasswordlessEmailReceipt(status: number, data: unknown): boolean {
-  return status === 202 && typeof data === "object" && data !== null &&
-    "message" in data && typeof data.message === "string" && data.message.trim().length > 0;
+const neutralEmailReceipt="If this address is eligible, an email has been requested.";
+const neutralWaitlistReceipt="If eligible, your waitlist request may be reviewed.";
+
+function confirmedReceipt(status:number,data:unknown,expected:string):boolean{
+  return status===202&&typeof data==="object"&&data!==null&&!Array.isArray(data)&&
+    Object.keys(data).length===1&&Object.hasOwn(data,"message")&&
+    "message" in data&&data.message===expected;
+}
+
+/** Neither acknowledgement proves account existence, delivery, or access. */
+export function acceptedPasswordlessEmailReceipt(status:number,data:unknown):boolean{
+  return confirmedReceipt(status,data,neutralEmailReceipt);
+}
+export function acceptedSignupWaitlistReceipt(status:number,data:unknown):boolean{
+  return confirmedReceipt(status,data,neutralWaitlistReceipt);
 }
 
 export function passwordlessEmailRequestFeedback(result: ApiResult): { allowCode: boolean; message: string } {
