@@ -33,3 +33,12 @@ the two allowed booleans can appear and logout clears old results.
 Mounted Chromium exercises consent, expiry, revocation, and discarding
 late owner results. Hosted support operations and signed devices still
 need independent qualification.
+
+## Expired reference cleanup
+
+An authorized database operator may remove at most 250 expired support
+references per call. The runtime cannot call this operator function and
+nothing is scheduled or enabled. Expiry already prevents reads; cleanup
+removes a stale reference without changing current consent or deleting
+audit history. The disposable fixture verifies the one-row batch against
+two expired references and confirms an active grant is preserved.
