@@ -111,6 +111,29 @@ async function openFixtureIdentityApi() {
     return api;
 }
 
+async function qualifyRequiredProviderCaptcha() {
+  const email = `captcha-required-${randomUUID()}@identity.invalid`;
+  const password = randomUUID() + 'T8!';
+  for (const [path, fields] of [
+    ['/signup', {password}],
+    ['/resend', {type:'signup'}],
+    ['/recover', {}],
+    ['/otp', {create_user:false}],
+    ['/token?grant_type=password', {password}],
+  ]) {
+    const response = await get(base+'/auth/v1'+path,{
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,...fields}),
+    });
+    const result = await response.json();
+    assertState(response.status===400 && result.error_code==='captcha_failed'
+      && !result.access_token && !result.refresh_token,
+      'configured disposable Auth refuses the request without a proof: '+path);
+  }
+  const mailbox = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+  assertState(mailbox.total===0,'no protected request sent any fixture mail');
+  console.log('PASS disposable Auth requires CAPTCHA proof before signup, resend, recovery, email code or password login');
+}
+
 async function qualifyApiSocialUnlink() {
   const api = await openFixtureIdentityApi();
   const apiUrl = `http://127.0.0.1:${api.address().port}`;
@@ -2723,7 +2746,9 @@ async function qualifyBrowserPasskey() {
 }
 
 try {
-  if (process.env.LOCAL_MAGIC_LINK === 'true') {
+  if (process.env.LOCAL_PROVIDER_CAPTCHA_REQUIRED === 'true') {
+    await qualifyRequiredProviderCaptcha();
+  } else if (process.env.LOCAL_MAGIC_LINK === 'true') {
     await qualifyMagicLink();
     await qualifyEmailOtp();
   } else if (process.env.LOCAL_BROWSER_PASSKEY === 'true') {
