@@ -52,3 +52,18 @@ export function authenticatedSessionAssurance(token: string, uid: string):
     return { aal: data.aal, methods: data.amr };
   } catch { return null; }
 }
+
+/** Only after Auth verifies the bearer and account. A guest token may
+ * outlive a provider-side account change; current contact alone is not proof
+ * that this is a permanent-account session. Absent legacy flags are allowed. */
+export function authenticatedPermanentIdentity(token: string, uid: string, providerFlag: unknown): boolean {
+  if (providerFlag !== undefined && providerFlag !== false) return false;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3 || parts[1]!.length > 8192) return false;
+    const claims: unknown = JSON.parse(Buffer.from(parts[1]!, "base64url").toString("utf8"));
+    if (!claims || typeof claims !== "object") return false;
+    const { sub, is_anonymous } = claims as Record<string, unknown>;
+    return sub === uid && (is_anonymous === undefined || is_anonymous === false);
+  } catch { return false; }
+}

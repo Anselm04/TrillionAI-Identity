@@ -2,7 +2,7 @@ import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { boundedAuthProviderFetch } from "./auth-provider-fetch.js";
 import { config } from "./config.js";
 import { verifiedContact } from "./verified-contact.js";
-import { authenticatedIdentityTokenAudience, authenticatedSessionId, authenticatedSessionAssurance } from "./session-id.js";
+import { authenticatedIdentityTokenAudience, authenticatedPermanentIdentity, authenticatedSessionId, authenticatedSessionAssurance } from "./session-id.js";
 import type { Request, RequestHandler } from "express";
 import { admin, publicAuthClient } from "./supabase.js";
 import { checkAccess, type Role } from "./authz.js";
@@ -27,6 +27,9 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
       if (authError || !userData.user) { res.status(401).json({ error: "unauthenticated" }); return; }
       const user = userData.user;
       if (!authenticatedIdentityTokenAudience(token, user.id)) { res.status(403).json({ error: "oauth_client_token_forbidden" }); return; }
+      if (!authenticatedPermanentIdentity(token, user.id, user.is_anonymous)) {
+        res.status(403).json({ error: "verified_account_session_required" }); return;
+      }
       const sessionId = authenticatedSessionId(token,user.id);
       if (!sessionId) { res.status(401).json({error:"invalid_session"}); return; }
       const {data: active,error: sessionError} = await admin.rpc("identity_session_active",{p_user:user.id,p_session:sessionId})
