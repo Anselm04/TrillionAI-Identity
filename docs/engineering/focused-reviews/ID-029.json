@@ -1,5 +1,5 @@
 {
-  "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+  "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -160,7 +160,7 @@
       "check_id": "oauth-sdk-negative-boundaries",
       "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
       "evidence": "All 52 pinned OAuth SDK tests passed, including state, trusted issuer, callback and replay controls.",
-      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -169,7 +169,7 @@
       "check_id": "web-redirect-boundaries",
       "command": "node --experimental-strip-types --test web/test/safe-next-path.test.mjs web/test/oauth-consent.test.mjs",
       "evidence": "All 7 pinned tests for safe relative navigation and provider consent callback validation passed.",
-      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -178,15 +178,15 @@
       "check_id": "native-callback-association-fixtures",
       "command": "python3 scripts/test-native-auth-associations.py",
       "evidence": "All three native callback-association artifact checks passed offline. No signed or hosted association claimed.",
-      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "8e66bed68ff8394e5181b57b220db5902744df06"
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934"
     }
   ],
-  "prior_review_revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
-  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed precise account-access projection in browser App and verified protected UI and affected dependent flows; shared session and provider scope preserved; retained dependency scope and reran the requirement-specific suite."
+  "prior_review_revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+  "dependency_review": "Checked exact unchanged or shifted citations and the shared Flutter session and request wiring. Developer registry changes keep the existing API authorization boundary. Requirement-specific targeted checks ran again at this exact source revision."
 }
