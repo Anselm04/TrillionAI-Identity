@@ -97,6 +97,25 @@ unconfirmed removal responses and session revocation. The post-check
 does not make two provider calls atomic or establish production MFA
 enforcement, which remains a separate prerequisite for activation.
 
+### Disposable provider qualification (ID 111)
+
+`scripts/qualify-email-change-loopback.sh --qualify-api-social-unlink`
+runs the actual Identity API, pinned Auth, PostgreSQL, PostgREST and local
+mail. Two synthetic email accounts are confirmed via local mail. A
+synthetic secondary link is seeded directly in the fixture database to
+exercise removal without contacting a social provider. The provider's
+manual-linking flag and Identity's removal flag are enabled only in this
+isolated run.
+
+Password-only, wrong password, primary-email removal, and selection of
+the other account's link were denied. The verified TOTP session removed
+only the intended link. Old access and refresh stopped; a new password
+sign-in to the same account still worked with its original email identity.
+The peer account and its link remained unchanged, and both provider and
+Identity audit records were present. This verifies the local removal
+boundary, not real social linking, hosted activation, or concurrent
+direct-provider changes.
+
 ## Verified callback for embedded web and Flutter
 
 Use `prepareSocialAccountLink` instead of the initiation-only compatibility
