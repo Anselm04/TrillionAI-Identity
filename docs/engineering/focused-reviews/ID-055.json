@@ -1,0 +1,117 @@
+{
+  "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "provider-delegated",
+  "rationale": "Identity delegates password verification and storage to Auth, not a separate password store.",
+  "scope": [
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-password-storage.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 163,
+      "end": 186,
+      "symbol": "Identity forwards only validated signup through the configured Auth service"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 786,
+      "end": 835,
+      "symbol": "Disposable provider qualification of new passwords"
+    },
+    {
+      "path": "scripts/test-password-storage.sql",
+      "start": 1,
+      "end": 13,
+      "symbol": "Disposable boolean verification of salted provider hashes"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Pinned disposable Supabase Auth and PostgreSQL runner"
+    }
+  ],
+  "integration": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 163,
+      "end": 186,
+      "symbol": "Identity forwards only validated signup through the configured Auth service"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "scripts/test-password-storage.sql",
+      1,
+      13
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      641,
+      800
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      801,
+      960
+    ]
+  ],
+  "qualification": [
+    {
+      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "status": "targeted pass",
+      "check_id": "provider-one-way-verifier",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
+      "evidence": "Correct synthetic passwords authenticated their accounts; incorrect passwords did not. Disposable database checked verifier format without exposing credential or verifier values.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "The hosted provider and its operational configuration are outside this disposable result."
+  ],
+  "provider": "Pinned Supabase Auth de07a71a7245e11076c5cc385afd6cd55b71ef76, MIT; password processing/storage remain provider-owned."
+}

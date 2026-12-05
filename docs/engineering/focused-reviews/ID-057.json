@@ -1,0 +1,67 @@
+{
+  "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "provider-delegated",
+  "rationale": "Identity reports a neutral registration failure when configured Auth rejects a provider-owned password policy; Identity does not run a second breach checker.",
+  "scope": [
+    "backend/src/server.ts",
+    "backend/test/new-password-boundary.test.mjs"
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 163,
+      "end": 186,
+      "symbol": "Identity forwards only validated signup through the configured Auth service"
+    }
+  ],
+  "tests": [
+    {
+      "path": "backend/test/new-password-boundary.test.mjs",
+      "start": 1,
+      "end": 57,
+      "symbol": "Synthetic registration boundary and provider refusal responses"
+    }
+  ],
+  "dependencies": [],
+  "integration": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 163,
+      "end": 186,
+      "symbol": "Identity forwards only validated signup through the configured Auth service"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/test/new-password-boundary.test.mjs",
+      1,
+      57
+    ]
+  ],
+  "qualification": [
+    {
+      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "status": "targeted pass",
+      "check_id": "neutral-provider-weak-password-rejection",
+      "command": "cd backend && node --test test/new-password-boundary.test.mjs",
+      "evidence": "A synthetic provider weakness rejection surfaced only a neutral error; a synthetic provider outage was reported separately.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "The configured breach-detection service, data policy and hosted outage behavior remain unverified. No external provider was contacted by this fixture."
+  ],
+  "provider": "Pinned Supabase Auth de07a71a7245e11076c5cc385afd6cd55b71ef76, MIT; password processing/storage remain provider-owned."
+}
