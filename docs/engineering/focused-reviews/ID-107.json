@@ -1,0 +1,150 @@
+{
+  "revision": "08c19b4e4f3f4320ec7dec6fae46d12429fd639e",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "flutter/lib/customer_support_view.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/support_view_payload.dart",
+    "flutter/test/support_consent_receipt_test.dart",
+    "supabase/migrations/20261206120017_identity_customer_support_view.sql",
+    "supabase/migrations/20261206120018_identity_support_view_retention.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/CustomerSupportView.tsx",
+    "web/src/support-view.ts",
+    "web/src/use-scoped-operation.ts",
+    "web/test/support-view.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "The approved feature is default-off, customer-consented, scoped read-only support for a freshly verified owner, without the ability to sign in as a customer. Both reference clients require operation-specific confirmation; a different success status does not prove revocation.",
+  "blockers": [
+    "Real product/device acceptance, hosted retention and actual operator use are not proven by the local receipt fixture. Do not build broader impersonation."
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 1538,
+      "end": 1573,
+      "symbol": "Server grant revocation and read contract"
+    },
+    {
+      "path": "supabase/migrations/20261206120017_identity_customer_support_view.sql",
+      "start": 1,
+      "end": 108,
+      "symbol": "Consent expiry role session audit and read-only projection"
+    },
+    {
+      "path": "web/src/support-view.ts",
+      "start": 1,
+      "end": 31,
+      "symbol": "Exact browser response envelope and action"
+    },
+    {
+      "path": "flutter/lib/support_view_payload.dart",
+      "start": 1,
+      "end": 47,
+      "symbol": "Exact Flutter response envelope and action"
+    },
+    {
+      "path": "flutter/lib/main.dart",
+      "start": 984,
+      "end": 1012,
+      "symbol": "Captured session with separate customer and owner control"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/support-view.test.mjs",
+      "start": 1,
+      "end": 28,
+      "symbol": "No success without the intended support status and exact payload"
+    },
+    {
+      "path": "flutter/test/support_consent_receipt_test.dart",
+      "start": 1,
+      "end": 14,
+      "symbol": "Strict native support statuses"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1700,
+      "end": 1764,
+      "symbol": "Existing disposable customer and owner support workflow"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1441,
+      1589
+    ],
+    [
+      "flutter/lib/main.dart",
+      961,
+      1120
+    ],
+    [
+      "flutter/lib/support_view_payload.dart",
+      1,
+      47
+    ],
+    [
+      "flutter/test/support_consent_receipt_test.dart",
+      1,
+      14
+    ],
+    [
+      "supabase/migrations/20261206120017_identity_customer_support_view.sql",
+      1,
+      108
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1601,
+      1760
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1761,
+      1920
+    ],
+    [
+      "web/src/support-view.ts",
+      1,
+      31
+    ],
+    [
+      "web/test/support-view.test.mjs",
+      1,
+      28
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "web-read-only-support-response",
+      "command": "node --experimental-strip-types --test web/test/support-view.test.mjs",
+      "evidence": "Two exact-source offline tests passed, including the distinction between grant, read, and bodyless revoke acknowledgements.",
+      "revision": "08c19b4e4f3f4320ec7dec6fae46d12429fd639e",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "flutter-support-status-ci",
+      "command": "cd flutter && flutter test",
+      "evidence": "Exact candidate workflow 47540836283 passed the pinned Flutter suite, including operation-specific support receipt checks. No installed or signed-device acceptance claimed.",
+      "revision": "08c19b4e4f3f4320ec7dec6fae46d12429fd639e",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "08c19b4e4f3f4320ec7dec6fae46d12429fd639e"
+    }
+  ]
+}
