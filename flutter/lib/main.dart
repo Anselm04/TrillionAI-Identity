@@ -590,6 +590,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
         OutlinedButton(onPressed:busy?null:verifyPasswordless,child:const Text('Verify email code')),
       ],
     ],
+    if (page == 'signup' && nativeSignupWaitlistEnabled)
+      SignupWaitlist(submit: (request) => api.publicPost('/auth/waitlist', request)),
     Wrap(children: [
       TextButton(onPressed: () => setState(() => page = 'signup'), child: const Text('Create account')),
       TextButton(onPressed: () => setState(() => page = 'signin'), child: const Text('Sign in')),
