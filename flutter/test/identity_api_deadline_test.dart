@@ -8,7 +8,7 @@ void main() {
   test('deadline covers stalled headers and aborts exactly one attempt', () async {
     var calls = 0;
     final aborted = Completer<void>();
-    final response = readAuthenticatedIdentityResponse('GET', (signal) {
+    final response = readIdentityHttpResponse('GET', (signal) {
       calls++;
       return signal.then((_) {
         aborted.complete();
@@ -31,7 +31,7 @@ void main() {
     addTearDown(() async {
       if (!body.isClosed) await body.close();
     });
-    final response = readAuthenticatedIdentityResponse('POST', (signal) async {
+    final response = readIdentityHttpResponse('POST', (signal) async {
       calls++;
       unawaited(signal.then((_) {
         aborted.complete();
@@ -50,8 +50,26 @@ void main() {
     await aborted.future.timeout(const Duration(seconds: 2));
   });
 
+  test('a timed-out email request keeps delivery uncertainty neutral', () async {
+    var calls = 0;
+    final aborted = Completer<void>();
+    final response = readIdentityHttpResponse('POST', (signal) {
+      calls++;
+      return signal.then((_) {
+        aborted.complete();
+        throw StateError('closed fixture request');
+      });
+    }, deadline: const Duration(milliseconds: 30),
+       timeoutMessage: 'Email delivery could not be confirmed.');
+    await expectLater(response, throwsA(isA<IdentityRequestException>()
+      .having((error) => error.status, 'status', 0)
+      .having((error) => error.error, 'error', 'Email delivery could not be confirmed.')));
+    await aborted.future.timeout(const Duration(seconds: 2));
+    expect(calls, 1);
+  });
+
   test('a complete response is unchanged', () async {
-    final response = await readAuthenticatedIdentityResponse('GET', (_) async =>
+    final response = await readIdentityHttpResponse('GET', (_) async =>
       http.StreamedResponse(Stream.value([123, 125]), 200));
     expect(response.statusCode, 200);
     expect(response.body, '{}');

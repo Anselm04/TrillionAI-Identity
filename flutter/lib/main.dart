@@ -521,6 +521,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     final address=email.text.trim().toLowerCase();
     if(!address.contains('@'))throw StateError('Enter a valid email.');
     if (supabase.auth.currentSession != null) throw StateError('Sign out first.');
+    var deliveryUnconfirmed = false;
     try {
       final proof = await identityCaptchaToken(widget.requestCaptcha, IdentityCaptchaAction.emailCode);
       if (!mounted || !accountOperations.isCurrent(ticket) ||
@@ -530,11 +531,14 @@ class _IdentityScreenState extends State<IdentityScreen> {
       });
     } on IdentityRequestException catch (e) {
       if (e.status == 429) throw StateError('Too many requests. Try again later.');
-      throw StateError('Email delivery unavailable. Try again later.');
+      if (e.status != 0) throw StateError('Email delivery unavailable. Try again later.');
+      deliveryUnconfirmed = true;
     }
     if (!mounted || !accountOperations.isCurrent(ticket) ||
         supabase.auth.currentSession != null || email.text.trim().toLowerCase() != address) return;
-    setState((){passwordlessEmail=address;passwordlessCode.clear();message='If eligible, check your email for a sign-in code.';});
+    setState((){passwordlessEmail=address;passwordlessCode.clear();message=deliveryUnconfirmed
+      ?'Email delivery could not be confirmed. If a code arrives, enter it below.'
+      :'If eligible, check your email for a sign-in code.';});
   });
   Future<void> verifyPasswordless() => perform(() async {
     final ticket = operationTicket!;
