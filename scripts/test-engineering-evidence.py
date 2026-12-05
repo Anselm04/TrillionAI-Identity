@@ -194,6 +194,26 @@ class EngineeringEvidence(unittest.TestCase):
         self.assertEqual(result["reviews_needing_refresh"], {"ID-001": ["src/added.ts"]})
         self.assertEqual(result["engineering_gate"]["blockers"]["ID-002"], "uninspected")
 
+    def test_stale_gap_is_refresh_work_not_a_current_build_task(self):
+        self.review.update(implementation="confirmed missing", gap="Prior source gap.")
+        self.old["reviews"]["ID-002"] = {
+            **self.review, "scope": ["src/b.ts"], "implementation": "partial",
+            "gap": "Unchanged useful evidence.",
+        }
+        Path("src/a.ts").write_text("export const a = 9;\n")
+        self.commit()
+        result = tool["summary"](self.old, self.ids)
+        self.assertEqual(result["implementation"]["confirmed missing"], ["ID-001"])
+        self.assertEqual(result["current_implementation"]["confirmed missing"], [])
+        self.assertEqual(result["current_implementation"]["refresh required"], ["ID-001"])
+        self.assertEqual(set(result["engineering_backlog"]), {"ID-002"})
+        self.assertEqual(result["engineering_gate"]["blockers"]["ID-001"], "checkpoint refresh required")
+        register = {"requirements": [{"id": key, "title": key} for key in sorted(self.ids)]}
+        queue = tool["trace_queue"](self.old, register)
+        self.assertEqual(set(queue), {"ID-001"})
+        self.assertEqual(queue["ID-001"]["queue_reason"], "refresh required")
+        self.assertEqual(queue["ID-001"]["changed_since_checkpoint"], ["src/a.ts"])
+
     def test_trace_queue_resolves_historical_path_and_line(self):
         register = {"requirements": [
             {"id": "ID-001", "title": "Reviewed"},
