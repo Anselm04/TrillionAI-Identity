@@ -78,7 +78,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 19 | Phone SMS OTP | Partial | Phone flow fixtures; approved configured-provider delivery still not exercised. |
 | 20 | Disposable email blocking | Partial | A synthetic configured-deny domain is rejected by the actual disposable Auth signup hook. A maintained domain list and hosted enforcement remain open. |
 | 21 | Duplicate account prevention | Partial | Disposable confirmed account rejects replacement via duplicate signup and preserves the original principal. [Evidence](api-signup-resend-qualification.md); configured production policy and other account types remain open. |
-| 22 | CAPTCHA | Trace | Current source and tests still need tracing; absence not established. |
+| 22 | CAPTCHA | Partial | [Identity proof transport and disposable Auth missing-proof rejection](provider-captcha.md) are verified. Hosted activation, valid challenge verification and installed widget/device acceptance remain open. |
 | 23 | Optional KYC | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 24 | Domain restrictions | Partial | Disposable Auth denied configured-deny and unlisted domains and confirmed signup only for the configured allow domain. Hosted enforcement remains open. |
 | 25 | Email/password login | Partial | Signup request and validation fixtures; verify configured email journeys. |
