@@ -326,7 +326,7 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
   }).catch(() => null);
   let signedOut = logout?.ok === true;
   if (!signedOut) {
-    // Auth can revoke all sessions during the admin update. A refused
+    // The provider may already have revoked the sessions. A refused
     // logout with the former bearer proves nothing by itself.
     try {
       const outcome = await admin.rpc("identity_confirm_no_sessions", { p_user: p.uid })
