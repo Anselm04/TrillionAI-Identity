@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 
 const moduleUrl = new URL("../src/config.ts", import.meta.url).href;
-const argv = ["--experimental-strip-types", "--input-type=module", "--eval", `const { config } = await import(${JSON.stringify(moduleUrl)}); console.log(JSON.stringify({ provider: config.SUPABASE_URL, origins: config.ALLOWED_ORIGINS }))`];
+const argv = ["--experimental-strip-types", "--input-type=module", "--eval", `const { config } = await import(${JSON.stringify(moduleUrl)}); console.log(JSON.stringify({ provider: config.SUPABASE_URL, origins: config.ALLOWED_ORIGINS, ownerSuspension: config.IDENTITY_OWNER_CUSTOMER_SUSPENSION }))`];
 const baseline = {
   NODE_ENV: "production",
   APP_URL: "https://identity.example.test",
@@ -83,4 +83,10 @@ test("CORS allowlist validates and normalizes browser origins at startup", () =>
   assert.deepEqual(JSON.parse(configured.stdout).origins, [
     "https://product.example.test", "http://localhost:4000",
   ]);
+});
+
+test("owner customer suspension is disabled unless explicitly configured", () => {
+  assert.equal(JSON.parse(loadConfig({}).stdout).ownerSuspension,false);
+  assert.equal(JSON.parse(loadConfig({IDENTITY_OWNER_CUSTOMER_SUSPENSION:"true"}).stdout).ownerSuspension,true);
+  assert.equal(loadConfig({IDENTITY_OWNER_CUSTOMER_SUSPENSION:"1"}).status,1);
 });
