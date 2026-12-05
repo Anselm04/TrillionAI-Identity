@@ -15,6 +15,7 @@ test("Identity forwards a bounded optional CAPTCHA proof only to its Auth provid
   });
   const request = globalThis.fetch;
   const calls = [];
+  let recoveryReply;
   const token = "synthetic-opaque-captcha-proof";
   const user = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", email: "candidate@example.test",
     email_confirmed_at: "2026-01-01T00:00:00Z" };
@@ -31,6 +32,11 @@ test("Identity forwards a bounded optional CAPTCHA proof only to its Auth provid
     calls.push({ path: url.pathname, token: JSON.parse(init.body).gotrue_meta_security?.captcha_token });
     if (url.pathname === "/auth/v1/token") {
       return Response.json({ error_code: "captcha_failed", msg: "private CAPTCHA diagnostic" }, { status: 400 });
+    }
+    if (url.pathname === "/auth/v1/recover" && recoveryReply) {
+      assert.equal(init.redirect, "error");
+      assert.ok(init.signal instanceof AbortSignal);
+      return Response.json({ error_code: recoveryReply.code, msg: "private recovery diagnostic" }, {status:recoveryReply.status});
     }
     return Response.json({});
   };
@@ -64,6 +70,19 @@ test("Identity forwards a bounded optional CAPTCHA proof only to its Auth provid
     assert.deepEqual(calls.at(-1), { path: providerPath, token });
     assert.doesNotMatch(await response.text(), /private CAPTCHA diagnostic|synthetic-opaque/);
   }
+  for (const code of ["user_not_found", "email_not_found", "over_email_send_rate_limit"]) {
+    recoveryReply = {code,status:code==="over_email_send_rate_limit"?429:400};
+    const response = await post("/auth/forgot", {captchaToken:token});
+    assert.equal(response.status,202);
+    assert.deepEqual(await response.json(),{message:"If this address is eligible, an email has been requested."});
+  }
+  for (const [status,code] of [[429,"over_request_rate_limit"],[503,"unexpected_failure"]]) {
+    recoveryReply={code,status};
+    const response=await post("/auth/forgot",{captchaToken:token});
+    assert.equal(response.status,status);
+    assert.deepEqual(await response.json(),{error:"recovery_delivery_unavailable"});
+  }
+  recoveryReply=undefined;
   const count = calls.length;
   for (const captchaToken of ["", "   ", "x".repeat(8193), { token }]) {
     assert.equal((await post("/auth/resend", { captchaToken })).status, 400);

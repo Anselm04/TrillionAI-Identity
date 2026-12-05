@@ -31,3 +31,9 @@ export function verificationResendIsNeutral(code: string | undefined): boolean {
 export function registrationReplyIsNeutral(code: string | undefined): boolean {
   return code === "user_already_exists" || code === "over_email_send_rate_limit";
 }
+
+/** Recipient-specific recovery outcomes keep the same public acknowledgement. */
+export function passwordRecoveryRequestIsNeutral(code: string | undefined): boolean {
+  return code === "user_not_found" || code === "email_not_found" ||
+    code === "over_email_send_rate_limit";
+}
