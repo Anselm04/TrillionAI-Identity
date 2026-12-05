@@ -35,7 +35,7 @@ class _FixtureAuth implements GoTrueClient {
 
 class _FixtureClient implements SupabaseClient {
   @override
-  final auth = _FixtureAuth();
+  final _FixtureAuth auth = _FixtureAuth();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
