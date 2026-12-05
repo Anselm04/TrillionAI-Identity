@@ -638,7 +638,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         <PasswordField showStrength label="New password (12+ characters)" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={event=>setPassword(event.target.value)}/>
         <PasswordField label="Confirm password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirm} onChange={event=>setConfirm(event.target.value)}/>
         <button disabled={busy}>Update password</button></form></section>
-      <section><h2>Subscription management</h2><BillingCheckout key={"billing:"+session.user.id}/><button disabled={busy} onClick={()=>void loadSubscriptions()}>View subscriptions</button>
+      <section><h2>Subscription management</h2><BillingCheckout key={"billing:"+session.user.id+":"+connectedAccountKey} session={session}/><button disabled={busy} onClick={()=>void loadSubscriptions()}>View subscriptions</button>
         {subscriptions?.length===0&&<p>No subscriptions reported.</p>}
         {subscriptions?.map(s=><div key={s.id} className="box"><b>{s.plan}</b> — {s.amountLabel}<p>{s.status==="cancelled"?"Cancelled":"Renews "+(s.renewsAt??"unknown")}</p>
           {s.status!=="cancelled"&&(s.store==="direct"?<button disabled={busy} onClick={()=>void cancelSubscription(s)}>Cancel subscription</button>:<p>Manage through {s.store}: {s.manageUrl&&<a href={s.manageUrl}>Subscription settings</a>}</p>)}</div>)}</section>
