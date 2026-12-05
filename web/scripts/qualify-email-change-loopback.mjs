@@ -713,7 +713,7 @@ async function qualifyPasswordRecovery() {
   }
 }
 
-async function qualifySignupDomains() {
+async function qualifySignupDomains(admission = false) {
   let step = 'check ordinary account creation for configured domains';
   try {
     const makeClient = () => createIdentityAuth({
@@ -723,18 +723,21 @@ async function qualifySignupDomains() {
       verificationUrl: callback,
       recoveryUrl: base + '/reset',
     });
-    const allowed = `signup-${randomUUID()}@identity.invalid`;
-    const denied = `signup-${randomUUID()}@denied.identity.invalid`;
+    const allowed = admission ? 'approved@identity.invalid' : `signup-${randomUUID()}@identity.invalid`;
+    const denied = admission ? 'approved@denied.identity.invalid' : `signup-${randomUUID()}@denied.identity.invalid`;
     const unlisted = `signup-${randomUUID()}@unlisted.identity.invalid`;
     const pass = randomUUID() + 'D3!';
     const accepted = makeClient();
     const registration = await accepted.signUp(allowed, pass);
     const uid = registration.data?.user?.id;
     assertState(!registration.error && uid && !registration.data.session, 'allowed signup awaits verification');
-    for (const address of [denied, unlisted]) {
+    const blocked = admission
+      ? [denied, unlisted, 'unapproved@identity.invalid', 'expired@identity.invalid']
+      : [denied, unlisted];
+    for (const address of blocked) {
       const rejected = await makeClient().signUp(address, pass);
       assertState(rejected.error?.status === 403 && !rejected.data?.user && !rejected.data?.session,
-        'provider rejects ordinary signup outside the configured allowlist');
+        'provider rejects account creation outside the active signup policy');
     }
     step = 'confirm the allowed account using local mail';
     const mail = await localMail([allowed], 'signup');
@@ -743,8 +746,10 @@ async function qualifySignupDomains() {
     assertState(!session.error && session.data.session?.user.id === uid, 'allowed signup confirms the same account');
     const inbox = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
     assertState(!inbox.messages.some(message => message.To?.some(recipient =>
-      recipient.Address === denied || recipient.Address === unlisted)), 'rejected signups generated no captured mail');
-    console.log('PASS signup domains: Auth hook denies configured-deny and unlisted domains; allowed signup confirms on the same account');
+      blocked.includes(recipient.Address))), 'rejected signups generated no captured mail');
+    console.log(admission
+      ? 'PASS invite-only signup: Auth denies unapproved, expired and blocked-domain addresses; approved account still needs verified email'
+      : 'PASS signup domains: Auth hook denies configured-deny and unlisted domains; allowed signup confirms on the same account');
   } catch (error) {
     console.error(`FAIL signup domains at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
@@ -2471,7 +2476,7 @@ try {
     await qualifyConcurrentSessions(process.env.LOCAL_SESSION_EXPIRY);
   } else if (['timebox','idle'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
     await qualifySessionExpiry(process.env.LOCAL_SESSION_EXPIRY);
-  } else {
+  } else if (process.env.LOCAL_SIGNUP_ADMISSION !== 'true') {
     await oneOrder('old');
     await oneOrder('new');
   }
@@ -2479,7 +2484,7 @@ try {
   if (process.env.LOCAL_BACKUP_TOTP === 'true') await qualifyBackupTotp();
   if (process.env.LOCAL_PASSWORD_STORAGE === 'true') await qualifyPasswordStorage();
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
-  if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
+  if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
   if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
