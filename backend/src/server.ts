@@ -300,7 +300,7 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   if(!binding){res.status(401).json({error:"session_expired"});return;}
   const decision=await checkedSessionInventory(binding.userId,binding.sessionId);
   if(decision==="unavailable"){res.status(503).json({error:"session_validation_unavailable"});return;}
-  if(decision!=="active"){res.status(401).json({error:decision==="expired"?"session_expired":"session_revoked"});return;}
+  if(decision!=="active"){res.status(401).json({error:decision==="expired"?"session_expired":decision==="restricted"?"session_limit_reached":"session_revoked"});return;}
   res.json({ access_token:refreshedToken, refresh_token:data.session.refresh_token,
     expires_at:data.session.expires_at });
 }));
