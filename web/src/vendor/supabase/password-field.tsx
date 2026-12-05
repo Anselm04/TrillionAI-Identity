@@ -8,6 +8,11 @@ export function PasswordField({ label, id, showStrength = false, ...props }: Pro
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const [visible, setVisible] = useState(false);
+  // A host can clear a controlled field after a completed or cancelled flow.
+  // Do not carry a reveal choice from that credential into the next entry.
+  useEffect(() => {
+    if (props.value === "") setVisible(false);
+  }, [props.value]);
   const password = showStrength && typeof props.value === "string" ? props.value : "";
   const [strength, setStrength] = useState<Awaited<ReturnType<typeof estimatePasswordStrength>>>(null);
   useEffect(() => {
@@ -26,7 +31,11 @@ export function PasswordField({ label, id, showStrength = false, ...props }: Pro
 
   return <div>
     <label htmlFor={inputId}>{label}</label>
-    <input {...props} id={inputId} type={visible ? "text" : "password"} spellCheck={false}/>
+    <input {...props} id={inputId} type={visible ? "text" : "password"} spellCheck={false}
+      onChange={event => {
+        if (event.currentTarget.value === "") setVisible(false);
+        props.onChange?.(event);
+      }}/>
     <button type="button" className="secondary" aria-controls={inputId}
       aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
       onClick={() => setVisible(value => !value)}>
