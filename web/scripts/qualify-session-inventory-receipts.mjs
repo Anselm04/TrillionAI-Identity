@@ -35,7 +35,7 @@ const { outputFiles: [script] } = await build({
           user:{id}
         };
         const listeners=new Set();
-        const local = globalThis.fixture = { calls:[], receipt:{}, httpStatus:200, active:session };
+        const local = globalThis.fixture = { calls:[], receipt:{}, listStatus:200, httpStatus:200, active:session };
         local.switchSession = () => {
           local.active={...session,access_token:"fixture."+btoa(JSON.stringify({session_id:"cccccccc-cccc-4ccc-8ccc-cccccccccccc"})).replaceAll("=","")+".unsigned"};
           for(const listener of listeners) listener("SIGNED_IN",local.active);
@@ -52,7 +52,7 @@ const { outputFiles: [script] } = await build({
           if (method==="DELETE") {
             return local.httpStatus===204 ? new Response(null,{status:204}) : Response.json({}, {status:local.httpStatus});
           }
-          return Response.json(local.receipt);
+          return Response.json(local.receipt,{status:local.listStatus});
         };
       `,
     }));
@@ -97,6 +97,13 @@ try {
   await page.evaluate(rows=>{fixture.receipt={sessions:rows};window.confirm=()=>true;},rows);
   await load.click();
   await page.getByText("Connected application session",{exact:true}).waitFor();
+  await page.evaluate(()=>{fixture.listStatus=202;});
+  await load.click();
+  await page.getByText("Session inventory could not be verified.",{exact:true}).waitFor({timeout:2500});
+  assert.equal(await revoke.count(),0);
+  await page.evaluate(()=>{fixture.listStatus=200;});
+  await load.click();
+  await revoke.waitFor();
   await page.evaluate(rows=>{fixture.receipt={sessions:[{...rows[0],id:rows[1].id}]};},rows);
   await load.click();
   await page.getByText("Session inventory could not be verified.",{exact:true}).waitFor({timeout:2500});
@@ -115,8 +122,8 @@ try {
   assert.equal(await revoke.count(),0);
   await page.evaluate(()=>fixture.switchSession());
   await page.getByText("Current session",{exact:true}).waitFor({state:"hidden"});
-  assert.deepEqual(await page.evaluate(()=>fixture.calls),["GET","GET","GET","DELETE","GET","DELETE"]);
-  console.log("PASS mounted session inventory: wrong-session response and ambiguous revocation denied; exact revocation and session cleanup confirmed");
+  assert.deepEqual(await page.evaluate(()=>fixture.calls),["GET","GET","GET","GET","GET","DELETE","GET","DELETE"]);
+  console.log("PASS mounted session inventory: unconfirmed inventory, wrong session, and ambiguous revocation denied; exact revocation and session cleanup confirmed");
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));

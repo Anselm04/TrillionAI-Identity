@@ -26,3 +26,8 @@ mismatched current-session row. The updated fixture confirmed wrong
 inventory is withheld, a 200 does not confirm revocation, a 204 does,
 and a session change clears the rows. Pinned web typecheck, 132 tests
 and the offline build passed. No real user session or host was used.
+
+A session list is displayed only after a final HTTP 200 containing the
+exact inventory envelope. An accepted-but-pending or partial reply is not
+a completed list, even if its body contains matching rows. The browser
+clears previous rows rather than leaving revocation controls actionable.

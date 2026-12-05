@@ -16,8 +16,9 @@ const date = (value:unknown): value is string|null =>
     /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/i.test(value) &&
     Number.isFinite(Date.parse(value)));
 
-export function readSessionInventory(value:unknown, activeId:string): AccountSession[] | null {
-  if (!object(value) || !Array.isArray(value.sessions)) return null;
+export function readSessionInventory(value:unknown, activeId:string, status:number|undefined): AccountSession[] | null {
+  if (status !== 200 || !object(value) || Object.keys(value).length !== 1 ||
+      !Object.hasOwn(value,"sessions") || !Array.isArray(value.sessions)) return null;
   const seen=new Set<string>();
   const output:AccountSession[]=[];
   for (const row of value.sessions) {
