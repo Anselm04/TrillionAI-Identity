@@ -526,7 +526,8 @@ SQL
     fi
     if "$api_domain_join_mode"; then
       cat "$root/supabase/migrations/20261206120011_identity_domain_join_requests.sql" \
-          "$root/supabase/migrations/20261206120012_identity_domain_join_owner_review.sql"
+          "$root/supabase/migrations/20261206120012_identity_domain_join_owner_review.sql" \
+          "$root/supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql"
     fi
     if "$api_deletion_mode"; then
       cat "$root/supabase/migrations/20261130000002_identity_product_erasure_barrier.sql" \

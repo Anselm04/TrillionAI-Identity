@@ -2060,6 +2060,35 @@ async function qualifyApiTenant() {
         where action='organisation_domain_join_queue_viewed' and user_id='${owner.uid}'::uuid`);
       assertState(audits==='3','only the authorized owner reads three audited pages');
       assertState((await call(invitee,team)).status===404,'owner review never creates membership');
+
+      step = 'renew domain evidence without reviving previous requests or weakening retention';
+      await runSql("update public.identity_organisation_join_domains set verified_at=now(),expires_at=now()+interval '1 hour',verification_sha256=repeat('b',64) where domain='identity.invalid';");
+      const renewed = await call(steppedOwner,page);
+      assertState(renewed.ok && (await renewed.json()).requests.length===0,
+        'renewal does not revive a prior request');
+      const purgePermission = await runSql("select has_function_privilege('service_role','public.identity_purge_expired_domain_join_requests(integer)','execute')");
+      assertState(purgePermission==='f','application service cannot purge');
+      assertState(/^[0-9a-f-]{36}$/.test(independent.uid),'second cleanup control is a synthetic UUID');
+      await runSql(`insert into public.identity_organisation_join_requests
+        (organisation_id,domain_id,user_id,expires_at,approval_verified_at,approval_evidence_digest)
+        select organisation_id,id,'${independent.uid}'::uuid,now()-interval '1 minute',verified_at,verification_sha256
+        from public.identity_organisation_join_domains where domain='identity.invalid';`);
+      const pruned = await runSql('select public.identity_purge_expired_domain_join_requests(1)');
+      assertState(pruned==='1' && await runSql('select count(*) from public.identity_organisation_join_requests')==='1',
+        'purge is bounded with two eligible synthetic rows');
+      assertState(await runSql('select public.identity_purge_expired_domain_join_requests(1)')==='1',
+        'a later operator batch can prune the second eligible row');
+      await receive(invitee);
+      await receive(invitee);
+      const current = await call(steppedOwner,page);
+      const freshPage = await current.json();
+      assertState(current.ok && freshPage.requests.length===1 &&
+        freshPage.requests[0].request_id!==mine.requests[0].request_id &&
+        freshPage.requests[0].email===mine.requests[0].email,'a new request binds to current evidence');
+      assertState(await runSql('select public.identity_purge_expired_domain_join_requests(1)')==='0',
+        'operator purge keeps active evidence requests');
+      console.log('PASS domain request lifetime: no revival on renewal, fresh request and operator-only bounded cleanup');
+
       const explicit = await call(steppedOwner,invites,'POST',{email:mine.requests[0].email,role:'customer'});
       const invitation = await explicit.json();
       assertState(explicit.status===201 && typeof invitation.token==='string',
