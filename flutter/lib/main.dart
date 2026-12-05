@@ -160,13 +160,16 @@ class _IdentityScreenState extends State<IdentityScreen> {
   @override
   void initState() {
     super.initState();
-    final presentation = AccountPresentationBoundary(supabase.auth.currentSession?.user.id);
+    observedLogin = supabase.auth.currentSession;
+    final presentation = AccountPresentationBoundary(observedLogin?.user.id);
     changes = observeNativeAuth(supabase.auth.onAuthStateChange, onData: (state) {
       if (!mounted) return;
       // Read the active SDK session rather than relying on a delayed event's
       // payload to identify which account may be shown.
       final active = supabase.auth.currentSession;
       final changedAccount = presentation.observe(active?.user.id);
+      final replacedLogin = presentedIdentityLoginReplaced(observedLogin?.accessToken,
+        observedLogin?.user.id, active?.accessToken, active?.user.id);
       final signedIn = state.event == AuthChangeEvent.signedIn;
       final signedOut = state.event == AuthChangeEvent.signedOut && active == null;
       if (active != null && !sameIdentitySession(observedLogin?.accessToken,
@@ -177,7 +180,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
       if (signedOut) localSignOutGeneration++;
       final refreshed = state.event == AuthChangeEvent.tokenRefreshed;
 
-      if (changedAccount || signedIn || signedOut) {
+      if (changedAccount || replacedLogin || signedIn || signedOut) {
         accountOperations.invalidate();
         operationTicket = null;
         busy = false;
@@ -187,14 +190,14 @@ class _IdentityScreenState extends State<IdentityScreen> {
         entryPassword.clear();
         entryConfirmation.clear();
       }
-      if (changedAccount || signedIn || signedOut || refreshed) {
+      if (changedAccount || replacedLogin || signedIn || signedOut || refreshed) {
         mfaChecks.invalidate();
         needsMfa = false;
         factorId = null;
         verifiedFactorIds = [];
         accountRole = null;
       }
-      if (changedAccount || signedOut) {
+      if (changedAccount || replacedLogin || signedOut) {
         page = 'signin';
         recoveryEvent = null;
         recoveryCompletion = null;
@@ -230,7 +233,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
         page = 'reset';
       }
       setState(() {});
-      if (active != null && (changedAccount || signedIn || refreshed)) {
+      if (active != null && (changedAccount || replacedLogin || signedIn || refreshed)) {
         unawaited(checkMfa());
       }
     }, onUnavailable: () {

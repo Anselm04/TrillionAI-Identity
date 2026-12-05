@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clientSessionId, sameClientSession } from "../src/session-continuity.ts";
+import { clientSessionId, presentedLoginReplaced, sameClientSession } from "../src/session-continuity.ts";
 const user="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const different="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const id="cccccccc-cccc-4ccc-8ccc-cccccccccccc";
@@ -19,4 +19,13 @@ test("rejects malformed or sessionless tokens without falling back to user only"
  assert.equal(clientSessionId("bad"),null);
  assert.equal(sameClientSession(snap(user,id),{user:{id:user},access_token:jwt("invalid")}),false);
  assert.equal(sameClientSession(snap(user,id),{user:{id:user},access_token:"bad"}),false);
+});
+
+test("clears private presentation for replacement login, not normal token rotation",()=>{
+ const initial=snap(user,id);
+ assert.equal(presentedLoginReplaced(null,initial),false);
+ assert.equal(presentedLoginReplaced(initial,snap(user,id,{iat:200})),false);
+ assert.equal(presentedLoginReplaced(initial,snap(user,other)),true);
+ assert.equal(presentedLoginReplaced(initial,snap(different,id)),true);
+ assert.equal(presentedLoginReplaced(initial,null),true);
 });

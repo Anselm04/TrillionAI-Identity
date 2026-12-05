@@ -22,6 +22,14 @@ void main() {
     expect(sameIdentitySession(jwt(session),user,jwt(session),otherUser),isFalse);
     expect(sameIdentitySession(jwt(session),user,jwt(otherSession),user),isFalse);
   });
+  test('private presentation ends on a fresh login even for the same user', () {
+    expect(presentedIdentityLoginReplaced(jwt(session), user,
+      jwt(session, version: 2), user), isFalse);
+    expect(presentedIdentityLoginReplaced(jwt(session), user,
+      jwt(otherSession), user), isTrue);
+    expect(presentedIdentityLoginReplaced(jwt(session), user, null, null), isTrue);
+    expect(presentedIdentityLoginReplaced(null, null, jwt(session), user), isFalse);
+  });
   test('fails closed on invalid JWT and missing session ID', () {
     expect(clientSessionId('broken'),isNull);
     expect(sameIdentitySession(jwt(session),user,'broken',user),isFalse);
