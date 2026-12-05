@@ -28,6 +28,7 @@ export const config = z.object({
       return z.NEVER;
     }
   }),
+  IDENTITY_DOMAIN_JOIN_REVIEW: z.enum(["true","false"]).default("false").transform(value => value === "true"),
   IDENTITY_DOMAIN_JOIN_INTAKE: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_SOCIAL_UNLINK: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_SIGNUP_WAITLIST: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
@@ -52,6 +53,9 @@ export const config = z.object({
   if(settings.IDENTITY_RATE_MODE==="shared"&&!settings.IDENTITY_RATE_SECRET)ctx.addIssue({code:z.ZodIssueCode.custom,path:["IDENTITY_RATE_SECRET"],message:"Shared rate limiting requires a common server-only secret"});
   if (settings.IDENTITY_LOGIN_DENIAL_SIGNAL && settings.IDENTITY_RATE_MODE !== "shared") {
     ctx.addIssue({code:z.ZodIssueCode.custom,path:["IDENTITY_RATE_MODE"],message:"Password denial signal requires shared rate limiting"});
+  }
+  if (settings.IDENTITY_DOMAIN_JOIN_REVIEW && !settings.IDENTITY_DOMAIN_JOIN_INTAKE) {
+    ctx.addIssue({code:z.ZodIssueCode.custom,path:["IDENTITY_DOMAIN_JOIN_REVIEW"],message:"Domain join review requires domain join intake"});
   }
   if (settings.IDENTITY_SIGNUP_WAITLIST && settings.IDENTITY_RATE_MODE !== "shared") {
     ctx.addIssue({code:z.ZodIssueCode.custom,path:["IDENTITY_RATE_MODE"],message:"Signup waitlist requires shared rate limiting"});

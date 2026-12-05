@@ -112,6 +112,7 @@ async function openFixtureIdentityApi() {
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
       IDENTITY_SOCIAL_UNLINK: String(process.env.LOCAL_API_SOCIAL_UNLINK === 'true'),
       IDENTITY_DOMAIN_JOIN_INTAKE: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
+      IDENTITY_DOMAIN_JOIN_REVIEW: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
       IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
     });
     const { app } = await import('../../backend/dist/server.js');
@@ -1959,7 +1960,7 @@ async function qualifyApiTenant() {
       const landing = await follow(mail.get(email));
       const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
       assertState(!confirmed.error && confirmed.data.session?.user.id===uid,'expected synthetic tenant account confirmed');
-      return {email,uid,token:confirmed.data.session.access_token};
+      return {email,uid,token:confirmed.data.session.access_token,flow};
     };
     const call = (account,path,method='GET',body) => get(apiUrl+path,{
       method,
@@ -2029,6 +2030,45 @@ async function qualifyApiTenant() {
       });
       assertState(!runtimeTable.ok,'service API cannot inspect or claim domains');
       console.log('PASS verified-domain intake: exact match, neutral receipt, idempotence and no tenant membership');
+
+      step = 'review pending requests as the actual tenant owner with fresh provider TOTP';
+      const page = team+'/domain-join-requests';
+      assertState((await call(owner,page)).status===401,'tenant owner needs fresh MFA');
+      const elevate = async account => {
+        const factor = await account.flow.mfa.enrollTotp('Synthetic domain review');
+        assertState(!factor.error && factor.data?.type === 'totp','provider enrolls synthetic authenticator');
+        const totp = fixtureAuthenticatorCode(factor.data.totp.secret,Math.floor(Date.now()/30_000));
+        assertState(!(await account.flow.mfa.verifyTotp(factor.data.id,totp)).error,'provider verifies synthetic owner proof');
+        const session = (await account.flow.getSession()).data.session;
+        assertState(session?.user.id===account.uid,'proof is bound to the intended account');
+        return {...account,token:session.access_token};
+      };
+      const wrongOwner = await elevate(independent);
+      assertState((await call(wrongOwner,page)).status===404,'another organisation owner cannot see this queue');
+      const steppedOwner = await elevate(owner);
+      const visiblePage = await call(steppedOwner,page+'?limit=1');
+      const mine = await visiblePage.json();
+      assertState(visiblePage.ok && mine.requests.length===1 && mine.requests[0].email===invitee.email &&
+        typeof mine.next==='string' && !Object.hasOwn(mine.requests[0],'verification_sha256'),
+        'authorized owner can review only the pending verified contact, not proof material');
+      const nextPage = await call(steppedOwner,page+'?after='+encodeURIComponent(mine.next));
+      assertState(nextPage.ok && (await nextPage.json()).requests.length===0,'cursor excludes the returned request');
+      await runSql("update public.identity_organisation_join_domains set verified_at=now()-interval '2 hours',expires_at=now()-interval '1 hour' where domain='identity.invalid';");
+      const expired = await call(steppedOwner,page);
+      assertState(expired.ok && (await expired.json()).requests.length===0,'expired domain evidence hides requests');
+      const audits = await runSql(`select count(*) from public.identity_audit_log
+        where action='organisation_domain_join_queue_viewed' and user_id='${owner.uid}'::uuid`);
+      assertState(audits==='3','only the authorized owner reads three audited pages');
+      assertState((await call(invitee,team)).status===404,'owner review never creates membership');
+      const explicit = await call(steppedOwner,invites,'POST',{email:mine.requests[0].email,role:'customer'});
+      const invitation = await explicit.json();
+      assertState(explicit.status===201 && typeof invitation.token==='string',
+        'the owner can separately issue a normal verified-recipient invitation');
+      const grant = await call(invitee,accept,'POST',{token:invitation.token});
+      assertState(grant.ok && (await grant.json()).organisation_id===first,'the intended recipient must accept explicitly');
+      const membership = await call(invitee,team);
+      assertState(membership.ok && (await membership.json()).role==='customer','only acceptance grants the chosen customer role');
+      console.log('PASS domain join review: provider MFA, owner isolation, paging, expired evidence hidden, audit and separate invitation');
       return;
     }
     const list = await call(independent,'/v1/organisations');
