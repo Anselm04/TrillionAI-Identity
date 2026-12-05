@@ -2,9 +2,10 @@ import { ServiceCredentials } from "./ServiceCredentials";
 import {useScopedOperation} from "./use-scoped-operation";
 import {useState} from "react";
 import {api} from "./api";
+import type {ClientSessionSnapshot} from "./session-continuity";
 type Org={id:string;name:string;role:string};
 type Client={id:string;name:string;client_type:string;redirect_uris:string[];revoked_at:string|null};
-export function DeveloperApplications(){
+export function DeveloperApplications({session}:{session:ClientSessionSnapshot}){
  const [orgs,setOrgs]=useState<Org[]>([]),[org,setOrg]=useState(""),[clients,setClients]=useState<Client[]>([]),[cursor,setCursor]=useState<string|null>(null);
  const [name,setName]=useState(""),[redirects,setRedirects]=useState(""),[kind,setKind]=useState("public");
  const path=(id:string)=>"/v1/organisations/"+encodeURIComponent(id)+"/clients";
@@ -17,7 +18,7 @@ export function DeveloperApplications(){
  <label>Application name<input required maxLength={100} disabled={busy} value={name} onChange={e=>setName(e.target.value)}/></label>
  <label>Client type<select disabled={busy} value={kind} onChange={e=>setKind(e.target.value)}><option value="public">Public</option><option value="confidential">Confidential</option></select></label>
  <label>HTTPS callback URLs (one per line)<textarea required disabled={busy} value={redirects} onChange={e=>setRedirects(e.target.value)}/></label><button disabled={busy}>Register application</button></form>
- {clients.map(c=><div className="box" key={c.id}><h3>{c.name}</h3><p>Registry ID: {c.id}</p><p>{c.client_type} — {c.revoked_at?"Revoked":"Registered"}</p>{c.redirect_uris.map(uri=><p key={uri}>{uri}</p>)}{c.client_type==="confidential"&&!c.revoked_at&&<ServiceCredentials key={org+":"+c.id} organisationId={org} clientId={c.id}/>}{!c.revoked_at&&<button disabled={busy} onClick={()=>{if(window.confirm("Revoke this application registration?"))void run(async(ticket)=>{const r=await api(path(org)+"/"+encodeURIComponent(c.id),"DELETE");if(!current(ticket))return;if(!r.ok)throw Error(r.error);await load(ticket,org)})}}>Revoke registration</button>}</div>)}
+ {clients.map(c=><div className="box" key={c.id}><h3>{c.name}</h3><p>Registry ID: {c.id}</p><p>{c.client_type} — {c.revoked_at?"Revoked":"Registered"}</p>{c.redirect_uris.map(uri=><p key={uri}>{uri}</p>)}{c.client_type==="confidential"&&!c.revoked_at&&<ServiceCredentials key={org+":"+c.id} organisationId={org} clientId={c.id} session={session}/>}{!c.revoked_at&&<button disabled={busy} onClick={()=>{if(window.confirm("Revoke this application registration?"))void run(async(ticket)=>{const r=await api(path(org)+"/"+encodeURIComponent(c.id),"DELETE");if(!current(ticket))return;if(!r.ok)throw Error(r.error);await load(ticket,org)})}}>Revoke registration</button>}</div>)}
  {cursor&&<button disabled={busy} onClick={()=>void run(ticket=>load(ticket,org,cursor))}>Load more</button>}</>}
  {message&&<p role="status">{message}</p>}</section>
 }

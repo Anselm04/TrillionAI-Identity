@@ -1,31 +1,36 @@
 import {useScopedOperation} from "./use-scoped-operation";
 import {useState} from "react";
 import {api} from "./api";
+import {parseOneTimeServiceKey} from "./service-key-receipt";
+import type {ClientSessionSnapshot} from "./session-continuity";
 
 type Credential={id:string;name:string;secret_hint:string;scopes:string[];expires_at:string;revoked_at:string|null};
-type Issued={id:string;name:string;secret:string;expires_at:string;one_time_display:true};
-export function ServiceCredentials({organisationId,clientId}:{organisationId:string;clientId:string}){
+export function ServiceCredentials({organisationId,clientId,session}:{organisationId:string;clientId:string;session:ClientSessionSnapshot}){
  const [items,setItems]=useState<Credential[]>([]),[cursor,setCursor]=useState<string|null>(null);
- const [name,setName]=useState(""),[days,setDays]=useState(30),[issued,setIssued]=useState<Issued|null>(null);
+ const [name,setName]=useState(""),[days,setDays]=useState(30),[issued,setIssued]=useState<string|null>(null);
  const {busy,message,run,current}=useScopedOperation(()=>{setItems([]);setCursor(null);setName("");setDays(30);setIssued(null);});
  const path="/v1/organisations/"+encodeURIComponent(organisationId)+"/clients/"+encodeURIComponent(clientId)+"/credentials";
  async function load(ticket:number,after:string|null=null){
-  const result=await api<{credentials:Credential[];next_cursor:string|null}>(path+(after?"?after="+encodeURIComponent(after):""));
+  const result=await api<{credentials:Credential[];next_cursor:string|null}>(path+(after?"?after="+encodeURIComponent(after):""),"GET",undefined,session);
   if(!current(ticket))return;
   if(!result.ok)throw Error(result.error);
   setItems(previous=>after?[...previous,...result.data.credentials]:result.data.credentials);
   setCursor(result.data.next_cursor);
  }
  async function create(ticket:number){
-  if(!name.trim())throw Error("Enter a credential name");
-  const result=await api<Issued>(path,"POST",{name:name.trim(),expires_in_days:days,scopes:["identity:service:read"]});
+  const expectedName=name.trim();
+  if(!expectedName)throw Error("Enter a credential name");
+  setIssued(null);
+  const result=await api(path,"POST",{name:expectedName,expires_in_days:days,scopes:["identity:service:read"]},session);
   if(!current(ticket))return;
   if(!result.ok)throw Error(result.error);
-  setIssued(result.data);setName("");
+  const secret=parseOneTimeServiceKey(result.data,expectedName);
+  if(!secret)throw Error("Credential creation status is unknown. Check the credential list before trying again.");
+  setIssued(secret);setName("");
   await load(ticket);
  }
  async function revoke(ticket:number,id:string){
-  const result=await api(path+"/"+encodeURIComponent(id),"DELETE");
+  const result=await api(path+"/"+encodeURIComponent(id),"DELETE",undefined,session);
   if(!current(ticket))return;
   if(!result.ok)throw Error(result.error);
   setIssued(null);await load(ticket);
@@ -41,7 +46,7 @@ export function ServiceCredentials({organisationId,clientId}:{organisationId:str
   </form>
   {issued&&<div className="box" role="status">
    <p><strong>Copy this key now. It cannot be retrieved again.</strong> Store it only on a trusted server.</p>
-   <label>One-time service credential<input readOnly value={issued.secret} autoComplete="off" spellCheck={false}/></label>
+   <label>One-time service credential<input readOnly value={issued} autoComplete="off" spellCheck={false}/></label>
    <button onClick={()=>setIssued(null)}>I've saved the key — hide it</button>
   </div>}
   {items.map(item=><div className="box" key={item.id}>

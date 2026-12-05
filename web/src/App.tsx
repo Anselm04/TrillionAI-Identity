@@ -521,7 +521,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         renderDomainReview={connectedAccountKey && import.meta.env.VITE_IDENTITY_DOMAIN_JOIN_REVIEW === "true"
           ? org => <DomainJoinReview key={org} load={after => api(domainJoinPagePath(org,after),"GET",undefined,session)}/>
           : undefined}/>
-      <DeveloperApplications key={"clients:"+session.user.id}/>
+      {connectedAccountKey && <DeveloperApplications key={"clients:"+session.user.id+":"+connectedAccountKey} session={session}/>}
       {connectedAccountKey && <OrganisationInvitations key={session.user.id+":"+connectedAccountKey} session={session}/>}
       <section id="account-security"><h2>Account security</h2><p>Role: {profile?.role ?? "customer"}</p>
         {passkeysAllowed && profile.role === "customer" && <>
