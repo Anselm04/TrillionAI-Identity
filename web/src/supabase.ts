@@ -1,5 +1,6 @@
 import { resolveBrowserSessionPolicy, setBrowserSessionPreference } from "./browser-session-policy";
 import { emailLinkTransport } from "./email-link-transport";
+import { passwordGrantTransport } from "./password-grant-transport";
 import { createClient } from "@supabase/supabase-js";
 import { browserAuthProjectConfig } from "./auth-project-config";
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -13,8 +14,11 @@ export const emailLinkSettings = import.meta.env.VITE_IDENTITY_EMAIL_LINK_SIGN_I
   ? { callbackUrl: new URL("/sign-in/link", window.location.origin).href,
       apiUrl: import.meta.env.VITE_IDENTITY_API_URL ?? "http://localhost:3000" }
   : null;
+const providerTransport = passwordGrantTransport(providerUrl);
 export const supabase = createClient(providerUrl, key, {
-  ...(emailLinkSettings ? { global: { fetch: emailLinkTransport({ providerUrl, ...emailLinkSettings }) } } : {}),
+  global: { fetch: emailLinkSettings
+    ? emailLinkTransport({ providerUrl, ...emailLinkSettings, transport: providerTransport })
+    : providerTransport },
   auth: {
     flowType: "pkce", detectSessionInUrl: true, autoRefreshToken: true,
     persistSession: browserSessionPolicy.persistSession, storageKey: browserSessionPolicy.storageKey,

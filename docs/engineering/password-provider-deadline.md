@@ -12,7 +12,8 @@ no work, and the caller does not receive unconfirmed tokens.
 
 The same bounded fetch helper continues to serve the existing email-code
 request. This change is limited to the Identity HTTP endpoint and its provider
-connection, not direct SDK password flows, MFA proof, or hosted configuration.
+connection; browser coverage is described separately below. It does not
+change native SDK calls, MFA proof or hosted configuration.
 
 Reference-first: checked MIT Supabase Auth revision
 `de07a71a7245e11076c5cc385afd6cd55b71ef76`,
@@ -28,6 +29,25 @@ email, provider throttling and outage, a thrown transport failure, and a
 stalled provider grant. It verifies the actual abort signal, one upstream
 call with redirect refusal, and the distinction between 401 and 503.
 No real project or customer is used.
+
+## Identity reference browser
+
+The reference web client uses Supabase Auth directly, so it now bounds
+the exact password POST to its configured Auth endpoint as well. The
+client uses the same eight-second deadline, does not follow redirects,
+and preserves caller cancellation. The configured host and gateway path
+must both match. Refresh, OTP, unrelated traffic and the optional
+Identity email-link transport keep their existing behavior. Embedded
+hosts supply their own SDK client; the reference configuration does not
+change them or Flutter.
+
+The backend reference above was reviewed again. Pinned browser Auth JS
+2.117.1's `GoTrueClient.ts` sends the password grant through the supplied
+fetch and owns session processing. The new test calls the actual SDK on
+a synthetic stalled transport, observes the abort and one attempt,
+verifies no session is returned, and checks user-facing outage wording.
+A separate contract test verifies exact URL/method scoping and abort
+preservation.
 
 ## Suspicious-sign-in evidence (ID 77)
 
