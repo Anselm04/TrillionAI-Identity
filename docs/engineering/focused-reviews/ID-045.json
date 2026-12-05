@@ -1,0 +1,132 @@
+{
+  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/account_operation_generation.dart",
+    "flutter/lib/confirmed_session_sign_out.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/test/confirmed_session_sign_out_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/confirmed-session-sign-out.ts",
+    "web/src/request-generation.ts",
+    "web/src/session-continuity.ts",
+    "web/test/confirmed-session-sign-out.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "Global sign-out verifies the requested provider scope and preserves a separate account; late replies cannot clear a replacement account.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 312,
+      "end": 335,
+      "symbol": "Bound provider logout and return the confirmed scope"
+    },
+    {
+      "path": "web/src/confirmed-session-sign-out.ts",
+      "start": 1,
+      "end": 24,
+      "symbol": "Guard app session before clearing local access"
+    },
+    {
+      "path": "flutter/lib/confirmed_session_sign_out.dart",
+      "start": 1,
+      "end": 33,
+      "symbol": "Guard native local cleanup for the confirmed scope"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1082,
+      "end": 1165,
+      "symbol": "Actual disposable local, other and global provider session outcomes"
+    },
+    {
+      "path": "web/test/confirmed-session-sign-out.test.mjs",
+      "start": 1,
+      "end": 34,
+      "symbol": "Wrong scope and stale session rejection"
+    },
+    {
+      "path": "flutter/test/confirmed_session_sign_out_test.dart",
+      "start": 1,
+      "end": 68,
+      "symbol": "Native scoped confirmation acceptance"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/confirmed_session_sign_out.dart",
+      1,
+      33
+    ],
+    [
+      "flutter/test/confirmed_session_sign_out_test.dart",
+      1,
+      68
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      961,
+      1120
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1121,
+      1280
+    ],
+    [
+      "web/src/confirmed-session-sign-out.ts",
+      1,
+      24
+    ],
+    [
+      "web/test/confirmed-session-sign-out.test.mjs",
+      1,
+      34
+    ]
+  ],
+  "blockers": [
+    "Hosted cross-device and installed product logout acceptance remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-logout-scopes",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-logout-scopes",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "Exact disposable Identity API and Auth verified local, others and global modes only affected their intended sessions. A separate synthetic account remained usable."
+    },
+    {
+      "status": "external pending",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+    }
+  ]
+}
