@@ -1,8 +1,9 @@
+import { captchaFields, type RequestIdentityCaptcha } from "./captcha";
 import { useState, type FormEvent } from "react";
 import { useLoginIntent } from "./login-intent";
 import { browserSessionPolicy, emailLinkSettings, supabase } from "./supabase";
 
-export function EmailLinkSignIn() {
+export function EmailLinkSignIn({requestCaptcha}: {requestCaptcha?: RequestIdentityCaptcha} = {}) {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const intent = useLoginIntent();
@@ -13,11 +14,12 @@ export function EmailLinkSignIn() {
     await intent.run("email-link", async () => {
       setMessage("");
       try {
+        const proof = await captchaFields(requestCaptcha, "email-link");
         const before = await supabase.auth.getSession();
         if (before.error || before.data.session) return;
         const { data, error } = await supabase.auth.signInWithOtp({
           email: email.trim().toLowerCase(),
-          options: { shouldCreateUser: false, emailRedirectTo: callbackUrl },
+          options: { shouldCreateUser: false, emailRedirectTo: callbackUrl, ...proof },
         });
         if (error || data?.session) {
           setMessage(error?.status === 429 ? "Too many requests. Try again later." : "Email link unavailable. Try another sign-in method.");

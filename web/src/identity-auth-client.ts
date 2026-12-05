@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { captchaFields, type CaptchaAction, type RequestIdentityCaptcha } from "./captcha.ts";
 import { validateNewPassword } from "./validation.ts";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity.ts";
 
@@ -76,6 +77,8 @@ export function createPasswordRecovery(
   };
 }
 
+export type { CaptchaAction, RequestIdentityCaptcha } from "./captcha.ts";
+
 export type SocialProvider = "google" | "apple" | "facebook";
 const connectedProviders = ["email", "phone", "google", "apple", "facebook", "other"] as const;
 export type ConnectedAccountProvider = typeof connectedProviders[number];
@@ -84,6 +87,7 @@ type Options = {
   supabase: SupabaseClient;
   verificationUrl: string;
   recoveryUrl: string;
+  requestCaptcha?: RequestIdentityCaptcha;
   saml?: { providerId: string; redirectTo: string };
   social?: { providers: readonly SocialProvider[]; redirectTo: string };
 };
@@ -119,13 +123,26 @@ function authCallback(redirectTo: string) {
 }
 
 /** Bind the product's existing Auth client to its registered callbacks. */
-export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml, social }: Options) {
+export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml, social, requestCaptcha }: Options) {
   const { auth } = supabase;
   const sso = saml ? samlConfiguration(saml) : undefined;
   const socialRedirect = social && authCallback(social.redirectTo);
   const enabledSocialProviders = new Set(social?.providers);
   if ([...enabledSocialProviders].some(provider => !socialProviders.has(provider))) {
     throw Error("Unsupported social authentication provider.");
+  }
+  async function proofFor(action: CaptchaAction) {
+    if (!requestCaptcha) return {};
+    const before = await auth.getSession();
+    if (before.error) throw Error("Unable to check the authentication session.");
+    const proof = await captchaFields(requestCaptcha, action);
+    const after = await auth.getSession();
+    const previous = before.data.session;
+    const current = after.data.session;
+    if (after.error || ((previous || current) && !sameClientSession(previous, current))) {
+      throw Error("The authentication session changed.");
+    }
+    return proof;
   }
   return {
     async signInWithSocial(provider: SocialProvider) {
@@ -141,19 +158,24 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
       if (!sso) throw Error("SAML sign-in is not configured.");
       return auth.signInWithSSO({
         providerId: sso.providerId,
-        options: { redirectTo: sso.redirectTo },
+        options: { redirectTo: sso.redirectTo, ...await proofFor("saml") },
       });
     },
-    signIn: (email: string, password: string) =>
-      auth.signInWithPassword({ email: email.trim(), password }),
-    signUp: (email: string, password: string) =>
-      auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: verificationUrl } }),
-    signUpWithPhone: (phone: string, password: string) =>
-      auth.signUp({ phone: internationalPhone(phone), password, options: { channel: "sms" } }),
-    signInWithPhone: (phone: string, password: string) =>
-      auth.signInWithPassword({ phone: internationalPhone(phone), password }),
-    requestSmsSignIn: (phone: string) =>
-      auth.signInWithOtp({ phone: internationalPhone(phone), options: { channel: "sms", shouldCreateUser: false } }),
+    signIn: async (email: string, password: string) =>
+      auth.signInWithPassword({ email: email.trim(), password,
+        ...(requestCaptcha && { options: await proofFor("sign-in") }) }),
+    signUp: async (email: string, password: string) =>
+      auth.signUp({ email: email.trim(), password,
+        options: { emailRedirectTo: verificationUrl, ...await proofFor("sign-up") } }),
+    signUpWithPhone: async (phone: string, password: string) =>
+      auth.signUp({ phone: internationalPhone(phone), password,
+        options: { channel: "sms", ...await proofFor("sign-up") } }),
+    signInWithPhone: async (phone: string, password: string) =>
+      auth.signInWithPassword({ phone: internationalPhone(phone), password,
+        ...(requestCaptcha && { options: await proofFor("sign-in") }) }),
+    requestSmsSignIn: async (phone: string) =>
+      auth.signInWithOtp({ phone: internationalPhone(phone),
+        options: { channel: "sms", shouldCreateUser: false, ...await proofFor("sms-code") } }),
     verifySmsCode: (phone: string, code: string) =>
       auth.verifyOtp({ phone: internationalPhone(phone), token: smsCode(code), type: "sms" }),
     /** Ask the existing provider to initiate verification, not update the
@@ -266,10 +288,11 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
         }
       };
     },
-    requestRecovery: (email: string) =>
-      auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl }),
-    resendVerification: (email: string) =>
-      auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: verificationUrl } }),
+    requestRecovery: async (email: string) =>
+      auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl, ...await proofFor("password-recovery") }),
+    resendVerification: async (email: string) =>
+      auth.resend({ type: "signup", email: email.trim(),
+        options: { emailRedirectTo: verificationUrl, ...await proofFor("resend-verification") } }),
     // Choose a callback handler based on the product route and email template.
     exchangeCallbackCode: (code: string) => {
       if (!code.trim()) throw Error("Missing authentication callback code.");

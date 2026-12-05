@@ -1,14 +1,15 @@
+import { captchaFields, type RequestIdentityCaptcha } from "./captcha";
 import {useState,useRef} from "react";
 import {useLoginIntent} from "./login-intent";
 import {supabase} from "./supabase";
 import {publicPost} from "./api";
 import {verifyEmailSignInCode} from "./verify-email-sign-in-code";
-export function PasswordlessSignIn(){
+export function PasswordlessSignIn({requestCaptcha}: {requestCaptcha?: RequestIdentityCaptcha} = {}){
  const [email,setEmail]=useState(""),[token,setToken]=useState(""),[sent,setSent]=useState<string|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const running=useRef(false);
  const intent=useLoginIntent();
  const disabled=busy||Boolean(intent?.active);
- async function request(){if(running.current||intent?.active)return;running.current=true;setBusy(true);setMessage("");const address=email.trim().toLowerCase();try{const result=await publicPost("/auth/passwordless/email",{email:address});if(!result.ok && result.status===429){setMessage("Too many requests. Try again later.");return;}if(!result.ok){setMessage("Email delivery unavailable. Try again later.");return;}setSent(address);setMessage("If eligible, check your email for the sign-in code.");}catch{setMessage("Email delivery unavailable.");}finally{running.current=false;setBusy(false)}}
+ async function request(){if(running.current||intent?.active)return;running.current=true;setBusy(true);setMessage("");const address=email.trim().toLowerCase();try{const result=await publicPost("/auth/passwordless/email",{email:address,...await captchaFields(requestCaptcha,"email-code")});if(!result.ok && result.status===429){setMessage("Too many requests. Try again later.");return;}if(!result.ok){setMessage("Email delivery unavailable. Try again later.");return;}setSent(address);setMessage("If eligible, check your email for the sign-in code.");}catch{setMessage("Email delivery unavailable.");}finally{running.current=false;setBusy(false)}}
  async function verify(){
   if(!sent||running.current||intent?.active)return;
   const address=sent;

@@ -1,3 +1,4 @@
+import { captchaFields, type RequestIdentityCaptcha } from "./captcha";
 import { validateNewPassword } from "./validation";
 import { PasswordField } from "./vendor/supabase/password-field";
 import { createIdentityAuth, createPasswordRecovery, type PasswordRecovery } from "./identity-auth-client";
@@ -54,7 +55,7 @@ function AuthenticatorCodeInput({label,busy}:{label:string;busy:boolean}) {
   return <label>{label}<input name="authenticatorCode" type="text" inputMode="numeric"
     autoComplete="one-time-code" spellCheck={false} disabled={busy} required/></label>;
 }
-export default function App(){
+export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityCaptcha} = {}){
   const [session,setSession]=useState<Session|null>(null);
   const connectedAccountKey = session && clientSessionId(session.access_token);
   const loadConnectedAccounts = useCallback(() => {
@@ -270,14 +271,17 @@ export default function App(){
       if (current()) await reload();
     });
   }
-  async function updatePassword(e:FormEvent){e.preventDefault();await submit(async()=>{
+  async function updatePassword(e:FormEvent){e.preventDefault();await submit(async current=>{
     const validation=validateNewPassword(password,confirm);
     if(validation)throw Error(validation);
     {
       if(!currentPassword)throw Error("Enter your current password");
+      if(!session)return;
+      const proof=await captchaFields(requestCaptcha,"change-password");
+      if(!current())return;
       const r=await api<{updated:boolean}>("/auth/change-password","POST",{
-        current_password:currentPassword,new_password:password,
-      });
+        current_password:currentPassword,new_password:password,...proof,
+      },session);
       if(!r.ok) {
         if (r.error === "password_reauthentication_required") {
           throw Error("Sign in again, complete any authenticator check, then change your password.");
@@ -323,14 +327,22 @@ export default function App(){
     if(typed!=="DELETE")return;
     const pw=window.prompt("Enter your current password to authorize deletion");
     if(!pw)return;
-    await submit(async()=>{
-      let r=await api<{deleted:boolean}>("/account","DELETE",{password:pw,confirm:"DELETE"});
+    await submit(async current=>{
+      if(!session)return;
+      const remove=async (acknowledged=false)=>{
+        const proof=await captchaFields(requestCaptcha,"delete-account");
+        if(!current())throw Error("Session changed. Please retry.");
+        return api<{deleted:boolean}>("/account","DELETE",{
+          password:pw,confirm:"DELETE",acknowledge_store_subscriptions:acknowledged,...proof,
+        },session);
+      };
+      let r=await remove();
       if(!r.ok && r.status===409 && r.error==="store_subscription_needs_cancellation"){
         const detail=r.data as {manageUrls?:string[]}|undefined;
         const urls=(detail?.manageUrls??[]).filter(Boolean).join("\\n");
         const acknowledged=window.confirm("You have an Apple/Google subscription. Deleting this account does NOT stop its billing. Cancel it in the relevant app store.\\n" + urls + "\\n\\nDelete the account anyway?");
         if(!acknowledged)return;
-        r=await api<{deleted:boolean}>("/account","DELETE",{password:pw,confirm:"DELETE",acknowledge_store_subscriptions:true});
+        r=await remove(true);
       }
       if(!r.ok)throw Error(r.error);
       await supabase.auth.signOut({scope:"local"});
@@ -379,9 +391,10 @@ export default function App(){
     !session?<IdentityAuth supabase={supabase}
       verificationUrl={verificationUrl}
       recoveryUrl={recoveryUrl}
+      requestCaptcha={requestCaptcha}
       passkeyOrigin={import.meta.env.VITE_IDENTITY_PASSKEY_ORIGIN}
       browserSessionPreference={<BrowserSignInPreference/>}
-      passwordless={<><PasswordlessSignIn/><EmailLinkSignIn/></>}/>:
+      passwordless={<><PasswordlessSignIn requestCaptcha={requestCaptcha}/><EmailLinkSignIn requestCaptcha={requestCaptcha}/></>}/>:
     mfaPending?<section><h2>Two-step verification required</h2>
       {factorIds.length>1&&<label>Choose authenticator
         <select value={factor ?? ""} onChange={e=>setFactor(e.target.value)}>

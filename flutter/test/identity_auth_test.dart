@@ -7,6 +7,41 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trillionai_identity/trillionai_identity.dart';
 
 void main() {
+  test('uses a fresh host challenge for each configured Auth request', () async {
+    final actions = <IdentityCaptchaAction>[];
+    final requests = <String>[];
+    var reject = false;
+    final provider = SupabaseClient('https://identity.example', 'public-key',
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
+      httpClient: MockClient((request) async {
+        requests.add(request.url.path);
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['gotrue_meta_security'], {'captcha_token': 'fixture-${requests.length}'});
+        return http.Response('{}', 200, headers: {'content-type': 'application/json'});
+      }));
+    addTearDown(provider.dispose);
+    final identity = IdentityAuth(
+      supabase: provider,
+      requestCaptcha: (action) async {
+        actions.add(action);
+        if (reject) return ' ';
+        return 'fixture-${actions.length}';
+      },
+    );
+    await identity.requestRecovery('person@example.com');
+    await identity.resendVerification('person@example.com');
+    await identity.requestSmsSignIn('+15551234567');
+    expect(actions, [
+      IdentityCaptchaAction.passwordRecovery,
+      IdentityCaptchaAction.resendVerification,
+      IdentityCaptchaAction.smsCode,
+    ]);
+    expect(requests, ['/auth/v1/recover', '/auth/v1/resend', '/auth/v1/otp']);
+    reject = true;
+    await expectLater(identity.requestRecovery('person@example.com'), throwsStateError);
+    expect(requests, hasLength(3));
+  });
+
   test('requests verification without replacing the current email in the SDK', () async {
     const callback = 'https://product.example/verified';
     const user = {
