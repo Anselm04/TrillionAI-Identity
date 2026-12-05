@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { request } from 'node:http';
 import { createHmac, createPublicKey, randomUUID, verify as verifySignature } from 'node:crypto';
@@ -553,7 +553,8 @@ const oneOrder = async (first) => {
     const nonce = randomUUID();
     const old = `old-${nonce}@identity.invalid`;
     const next = `new-${nonce}@identity.invalid`;
-    const password = randomUUID() + 'F9!';
+    const restoreFixture = first === 'old' && Boolean(process.env.LOCAL_RESTORE_ACCOUNT_FILE);
+    const password = restoreFixture ? process.env.LOCAL_RESTORE_FIXTURE_PASSWORD : randomUUID() + 'F9!';
     const supabase = createClient(base,'synthetic-local-publishable-key',{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false}});
     const identity = createIdentityAuth({supabase,verificationUrl:callback,recoveryUrl:base + '/reset'});
     const signup = await identity.signUp(old,password);
@@ -589,6 +590,10 @@ const oneOrder = async (first) => {
     const result = await identity.exchangeCallbackCode(code);
     assertState(!result.error && result.data.user?.id === original.user.id && result.data.user.email === next && !!result.data.user.email_confirmed_at, 'Identity exchanges callback code for same verified principal with new address');
     await same(next);
+    if (restoreFixture) {
+      writeFileSync(process.env.LOCAL_RESTORE_ACCOUNT_FILE,
+        JSON.stringify({ accountId: original.user.id, email: next }), { mode: 0o600, flag: 'wx' });
+    }
     console.log(`PASS ${first}-address-first: separate synthetic mail, unchanged after first, verified new address on same principal after second + SDK exchange`);
   } catch (error) {
     console.error(`FAIL ${first}-address-first at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
