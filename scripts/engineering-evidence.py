@@ -125,13 +125,25 @@ def historical_rows():
     return rows
 
 
-def seed():
+def parse_closeout_checklist(content):
     leads = {}
-    for line in Path(CHECKLIST).read_text(encoding="utf-8").splitlines():
+    for line_number, line in enumerate(content.splitlines(), 1):
         match = re.fullmatch(r"\| (\d+) \| (.*?) \| (.*?) \| (.*) \|", line)
         if match:
             number, _, status, action = match.groups()
-            leads[int(number)] = {"status": status, "action": action}
+            key = int(number)
+            require(key not in leads, f"Duplicate closeout checklist row {key}")
+            leads[key] = {"status": status, "action": action, "line": line_number}
+    return leads
+
+
+def tracked_closeout_at(commit):
+    # Read the committed checklist, not an editor buffer or untracked edits.
+    return parse_closeout_checklist(git("show", commit + ":" + CHECKLIST).decode("utf-8"))
+
+
+def seed():
+    leads = parse_closeout_checklist(Path(CHECKLIST).read_text(encoding="utf-8"))
     rows = []
     for number, history in historical_rows().items():
         lead = leads[number]
@@ -141,7 +153,8 @@ def seed():
             "historical_ids": [number],
             "acceptance": history["requirement"],
             "historical_lead": {
-                **lead,
+                "status": lead["status"],
+                "action": lead["action"],
                 "revision": history["revision"],
                 "paths": history["evidence_paths"].split("; "),
                 "qualification": history["outstanding_verification"],
@@ -433,21 +446,23 @@ def summary(checkpoint, ids):
     }
 
 
-def trace_queue(checkpoint, register, selected=None):
+def trace_queue(checkpoint, register, selected=None, *, head=None, closeout=None):
     if selected is not None:
         require(any(row["id"] == selected for row in register["requirements"]),
                 "Unknown requirement ID: " + selected)
     files = checkpoint["files"]
     reviews = checkpoint["reviews"]
     queue = {}
-    drift = review_drift(checkpoint, revision("HEAD"))
+    head = head or revision("HEAD")
+    drift = review_drift(checkpoint, head)
     for row in register["requirements"]:
         requirement = row["id"]
         if selected is not None and requirement != selected:
             continue
         saved = reviews.get(requirement, {})
         changed = drift.get(requirement)
-        if not changed and saved.get("implementation", "uninspected") != "uninspected":
+        has_review = saved.get("implementation", "uninspected") != "uninspected"
+        if selected is None and not changed and has_review:
             continue
         lead = row.get("historical_lead", {})
         paths = {}
@@ -457,10 +472,10 @@ def trace_queue(checkpoint, register, selected=None):
         queue[requirement] = {
             "title": row["title"],
             "historical_status": lead.get("status"),
-            "queue_reason": "refresh required" if changed else "uninspected",
+            "queue_reason": "refresh required" if changed else ("current review" if has_review else "uninspected"),
             "next_action": (
-                "Review the changed paths at current HEAD before treating this finding as a build task."
-                if changed else lead.get("action")
+                "Review the changed paths at the selected revision before treating this finding as a build task."
+                if changed else (None if has_review else lead.get("action"))
             ),
             "changed_since_checkpoint": changed or [],
             "pinned_paths": {path: files[path]["oid"] for path in sorted(set(paths.values())) if path in files},
@@ -470,6 +485,14 @@ def trace_queue(checkpoint, register, selected=None):
             "unresolved_historical_paths": [reference for reference, path in paths.items() if path not in files],
             "saved_searches": reviews.get(requirement, {}).get("searches", []),
         }
+        if closeout is not None:
+            queue[requirement]["committed_checklist"] = {
+                "revision": head,
+                "path": CHECKLIST,
+                "rows": [{"historical_id": number, **closeout[number]}
+                         for number in row.get("historical_ids", []) if number in closeout],
+                "qualification_inferred": False,
+            }
     return queue
 
 
@@ -484,10 +507,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("seed", "refresh", "validate", "status", "search", "queue"))
     parser.add_argument("value", nargs="?", help="Revision for refresh; regex for search; optional ID for queue")
-    parser.add_argument("--at", help="Search a specific Git revision without changing the checkpoint")
+    parser.add_argument("--at", help="Search or inspect the queue at a Git revision without changing the checkpoint")
     parser.add_argument("paths", nargs="*", help="Git pathspecs for search")
     args = parser.parse_args()
-    require(args.at is None or args.command == "search", "--at is only supported by search")
+    require(args.at is None or args.command in {"search", "queue"}, "--at is only supported by search and queue")
     require(args.command == "search" or not args.paths, "Git pathspecs are only supported by search")
     os.chdir(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\n")))
     if args.command == "seed":
@@ -510,7 +533,10 @@ def main():
         if args.command == "status":
             print(json.dumps(summary(checkpoint, ids), indent=2))
         elif args.command == "queue":
-            print(json.dumps(trace_queue(checkpoint, register, args.value), indent=2))
+            head = revision(args.at or "HEAD")
+            print(json.dumps(trace_queue(
+                checkpoint, register, args.value, head=head, closeout=tracked_closeout_at(head),
+            ), indent=2))
         elif args.command == "search":
             require(args.value, "Supply a search expression")
             raise SystemExit(subprocess.call(search_arguments(
