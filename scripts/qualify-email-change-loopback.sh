@@ -515,7 +515,8 @@ SQL
       cat "$root/supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql"
     fi
     if "$api_support_view_mode"; then
-      cat "$root/supabase/migrations/20261206120017_identity_customer_support_view.sql"
+      cat "$root/supabase/migrations/20261206120017_identity_customer_support_view.sql" \
+          "$root/supabase/migrations/20261206120018_identity_support_view_retention.sql"
     fi
     if "$api_owner_suspension_mode"; then
       cat "$root/supabase/migrations/20261113000001_identity_organisations.sql" \

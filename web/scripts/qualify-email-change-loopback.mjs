@@ -1710,9 +1710,22 @@ async function qualifyOwnerStepup() {
       await runOperator(`update public.identity_customer_support_views set created_at=now()-interval '20 minutes',
         expires_at=now()-interval '10 minutes' where grant_id='${expiring.grant_id}'::uuid;`);
       assertState((await read(ownerToken,expiring.grant_id)).status===404,'expired reference cannot be read');
+      const permission = await runOperator("select has_function_privilege('service_role','public.identity_purge_expired_support_views(integer)','execute')");
+      assertState(permission.stdout.trim()==='f','support housekeeping is not a runtime permission');
+      const peerSession = JSON.parse(Buffer.from(peer.session.access_token.split('.')[1],'base64url')).session_id;
+      assertState(/^[0-9a-f-]{36}$/.test(peerSession) && /^[0-9a-f-]{36}$/.test(peer.uid),'second cleanup row uses synthetic IDs');
+      await runOperator(`insert into public.identity_customer_support_views(customer_id,customer_session,created_at,expires_at)
+        values ('${peer.uid}'::uuid,'${peerSession}'::uuid,now()-interval '20 minutes',now()-interval '10 minutes');`);
+      const pruned = await runOperator('select public.identity_purge_expired_support_views(1)');
+      const remaining = await runOperator('select count(*) from public.identity_customer_support_views;');
+      assertState(pruned.stdout.trim()==='1' && remaining.stdout.trim()==='1','one-row limit is enforced with two expired references');
+      const nextBatch = await runOperator('select public.identity_purge_expired_support_views(1)');
+      assertState(nextBatch.stdout.trim()==='1','a later bounded batch removes the other stale reference');
       const last = await open();
       const fresh = await last.json();
       assertState(last.status===201 && fresh.grant_id!==expiring.grant_id,'new eligible consent gets a different reference');
+      const current = await runOperator('select public.identity_purge_expired_support_views(1)');
+      assertState(current.stdout.trim()==='0','bounded housekeeping keeps live consent');
       assertState(!(await ordinary.flow.signOut('local')).error,'customer signs out of the original session');
       assertState((await read(ownerToken,fresh.grant_id)).status===404,'customer sign-out removes support consent');
       const audit = await get(base+"/rest/v1/identity_audit_log?select=action,user_id,subject_user_id&action=in.(support_view_opened,support_view_read,support_view_revoked)",{
