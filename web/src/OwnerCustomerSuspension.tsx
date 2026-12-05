@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import type { ApiResult } from "./api";
 import { useScopedOperation } from "./use-scoped-operation";
-import { customerSuspensionAction, customerSuspensionPath, parseCustomerSuspension,
+import { customerSuspensionAction, customerSuspensionPath, verifiedCustomerSuspension,
   type CustomerSuspensionAction, type CustomerSuspensionState } from "./owner-customer-suspension";
 
 export function OwnerCustomerSuspension({ ownerId, request }: {
@@ -31,8 +31,8 @@ export function OwnerCustomerSuspension({ ownerId, request }: {
       let response:ApiResult|null=null;
       try { response=await request(path); } catch { /* fixed message only */ }
       if (!operation.current(ticket)) return;
-      const state=response?.ok ? parseCustomerSuspension(response.data) : null;
-      if (!state || state.state==="restored") {
+      const state=response?.ok ? verifiedCustomerSuspension(response.status,response.data,"inspect") : null;
+      if (!state) {
         operation.setMessage(response && !response.ok && (response.status===401 || response.status===403)
           ? "Verify private owner access before checking customer state."
           : "Customer state could not be verified.");
@@ -56,8 +56,8 @@ export function OwnerCustomerSuspension({ ownerId, request }: {
       let response:ApiResult|null=null;
       try { response=await request(selected.path,action); } catch { /* outcome is not confirmed */ }
       if (!operation.current(ticket)) return;
-      const state=response?.ok ? parseCustomerSuspension(response.data) : null;
-      if (!state || state.state!==(action.action==="suspend"?"suspended":"restored")) {
+      const state=response?.ok ? verifiedCustomerSuspension(response.status,response.data,action.action) : null;
+      if (!state) {
         operation.setMessage("The change could not be confirmed. Check customer state before taking another action.");
         return;
       }
