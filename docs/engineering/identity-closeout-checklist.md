@@ -163,7 +163,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 107 | Audited constrained support impersonation | Trace | Current source and tests still need tracing; absence not established. |
 | 108 | Bulk migration | Trace | Current source and tests still need tracing; absence not established. |
 | 109 | Soft/hard deletion | Trace | Current source and tests still need tracing; absence not established. |
-| 110 | Account linking | Trace | Current source and tests still need tracing; absence not established. |
+| 110 | Account linking | Partial | Embedded web and Flutter initiation and callback confirmation, plus guarded unlinking, are covered by [offline fixtures](connected-accounts.md). Configured-provider MFA, real callback ownership/collision behavior and installed product activation remain unverified. |
 | 111 | Safe unlinking | Trace | Current source and tests still need tracing; absence not established. |
 | 112 | Organisations and teams | Partial | Real disposable Identity API covers organisation creation, owner/staff rosters, last-owner protection and removal. [Evidence](api-tenant-qualification.md); product tenancy remains open. |
 | 113 | Team invites | Partial | Real disposable API covers scoped listing, verified recipient acceptance once, pending revocation and corresponding audit events. [Evidence](api-tenant-qualification.md); product invite acceptance remains open. |

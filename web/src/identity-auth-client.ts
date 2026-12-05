@@ -80,6 +80,13 @@ export function createPasswordRecovery(
 export type { CaptchaAction, RequestIdentityCaptcha } from "./captcha.ts";
 
 export type SocialProvider = "google" | "apple" | "facebook";
+export type SocialLinkAttempt = Readonly<{
+  provider: SocialProvider;
+  accountId: string;
+  expiresAt: number;
+}>;
+const socialLinkLifetime = 10 * 60_000;
+const identityUuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const connectedProviders = ["email", "phone", "google", "apple", "facebook", "other"] as const;
 export type ConnectedAccountProvider = typeof connectedProviders[number];
 
@@ -146,6 +153,52 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
     }
     return proof;
   }
+  async function hasSocialIdentity(session: ClientSessionSnapshot, provider: SocialProvider) {
+    const result = await auth.getUser(session.access_token).catch(() => null);
+    const user = result?.data.user;
+    if (!result || result.error || user?.id !== session.user.id ||
+        !Array.isArray(user.identities) || user.identities.length > 64 ||
+        user.identities.some(row => !row || row.user_id !== user.id ||
+          typeof row.provider !== "string" || !row.provider.trim() ||
+          (row.provider === provider && (typeof row.identity_id !== "string" || !identityUuid.test(row.identity_id))))) {
+      throw Error("Could not verify connected accounts.");
+    }
+    return user.identities.some(row => row.provider === provider);
+  }
+  const dedicatedLink = linkRedirect && linkRedirect !== socialRedirect && linkRedirect !== verificationUrl &&
+    linkRedirect !== recoveryUrl && linkRedirect !== sso?.redirectTo ? linkRedirect : undefined;
+  async function launchSocialAccountLink(provider: SocialProvider, expectedSession: ClientSessionSnapshot, verifyBaseline: boolean) {
+    if (!linkRedirect || !enabledSocialProviders.has(provider)) {
+      throw Error("Account linking is unavailable for this provider.");
+    }
+    async function requireSession() {
+      const current = await auth.getSession();
+      if (current.error || !sameClientSession(expectedSession, current.data.session)) {
+        throw Error("The authentication session changed.");
+      }
+    }
+    await requireSession();
+    const assurance = await auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assurance.error || assurance.data.currentLevel !== "aal2") {
+      throw Error("Complete two-step verification before connecting an account.");
+    }
+    await requireSession();
+    if (verifyBaseline) {
+      if (!dedicatedLink) throw Error("Use a dedicated account-link callback.");
+      if (await hasSocialIdentity(expectedSession, provider)) throw Error("This provider is already connected.");
+      await requireSession();
+    }
+    const result = await auth.linkIdentity({
+      provider, options: { redirectTo: linkRedirect, skipBrowserRedirect: true },
+    });
+    await requireSession();
+    const url = result.data?.url ? URL.parse(result.data.url) : null;
+    if (result.error || result.data.provider !== provider || !url ||
+        url.protocol !== "https:" || url.username || url.password || url.hash) {
+      throw Error("Could not start account linking.");
+    }
+    return { url: url.href, accountId: expectedSession.user.id };
+  }
   return {
     async signInWithSocial(provider: SocialProvider) {
       if (!socialRedirect || !enabledSocialProviders.has(provider)) {
@@ -157,31 +210,35 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
       });
     },
     async startSocialAccountLink(provider: SocialProvider, expectedSession: ClientSessionSnapshot) {
-      if (!linkRedirect || !enabledSocialProviders.has(provider)) {
-        throw Error("Account linking is unavailable for this provider.");
+      return launchSocialAccountLink(provider, expectedSession, false);
+    },
+    async prepareSocialAccountLink(provider: SocialProvider, expectedSession: ClientSessionSnapshot) {
+      const { url, accountId } = await launchSocialAccountLink(provider, expectedSession, true);
+      return { url, attempt: { provider, accountId, expiresAt: Date.now() + socialLinkLifetime } as SocialLinkAttempt };
+    },
+    /** After the host's normal PKCE exchange. Never exchanges or returns credentials. */
+    async confirmSocialAccountLink(callback: string, attempt: SocialLinkAttempt, callbackSession: ClientSessionSnapshot) {
+      const now = Date.now();
+      const parsed = typeof callback === "string" && callback.length <= 4096 ? URL.parse(callback) : null;
+      const code = parsed?.searchParams.get("code");
+      if (!dedicatedLink || !attempt || !enabledSocialProviders.has(attempt.provider) ||
+          !Number.isSafeInteger(attempt.expiresAt) || attempt.expiresAt <= now || attempt.expiresAt - now > socialLinkLifetime ||
+          !parsed || parsed.hash || callback.split("?")[0] !== dedicatedLink ||
+          parsed.searchParams.size !== 1 || !code || /\s/.test(code) ||
+          !callbackSession || callbackSession.user.id !== attempt.accountId) {
+        throw Error("Could not verify account linking.");
       }
-      async function requireSession() {
-        const current = await auth.getSession();
-        if (current.error || !sameClientSession(expectedSession, current.data.session)) {
-          throw Error("The authentication session changed.");
-        }
+      const initial = await auth.getSession();
+      if (initial.error || !sameClientSession(callbackSession, initial.data.session)) {
+        throw Error("The authentication session changed.");
       }
-      await requireSession();
-      const assurance = await auth.mfa.getAuthenticatorAssuranceLevel();
-      if (assurance.error || assurance.data.currentLevel !== "aal2") {
-        throw Error("Complete two-step verification before connecting an account.");
+      const linked = await hasSocialIdentity(callbackSession, attempt.provider);
+      const latest = await auth.getSession();
+      if (latest.error || !sameClientSession(callbackSession, latest.data.session)) {
+        throw Error("The authentication session changed.");
       }
-      await requireSession();
-      const result = await auth.linkIdentity({
-        provider, options: { redirectTo: linkRedirect, skipBrowserRedirect: true },
-      });
-      await requireSession();
-      const url = result.data?.url ? URL.parse(result.data.url) : null;
-      if (result.error || result.data.provider !== provider || !url ||
-          url.protocol !== "https:" || url.username || url.password || url.hash) {
-        throw Error("Could not start account linking.");
-      }
-      return { url: url.href, accountId: expectedSession.user.id };
+      if (!linked || Date.now() >= attempt.expiresAt) throw Error("Could not verify account linking.");
+      return { linked: true } as const;
     },
     async signInWithSaml() {
       if (!sso) throw Error("SAML sign-in is not configured.");

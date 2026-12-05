@@ -57,6 +57,17 @@ enum IdentitySocialProvider {
   final OAuthProvider provider;
 }
 
+/// Non-credential state kept by the host for a single account-link callback.
+class SocialAccountLinkAttempt {
+  const SocialAccountLinkAttempt(this.provider, this.accountId, this.expiresAt);
+  final IdentitySocialProvider provider;
+  final String accountId;
+  final DateTime expiresAt;
+}
+
+const _socialLinkLifetime = Duration(minutes: 10);
+final _socialIdentityId = RegExp(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$', caseSensitive: false);
+
 class SocialSignInConfiguration {
   SocialSignInConfiguration({
     required Set<IdentitySocialProvider> providers,
@@ -132,9 +143,82 @@ class IdentityAuth {
     return response.url;
   }
 
+  String? get _dedicatedAccountLink {
+    final link = accountLinkUrl;
+    if (link == null || link == social?.redirectTo || link == verificationUrl ||
+        link == recoveryUrl || link == saml?.redirectTo) return null;
+    return validateAuthCallbackUrl(link);
+  }
+
+  Future<bool> _hasSocialIdentity(Session expected, IdentitySocialProvider provider) async {
+    User? user;
+    try {
+      user = (await _supabase.auth.getUser(expected.accessToken)).user;
+    } catch (_) {
+      throw StateError('Could not verify connected accounts.');
+    }
+    final rows = user?.identities;
+    if (user?.id != expected.user.id || rows == null || rows.length > 64 ||
+        rows.any((row) => row.userId != expected.user.id || row.provider.trim().isEmpty ||
+          (row.provider == provider.provider.name && !_socialIdentityId.hasMatch(row.identityId)))) {
+      throw StateError('Could not verify connected accounts.');
+    }
+    return rows.any((row) => row.provider == provider.provider.name);
+  }
+
   /// Start a manually approved link. The host owns the browser and callback.
   Future<({String url, String accountId})> startSocialAccountLink(
     IdentitySocialProvider provider, Session expectedSession,
+  ) => _launchSocialAccountLink(provider, expectedSession, verifyBaseline: false);
+
+  Future<({String url, SocialAccountLinkAttempt attempt})> prepareSocialAccountLink(
+    IdentitySocialProvider provider, Session expectedSession,
+  ) async {
+    final started = await _launchSocialAccountLink(provider, expectedSession, verifyBaseline: true);
+    return (url: started.url, attempt: SocialAccountLinkAttempt(
+      provider, started.accountId, DateTime.now().add(_socialLinkLifetime),
+    ));
+  }
+
+  /// After the host's normal PKCE exchange. Never exchanges or returns credentials.
+  Future<void> confirmSocialAccountLink(
+    String callback, SocialAccountLinkAttempt attempt, Session callbackSession,
+  ) async {
+    final now = DateTime.now();
+    final link = _dedicatedAccountLink;
+    final parsed = callback.length <= 4096 ? Uri.tryParse(callback) : null;
+    Map<String, List<String>>? values;
+    try {
+      values = parsed?.queryParametersAll;
+    } on FormatException {
+      throw StateError('Could not verify account linking.');
+    }
+    final codes = values?['code'];
+    if (link == null || !(social?.providers.contains(attempt.provider) ?? false) ||
+        !attempt.expiresAt.isAfter(now) || attempt.expiresAt.difference(now) > _socialLinkLifetime ||
+        parsed == null || parsed.hasFragment || callback.split('?').first != link ||
+        values?.length != 1 || codes == null || codes.length != 1 ||
+        codes.single.isEmpty || RegExp(r'\s').hasMatch(codes.single) ||
+        callbackSession.user.id != attempt.accountId) {
+      throw StateError('Could not verify account linking.');
+    }
+    void requireSession() {
+      final current = _supabase.auth.currentSession;
+      if (!sameIdentitySession(callbackSession.accessToken, callbackSession.user.id,
+          current?.accessToken, current?.user.id)) {
+        throw StateError('The authentication session changed.');
+      }
+    }
+    requireSession();
+    final linked = await _hasSocialIdentity(callbackSession, attempt.provider);
+    requireSession();
+    if (!linked || !attempt.expiresAt.isAfter(DateTime.now())) {
+      throw StateError('Could not verify account linking.');
+    }
+  }
+
+  Future<({String url, String accountId})> _launchSocialAccountLink(
+    IdentitySocialProvider provider, Session expectedSession, {required bool verifyBaseline,}
   ) async {
     final configured = accountLinkUrl;
     if (configured == null || !(social?.providers.contains(provider) ?? false)) {
@@ -152,6 +236,11 @@ class IdentityAuth {
     requireSession();
     if (assurance.currentLevel != AuthenticatorAssuranceLevels.aal2) {
       throw StateError('Complete two-step verification before connecting an account.');
+    }
+    if (verifyBaseline) {
+      if (_dedicatedAccountLink == null) throw StateError('Use a dedicated account-link callback.');
+      if (await _hasSocialIdentity(expectedSession, provider)) throw StateError('This provider is already connected.');
+      requireSession();
     }
     final result = await _supabase.auth.getLinkIdentityUrl(provider.provider, redirectTo: redirectTo);
     requireSession();

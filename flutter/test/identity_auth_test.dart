@@ -54,6 +54,69 @@ void main() {
     expect(requests, 1);
   });
 
+  test('prepared social linking confirms the same account and new provider', () async {
+    const accountId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const otherId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const linkCallback = 'https://product.example/link';
+    const returned = '$linkCallback?code=fixture';
+    var currentUid = accountId;
+    var linked = false;
+    var reads = 0;
+    var launches = 0;
+    final provider = SupabaseClient('https://identity.example', 'fixture-public-key',
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit, autoRefreshToken: false),
+      httpClient: MockClient((request) async {
+        if (request.url.path == '/auth/v1/user/identities/authorize') {
+          launches++;
+          return http.Response('{"url":"https://accounts.example.test/authorize"}', 200,
+            headers: {'content-type': 'application/json'});
+        }
+        expect(request.url.path, '/auth/v1/user');
+        reads++;
+        return http.Response(jsonEncode({
+          'id': currentUid, 'aud': 'authenticated', 'created_at': '2026-12-05T12:00:00Z',
+          'app_metadata': <String, dynamic>{},
+          'identities': [
+            if (linked) {'id': 'provider-fixture', 'identity_id': 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+              'provider': 'google', 'user_id': currentUid},
+          ],
+        }), 200, headers: {'content-type': 'application/json'});
+      }));
+    addTearDown(provider.dispose);
+    final claims = base64Url.encode(utf8.encode(jsonEncode({
+      'aal': 'aal2', 'session_id': 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
+    }))).replaceAll('=', '');
+    final restored = await provider.auth.recoverSession(jsonEncode({
+      'access_token': 'e30.$claims.fixture', 'token_type': 'bearer',
+      'refresh_token': 'fixture-only', 'user': {
+        'id': accountId, 'aud': 'authenticated', 'created_at': '2026-12-05T12:00:00Z',
+        'app_metadata': <String, dynamic>{},
+      },
+    }));
+    final session = restored.session!;
+    final identity = IdentityAuth(supabase: provider, accountLinkUrl: linkCallback,
+      social: SocialSignInConfiguration(providers: {IdentitySocialProvider.google},
+        redirectTo: 'https://product.example/sign-in'));
+    final started = await identity.prepareSocialAccountLink(IdentitySocialProvider.google, session);
+    expect(started.attempt.accountId, accountId);
+    expect(started.url, 'https://accounts.example.test/authorize');
+    expect(reads, 1);
+    expect(launches, 1);
+    await expectLater(identity.confirmSocialAccountLink(
+      '$linkCallback?code=first&code=second', started.attempt, session), throwsStateError);
+    await expectLater(identity.confirmSocialAccountLink(
+      'https://another.example/link?code=fixture', started.attempt, session), throwsStateError);
+    expect(reads, 1);
+    await expectLater(identity.confirmSocialAccountLink(returned, started.attempt, session), throwsStateError);
+    linked = true;
+    await identity.confirmSocialAccountLink(returned, started.attempt, session);
+    await expectLater(identity.prepareSocialAccountLink(IdentitySocialProvider.google, session), throwsStateError);
+    expect(launches, 1);
+    currentUid = otherId;
+    await expectLater(identity.confirmSocialAccountLink(returned, started.attempt, session), throwsStateError);
+  });
+
   test('uses a fresh host challenge for each configured Auth request', () async {
     final actions = <IdentityCaptchaAction>[];
     final requests = <String>[];

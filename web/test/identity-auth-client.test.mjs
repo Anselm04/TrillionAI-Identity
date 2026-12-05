@@ -390,3 +390,70 @@ test("manual social linking requires opt-in, account continuity and verified MFA
   rotateDuringRequest = true;
   await assert.rejects(() => client.startSocialAccountLink("google", session), /session changed/);
 });
+
+test("prepared social linking confirms only the configured callback, active account, and selected provider", async () => {
+  const accountId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const otherId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const sessionId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const identityId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+  const token = "header." + Buffer.from(JSON.stringify({ session_id: sessionId })).toString("base64url") + ".fixture";
+  const session = { user: { id: accountId }, access_token: token };
+  const other = { ...session, user: { id: otherId } };
+  const callback = "https://product.example/link/callback";
+  const returned = callback + "?code=fixture";
+  let current = session;
+  let user = { id: accountId, identities: [] };
+  let reads = 0;
+  let launches = 0;
+  let switchDuringRead = false;
+  const auth = {
+    getSession: async () => ({ data: { session: current } }),
+    getUser: async access => {
+      assert.equal(access, token);
+      reads++;
+      if (switchDuringRead) current = other;
+      return { data: { user } };
+    },
+    mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: "aal2" } }) },
+    linkIdentity: async ({ provider }) => {
+      launches++;
+      return { data: { provider, url: "https://accounts.example.test/authorize" } };
+    },
+  };
+  const options = { supabase: { auth }, verificationUrl: "https://product.example/verified",
+    recoveryUrl: "https://product.example/reset",
+    social: { providers: ["google"], redirectTo: "https://product.example/sign-in" } };
+  const client = createIdentityAuth({ ...options, accountLinkUrl: callback });
+  await assert.rejects(() => createIdentityAuth({ ...options, accountLinkUrl: options.social.redirectTo })
+    .prepareSocialAccountLink("google", session), /dedicated/);
+  assert.equal(reads, 0);
+  const prepared = await client.prepareSocialAccountLink("google", session);
+  assert.equal(launches, 1);
+  assert.equal(prepared.url, "https://accounts.example.test/authorize");
+  const attempt = JSON.parse(JSON.stringify(prepared.attempt));
+  assert.deepEqual(Object.keys(attempt).sort(), ["accountId", "expiresAt", "provider"]);
+  assert.equal(attempt.accountId, accountId);
+  assert.equal(attempt.provider, "google");
+
+  for (const wrong of ["https://another.example/link/callback?code=fixture", callback + "?code=fixture&code=extra",
+      callback + "?error=not_completed", callback + "?code=fixture#not_expected"]) {
+    await assert.rejects(() => client.confirmSocialAccountLink(wrong, attempt, session), /verify account linking/);
+  }
+  await assert.rejects(() => client.confirmSocialAccountLink(returned, { ...attempt, expiresAt: 0 }, session), /verify/);
+  await assert.rejects(() => client.confirmSocialAccountLink(returned, attempt, other), /verify/);
+  assert.equal(reads, 1);
+
+  // A host should only call this after Supabase validates its PKCE callback.
+  await assert.rejects(() => client.confirmSocialAccountLink(returned, attempt, session), /verify/);
+  user = { id: accountId, identities: [{ user_id: accountId, provider: "apple", identity_id: identityId }] };
+  await assert.rejects(() => client.confirmSocialAccountLink(returned, attempt, session), /verify/);
+  user = { id: accountId, identities: [{ user_id: accountId, provider: "google", identity_id: identityId }] };
+  assert.deepEqual(await client.confirmSocialAccountLink(returned, attempt, session), { linked: true });
+  await assert.rejects(() => client.prepareSocialAccountLink("google", session), /already connected/);
+  assert.equal(launches, 1);
+  user = { ...user, id: otherId };
+  await assert.rejects(() => client.confirmSocialAccountLink(returned, attempt, session), /connected accounts/);
+  user = { ...user, id: accountId };
+  switchDuringRead = true;
+  await assert.rejects(() => client.confirmSocialAccountLink(returned, attempt, session), /session changed/);
+});
