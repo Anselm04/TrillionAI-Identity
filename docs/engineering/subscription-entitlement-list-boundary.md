@@ -6,7 +6,10 @@ the last subscription ID. Identity checks every page against the
 authenticated account's existing customer mapping, requires a complete
 item list and unique subscription IDs, and refuses malformed or repeated
 results instead of returning a partial list. Stripe page reads share one
-15-second request/body deadline after the existing mapping lookup.
+15-second request/body deadline after the caller-scoped mapping lookup.
+That lookup has a separate four-second deadline and a fixed projection.
+Only a successful no-row response represents an unmapped account; an
+unavailable or malformed mapping never contacts Stripe.
 
 The loopback Identity HTTP fixture verifies an unconfigured billing
 hook fails closed. A configured synthetic hook returns only current
