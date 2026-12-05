@@ -92,3 +92,19 @@ unrecognized field, the API refuses the whole response before sending
 any rows. Unit and offline HTTP cover the boundary, and disposable
 Auth/PostgREST/PostgreSQL still passed the actual roster and invitation
 journey. No hosted API or installed product was changed.
+
+### Session-bound private tenant pages
+
+Building on the existing role-scoped roster and invitation queries and the
+Appwrite caller-filter pattern above, the service-only dispatch checks the
+exact unexpired caller session in the same SQL statement as the existing
+page read. The existing tenant role rules, page bounds, ordering and response
+projection stay in force. A revoked, cross-account or expired session gets
+the same denial as an unauthorized role. No prior session is recovered or
+softened, and no new raw provider records are exposed.
+
+Targeted disposable PostgreSQL verified service-only grants, staff roster,
+owner invitation access, customer/staff role refusals, cross-account,
+expired and revoked sessions. Disposable Auth/PostgREST still exercised
+the real tenant routes with membership removal and required audit. The
+new migration has not been applied to a shared database.

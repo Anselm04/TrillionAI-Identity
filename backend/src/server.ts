@@ -1038,7 +1038,10 @@ app.get("/v1/organisations/:id/members",guard(),wrap(async(req,res)=>{
  if(!org.success||!cursor.success){res.status(400).json({error:"invalid_query"});return;}
  const after=cursor.data.after??null;
  const signal=AbortSignal.timeout(4_000);
- const result=await admin.rpc("identity_list_members",{p_actor:principal(req).uid,p_org:org.data,p_after:after})
+ const p=principal(req);
+ const result=await admin.rpc("identity_private_organisation_page",{
+   p_actor:p.uid,p_current:p.sessionId,p_org:org.data,p_after:after,p_kind:"members",
+ })
    .abortSignal(signal).then(value=>value,()=>null);
  const page=result && !signal.aborted && !result.error ? tenantMemberPage(result.data,after) : null;
  if(!page){res.status(503).json({error:"members_unavailable"});return;}
@@ -1051,7 +1054,10 @@ app.get("/v1/organisations/:id/invitations",guard(),wrap(async(req,res)=>{
  if(!org.success||!cursor.success){res.status(400).json({error:"invalid_query"});return;}
  const after=cursor.data.after??null;
  const signal=AbortSignal.timeout(4_000);
- const result=await admin.rpc("identity_list_invitations",{p_actor:principal(req).uid,p_org:org.data,p_after:after})
+ const p=principal(req);
+ const result=await admin.rpc("identity_private_organisation_page",{
+   p_actor:p.uid,p_current:p.sessionId,p_org:org.data,p_after:after,p_kind:"invitations",
+ })
    .abortSignal(signal).then(value=>value,()=>null);
  const page=result && !signal.aborted && !result.error ? tenantInvitationPage(result.data,after) : null;
  if(!page){res.status(503).json({error:"invitations_unavailable"});return;}

@@ -30,6 +30,8 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261128000001_identity_invita
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-invitation-atomic-audit.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-organisation-detail.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120020_identity_private_organisation_page.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-private-organisation-page.sql
 
 # F-08: reproduce installation-order differences in separate disposable databases.
 bash scripts/qualify-stripe-fk-histories.sh
