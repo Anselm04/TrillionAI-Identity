@@ -114,3 +114,25 @@ test("privileged networks require explicit valid configuration and are otherwise
   assert.equal(invalid.status,1);
   assert.match(invalid.stderr,/Use explicit IPv4 or IPv6 CIDRs for privileged networks/);
 });
+
+test("recognized public and privileged key formats cannot be cross-wired even when distinct", () => {
+  const legacy=role=>"fixture."+Buffer.from(JSON.stringify({role})).toString("base64url")+".signature";
+  for (const key of ["sb_secret_synthetic_wrong_slot",legacy("service_role"),legacy("supabase_admin")]) {
+    const result=loadConfig({SUPABASE_PUBLISHABLE_KEY:key});
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/The public Supabase client cannot use a privileged key/);
+    assert.ok(!result.stderr.includes(key));
+  }
+  for (const key of ["sb_publishable_synthetic_wrong_slot",legacy("anon")]) {
+    const result=loadConfig({SUPABASE_SERVICE_ROLE_KEY:key});
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/Never use a public API key as the privileged service-role key/);
+    assert.ok(!result.stderr.includes(key));
+  }
+  assert.equal(loadConfig({
+    SUPABASE_PUBLISHABLE_KEY:"sb_publishable_fixture",SUPABASE_SERVICE_ROLE_KEY:"sb_secret_fixture",
+  }).status,0);
+  assert.equal(loadConfig({
+    SUPABASE_PUBLISHABLE_KEY:legacy("anon"),SUPABASE_SERVICE_ROLE_KEY:legacy("service_role"),
+  }).status,0);
+});

@@ -26,3 +26,27 @@ Against baseline `03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e`, regressions
 reproduced acceptance of a query-bearing provider URL and a literal
 `null` browser origin in development. After the fix, the startup and HTTP
 origin regressions passed with the backend typecheck and production build.
+
+## Public and privileged key slots
+
+The backend now rejects recognized privileged keys in
+`SUPABASE_PUBLISHABLE_KEY` and recognized public keys in
+`SUPABASE_SERVICE_ROLE_KEY`, even when the two inputs differ. The existing
+same-value denial remains. Errors name the slot but never include the value.
+This is a local configuration guard, not key authentication or project
+binding. Unclassified credentials still go to the configured provider for
+validation, preserving disposable and custom gateway configurations.
+
+[Supabase's API key guide](https://supabase.com/docs/guides/getting-started/api-keys)
+describes the modern publishable and secret prefixes and the legacy anon
+and service-role JWTs. Supabase Auth at
+`de07a71a7245e11076c5cc385afd6cd55b71ef76` (MIT) also identifies
+`service_role` and `supabase_admin` as default privileged JWT roles in
+`internal/conf/configuration.go`. Identity uses those indicators only to
+classify the configured purpose. No provider code was copied.
+
+Baseline `128931dda80660e06084cd64468c9ac3cdca415f` accepted a distinct
+synthetic secret key in the public slot. Child-process tests now check both
+directions, supported formats, and value-free errors. The typecheck, 165
+backend unit/contract tests, and 109 offline tests passed locally. No hosted
+keys were read or used.

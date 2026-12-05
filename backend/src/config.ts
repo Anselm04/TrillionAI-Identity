@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { z } from "zod";
 import { privilegedNetworkPolicy } from "./privileged-network.js";
+import { supabaseKeyRole } from "./supabase-key-role.js";
 
 const httpUrl = z.string().transform((input, ctx) => {
   const authority = /^https?:\/\/([^/]+)/i.exec(input)?.[1];
@@ -49,6 +50,14 @@ export const config = z.object({
   IDENTITY_RATE_SECRET: z.string().min(32).optional(),
   PORT: z.coerce.number().int().positive().max(65535).default(3000),
 }).superRefine((settings, ctx) => {
+  if (supabaseKeyRole(settings.SUPABASE_PUBLISHABLE_KEY) === "privileged") {
+    ctx.addIssue({code:"custom",path:["SUPABASE_PUBLISHABLE_KEY"],
+      message:"The public Supabase client cannot use a privileged key"});
+  }
+  if (supabaseKeyRole(settings.SUPABASE_SERVICE_ROLE_KEY) === "public") {
+    ctx.addIssue({code:"custom",path:["SUPABASE_SERVICE_ROLE_KEY"],
+      message:"Never use a public API key as the privileged service-role key"});
+  }
   if (settings.SUPABASE_PUBLISHABLE_KEY === settings.SUPABASE_SERVICE_ROLE_KEY) {
     ctx.addIssue({ code: z.ZodIssueCode.custom,
       message: "Never use a public API key as the privileged service-role key",
