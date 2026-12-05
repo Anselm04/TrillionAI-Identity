@@ -527,6 +527,26 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await isolated.getByRole('button',{name:'Sign out',exact:true}).click();
         await isolated.locator('#login-email').waitFor();
         console.log('PASS mounted password recovery: neutral request, exact callback, old credential and session retired, new sign-in works');
+        const providerRefusal = isolated.waitForResponse(response => new URL(response.url()).pathname==='/auth/v1/verify');
+        await isolated.goto(recoveryLink.href);
+        const refusal = await providerRefusal;
+        const rawLocation = refusal.headers().location;
+        const refused = rawLocation ? new URL(rawLocation,SITE) : null;
+        const refusalCode = refused?.searchParams.get('error_code') ??
+          new URLSearchParams(refused?.hash.slice(1)).get('error_code');
+        assert.ok(refusal.status()===303 && refused?.origin===SITE &&
+          refused.pathname==='/reset' && refusalCode==='otp_expired',
+          'provider refused the used link at the exact recovery landing');
+        await isolated.getByText('This link could not be used. Request a new password reset link.',{exact:true}).waitFor();
+        const deniedLanding = new URL(isolated.url());
+        assert.equal(deniedLanding.origin,SITE);
+        assert.equal(deniedLanding.pathname,'/reset');
+        assert.equal(deniedLanding.search,'');
+        assert.equal(deniedLanding.hash,'');
+        assert.equal(await savePassword.count(),0,'a denied link never renders the password update form');
+        await isolated.getByRole('link',{name:'Back to sign in',exact:true}).click();
+        await isolated.locator('#login-email').waitFor();
+        console.log('PASS browser recovery shows clear guidance after a used link with no account access');
         assert.equal((await context.cookies()).length,0,'no cookies remain in the reference browser context');
         assert.ok(cookieHeaders.length > 0,'observed live fixture responses');
         assert.ok((await Promise.all(cookieHeaders)).every(count => count === 0),
