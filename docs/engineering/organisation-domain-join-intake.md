@@ -39,5 +39,20 @@ separately issue an existing invitation to the reviewed address, and the
 same verified recipient must accept it. The disposable fixture exercises
 this full sequence, including an unrelated authenticated owner, lack of
 MFA, cursor paging, expired evidence, audit, and no membership before
-explicit invitation acceptance. Real domain verification, product review
-UI and installed acceptance remain separate.
+explicit invitation acceptance. Real domain verification and installed
+acceptance remain separate.
+
+## Reference web controls
+
+The optional intake control makes an explicit request without asking for an
+email or organisation selection. The optional review control lives under the
+selected team only when the reference client knows the caller is its owner.
+It does not bypass the API's fresh MFA requirement. Changing accounts or
+teams clears the mounted list and invalidates late results. It does not
+create invitations automatically; the existing invitation form is separate.
+
+Mounted Chromium checks cover the fixed neutral intake receipt, private
+review data clearing, an intervening team change and MFA-required guidance.
+The default mounted sign-in flow checks that intake is not shown without an
+explicit frontend opt-in. These controls do not certify installation or
+native device behavior.
