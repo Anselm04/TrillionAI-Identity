@@ -80,7 +80,26 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
       });
       try {
         const context = await browser.newContext({ serviceWorkers: 'block' });
-        await context.route('**/*', route => new URL(route.request().url()).origin === SITE ? route.continue() : route.abort());
+        let offOriginRequests = 0;
+        let offOriginViolations = 0;
+        const cookieHeaders = [];
+        context.on('response', response => cookieHeaders.push(
+          response.headerValues('set-cookie').then(values => values.length),
+        ));
+        await context.exposeBinding('recordIdentityExternalPolicyViolation', () => { offOriginViolations++; });
+        await context.addInitScript(({site}) => {
+          document.addEventListener('securitypolicyviolation', event => {
+            const url = URL.canParse(event.blockedURI) ? new URL(event.blockedURI) : null;
+            if (url && ['http:', 'https:'].includes(url.protocol) && url.origin !== site) {
+              void globalThis.recordIdentityExternalPolicyViolation();
+            }
+          });
+        }, {site:SITE});
+        await context.route('**/*', route => {
+          if (new URL(route.request().url()).origin === SITE) return route.continue();
+          offOriginRequests++;
+          return route.abort();
+        });
         const page = await context.newPage();
         page.setDefaultTimeout(10_000);
         await page.goto(SITE);
@@ -383,6 +402,13 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await sharedPrimary.getByRole('button',{name:'Sign out',exact:true}).click();
         await sharedPrimary.locator('#login-email').waitFor();
         console.log('PASS mounted export: scope notice, stale response discarded after cross-tab sign-out, active session downloads once');
+        assert.equal((await context.cookies()).length,0,'no cookies remain in the reference browser context');
+        assert.ok(cookieHeaders.length > 0,'observed live fixture responses');
+        assert.ok((await Promise.all(cookieHeaders)).every(count => count === 0),
+          'the exercised responses never issue Set-Cookie');
+        assert.equal(offOriginRequests+offOriginViolations,0,
+          'the reference flows did not attempt external requests, including attempts blocked by CSP');
+        console.log('PASS mounted reference browser privacy: no cookies, Set-Cookie headers or external requests across exercised flows');
       } finally {
         await browser.close();
       }
