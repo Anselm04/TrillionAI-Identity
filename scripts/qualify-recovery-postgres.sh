@@ -87,6 +87,8 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120007_identity_owner_
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-customer-suspension.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120008_identity_erasure_operator_boundary.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-erasure-operator-boundary.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120009_identity_product_mapping_operator_boundary.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-product-mapping-operator-boundary.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000002_identity_audit_capture.sql
 bash scripts/qualify-audit-capture.sh
