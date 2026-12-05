@@ -14,6 +14,7 @@ void main() {
   var store = <String, String>{};
   var calls = <MethodCall>[];
   String? unavailableMethod;
+  var ignoreDelete = false;
   Completer<void>? writeGate;
 
   setUp(() {
@@ -21,6 +22,7 @@ void main() {
     store = {};
     calls = [];
     unavailableMethod = null;
+    ignoreDelete = false;
     writeGate = null;
     SharedPreferences.setMockInitialValues({
       'sb-project-auth-token': 'old session',
@@ -41,7 +43,7 @@ void main() {
           store[key] = call.arguments['value'] as String;
           return null;
         case 'delete':
-          store.remove(key);
+          if (!ignoreDelete) store.remove(key);
           return null;
         default:
           throw StateError('Unexpected mock storage method');
@@ -80,6 +82,39 @@ void main() {
     expect(prefs.getString('unrelated.preference'), 'keep');
     expect(calls.where((call) => call.method == 'write').map((call) => call.arguments['value']),
         isNot(contains('old session')));
+  });
+
+  test('native process-only mode drops the prior project session and keeps PKCE protected', () async {
+    final prior = await identityFlutterAuthOptions('https://project.example');
+    final other = await identityFlutterAuthOptions('https://another.example');
+    await prior.localStorage!.persistSession('previous remembered session');
+    await other.localStorage!.persistSession('separate project session');
+    final option = await identityFlutterAuthOptions('https://project.example', rememberSession: false);
+    expect(await option.localStorage!.accessToken(), isNull);
+    expect(await prior.localStorage!.accessToken(), isNull);
+    expect(await other.localStorage!.accessToken(), 'separate project session');
+    final persistentWrites = calls.where((call) => call.method == 'write').length;
+    await option.localStorage!.persistSession('process-only session');
+    expect(await option.localStorage!.hasAccessToken(), isFalse);
+    expect(calls.where((call) => call.method == 'write').length, persistentWrites);
+    await option.pkceAsyncStorage!.setItem(key: 'provider-key', value: 'native callback verifier');
+    expect(await option.pkceAsyncStorage!.getItem(key: 'provider-key'), 'native callback verifier');
+  });
+
+  test('native process-only mode fails if prior session removal cannot be verified', () async {
+    final prior = await identityFlutterAuthOptions('https://project.example');
+    await prior.localStorage!.persistSession('previous remembered session');
+    unavailableMethod = 'delete';
+    await expectLater(
+      identityFlutterAuthOptions('https://project.example', rememberSession: false),
+      throwsA(isA<IdentityCredentialStorageUnavailable>()),
+    );
+    unavailableMethod = null;
+    ignoreDelete = true;
+    await expectLater(
+      identityFlutterAuthOptions('https://project.example', rememberSession: false),
+      throwsA(isA<IdentityCredentialStorageUnavailable>()),
+    );
   });
 
   test('iOS requests unlocked, device-only and non-synchronizing storage', () async {
