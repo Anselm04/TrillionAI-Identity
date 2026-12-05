@@ -1,0 +1,162 @@
+{
+  "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/server.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/identity_captcha.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/native_recovery_completion.dart",
+    "flutter/lib/password_grant_http_client.dart",
+    "flutter/lib/recovery_email_receipt.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/templates/standard-password-recovery.html",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/IdentityAuth.tsx",
+    "web/src/auth-project-config.ts",
+    "web/src/captcha.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/recovery-callback.ts",
+    "web/src/recovery-mail-transport.ts",
+    "web/src/recovery-request-receipt.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts"
+  ],
+  "implementation": "provider-delegated",
+  "rationale": "Expired or consumed password-reset links cannot produce a recovery credential. A valid link returns only to the exact scoped callback.",
+  "source": [
+    {
+      "path": "web/src/recovery-mail-transport.ts",
+      "start": 1,
+      "end": 28,
+      "symbol": "Exact bounded browser recovery/resend POST"
+    },
+    {
+      "path": "flutter/lib/password_grant_http_client.dart",
+      "start": 1,
+      "end": 90,
+      "symbol": "Exact configured-provider mail request and bounded body"
+    },
+    {
+      "path": "web/src/recovery-callback.ts",
+      "start": 1,
+      "end": 26,
+      "symbol": "Exact browser recovery callback"
+    },
+    {
+      "path": "flutter/lib/native_recovery_completion.dart",
+      "start": 1,
+      "end": 61,
+      "symbol": "Same-session native provider password update and separate cleanup"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 926,
+      "end": 1003,
+      "symbol": "Actual expired, consumed and valid scoped password recovery"
+    }
+  ],
+  "integration": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 237,
+      "end": 252,
+      "symbol": "Existing guarded provider reset call and neutral public outcome"
+    },
+    {
+      "path": "web/src/identity-auth-client.ts",
+      "start": 377,
+      "end": 381,
+      "symbol": "Browser direct provider request through the scoped client"
+    },
+    {
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 474,
+      "end": 489,
+      "symbol": "Native provider verification resend and recovery methods"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/native_recovery_completion.dart",
+      1,
+      61
+    ],
+    [
+      "flutter/lib/password_grant_http_client.dart",
+      1,
+      90
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      481,
+      575
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      801,
+      960
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      961,
+      1120
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      417
+    ],
+    [
+      "web/src/recovery-callback.ts",
+      1,
+      26
+    ],
+    [
+      "web/src/recovery-mail-transport.ts",
+      1,
+      28
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-recovery-link-lifecycle",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-recovery-link-lifecycle",
+      "evidence": "Exact disposable Auth produced no code for expired unused or consumed links. The standard HTTPS recovery updated only the same synthetic account and retired the prior refresh session.",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
+    },
+    {
+      "status": "external pending",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
+    }
+  ],
+  "blockers": [
+    "Actual hosted expiry settings, signed-device and installed-product acceptance remain external."
+  ],
+  "provider": "Supabase Auth"
+}

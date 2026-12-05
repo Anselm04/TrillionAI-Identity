@@ -1,5 +1,5 @@
 {
-  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -137,23 +137,25 @@
       "status": "targeted pass",
       "check_id": "oauth-sdk-negative-boundaries",
       "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
-      "exit_code": 0,
+      "evidence": "All 52 pinned OAuth SDK tests passed, including state, trusted issuer, callback and replay controls.",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
       "date": "2026-12-05",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
-      "evidence": "All 52 locked Node OAuth SDK tests passed, including state, redirect, stored flow, issuer and replay boundaries."
+      "exit_code": 0
     },
     {
       "status": "targeted pass",
       "check_id": "native-callback-association-fixtures",
       "command": "python3 scripts/test-native-auth-associations.py",
-      "exit_code": 0,
+      "evidence": "All three native callback-association artifact checks passed offline. No signed or hosted association claimed.",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
       "date": "2026-12-05",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
-      "evidence": "All three offline association tests passed. No signed devices or hosted association verified."
+      "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
     }
-  ]
+  ],
+  "prior_review_revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed related profile-independent auth UI notice/session-cleanup changes and the separate disposable-only link mode; retained dependency scope and reran the requirement-specific suite."
 }

@@ -1,0 +1,162 @@
+{
+  "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/account_mutation_receipt.dart",
+    "flutter/lib/account_operation_generation.dart",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/identity_captcha.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/recovery_email_receipt.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/account_mutation_receipt_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+    "supabase/templates/standard-password-recovery.html",
+    "web/scripts/qualify-account-mutation-receipts.mjs",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/IdentityAuth.tsx",
+    "web/src/account-mutation-receipt.ts",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/auth-project-config.ts",
+    "web/src/captcha.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/recovery-request-receipt.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts"
+  ],
+  "implementation": "implemented",
+  "rationale": "The authenticated Identity route proves the current password against the same user and confirms remote session revocation. Both reference clients distinguish the proven change from unknown server or local cleanup.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 334,
+      "end": 404,
+      "symbol": "Scoped current-password verification, provider change, audit and remote session confirmation"
+    },
+    {
+      "path": "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+      "start": 1,
+      "end": 15,
+      "symbol": "Restricted no-active-session proof"
+    },
+    {
+      "path": "web/src/App.tsx",
+      "start": 331,
+      "end": 389,
+      "symbol": "Browser handles partial remote result and separately checks local sign-out"
+    },
+    {
+      "path": "flutter/lib/main.dart",
+      "start": 381,
+      "end": 476,
+      "symbol": "Native confirmed change and local cleanup remain separately scoped"
+    },
+    {
+      "path": "flutter/lib/account_mutation_receipt.dart",
+      "start": 1,
+      "end": 12,
+      "symbol": "Explicit remote and local outcomes"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1295,
+      "end": 1395,
+      "symbol": "Real Auth current-password denial, authenticated change and session invalidation"
+    },
+    {
+      "path": "web/scripts/qualify-account-mutation-receipts.mjs",
+      "start": 1,
+      "end": 202,
+      "symbol": "Mounted browser partial outcome and stale-session test"
+    },
+    {
+      "path": "flutter/test/account_mutation_receipt_test.dart",
+      "start": 1,
+      "end": 61,
+      "symbol": "Native positive and uncertain receipt tests"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/account_mutation_receipt.dart",
+      1,
+      12
+    ],
+    [
+      "flutter/lib/main.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/test/account_mutation_receipt_test.dart",
+      1,
+      61
+    ],
+    [
+      "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+      1,
+      15
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      161,
+      202
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1281,
+      1440
+    ],
+    [
+      "web/src/App.tsx",
+      321,
+      480
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-current-password-change",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-password-change",
+      "evidence": "Incorrect current password denied; authorized new password accepted for the same synthetic account; old password and previous refresh denied; one scoped audit recorded.",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
+    },
+    {
+      "status": "external pending",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
+    }
+  ],
+  "blockers": [
+    "Configured security notices and actual installed-product/device change and sign-out acceptance remain external."
+  ]
+}

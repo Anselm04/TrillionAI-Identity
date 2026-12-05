@@ -1,5 +1,5 @@
 {
-  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -73,8 +73,8 @@
     },
     {
       "path": "web/src/App.tsx",
-      "start": 382,
-      "end": 395,
+      "start": 411,
+      "end": 424,
       "symbol": "Captured-session download and current-account receipt"
     },
     {
@@ -85,8 +85,8 @@
     },
     {
       "path": "flutter/lib/main.dart",
-      "start": 613,
-      "end": 640,
+      "start": 651,
+      "end": 678,
       "symbol": "Explicit consent, bound request, validated data and guarded clipboard handoff"
     },
     {
@@ -160,8 +160,8 @@
     ],
     [
       "flutter/lib/main.dart",
-      481,
-      640
+      641,
+      800
     ],
     [
       "flutter/test/account_export_receipt_test.dart",
@@ -212,14 +212,25 @@
       "status": "targeted pass",
       "check_id": "disposable-identity-export",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-export",
-      "exit_code": 0,
+      "evidence": "Actual disposable Identity API returned 205 scoped memberships across pages, no peer data, no-store attachment, truthful scope and an audit.",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
       "date": "2026-12-05",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
-      "evidence": "Pinned disposable Auth, PostgreSQL, PostgREST and repository backend: 205 scoped memberships across multiple pages, no peer data, no-store attachment, truthful scope and one audit per successful export. Synthetic accounts only."
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-browser-export-handoff",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "evidence": "Mounted browser and disposable Auth rejected wrong-subject, incomplete and stale exports; the correct export downloaded once.",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+      "date": "2026-12-05",
+      "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
     }
-  ]
+  ],
+  "prior_review_revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed related profile-independent auth UI notice/session-cleanup changes and the separate disposable-only link mode; retained dependency scope and reran the requirement-specific suite."
 }
