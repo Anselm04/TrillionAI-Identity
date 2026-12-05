@@ -577,7 +577,7 @@ app.get("/account/profile", guard(), wrap(async (req, res) => {
   res.json({ display_name: data?.display_name ?? "" });
 }));
 app.patch("/account/profile", limiter, guard(), wrap(async (req, res) => {
-  const v = z.object({ display_name: z.string().trim().max(80) }).safeParse(req.body);
+  const v = z.strictObject({ display_name: z.string().trim().max(80) }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Invalid display name" }); return; }
   const { error } = await admin.from("identity_profiles").upsert({ user_id: principal(req).uid, display_name: v.data.display_name });
   if (error) { res.status(503).json({ error: "profile_not_saved" }); return; }

@@ -47,7 +47,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
       }
       if ((req.method === 'POST' && ['/auth/passwordless/link','/auth/logout'].includes(url.pathname)) ||
           (req.method === 'GET' && (url.pathname === '/me' || url.pathname === '/account/recorded-password-sign-ins')) ||
-          (['GET','PATCH'].includes(req.method) && url.pathname === '/account/communication-preferences')) {
+          (['GET','PATCH'].includes(req.method) && ['/account/communication-preferences','/account/profile'].includes(url.pathname))) {
         const upstream = request({
           hostname: '127.0.0.1', port: identityApiPort, path: url.pathname,
           method: req.method, headers: req.headers,
@@ -196,6 +196,41 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await page.getByText('Other sessions signed out. This session remains active.',{exact:true}).waitFor();
         assert.equal(await page.getByText('Signed in as '+email,{exact:true}).count(),1);
         console.log('PASS mounted web sign-out confirms other-session scope through Identity without signing out this tab');
+
+        const profilePath = SITE+'/account/profile';
+        const profileName = page.getByRole('textbox',{name:'Display name',exact:true});
+        const saveProfile = page.getByRole('button',{name:'Save profile',exact:true});
+        const displayName = 'Māia < Studio > & Co.';
+        await profileName.fill(displayName);
+        await page.route(profilePath,route=>route.continue({
+          postData:JSON.stringify({display_name:displayName,locale:'en-NZ'}),
+        }),{times:1});
+        const rejected = page.waitForResponse(response =>
+          response.url()===profilePath && response.request().method()==='PATCH');
+        await saveProfile.click();
+        assert.equal((await rejected).status(),400,'unsupported profile fields reject the whole edit');
+        await page.getByText('Could not save your profile. Please retry.',{exact:true}).waitFor();
+        const storedAfterRejection = page.waitForResponse(response =>
+          response.url()===profilePath && response.request().method()==='GET');
+        await page.reload();
+        assert.deepEqual(await (await storedAfterRejection).json(),{display_name:''});
+        await profileName.fill(displayName);
+        await saveProfile.click();
+        await page.getByText('Profile saved.',{exact:true}).waitFor();
+        const storedLiteral = page.waitForResponse(response =>
+          response.url()===profilePath && response.request().method()==='GET');
+        await page.reload();
+        assert.deepEqual(await (await storedLiteral).json(),{display_name:displayName});
+        await profileName.evaluate((input,expected)=>new Promise((resolve,reject)=>{
+          const stop=Date.now()+5000;
+          function check(){
+            if(input.value===expected && input.getAttribute('type')===null)return resolve();
+            if(Date.now()>stop)return reject(new Error('Profile must be rendered as an input value'));
+            requestAnimationFrame(check);
+          }
+          check();
+        }),displayName);
+        console.log('PASS mounted profile: reject unknown fields without saving; reload Unicode and punctuation as a literal input value');
 
         const updates = page.getByRole('checkbox', {name:'Optional account email updates',exact:true});
         const savePreference = page.getByRole('button', {name:'Save communication preference',exact:true});
