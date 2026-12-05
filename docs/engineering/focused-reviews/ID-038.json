@@ -1,0 +1,127 @@
+{
+  "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Identity checks configured absolute and idle windows for guarded API access. Absolute expiry also withholds renewal. Idle expiry for provider refresh must be enforced by the configured provider; API checks alone do not qualify that policy.",
+  "scope": [
+    "backend/src/checked-session-inventory.ts",
+    "backend/src/guards.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261206120014_identity_access_session_windows.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "path": "backend/src/checked-session-inventory.ts",
+      "start": 1,
+      "end": 18,
+      "symbol": "Active and optional access-window check for the exact session"
+    },
+    {
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "end": 73,
+      "symbol": "Provider-verified protected route and active session check"
+    },
+    {
+      "path": "supabase/migrations/20261206120014_identity_access_session_windows.sql",
+      "start": 1,
+      "end": 46,
+      "symbol": "Database-owned optional idle and absolute access windows"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2865,
+      "end": 2937,
+      "symbol": "Actual optional access windows and denied renewal on absolute expiry"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2940,
+      "end": 2999,
+      "symbol": "Actual modern token expires and only same active login renews"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Disposable pinned Auth/PostgreSQL checkout and validation"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "backend/src/checked-session-inventory.ts",
+      1,
+      18
+    ],
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "supabase/migrations/20261206120014_identity_access_session_windows.sql",
+      1,
+      46
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2721,
+      2880
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2881,
+      3040
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "absolute-and-idle-api-window",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-identity-access-windows",
+      "evidence": "Missing policy failed closed; configured idle and absolute windows denied otherwise unexpired access; absolute expiration withheld refreshed credentials.",
+      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Configure and qualify the provider inactivity/refresh policy and installed product bearer enforcement separately. No hosted settings were changed."
+  ]
+}
