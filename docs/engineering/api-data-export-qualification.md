@@ -26,3 +26,21 @@ Only synthetic records and a disposable stack are used. This is evidence
 for the Identity-owned part of the export, not product-specific exports,
 production storage/retention guarantees or compliance certification.
 No operating service, product or live migration was changed.
+
+## Explicit export scope
+
+The attachment preserves its existing account, profile, preferences,
+policy receipts, memberships and `app` fields. It adds `export_scope`:
+`account_records` is `identity`, `additional_records` distinguishes an
+unconfigured adapter from records obtained through a configured adapter,
+and `product_coverage` is `not_verified`. The built-in adapter can include
+Identity-owned billing data; a configured adapter is not proof that
+every host product supplied its records.
+
+The web and Flutter reference screens describe the coverage before
+exporting. The web download is scoped to the requesting session and
+does not proceed after that screen's account operation becomes stale.
+The Flutter entry retains the existing account-operation guard.
+The disposable API fixture verifies both adapter states, the subject
+boundary and required audit. No product data, hosted policy, or retention
+certification is inferred from these results.

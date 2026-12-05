@@ -320,8 +320,11 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     if(r.ok && Array.isArray(r.data.subscriptions))setSubscriptions(r.data.subscriptions);
     else setMessage(r.ok?"Invalid subscriptions response":r.error);
   }
-  async function exportData(){await submit(async()=>{
-    const r=await api<Record<string,unknown>>("/account/export");
+  async function exportData(){await submit(async current=>{
+    const expected=session;
+    if(!expected || !current())return;
+    const r=await api<Record<string,unknown>>("/account/export","GET",undefined,expected);
+    if(!current())return;
     if(!r.ok)throw Error(r.error);
     const url=URL.createObjectURL(new Blob([JSON.stringify(r.data,null,2)],{type:"application/json"}));
     const a=document.createElement("a");a.href=url;a.download="trillionai-my-data.json";a.click();
@@ -510,7 +513,9 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         {subscriptions?.length===0&&<p>No subscriptions reported.</p>}
         {subscriptions?.map(s=><div key={s.id} className="box"><b>{s.plan}</b> — {s.amountLabel}<p>{s.status==="cancelled"?"Cancelled":"Renews "+(s.renewsAt??"unknown")}</p>
           {s.status!=="cancelled"&&(s.store==="direct"?<button disabled={busy} onClick={()=>void cancelSubscription(s)}>Cancel subscription</button>:<p>Manage through {s.store}: {s.manageUrl&&<a href={s.manageUrl}>Subscription settings</a>}</p>)}</div>)}</section>
-      <section><h2>Your data</h2><button onClick={exportData}>Export data</button></section>
+      <section><h2>Your data</h2>
+        <p>This export contains Identity account records and any configured additions. It does not certify a complete export from every product.</p>
+        <button onClick={exportData}>Export Identity data</button></section>
       <section><h2>Delete account</h2><DeletionReadiness key={session.user.id}/><p>Permanent deletion must first verify that connected subscriptions are cancelled and product data is removed.</p>
         <button className="danger" disabled={busy} onClick={()=>void deleteAccount()}>Delete my account</button></section>
     </>}

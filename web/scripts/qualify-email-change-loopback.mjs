@@ -1221,7 +1221,25 @@ async function qualifyApiExport() {
       new Set(data.memberships.map(row=>row.organisation_id)).size===ownIds.length &&
       ownIds.every(id=>data.memberships.some(row=>row.organisation_id===id)) &&
       !data.memberships.some(row=>row.organisation_id===foreignId),'complete paginated memberships exclude the separate account');
-    assertState(data.app && Object.keys(data.app).length===0,'no product-owned export is claimed without a configured hook');
+    assertState(data.app && Object.keys(data.app).length===0 &&
+      data.export_scope?.account_records==='identity' &&
+      data.export_scope?.additional_records==='not_configured' &&
+      data.export_scope?.product_coverage==='not_verified',
+      'without a configured hook the response explicitly makes no product-owned export claim');
+    step = 'confirm an installed fixture adapter does not certify complete product coverage';
+    const {hooks} = await import('../../backend/dist/hooks.js');
+    hooks.exportUserData = async uid => {
+      assertState(uid===subject.uid,'the adapter is called only for the verified subject');
+      return {fixture_subset:true};
+    };
+    try {
+      const adapterExport = await get(apiUrl+'/account/export',{headers:{authorization:'Bearer '+subject.token}});
+      const adapterBody = await adapterExport.json();
+      assertState(adapterExport.ok && adapterBody.app?.fixture_subset===true &&
+        adapterBody.export_scope?.additional_records==='from_configured_adapter' &&
+        adapterBody.export_scope?.product_coverage==='not_verified',
+        'the received adapter output is explicitly a subset, not a completeness guarantee');
+    } finally { delete hooks.exportUserData; }
     assert.deepEqual(data.policy_receipts,[],'a new account has no fabricated legal receipt');
     assertState(data.communication_preferences?.optional_email_updates === true &&
       Object.keys(data.communication_preferences).length === 1, 'export includes only the caller’s optional preference');
@@ -1240,8 +1258,8 @@ async function qualifyApiExport() {
     step = 'check the successful export is audited';
     const audit = await rest('identity_audit_log?select=user_id&action=eq.data_exported');
     const entries = await audit.json();
-    assertState(audit.ok && entries.length===1 && entries[0].user_id===subject.uid,'only the completed authorized export is audited');
-    console.log('PASS Identity API export: 205 own memberships across pages, no unrelated account data, no-store attachment, one audit event');
+    assertState(audit.ok && entries.length===2 && entries.every(row=>row.user_id===subject.uid),'both completed exports are attributed only to the verified subject');
+    console.log('PASS Identity API export: 205 own memberships across pages, no unrelated account data, no-store attachment, truthful export scope, and an audit for each export');
   } catch (error) {
     console.error(`FAIL Identity API export at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
