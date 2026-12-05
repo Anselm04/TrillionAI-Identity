@@ -8,6 +8,7 @@ import 'session_inventory_receipt.dart';
 import 'developer_client_receipt.dart';
 import 'team_administration_receipt.dart';
 import 'support_view_payload.dart';
+import 'recovery_approval_receipt.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
     defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
@@ -152,9 +153,14 @@ class IdentityApi {
       _request('POST','/owner/support-view/read',
           body:{'grant_id':grantId},supportConsentStatus:200);
 
+  Future<Map<String, dynamic>> requestRecoveryReview(
+      String method,String path,int expectedStatus,[Object? body]) =>
+      _request(method,path,body:body,recoveryExpectedStatus:expectedStatus);
+
   Future<Map<String, dynamic>> _request(String method, String path,
       {Object? body, bool requireRevocationReceipt = false,
-       int? developerReceiptStatus, int? teamReceiptStatus, int? supportConsentStatus}) async {
+       int? developerReceiptStatus, int? teamReceiptStatus, int? supportConsentStatus,
+       int? recoveryExpectedStatus}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -184,6 +190,10 @@ class IdentityApi {
     if (supportConsentStatus != null && !confirmedSupportConsentResponse(
         supportConsentStatus, response.statusCode, response.body)) {
       throw StateError('The support consent change could not be confirmed.');
+    }
+    if (recoveryExpectedStatus != null && !recoveryReceiptStatus(
+        recoveryExpectedStatus, response.statusCode, response.body)) {
+      throw StateError('The recovery operation could not be confirmed.');
     }
     final decoded = response.statusCode == 204 && response.body.trim().isEmpty ? <String,dynamic>{} : jsonDecode(response.body);
     final data = decoded is Map<String, dynamic>

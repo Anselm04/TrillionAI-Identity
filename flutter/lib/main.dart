@@ -1020,6 +1020,14 @@ class _IdentityScreenState extends State<IdentityScreen> {
       submit:() => requestForSession(session,'POST','/v1/domain-join-requests',<String,dynamic>{}));
   }
 
+  Widget recoveryApproval() {
+    final session=supabase.auth.currentSession;
+    final id=session==null?null:clientSessionId(session.accessToken);
+    if(session==null||id==null)return const SizedBox.shrink();
+    return RecoveryApproval(key:ValueKey(('recovery-approval',session.user.id,id)),api:api,
+      sessionAccessToken:session.accessToken,sessionUserId:session.user.id);
+  }
+
   Widget teamAdministration() {
     final session = supabase.auth.currentSession;
     final id = session == null ? null : clientSessionId(session.accessToken);
@@ -1140,7 +1148,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (accountRole == 'owner' && factorId != null) ...[
       const Divider(),
       const Text('Private owner verification'),
-      RecoveryApproval(key: ValueKey(supabase.auth.currentUser?.id), api: api),
+      recoveryApproval(),
       const Text('A fresh authenticator challenge is required for privileged actions.'),
       field('Owner verification code', code),
       FilledButton(onPressed: busy ? null : stepUpOwner,
