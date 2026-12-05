@@ -47,7 +47,9 @@ export async function api<T=unknown>(path: string, method="GET", body?: unknown,
   }
 }
 export async function publicPost(path:string, body:unknown):Promise<ApiResult> {
-  if(path !== '/auth/passwordless/email') return {ok:false,status:400,error:'Unsupported public API path'};
+  const emailCode = path === "/auth/passwordless/email";
+  const waitlist = path === "/auth/waitlist";
+  if (!emailCode && !waitlist) return {ok:false,status:400,error:"Unsupported public API path"};
   try {
     const {response: res,data}=await readIdentityApiResponse(endpoint(path),{
       redirect:"error",cache:"no-store",method:"POST",credentials:"omit",
@@ -56,10 +58,10 @@ export async function publicPost(path:string, body:unknown):Promise<ApiResult> {
     const error = typeof data === "object" && data !== null && "error" in data && typeof data.error === "string"
       ? data.error : "Request failed";
     if (acceptedPasswordlessEmailReceipt(res.status,data)) return {ok:true,data};
-    return res.ok ? {ok:false,status:0,error:"Email delivery unavailable."} : {ok:false,status:res.status,error};
+    return res.ok ? {ok:false,status:0,error:emailCode?"Email delivery unavailable.":"Waitlist requests are unavailable."} : {ok:false,status:res.status,error};
   } catch (error) {
     if (error instanceof IdentityApiDeadlineExceeded) {
-      return {ok:false,status:0,timedOut:true,error:"Email delivery could not be confirmed."};
+      return {ok:false,status:0,timedOut:true,error:emailCode?"Email delivery could not be confirmed.":"Waitlist request could not be confirmed."};
     }
     return {ok:false,status:0,error:"Cannot reach the Identity server"};
   }
