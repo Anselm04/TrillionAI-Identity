@@ -136,3 +136,11 @@ search stays pinned to the existing evidence checkpoint. Use the scoped
 queue and exact search together before deciding a stale finding is missing.
 Neither command changes implementation status, historical evidence, or the
 engineering completion gate.
+
+The queue also reports the working closeout row committed at the selected
+revision. For example, run
+`python3 scripts/engineering-evidence.py queue ID-048 --at HEAD` to see
+the exact checklist revision, row location and current lead beside the
+historical review and affected paths. A specific ID can be looked up
+even when its review is current. No uncommitted checklist text is used,
+and the row is not interpreted as an automated qualification result.

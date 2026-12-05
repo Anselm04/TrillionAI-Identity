@@ -261,6 +261,30 @@ class EngineeringEvidence(unittest.TestCase):
         self.assertEqual(queue["ID-002"]["historical_locations"]["src/b.ts:2-3"], "src/b.ts")
         self.assertEqual(queue["ID-002"]["unresolved_historical_paths"], ["src/removed.ts:1"])
 
+    def test_queue_includes_committed_working_checklist_without_inventing_qualification(self):
+        path = Path(tool["CHECKLIST"])
+        path.parent.mkdir(parents=True)
+        path.write_text("# Closeout\n\n| 1 | Example | Partial | Targeted path passed; installed acceptance open. |\n")
+        tracked = self.commit()
+        path.write_text("| 1 | Example | Qualified | This edit is not committed. |\n")
+        register = {"requirements": [
+            {"id": "ID-001", "title": "Example", "historical_ids": [1],
+             "historical_lead": {"action": "Trace initial source."}},
+        ]}
+        queue = tool["trace_queue"](
+            self.old, register, "ID-001", head=tracked["revision"],
+            closeout=tool["tracked_closeout_at"](tracked["revision"]),
+        )
+        self.assertEqual(queue["ID-001"]["queue_reason"], "current review")
+        self.assertEqual(queue["ID-001"]["committed_checklist"], {
+            "revision": tracked["revision"], "path": tool["CHECKLIST"],
+            "rows": [{"historical_id": 1, "line": 3, "status": "Partial",
+                      "action": "Targeted path passed; installed acceptance open."}],
+            "qualification_inferred": False,
+        })
+        self.assertEqual(self.old["reviews"]["ID-001"], self.review)
+        self.assertEqual(tool["summary"](self.old, self.ids)["current_qualification"]["ID-001"], [{"status": "not run"}])
+
     def test_manifest_and_qualification_validation(self):
         self.review["qualification"] = [{"status": "targeted pass"}]
         with self.assertRaisesRegex(ValueError, "Unsubstantiated qualification"):
