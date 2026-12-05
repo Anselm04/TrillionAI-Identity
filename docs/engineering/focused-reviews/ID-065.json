@@ -1,0 +1,142 @@
+{
+  "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Pinned Auth provides TOTP. The browser enrols a primary factor and checks a real factor challenge before opening private screens.",
+  "scope": [
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/src/authenticator-code-form.ts",
+    "web/src/mfa-factor-selection.ts"
+  ],
+  "source": [
+    {
+      "path": "web/src/App.tsx",
+      "start": 231,
+      "end": 340,
+      "symbol": "Web enrolls, verifies, and removes a selected authenticator through the identity client"
+    },
+    {
+      "path": "web/src/authenticator-code-form.ts",
+      "start": 1,
+      "end": 8,
+      "symbol": "Distinct authenticator code input and acknowledgement"
+    },
+    {
+      "path": "web/src/mfa-factor-selection.ts",
+      "start": 1,
+      "end": 17,
+      "symbol": "Select a verified factor without conflating current and backup authenticators"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 423,
+      "end": 468,
+      "symbol": "Mounted primary authenticator enrollment, sign-in challenge and protected UI"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 691,
+      "end": 782,
+      "symbol": "Actual disposable provider primary and backup factor lifecycle"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Disposable provider and database runner"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      641,
+      800
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/src/App.tsx",
+      161,
+      320
+    ],
+    [
+      "web/src/App.tsx",
+      321,
+      480
+    ],
+    [
+      "web/src/authenticator-code-form.ts",
+      1,
+      8
+    ],
+    [
+      "web/src/mfa-factor-selection.ts",
+      1,
+      17
+    ]
+  ],
+  "qualification": [
+    {
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass",
+      "check_id": "mounted-primary-authenticator",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "evidence": "Mounted client enrolled primary TOTP, withheld protected UI after password-only sign-in, then verified a fresh provider code and restored the requested account.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass",
+      "check_id": "provider-independent-backup-authenticator",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-backup-totp",
+      "evidence": "Actual disposable Auth rejected AAL1 factor changes and accepted the independent backup proof; after authorized primary removal, the verified backup remained.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Hosted provider configuration and signed-device integration remain external; this does not validate enrolled real accounts or remote readiness."
+  ]
+}

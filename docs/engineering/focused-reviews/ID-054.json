@@ -1,0 +1,161 @@
+{
+  "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Reference forms identify account email and current/new passwords for OS or browser autofill without implying username sign-in.",
+  "scope": [
+    "flutter/lib/identity_credential_fields.dart",
+    "flutter/lib/password_field.dart",
+    "flutter/test/identity_credential_fields_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/scripts/qualify-password-field.mjs",
+    "web/src/vendor/supabase/login-form.tsx",
+    "web/src/vendor/supabase/sign-up-form.tsx"
+  ],
+  "source": [
+    {
+      "path": "web/src/vendor/supabase/login-form.tsx",
+      "start": 1,
+      "end": 53,
+      "symbol": "Account identifier and current-password hints"
+    },
+    {
+      "path": "web/src/vendor/supabase/sign-up-form.tsx",
+      "start": 1,
+      "end": 81,
+      "symbol": "Account identifier and new-password hints"
+    },
+    {
+      "path": "flutter/lib/identity_credential_fields.dart",
+      "start": 1,
+      "end": 62,
+      "symbol": "Native autofill groups and cancellation on disposal"
+    },
+    {
+      "path": "flutter/lib/password_field.dart",
+      "start": 1,
+      "end": 100,
+      "symbol": "Native field masks credentials and exposes optional local feedback"
+    }
+  ],
+  "tests": [
+    {
+      "path": "flutter/test/identity_credential_fields_test.dart",
+      "start": 1,
+      "end": 52,
+      "symbol": "Native autofill group and hints"
+    },
+    {
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 105,
+      "end": 146,
+      "symbol": "Mounted reference login and signup autofill attributes"
+    },
+    {
+      "path": "web/scripts/qualify-password-field.mjs",
+      "start": 1,
+      "end": 112,
+      "symbol": "Mounted keyboard controls, remask and locally estimated strength"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Disposable provider/browser runner"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "flutter/lib/identity_credential_fields.dart",
+      1,
+      62
+    ],
+    [
+      "flutter/lib/password_field.dart",
+      1,
+      100
+    ],
+    [
+      "flutter/test/identity_credential_fields_test.dart",
+      1,
+      52
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-password-field.mjs",
+      1,
+      112
+    ],
+    [
+      "web/src/vendor/supabase/login-form.tsx",
+      1,
+      53
+    ],
+    [
+      "web/src/vendor/supabase/sign-up-form.tsx",
+      1,
+      81
+    ]
+  ],
+  "qualification": [
+    {
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass",
+      "check_id": "mounted-credential-hints",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "evidence": "Mounted actual sign-in and signup pages displayed distinct username/current/new-password attributes.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass",
+      "check_id": "flutter-credential-hints",
+      "command": "flutter test",
+      "evidence": "Pinned Flutter CI 47569032558 passed credential autofill group and hints widget tests.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Acceptance with installed password managers and signed host applications remains external."
+  ]
+}

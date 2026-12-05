@@ -1,0 +1,116 @@
+{
+  "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Reference web and Flutter offer locally estimated password strength for new-password input, not provider policy.",
+  "scope": [
+    "flutter/lib/password_field.dart",
+    "flutter/test/password_field_test.dart",
+    "web/scripts/qualify-password-field.mjs",
+    "web/src/vendor/supabase/password-field.tsx",
+    "web/src/vendor/supabase/password-strength.ts",
+    "web/test/password-strength.test.mjs"
+  ],
+  "source": [
+    {
+      "path": "web/src/vendor/supabase/password-field.tsx",
+      "start": 1,
+      "end": 50,
+      "symbol": "Browser field masks values and exposes explicit keyboard visibility and estimated strength"
+    },
+    {
+      "path": "flutter/lib/password_field.dart",
+      "start": 1,
+      "end": 100,
+      "symbol": "Native field masks credentials and exposes optional local feedback"
+    },
+    {
+      "path": "web/src/vendor/supabase/password-strength.ts",
+      "start": 1,
+      "end": 9,
+      "symbol": "Local strength estimator and labels"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-password-field.mjs",
+      "start": 1,
+      "end": 112,
+      "symbol": "Mounted keyboard controls, remask and locally estimated strength"
+    },
+    {
+      "path": "flutter/test/password_field_test.dart",
+      "start": 1,
+      "end": 84,
+      "symbol": "Flutter widget visibility, clear/replacement and strength checks"
+    },
+    {
+      "path": "web/test/password-strength.test.mjs",
+      "start": 1,
+      "end": 13,
+      "symbol": "Weak and stronger local estimate controls"
+    }
+  ],
+  "dependencies": [],
+  "integration": [],
+  "inspected": [
+    [
+      "flutter/lib/password_field.dart",
+      1,
+      100
+    ],
+    [
+      "flutter/test/password_field_test.dart",
+      1,
+      84
+    ],
+    [
+      "web/scripts/qualify-password-field.mjs",
+      1,
+      112
+    ],
+    [
+      "web/src/vendor/supabase/password-field.tsx",
+      1,
+      50
+    ],
+    [
+      "web/src/vendor/supabase/password-strength.ts",
+      1,
+      9
+    ],
+    [
+      "web/test/password-strength.test.mjs",
+      1,
+      13
+    ]
+  ],
+  "qualification": [
+    {
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass",
+      "check_id": "mounted-password-strength",
+      "command": "node web/scripts/qualify-password-field.mjs",
+      "evidence": "Mounted Chromium showed accessible weak and strong labels and cleared feedback on empty input.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass",
+      "check_id": "flutter-password-strength",
+      "command": "flutter test",
+      "evidence": "Pinned Flutter CI 47569032558 passed the widget suite, including strength feedback.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Hosted forms, installed products and real signed-device input remain unverified."
+  ]
+}
