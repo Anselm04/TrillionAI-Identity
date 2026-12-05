@@ -12,6 +12,7 @@ import 'support_view_payload.dart';
 import 'recovery_approval_receipt.dart';
 import 'communication_preference_receipt.dart';
 import 'profile_response_receipt.dart';
+import 'owner_step_up_context.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
     defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
@@ -122,6 +123,16 @@ class IdentityApi {
   Future<Map<String, dynamic>> request(String method, String path,
       [Object? body]) => _request(method, path, body: body);
 
+  Future<bool> readOwnerStepUp(Session expected) async {
+    final active = client.auth.currentSession;
+    if (!sameIdentitySession(expected.accessToken, expected.user.id,
+        active?.accessToken, active?.user.id)) {
+      throw StateError('Session changed. Please retry.');
+    }
+    await _request('GET', '/owner/ping', requireOwnerStepUpReceipt: true);
+    return true;
+  }
+
   Future<Map<String, dynamic>> readAccountSessions(Session expected) {
     final active = client.auth.currentSession;
     if (!sameIdentitySession(expected.accessToken, expected.user.id,
@@ -184,7 +195,8 @@ class IdentityApi {
        int? developerReceiptStatus, int? teamReceiptStatus, int? supportConsentStatus,
        int? recoveryExpectedStatus, bool requirePreferenceReceipt = false,
        bool requireProfileReceipt = false,
-       bool requireSessionInventoryReceipt = false}) async {
+       bool requireSessionInventoryReceipt = false,
+       bool requireOwnerStepUpReceipt = false}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -242,6 +254,10 @@ class IdentityApi {
     if (requireSessionInventoryReceipt &&
         !sessionInventoryEnvelopeConfirmed(response.statusCode, data)) {
       throw StateError('Session inventory could not be verified.');
+    }
+    if (requireOwnerStepUpReceipt &&
+        !ownerStepUpReceiptConfirmed(response.statusCode, data)) {
+      throw StateError('Privileged access not confirmed.');
     }
     return data;
   }

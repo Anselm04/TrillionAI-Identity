@@ -26,6 +26,15 @@ class _Verification {
 }
 
 void main() {
+  test('only a final 200 with the exact acknowledgement can confirm owner step-up', () {
+    expect(ownerStepUpReceiptConfirmed(200, {'ok': true}), isTrue);
+    for (final status in [201, 202, 204, 206]) {
+      expect(ownerStepUpReceiptConfirmed(status, {'ok': true}), isFalse);
+    }
+    expect(ownerStepUpReceiptConfirmed(200, {'ok': true, 'pending': true}), isFalse);
+    expect(ownerStepUpReceiptConfirmed(200, {'ok': false}), isFalse);
+  });
+
   test('same context needs provider proof and explicit server confirmation', () async {
     final f = _Verification();
     final result = f.run();
