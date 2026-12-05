@@ -12,6 +12,7 @@ import { SignupWaitlist } from "./SignupWaitlist";
 import { RecoveryReview } from "./RecoveryReview";
 import { OwnerWaitlistReview } from "./OwnerWaitlistReview";
 import { ownerWaitlistPagePath } from "./owner-waitlist-page";
+import { OwnerCustomerSuspension } from "./OwnerCustomerSuspension";
 import { OwnerCustomerLookup } from "./OwnerCustomerLookup";
 import { showOwnerCustomerLookup } from "./owner-customer-lookup";
 import { ProfileEditor } from "./ProfileEditor";
@@ -481,6 +482,10 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
         <OwnerCustomerLookup key={"lookup:" + session.user.id + ":" + connectedAccountKey} ownerId={session.user.id}
           lookup={selector => api("/owner/customers/lookup", "POST", selector, session)}/>}
+      {showOwnerCustomerLookup(import.meta.env.VITE_IDENTITY_OWNER_CUSTOMER_SUSPENSION,
+        profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
+        <OwnerCustomerSuspension key={"suspension:"+session.user.id+":"+connectedAccountKey} ownerId={session.user.id}
+          request={(path,action)=>api(path,action?"POST":"GET",action,session)}/>}
       {showOwnerCustomerLookup(import.meta.env.VITE_IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW,
         profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
         <OwnerWaitlistReview key={"waitlist:" + session.user.id + ":" + connectedAccountKey}
