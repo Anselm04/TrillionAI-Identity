@@ -32,6 +32,7 @@ import 'password_field.dart';
 import 'password_grant_http_client.dart';
 import 'validation.dart';
 import 'recovery_approval.dart';
+import 'recovery_email_receipt.dart';
 
 const nativeSupportView = bool.fromEnvironment('IDENTITY_CUSTOMER_SUPPORT_VIEW');
 const nativeDomainJoinIntake = bool.fromEnvironment('IDENTITY_DOMAIN_JOIN_INTAKE');
@@ -297,21 +298,30 @@ class _IdentityScreenState extends State<IdentityScreen> {
     await checkMfa();
   });
 
-  Future<void> resend() => perform(() async {
+  Future<void> requestAccountEmail({required bool recovery}) => perform(() async {
     final ticket = operationTicket!;
-    await auth.resendVerification(email.text);
+    var receipt = neutralRecoveryEmailReceipt;
+    try {
+      if (recovery) {
+        await auth.requestRecovery(email.text);
+      } else {
+        await auth.resendVerification(email.text);
+      }
+    } on AuthException catch (error) {
+      if (!neutralRecoveryEmailStatus(error.statusCode)) {
+        receipt = unavailableRecoveryEmailReceipt;
+      }
+    } catch (_) {
+      receipt = unavailableRecoveryEmailReceipt;
+    }
     if (mounted && accountOperations.isCurrent(ticket)) {
-      setState(() => message = 'A new confirmation email has been requested.');
+      setState(() => message = receipt);
     }
   });
 
-  Future<void> forgot() => perform(() async {
-    final ticket = operationTicket!;
-    await auth.requestRecovery(email.text);
-    if (mounted && accountOperations.isCurrent(ticket)) {
-      setState(() => message = 'If the address is registered, a reset email was requested.');
-    }
-  });
+  Future<void> resend() => requestAccountEmail(recovery: false);
+
+  Future<void> forgot() => requestAccountEmail(recovery: true);
 
   Future<void> savePassword() => perform(() async {
     final started = supabase.auth.currentSession;

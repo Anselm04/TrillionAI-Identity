@@ -120,3 +120,19 @@ Valid standard callback handling and the assisted route are unchanged.
 The mounted disposable provider returned this denial for a previously
 used link. The browser showed the guidance and returned to sign-in.
 Separate provider-only expiry evidence remains documented above.
+
+### Neutral account email receipts
+
+The supported web and Flutter password recovery and verification resend
+forms display the same conditional guidance after normal responses,
+not-found responses, and mail throttling. The provider still enforces
+its cooldown. The forms do not retry automatically, claim a message was
+sent, expose address-specific diagnostics, or hide a known service
+failure. This prevents the fixed form text from making an eligible
+address's cooldown distinguishable from ordinary request handling; it
+does not assert that raw provider responses are equivalent.
+
+The mounted browser fixture asserts the neutral receipt for a controlled
+429 and then performs the real disposable-provider reset. Focused web
+and Dart tests cover the status policy. No hosted SMTP or signed-device
+acceptance is established.
