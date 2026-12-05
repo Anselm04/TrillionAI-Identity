@@ -1,0 +1,152 @@
+{
+  "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/server.ts",
+    "flutter/lib/domain_join.dart",
+    "flutter/lib/domain_join_page.dart",
+    "flutter/test/domain_join_cursor_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql",
+    "web/scripts/qualify-domain-join-console.mjs",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/DomainJoin.tsx",
+    "web/src/domain-join-page.ts",
+    "web/test/domain-join-page.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "Default-off verified-domain requests are neutral, bounded and owner-reviewed; they never issue membership without the separate invitation.",
+  "blockers": [
+    "Configured domains, hosted product membership enforcement and signed-device flows remain external."
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 903,
+      "end": 942,
+      "symbol": "Default-off owner-only domain review and neutral intake"
+    },
+    {
+      "path": "supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql",
+      "start": 1,
+      "end": 134,
+      "symbol": "Current scoped UUID order and expiry"
+    },
+    {
+      "path": "web/src/domain-join-page.ts",
+      "start": 1,
+      "end": 37,
+      "symbol": "Private forward-page projection"
+    },
+    {
+      "path": "flutter/lib/domain_join_page.dart",
+      "start": 1,
+      "end": 67,
+      "symbol": "Flutter private forward-page projection"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/domain-join-page.test.mjs",
+      "start": 1,
+      "end": 28,
+      "symbol": "Browser cursor projection"
+    },
+    {
+      "path": "flutter/test/domain_join_cursor_test.dart",
+      "start": 1,
+      "end": 40,
+      "symbol": "Flutter forward-page fixture"
+    },
+    {
+      "path": "web/scripts/qualify-domain-join-console.mjs",
+      "start": 1,
+      "end": 119,
+      "symbol": "Mounted browser session, tenant and paging limits"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2180,
+      "end": 2224,
+      "symbol": "Disposable MFA, owner scope, expiry and invitation separation"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "flutter/lib/domain_join_page.dart",
+      1,
+      67
+    ],
+    [
+      "flutter/test/domain_join_cursor_test.dart",
+      1,
+      40
+    ],
+    [
+      "supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql",
+      1,
+      134
+    ],
+    [
+      "web/scripts/qualify-domain-join-console.mjs",
+      1,
+      119
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2081,
+      2240
+    ],
+    [
+      "web/src/domain-join-page.ts",
+      1,
+      37
+    ],
+    [
+      "web/test/domain-join-page.test.mjs",
+      1,
+      28
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "mounted-domain-review",
+      "command": "node web/scripts/qualify-domain-join-console.mjs",
+      "evidence": "Exact mounted browser blocked an old cursor page and late old-session or old-tenant data. Neutral intake did not create access.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-identity-domain-review",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-domain-join",
+      "evidence": "Actual disposable Identity/Auth verified verified-domain intake, fresh MFA, owner scope, expiry, audit and separate invitation acceptance.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "flutter-domain-cursor-pinned-ci",
+      "command": "cd flutter && flutter test",
+      "evidence": "Exact pinned Flutter CI 47545993183 includes the new private domain cursor fixture; no installed-device claims.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb"
+    }
+  ],
+  "prior_review_revision": "a77daa80d0e5491ce6e4fe984298372eaa50364a",
+  "dependency_review": "Exact cited source and test excerpts retained. Repeated mounted browser and actual disposable provider qualification at this exact source revision."
+}
