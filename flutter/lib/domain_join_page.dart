@@ -29,12 +29,16 @@ String domainJoinReviewPath(String organisationId, String? after) {
 
 typedef DomainJoinRequest = ({String id, String email, String requestedAt});
 typedef DomainJoinPage = ({List<DomainJoinRequest> requests, String? next});
-DomainJoinPage? validatedDomainJoinPage(Map<String, dynamic> data) {
+DomainJoinPage? validatedDomainJoinPage(
+  Map<String, dynamic> data, {
+  String? after,
+}) {
   if (!_fields(data, ['requests', 'next'])) return null;
   final raw = data['requests'];
   if (raw is! List || raw.length > _pageSize) return null;
   final rows = <DomainJoinRequest>[];
-  final seen = <String>{};
+  if (after != null && !_uuid.hasMatch(after)) return null;
+  var previous = after?.toLowerCase() ?? '';
   for (final row in raw) {
     if (!_fields(row, ['request_id', 'email', 'requested_at'])) return null;
     final id = row['request_id'],
@@ -42,7 +46,7 @@ DomainJoinPage? validatedDomainJoinPage(Map<String, dynamic> data) {
         when = row['requested_at'];
     if (id is! String ||
         !_uuid.hasMatch(id) ||
-        !seen.add(id.toLowerCase()) ||
+        id.toLowerCase().compareTo(previous) <= 0 ||
         email is! String ||
         email.length > 254 ||
         !_email.hasMatch(email) ||
@@ -51,6 +55,7 @@ DomainJoinPage? validatedDomainJoinPage(Map<String, dynamic> data) {
         DateTime.tryParse(when) == null) {
       return null;
     }
+    previous = id.toLowerCase();
     rows.add((id: id, email: email, requestedAt: when));
   }
   final next = data['next'];

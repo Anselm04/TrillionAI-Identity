@@ -17,3 +17,12 @@ test('domain review expects only a bounded scoped page and valid opaque cursor',
   assert.throws(()=>domainJoinPagePath('../other',null));
   assert.equal(domainJoinPagePath(id,id),'/v1/organisations/'+id+'/domain-join-requests?limit=20&after='+id);
 });
+
+
+test('a review page must advance beyond the cursor it requested',()=>{
+  const first=id.slice(0,-4)+"0001", second=id.slice(0,-4)+"0002";
+  const earlier={...row,request_id:first},later={...row,request_id:second};
+  assert.equal(validatedDomainJoinPage({requests:[later],next:null},first)?.requests.length,1);
+  assert.equal(validatedDomainJoinPage({requests:[earlier],next:null},first),null);
+  assert.equal(validatedDomainJoinPage({requests:[later,earlier],next:null}),null);
+});

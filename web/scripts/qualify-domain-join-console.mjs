@@ -27,7 +27,7 @@ const { outputFiles: [script] } = await build({
         return <><button onClick={() => setOrg("second")}>Switch fixture organisation</button>
           <DomainJoinIntake submit={async () => {
             fixture.requests++;
-            return {ok:true,data:{message:"If eligible, your request will be available for review."}};
+            return {ok:true,status:202,data:{message:"If eligible, your request will be available for review."}};
           }}/>
           <DomainJoinReview key={org} load={after => new Promise(resolve => {
             fixture.finish = resolve;
@@ -87,7 +87,7 @@ try {
   assert.equal(await page.getByText(row.email,{exact:false}).count(),0);
 
   await load.click();
-  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[row],next:null});
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:[row],next:null});
   await page.getByText(row.email,{exact:false}).waitFor();
   await page.evaluate(()=>[...fixture.authEvents].forEach(fn=>fn("SIGNED_OUT")));
   await page.getByText(row.email,{exact:false}).waitFor({state:"hidden"});
@@ -95,7 +95,7 @@ try {
   await load.click();
   await page.getByRole("button",{name:"Switch fixture organisation"}).click();
   await page.evaluate(async data=>{
-    fixture.finish({ok:true,data});
+    fixture.finish({ok:true,status:200,data});
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   },{requests:[row],next:null});
   assert.equal(await page.getByText(row.email,{exact:false}).count(),0);
@@ -104,7 +104,14 @@ try {
   await page.evaluate(()=>fixture.finish({ok:false,status:401,error:"untrusted detail"}));
   await page.getByText("Verify your authenticator again before reviewing requests.",{exact:true}).waitFor();
   assert.equal(await page.getByText("untrusted detail",{exact:false}).count(),0);
-  console.log("PASS mounted web domain intake, gated review and isolation on account or tenant change");
+  await load.click();
+  const first = Array.from({length:20}, (_,i) => ({...row,request_id:row.request_id.slice(0,-4)+String(i).padStart(4,"0")}));
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:first,next:first.at(-1).request_id});
+  await page.getByRole("button",{name:"Next domain join page",exact:true}).click();
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:[first[0]],next:null});
+  await page.getByText("The review page could not be confirmed. Reload to try again.",{exact:true}).waitFor();
+  assert.equal(await page.getByText(row.email,{exact:false}).count(),0);
+  console.log("PASS mounted web domain intake, gated review, cursor advance and session or tenant isolation");
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));

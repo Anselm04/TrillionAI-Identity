@@ -88,7 +88,7 @@ class _DomainJoinReviewState extends State<DomainJoinReview> {
     var failure =
         'The review page could not be confirmed. Reload to try again.';
     try {
-      result = validatedDomainJoinPage(await widget.load(after));
+      result = validatedDomainJoinPage(await widget.load(after),after:after);
     } on IdentityRequestException catch (error) {
       if (error.status == 401) {
         failure = 'Verify your authenticator again before reviewing requests.';
