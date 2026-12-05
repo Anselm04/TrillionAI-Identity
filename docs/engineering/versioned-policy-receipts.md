@@ -35,7 +35,7 @@ The disposable PostgreSQL fixture verifies empty installation, role grants,
 wrong subject or session, expiry/revocation, digest and action binding,
 repeat behavior, audit refusal rollback, new-version separation, and account
 deletion. The normal disposable PostgreSQL CI job runs the same SQL.
-No hosted database was changed. Product presentation and caller-scoped export
+No hosted database was changed. Product presentation and export from installed products
 still require qualification, along with legal text and approval to publish.
 
 
@@ -74,3 +74,25 @@ audit for each action. The other confirmed account never saw a timestamp.
 The signed-out caller could neither read nor write using its old session.
 Both existing email-change orders also reran. This does not publish or prove
 any hosted policy text, document display, signed client or configured route.
+
+
+## Private receipt history in account exports
+
+`GET /account/export` includes the caller's `policy_receipts` history, including
+superseded versions. It never invents an acceptance for a missing receipt.
+This also works after disabling new receipt recording. The database pages by
+exact kind and byte-ordered version, requires the verified session on every page,
+and never includes another subject. An unavailable, incomplete or malformed
+receipt read prevents a successful export or success audit. The account export
+is not a single transaction snapshot during concurrent account changes.
+
+Before using this backend revision, apply the corresponding policy receipt
+and export migrations in the selected environment under separate approval.
+No database changes were applied outside disposable qualification. Reviewed
+the owner Appwrite membership cursor source, tree
+`9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d`, blob
+`18b3698ebf7fbb67644ad42a1ba5b010362ec2b7`, BSD-3-Clause (commercial
+evidence in AGENTS.md); adapted bounded paging with a mandatory subject
+filter. No source was copied. SQL covers historical and current pages,
+including page exhaustion and scope isolation. The real loopback API export
+checks caller receipts and a separately confirmed peer's empty history.

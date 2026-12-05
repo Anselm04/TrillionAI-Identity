@@ -41,6 +41,8 @@ test("account HTTP routes enforce session scope, security headers and password p
   let globalLogoutAllowed = true;
   let sessionConfirmation = false;
   let auditState = "available";
+  let policyExportAvailable = true;
+  let historicalPolicyReceipt = null;
   let auditAborted = false;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
@@ -111,6 +113,14 @@ test("account HTTP routes enforce session scope, security headers and password p
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         assert.equal(url.searchParams.get("select"), "optional_email_updates");
         return Response.json([]);
+      case "/rest/v1/rpc/identity_export_policy_receipt_page":
+        assert.equal(body.p_user, uid);
+        assert.equal(body.p_session, session);
+        assert.ok(options.signal);
+        assert.equal(body.p_limit, 200);
+        if (!policyExportAvailable) return Response.json({ message: "private database detail" }, {status: 503});
+        return Response.json(historicalPolicyReceipt && body.p_kind === "terms" && body.p_after === null
+          ? [historicalPolicyReceipt] : []);
       case "/rest/v1/identity_memberships":
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         return Response.json([]);
@@ -239,6 +249,32 @@ test("account HTTP routes enforce session scope, security headers and password p
   const success = await update("current valid password");
   assert.equal(success.status, 200);
   assert.deepEqual(await success.json(), { updated: true, signedOut: true });
+
+  await t.test("historical receipts remain downloadable when new receipts are disabled", async subtest => {
+    historicalPolicyReceipt = {
+      kind: "terms", version: "older-v1", document_sha256: "a".repeat(64),
+      recorded_at: "2026-01-01T00:00:00+00:00",
+    };
+    subtest.after(() => { historicalPolicyReceipt = null; });
+    const since = calls.length;
+    const response = await request("/account/export");
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual((await response.json()).policy_receipts, [historicalPolicyReceipt]);
+    assert.deepEqual(calls.slice(since).filter(item => item.path.endsWith("/identity_export_policy_receipt_page"))
+      .map(item => [item.body.p_kind, item.body.p_after]), [["terms", null], ["terms", "older-v1"], ["privacy_notice", null]]);
+  });
+
+  await t.test("receipt storage failure cannot return a partial account export", async subtest => {
+    policyExportAvailable = false;
+    subtest.after(() => { policyExportAvailable = true; });
+    const since = calls.length;
+    const response = await request("/account/export");
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("content-disposition"), null);
+    assert.deepEqual(await response.json(), { error: "policy_receipt_export_unavailable" });
+    assert.equal(calls.slice(since).some(item => item.path === "/rest/v1/identity_audit_log"), false);
+  });
 
   await t.test("required audit outage withholds login credentials and personal data", async subtest => {
     auditState = "unavailable";

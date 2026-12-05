@@ -113,6 +113,24 @@ begin
   if not exists(select 1 from public.identity_policy_receipts where user_id=person and kind='terms' and version='v1' and recorded_at=saved) then
     raise exception 'new version inherited, replaced or failed to add acceptance';
   end if;
+  if has_function_privilege('anon','public.identity_export_policy_receipt_page(uuid,uuid,text,text,integer)','execute')
+     or not has_function_privilege('service_role','public.identity_export_policy_receipt_page(uuid,uuid,text,text,integer)','execute')
+     or public.identity_export_policy_receipt_page(person,active_session,'terms',null,201) is not null
+     or public.identity_export_policy_receipt_page(other,active_session,'terms',null,1) is not null
+     or public.identity_export_policy_receipt_page(other,expired_session,'terms',null,1) is not null
+     or public.identity_export_policy_receipt_page(other,other_session,'terms',null,1) is distinct from '[]'::jsonb then
+    raise exception 'policy export ACL, limit or account scope failed';
+  end if;
+  docs := public.identity_export_policy_receipt_page(person,active_session,'terms',null,1);
+  if jsonb_array_length(docs) <> 1 or docs #>> '{0,version}' is distinct from 'v1'
+     or (docs #>> '{0,recorded_at}')::timestamptz is distinct from saved then
+    raise exception 'policy export omitted or rewrote the older receipt';
+  end if;
+  docs := public.identity_export_policy_receipt_page(person,active_session,'terms','v1',1);
+  if jsonb_array_length(docs) <> 1 or docs #>> '{0,version}' is distinct from 'v2'
+     or public.identity_export_policy_receipt_page(person,active_session,'terms','v2',1) is distinct from '[]'::jsonb then
+    raise exception 'policy export keyset pagination failed';
+  end if;
   delete from auth.sessions where id=active_session;
   if public.identity_record_policy_receipt(person,active_session,'terms','v2',v2,'accept_terms') is not null then
     raise exception 'revoked session still accepted';
