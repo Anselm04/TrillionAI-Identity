@@ -2081,12 +2081,14 @@ async function qualifyBrowserPasskey() {
   const { qualifyPasskeyBrowser } = await import('./qualify-passkey-browser.mjs');
   const api = await openFixtureIdentityApi();
   try {
-    await qualifyPasskeyBrowser({ claimant, control, identityApiPort: api.address().port });
+    await qualifyPasskeyBrowser({ claimant, control, identityApiPort: api.address().port,
+      transport: process.env.LOCAL_BROWSER_PASSKEY_TRANSPORT ?? 'internal',
+    });
   } finally {
     api.closeAllConnections();
     await new Promise(resolve => api.close(resolve));
   }
-  console.log('PASS disposable browser passkey: SDK and mounted Identity enrollment, scoped inventory, cancellation with password fallback, same-account sign-in, and confirmed removal');
+  console.log('PASS disposable browser passkey (' + (process.env.LOCAL_BROWSER_PASSKEY_TRANSPORT ?? 'internal') + '): SDK and mounted Identity enrollment, scoped inventory, cancellation with password fallback, same-account sign-in, and confirmed removal');
 }
 
 try {

@@ -10,7 +10,8 @@ const SITE = 'http://localhost:38445';
 const HOST = 'localhost:38445';
 const HTML = '<!doctype html><meta charset="utf-8"><title>Disposable passkey fixture</title><script defer src="/browser.js"></script>';
 
-export async function qualifyPasskeyBrowser({ claimant, control, identityApiPort }) {
+export async function qualifyPasskeyBrowser({ claimant, control, identityApiPort, transport = "internal" }) {
+  assert.ok(transport === "internal" || transport === "usb", "unexpected disposable authenticator transport");
   assert.ok(Number.isSafeInteger(identityApiPort) && identityApiPort > 0 && identityApiPort <= 65535);
   assert.ok([claimant, control].every(c => c.email.endsWith('@identity.invalid')));
   assert.notEqual(claimant.userId, control.userId);
@@ -87,7 +88,7 @@ export async function qualifyPasskeyBrowser({ claimant, control, identityApiPort
     const cdp = await context.newCDPSession(page);
     await cdp.send('WebAuthn.enable');
     const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', { options: {
-      protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
+      protocol: 'ctap2', transport, hasResidentKey: true, hasUserVerification: true,
       isUserVerified: true, automaticPresenceSimulation: true,
     }});
     await page.goto(SITE, { timeout: 10_000 });
@@ -101,7 +102,7 @@ export async function qualifyPasskeyBrowser({ claimant, control, identityApiPort
     assert.equal(result, 'pass', 'provider-backed browser passkey ceremony');
     await cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId });
     const { authenticatorId: mountedAuthenticator } = await cdp.send('WebAuthn.addVirtualAuthenticator', { options: {
-      protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
+      protocol: 'ctap2', transport, hasResidentKey: true, hasUserVerification: true,
       isUserVerified: true, automaticPresenceSimulation: true,
     }});
     await page.goto(SITE + '/app', { timeout: 10_000 });
