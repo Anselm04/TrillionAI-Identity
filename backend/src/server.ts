@@ -1459,6 +1459,43 @@ if (config.IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW && config.IDENTITY_OWNER_SIGNUP
     res.json({decision:expected});
   }));
 }
+if (config.IDENTITY_CUSTOMER_SUPPORT_VIEW) {
+  app.post("/account/support-view", limiter, guard(), wrap(async (req,res) => {
+    if (!z.strictObject({confirmation:z.literal("ALLOW_READ_ONLY_SUPPORT")}).safeParse(req.body).success) {
+      res.status(400).json({error:"invalid_support_consent"}); return;
+    }
+    const p = principal(req);
+    const result = await admin.rpc("identity_open_customer_support_view",{
+      p_customer:p.uid,p_session:p.sessionId,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    if (result.data === null) { res.status(404).json({error:"support_view_unavailable"}); return; }
+    const value = z.object({grant_id:z.string().uuid(),expires_at:z.iso.datetime({offset:true})}).safeParse(result.data);
+    if (!value.success) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    res.status(201).json(value.data);
+  }));
+  app.delete("/account/support-view", limiter, guard(), wrap(async (req,res) => {
+    const p = principal(req);
+    const result = await admin.rpc("identity_revoke_customer_support_view",{
+      p_customer:p.uid,p_session:p.sessionId,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error || result.data !== true) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    res.status(204).end();
+  }));
+  app.post("/owner/support-view/read", limiter, guard("owner"), wrap(async (req,res) => {
+    const input = z.strictObject({grant_id:z.string().uuid()}).safeParse(req.body);
+    if (!input.success) { res.status(400).json({error:"invalid_support_reference"}); return; }
+    const p = principal(req);
+    const result = await admin.rpc("identity_read_customer_support_view",{
+      p_owner:p.uid,p_session:p.sessionId,p_grant:input.data.grant_id,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    if (result.data === null) { res.status(404).json({error:"support_view_unavailable"}); return; }
+    const view = z.strictObject({email_verified:z.literal(true),authenticator_configured:z.boolean()}).safeParse(result.data);
+    if (!view.success) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    res.json(view.data);
+  }));
+}
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));
 app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (_err instanceof BrowserOriginDenied) {
