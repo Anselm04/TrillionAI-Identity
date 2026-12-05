@@ -55,6 +55,9 @@ test("account HTTP routes enforce session scope, security headers and password p
   let profileReadAborted = false;
   let syntheticMembershipPages = null;
   let observedExportPageSignals = null;
+  let discoveryPage = null;
+  let discoveryMetadata = null;
+  let discoverySignals = null;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://supabase.invalid");
@@ -170,11 +173,22 @@ test("account HTTP routes enforce session scope, security headers and password p
           ? [historicalPolicyReceipt] : []);
       case "/rest/v1/identity_memberships":
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
+        if (discoverySignals) {
+          assert.equal(url.searchParams.get("status"),"eq.active");
+          discoverySignals.push(options.signal);
+          return Response.json(url.searchParams.has("organisation_id") ? [] : discoveryPage);
+        }
         if (syntheticMembershipPages) {
           observedExportPageSignals.push(options.signal);
           return Response.json(syntheticMembershipPages.shift());
         }
         return Response.json([]);
+      case "/rest/v1/identity_organisations":
+        assert.ok(discoverySignals);
+        assert.equal(url.searchParams.get("select"),"id,name");
+        assert.equal(url.searchParams.get("id"),"in.("+unrelated+")");
+        discoverySignals.push(options.signal);
+        return Response.json(discoveryMetadata);
       case "/rest/v1/identity_audit_log":
         assert.equal(body.user_id, uid);
         assert.ok(["password_changed", "login", "data_exported", "logout"].includes(body.action));
@@ -463,6 +477,37 @@ test("account HTTP routes enforce session scope, security headers and password p
     assert.deepEqual((await response.json()).policy_receipts, [historicalPolicyReceipt]);
     assert.deepEqual(calls.slice(since).filter(item => item.path.endsWith("/identity_export_policy_receipt_page"))
       .map(item => [item.body.p_kind, item.body.p_after]), [["terms", null], ["terms", "older-v1"], ["privacy_notice", null]]);
+  });
+
+  await t.test("organisation discovery checks an exact active membership metadata batch", async subtest => {
+    discoveryPage = [{organisation_id:unrelated,role:"staff",status:"active"}];
+    discoverySignals = [];
+    subtest.after(()=>{discoverySignals=null; discoveryPage=null; discoveryMetadata=null;});
+    discoveryMetadata = [{id:unrelated,name:"Fixture organisation"}];
+    const healthy = await request("/v1/organisations");
+    assert.equal(healthy.status,200);
+    assert.deepEqual(await healthy.json(),{organisations:[{id:unrelated,name:"Fixture organisation",role:"staff"}]});
+    assert.equal(discoverySignals.length,3);
+    assert.ok(discoverySignals[0] instanceof AbortSignal);
+    assert.ok(discoverySignals.every(signal=>signal===discoverySignals[0]));
+    const unicodeName = "🌱".repeat(120);
+    discoveryMetadata = [{id:unrelated,name:unicodeName}];
+    const unicodeListing = await request("/v1/organisations");
+    assert.equal(unicodeListing.status,200);
+    assert.equal((await unicodeListing.json()).organisations[0].name,unicodeName);
+    for(const invalid of [[], [{id:uid,name:"Unexpected organisation"}],
+      [{id:unrelated,name:"Fixture organisation"},{id:unrelated,name:"Repeated organisation"}]]) {
+      discoveryMetadata = invalid;
+      const unavailable = await request("/v1/organisations");
+      assert.equal(unavailable.status,503);
+      assert.deepEqual(await unavailable.json(),{error:"organisations_unavailable"});
+    }
+    discoveryPage = [];
+    discoverySignals.length=0;
+    const eligibleEmpty = await request("/v1/organisations");
+    assert.equal(eligibleEmpty.status,200);
+    assert.deepEqual(await eligibleEmpty.json(),{organisations:[]});
+    assert.equal(discoverySignals.length,1);
   });
 
   await t.test("all account export pages share a deadline and a malformed later page withholds the file", async subtest => {
