@@ -10,7 +10,7 @@ test('readiness requires both the Auth listener and the role store while livenes
     IDENTITY_RATE_MODE:'local',
   });
   const localFetch = globalThis.fetch;
-  let authStatus=200, roleStatus=200;
+  let authStatus=200, roleStatus=200, authBody;
   const probes=[];
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
@@ -21,7 +21,7 @@ test('readiness requires both the Auth listener and the role store while livenes
     if (url.pathname==='/auth/v1/health') {
       assert.equal(apikey,'offline-public-key');
       assert.equal(options.redirect,'error');
-      return Response.json({name:'GoTrue',version:'fixture'},{status:authStatus});
+      return authBody ? authBody() : Response.json({name:'GoTrue',version:'fixture'},{status:authStatus});
     }
     assert.equal(url.pathname,'/rest/v1/identity_global_roles');
     assert.equal(apikey,'offline-service-role-key');
@@ -48,6 +48,20 @@ test('readiness requires both the Auth listener and the role store while livenes
   assert.equal(storeDown.status,503);
   assert.deepEqual(await storeDown.json(),{status:'not_ready'});
   roleStatus=200;
+  for (const body of [
+    () => new Response(null,{status:204}),
+    () => new Response('<html>Maintenance</html>',{headers:{'content-type':'text/html'}}),
+    () => Response.json({status:'ok'}),
+    () => Response.json({name:'GoTrue',version:'fixture'},{status:206}),
+    () => Response.json({name:'GoTrue',version:'fixture',description:' '.repeat(4096)}),
+    () => new Response('{broken json',{headers:{'content-type':'application/json'}}),
+  ]) {
+    authBody=body;
+    const invalid=await localFetch(base+'/ready');
+    assert.equal(invalid.status,503);
+    assert.deepEqual(await invalid.json(),{status:'not_ready'});
+  }
+  authBody=() => Response.json({name:'GoTrue',version:''});
   const recovered=await localFetch(base+'/ready');
   assert.equal(recovered.status,200);
   assert.deepEqual(await recovered.json(),{status:'ready'});

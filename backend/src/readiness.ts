@@ -25,3 +25,37 @@ export function createReadinessCheck(probe:(signal:AbortSignal)=>Promise<boolean
   return result;
  };
 }
+
+/** The Auth health endpoint returns a small JSON GoTrue service receipt.
+ * A proxy placeholder, empty success, or partial response isn't readiness. */
+export async function authHealthReceipt(response: Response): Promise<boolean> {
+ const body=response.body;
+ if(!body)return false;
+ const mime=response.headers.get("content-type")?.split(";",1)[0]?.trim().toLowerCase();
+ if(response.status!==200||mime!=="application/json"){
+  void body.cancel().catch(()=>{});
+  return false;
+ }
+ const reader=body.getReader();
+ const limit=4096;
+ const decoder=new TextDecoder("utf-8",{fatal:true});
+ try{
+  let size=0;
+  let text="";
+  for(;;){
+   const part=await reader.read();
+   if(part.done)break;
+   size+=part.value.byteLength;
+   if(size>limit)return false;
+   text+=decoder.decode(part.value,{stream:true});
+  }
+  const value:unknown=JSON.parse(text+decoder.decode());
+  return !!value&&typeof value==="object"&&!Array.isArray(value)&&
+    "name" in value&&value.name==="GoTrue"&&
+    "version" in value&&typeof value.version==="string";
+ }catch{return false;}
+ finally{
+  void reader.cancel().catch(()=>{});
+  reader.releaseLock();
+ }
+}
