@@ -22,7 +22,12 @@ PostgreSQL 16.16 server and PostgreSQL project 16.16 client tools.
 [PostgreSQL's dump documentation](https://www.postgresql.org/docs/16/app-pgdump.html)
 explains the version compatibility boundary.
 
-This is a data and schema restore check, not a live disaster-recovery
-drill. Hosted backup availability and retention, independently operated
-restore, provider reattachment, and post-restore session and signing-key
-policy remain separate.
+After checking the restored data, the fixture stops the original local Auth
+process. A fresh instance of the pinned provider attaches to the restored
+database with a new fixture signing key and registration disabled. A new
+password sign-in and provider user lookup return the same previously
+verified account ID and email. No reusable login tokens are printed.
+
+This does not qualify a hosted disaster-recovery drill, archive retention,
+independent operation, or the policy for pre-restore sessions and signing
+keys. The fixture does not test reuse of pre-restore tokens.
