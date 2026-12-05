@@ -10,6 +10,8 @@ import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
 import { SignupWaitlist } from "./SignupWaitlist";
 import { RecoveryReview } from "./RecoveryReview";
+import { OwnerWaitlistReview } from "./OwnerWaitlistReview";
+import { ownerWaitlistPagePath } from "./owner-waitlist-page";
 import { OwnerCustomerLookup } from "./OwnerCustomerLookup";
 import { showOwnerCustomerLookup } from "./owner-customer-lookup";
 import { ProfileEditor } from "./ProfileEditor";
@@ -479,6 +481,10 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
         <OwnerCustomerLookup key={"lookup:" + session.user.id + ":" + connectedAccountKey} ownerId={session.user.id}
           lookup={selector => api("/owner/customers/lookup", "POST", selector, session)}/>}
+      {showOwnerCustomerLookup(import.meta.env.VITE_IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW,
+        profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
+        <OwnerWaitlistReview key={"waitlist:" + session.user.id + ":" + connectedAccountKey}
+          load={after => api(ownerWaitlistPagePath(after), "GET", undefined, session)}/>}
       {connectedAccountKey && <ConnectedAccounts key={session.user.id + ":" + connectedAccountKey} load={loadConnectedAccounts}/>}
       <ProfileEditor key={session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
       <CommunicationPreferences key={"comms:" + session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
