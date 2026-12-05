@@ -96,3 +96,34 @@ defines transaction-backed logout. The original change is based on
 unconfirmed removal responses and session revocation. The post-check
 does not make two provider calls atomic or establish production MFA
 enforcement, which remains a separate prerequisite for activation.
+
+## Verified callback for embedded web and Flutter
+
+Use `prepareSocialAccountLink` instead of the initiation-only compatibility
+method when the host wants a verified outcome. It requires a dedicated callback,
+the originating MFA session and a fresh provider read showing that the
+selected provider is not already attached. The returned attempt holds only
+the provider, originating account ID and expiry. Keep one pending attempt
+in host-controlled state for the signed-in user; consume and discard it
+on callback, cancellation or expiry. Do not retain any authorization code,
+token or provider metadata there.
+
+After Supabase successfully handles its normal PKCE exchange, pass the
+original callback URL, pending attempt and the successful SDK session to
+`confirmSocialAccountLink`. Do not call it based on the URL alone. Identity
+checks the exact configured destination, the attempt age, the same active
+account and session, and freshly observed provider membership. It never
+exchanges or returns tokens. Failure means no link is confirmed; do not
+auto-retry. This checks observable client state; it is neither a provider
+authorization control nor an audit proof of which callback caused the link.
+
+Reference-first: MIT Supabase Auth `de07a71a7245e11076c5cc385afd6cd55b71ef76`
+`internal/api/identity.go` (`40136a8fbbb90451eca9acf14aaa51264d3b80da`)
+and `internal/api/external.go` (`d1ddd9e492505f29e349c7440ebaef54e4bbb702`)
+bind the authenticated target and provider identity in a transaction.
+`internal/api/verify.go` (`90708b9efd374de55dca7c11c6e0727f8bd12afd`)
+shows the PKCE code return format. Identity adapts the account continuity
+pattern without copying source or duplicating the verifier. Baseline:
+`c3ce67ed708d67fb304806b56d485fcc481cde06`. Web and Flutter fixtures test
+the observed account boundary; configured-provider MFA, callback and
+collision acceptance remain separate. No hosted configuration is changed.
