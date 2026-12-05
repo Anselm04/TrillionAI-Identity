@@ -186,6 +186,23 @@ class EngineeringEvidence(unittest.TestCase):
         self.assertEqual(result["reviews_needing_refresh"], {"ID-001": ["src/a.ts"]})
         self.assertEqual(result["implementation"]["implemented"], ["ID-001"])
 
+    def test_current_qualification_does_not_present_a_stale_pass_as_current(self):
+        targeted = {"status": "targeted pass", "command": "fixture check"}
+        external = {"status": "external pending"}
+        self.review["qualification"] = [targeted, external]
+        self.old["reviews"]["ID-002"] = {
+            **self.review, "scope": ["src/b.ts"], "qualification": [targeted, external],
+        }
+        Path("src/a.ts").write_text("export const a = 15;\n")
+        self.commit()
+        result = tool["summary"](self.old, self.ids)
+        self.assertEqual(result["qualification"]["ID-001"], [targeted, external])
+        self.assertEqual(result["current_qualification"]["ID-001"], [
+            {"status": "refresh required", "changed_paths": ["src/a.ts"]},
+        ])
+        self.assertEqual(result["current_qualification"]["ID-002"], [targeted, external])
+        self.assertEqual(self.old["reviews"]["ID-001"]["qualification"], [targeted, external])
+
     def test_current_gate_flags_new_source_paths_matching_the_review_scope(self):
         self.review["scope"] = ["src/a*.ts"]
         Path("src/added.ts").write_text("export const added = 1;\n")
