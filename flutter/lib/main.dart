@@ -1,4 +1,5 @@
 import 'developer_applications.dart';
+import 'domain_join.dart';
 import 'team_administration.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -29,6 +30,9 @@ import 'password_field.dart';
 import 'password_grant_http_client.dart';
 import 'validation.dart';
 import 'recovery_approval.dart';
+
+const nativeDomainJoinIntake = bool.fromEnvironment('IDENTITY_DOMAIN_JOIN_INTAKE');
+const nativeDomainJoinReview = bool.fromEnvironment('IDENTITY_DOMAIN_JOIN_REVIEW');
 
 const rememberNativeSession = bool.fromEnvironment('IDENTITY_NATIVE_REMEMBER_SESSION', defaultValue: true);
 
@@ -789,6 +793,31 @@ class _IdentityScreenState extends State<IdentityScreen> {
     );
   }
 
+  Future<Map<String,dynamic>> requestForSession(Session session,String method,String path,[Object? data]) {
+    final active = supabase.auth.currentSession;
+    if (!sameIdentitySession(session.accessToken,session.user.id,active?.accessToken,active?.user.id)) {
+      throw StateError('Session changed. Please retry.');
+    }
+    return api.request(method,path,data);
+  }
+
+  Widget domainJoinIntake() {
+    final session = supabase.auth.currentSession;
+    final id = session == null ? null : clientSessionId(session.accessToken);
+    if (!nativeDomainJoinIntake || session == null || id == null) return const SizedBox.shrink();
+    return DomainJoinIntake(key:ValueKey((session.user.id,id)),
+      submit:() => requestForSession(session,'POST','/v1/domain-join-requests',<String,dynamic>{}));
+  }
+
+  Widget teamAdministration() {
+    final session = supabase.auth.currentSession;
+    final id = session == null ? null : clientSessionId(session.accessToken);
+    return TeamAdministration(key:ValueKey(('team',session?.user.id,id)),api:api,
+      domainReview: !nativeDomainJoinReview || session == null || id == null ? null : (organisation) =>
+        DomainJoinReview(key:ValueKey((session.user.id,id,organisation)),
+          load:(after) => requestForSession(session,'GET',domainJoinReviewPath(organisation,after))));
+  }
+
   Widget accountForm() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Text(supabase.auth.currentUser?.email ?? 'Account'),
     AccountFirstSteps(
@@ -797,7 +826,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
       emailConfirmedAt: supabase.auth.currentUser?.emailConfirmedAt,
     ),
     const Divider(),
-    TeamAdministration(key: ValueKey('team:'+ (supabase.auth.currentUser?.id ?? '')), api: api),
+    domainJoinIntake(),
+    teamAdministration(),
     DeveloperApplications(key: ValueKey('clients:'+ (supabase.auth.currentUser?.id ?? '')), api: api),
     const Divider(),
     OrganisationInvitations(key: ValueKey(supabase.auth.currentUser?.id), api: api),

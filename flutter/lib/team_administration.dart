@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'identity_api.dart';
 
 class TeamAdministration extends StatefulWidget {
-  const TeamAdministration({super.key, required this.api});
+  const TeamAdministration({super.key, required this.api, this.domainReview});
   final IdentityApi api;
+  final Widget Function(String organisationId)? domainReview;
   @override
   State<TeamAdministration> createState() => _TeamAdministrationState();
 }
@@ -78,6 +79,8 @@ class _TeamAdministrationState extends State<TeamAdministration> {
         items:organisations.map((o)=>DropdownMenuItem<String>(value:o['id'] as String,child:Text('${o['name']} (${o['role']})'))).toList(),
         onChanged:busy?null:(id){setState((){selected=id;members=[];cursor=null;});if(id!=null&&organisation?['role']!='customer')run(loadMembers);}),
       if(selected!=null) SelectableText('Organisation ID: $selected'),
+      if (selected!=null && actor=='owner' && widget.domainReview!=null)
+        widget.domainReview!(selected!),
       for(final member in members) ...[
         Text('${member['user_id']} — ${member['role']} — ${member['status']}'),
         if(actor=='owner'||(actor=='admin'&&['staff','customer'].contains(member['role']))) ...[
