@@ -47,6 +47,9 @@ test("account HTTP routes enforce session scope, security headers and password p
   let policyExportAvailable = true;
   let historicalPolicyReceipt = null;
   let auditAborted = false;
+  let historyReply = [];
+  let historyStalled = false;
+  let historyAborted = false;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://supabase.invalid");
@@ -135,6 +138,16 @@ test("account HTTP routes enforce session scope, security headers and password p
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         assert.equal(url.searchParams.get("select"), "optional_email_updates");
         return Response.json([]);
+      case "/rest/v1/rpc/identity_list_recorded_password_signins":
+        assert.deepEqual(body, {p_user:uid,p_current:session});
+        assert.equal(authorization,"Bearer offline-service-role-key");
+        assert.ok(options.signal instanceof AbortSignal);
+        if (historyStalled) return new Promise((_,reject) =>
+          options.signal.addEventListener("abort",() => {
+            historyAborted = true;
+            reject(options.signal.reason);
+          }, {once:true}));
+        return Response.json(historyReply);
       case "/rest/v1/rpc/identity_export_policy_receipt_page":
         assert.equal(body.p_user, uid);
         assert.equal(body.p_session, session);
@@ -226,6 +239,30 @@ test("account HTTP routes enforce session scope, security headers and password p
   assert.deepEqual(await saved.json(), { message: "Profile saved", display_name: "New name" });
   assert.deepEqual(calls.find(call => call.path.startsWith("/rest/v1/identity_profiles") && call.method === "POST" &&
     call.body.display_name === "New name")?.body, { user_id: uid, display_name: "New name" });
+
+  await t.test("recorded sign-in history bounds a failed read without treating it as empty", async subtest => {
+    const {app:historyApp} = await import("../src/server.ts?history-read-boundary");
+    const historyServer = historyApp.listen(0,"127.0.0.1");
+    subtest.after(() => new Promise(resolve=>historyServer.close(resolve)));
+    await once(historyServer,"listening");
+    const read = () => request("/account/recorded-password-sign-ins",{listener:historyServer});
+    historyStalled = true;
+    try {
+      const timedOut = await read();
+      assert.equal(timedOut.status,503);
+      assert.equal(timedOut.headers.get("cache-control"),"no-store");
+      assert.deepEqual(await timedOut.json(),{error:"recorded_sign_ins_unavailable"});
+      assert.equal(historyAborted,true);
+    } finally { historyStalled = false; }
+    const validEmpty = await read();
+    assert.equal(validEmpty.status,200);
+    assert.deepEqual(await validEmpty.json(),{source:"identity_api_password",days:30,entries:[]});
+    historyReply = null;
+    const revoked = await read();
+    assert.equal(revoked.status,401);
+    assert.deepEqual(await revoked.json(),{error:"session_revoked"});
+    historyReply = [];
+  });
 
   await t.test("entitlements require an authoritative complete caller-scoped billing result", async subtest => {
     const { hooks } = await import("../src/hooks.ts");
