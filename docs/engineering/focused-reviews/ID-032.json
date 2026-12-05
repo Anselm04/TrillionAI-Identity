@@ -1,0 +1,214 @@
+{
+  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/scripts/manage-oauth-client.ts",
+    "backend/src/config.ts",
+    "backend/src/developer-client.ts",
+    "backend/src/managed-oauth-provider.ts",
+    "backend/src/oauth-client-reconciliation.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "sdk/test/oauth.test.mts",
+    "sdk/typescript/oauth.ts",
+    "supabase/migrations/20261130000001_identity_managed_oauth.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/OAuthConsent.tsx",
+    "web/src/auth-project-config.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/oauth-consent.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "web/test/oauth-consent.test.mjs"
+  ],
+  "implementation": "provider-delegated",
+  "rationale": "OIDC authorization and SAML initiation delegate to the approved Supabase provider. Identity manages its public-client registry, keeps provider callbacks bound, and exposes opt-in host-specific SAML initiation; the repository does not certify federation deployment.",
+  "source": [
+    {
+      "path": "backend/scripts/manage-oauth-client.ts",
+      "start": 1,
+      "end": 109,
+      "symbol": "Managed public OAuth reconciliation and lifecycle"
+    },
+    {
+      "path": "backend/src/managed-oauth-provider.ts",
+      "start": 1,
+      "end": 95,
+      "symbol": "Provider-facing OAuth registration and revocation contract"
+    },
+    {
+      "path": "backend/src/oauth-client-reconciliation.ts",
+      "start": 1,
+      "end": 54,
+      "symbol": "Pinned provider client comparison"
+    },
+    {
+      "path": "sdk/typescript/oauth.ts",
+      "start": 115,
+      "end": 286,
+      "symbol": "Trusted callback and one-time authorization exchange"
+    },
+    {
+      "path": "web/src/oauth-consent.ts",
+      "start": 1,
+      "end": 91,
+      "symbol": "Validate provider redirect against exact approved callback"
+    }
+  ],
+  "tests": [
+    {
+      "path": "sdk/test/oauth.test.mts",
+      "start": 1,
+      "end": 788,
+      "symbol": "PKCE, trusted stored transaction, destination, timeout, superseded response and replay regression"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2704,
+      "end": 2843,
+      "symbol": "Disposable OAuth registration, consent, issuer ID token evidence and revocation"
+    },
+    {
+      "path": "web/test/oauth-consent.test.mjs",
+      "start": 1,
+      "end": 82,
+      "symbol": "Provider consent success and safe decline"
+    }
+  ],
+  "integration": [
+    {
+      "path": "web/src/identity-auth-client.ts",
+      "start": 243,
+      "end": 249,
+      "symbol": "Configured provider SAML initiation"
+    },
+    {
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 128,
+      "end": 138,
+      "symbol": "Configured Flutter SAML initiation through provider"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/scripts/manage-oauth-client.ts",
+      1,
+      109
+    ],
+    [
+      "backend/src/managed-oauth-provider.ts",
+      1,
+      95
+    ],
+    [
+      "backend/src/oauth-client-reconciliation.ts",
+      1,
+      54
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      1,
+      160
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      1,
+      160
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      161,
+      320
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      321,
+      480
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      481,
+      640
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      641,
+      788
+    ],
+    [
+      "sdk/typescript/oauth.ts",
+      1,
+      160
+    ],
+    [
+      "sdk/typescript/oauth.ts",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2561,
+      2720
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2721,
+      2880
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      161,
+      320
+    ],
+    [
+      "web/src/oauth-consent.ts",
+      1,
+      91
+    ],
+    [
+      "web/test/oauth-consent.test.mjs",
+      1,
+      82
+    ]
+  ],
+  "blockers": [
+    "Configured SAML IdP acceptance, actual product integration and signed-device callbacks remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-managed-oauth",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-managed-oauth",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "Real disposable Identity registry and Supabase provider provisioned, rechecked and revoked one synthetic public client."
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-oidc-claims",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-oidc-claims",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "Actual disposable provider ID token verified pinned discovery, ES256 signature, issuer, audience, subject and expiry; consent denial performed no exchange and approval exchanged once for the intended account."
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "oauth-sdk-negative-boundaries",
+      "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "All 52 locked Node OAuth SDK tests passed, including state, redirect, stored flow, issuer and replay boundaries."
+    },
+    {
+      "status": "external pending",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+    }
+  ],
+  "provider": "Supabase Auth"
+}

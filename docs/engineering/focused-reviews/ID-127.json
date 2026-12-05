@@ -1,0 +1,159 @@
+{
+  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/config.ts",
+    "backend/src/developer-client.ts",
+    "backend/src/managed-oauth-provider.ts",
+    "backend/src/oauth-client-reconciliation.ts",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "scripts/generate-native-auth-associations.py",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-native-auth-associations.py",
+    "sdk/test/oauth.test.mts",
+    "sdk/typescript/oauth.ts",
+    "web/src/auth-project-config.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/oauth-consent.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "web/test/oauth-consent.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "Identity validates configured OAuth callback identity and emits explicit native association artifacts. The shipped product must own and install its actual domain, app identity and callback allowlist.",
+  "source": [
+    {
+      "path": "scripts/generate-native-auth-associations.py",
+      "start": 1,
+      "end": 142,
+      "symbol": "Generate scoped native app and domain associations from exact inputs"
+    },
+    {
+      "path": "flutter/lib/auth_callbacks.dart",
+      "start": 1,
+      "end": 40,
+      "symbol": "Exact validated HTTPS native callback"
+    },
+    {
+      "path": "web/src/oauth-consent.ts",
+      "start": 1,
+      "end": 91,
+      "symbol": "Validate provider redirect against exact approved callback"
+    },
+    {
+      "path": "sdk/typescript/oauth.ts",
+      "start": 57,
+      "end": 149,
+      "symbol": "Exact trusted OAuth redirect and issuer checks"
+    }
+  ],
+  "tests": [
+    {
+      "path": "sdk/test/oauth.test.mts",
+      "start": 1,
+      "end": 788,
+      "symbol": "PKCE, trusted stored transaction, destination, timeout, superseded response and replay regression"
+    },
+    {
+      "path": "scripts/test-native-auth-associations.py",
+      "start": 1,
+      "end": 88,
+      "symbol": "Reject unapproved apps, domains and callback input"
+    },
+    {
+      "path": "web/test/oauth-consent.test.mjs",
+      "start": 1,
+      "end": 82,
+      "symbol": "Exact callback destination check"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "flutter/lib/auth_callbacks.dart",
+      1,
+      40
+    ],
+    [
+      "scripts/generate-native-auth-associations.py",
+      1,
+      142
+    ],
+    [
+      "scripts/test-native-auth-associations.py",
+      1,
+      88
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      1,
+      160
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      161,
+      320
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      321,
+      480
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      481,
+      640
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      641,
+      788
+    ],
+    [
+      "sdk/typescript/oauth.ts",
+      1,
+      160
+    ],
+    [
+      "web/src/oauth-consent.ts",
+      1,
+      91
+    ],
+    [
+      "web/test/oauth-consent.test.mjs",
+      1,
+      82
+    ]
+  ],
+  "blockers": [
+    "Hosted allowlist and association deployment and signed product devices remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "oauth-sdk-negative-boundaries",
+      "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "All 52 locked Node OAuth SDK tests passed, including state, redirect, stored flow, issuer and replay boundaries."
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "native-callback-association-fixtures",
+      "command": "python3 scripts/test-native-auth-associations.py",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "All three offline association tests passed. No signed devices or hosted association verified."
+    },
+    {
+      "status": "external pending",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+    }
+  ]
+}
