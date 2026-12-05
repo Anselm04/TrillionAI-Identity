@@ -575,20 +575,36 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
   }));
 }
 
+const storedProfileName = z.strictObject({display_name: z.string()});
+async function readIdentityProfile(uid: string) {
+  const signal = AbortSignal.timeout(4_000);
+  const result = await admin.from("identity_profiles").select("display_name")
+    .eq("user_id", uid).abortSignal(signal).maybeSingle().then(value => value, () => null);
+  if (signal.aborted || !result || result.error) return {ok:false} as const;
+  if (result.data === null) return {ok:true, data:null} as const;
+  const stored = storedProfileName.safeParse(result.data);
+  return stored.success ? {ok:true, data:stored.data} as const : {ok:false} as const;
+}
 app.get("/account/profile", guard(), wrap(async (req, res) => {
-  const { data, error } = await admin.from("identity_profiles").select("display_name").eq("user_id", principal(req).uid).maybeSingle();
-  if (error) { res.status(503).json({ error: "profile_unavailable" }); return; }
-  res.json({ display_name: data?.display_name ?? "" });
+  const stored = await readIdentityProfile(principal(req).uid);
+  if (!stored.ok || (stored.data !== null && stored.data.display_name.length > 80)) {
+    res.status(503).json({error:"profile_unavailable"}); return;
+  }
+  res.json(stored.data ?? {display_name:""});
 }));
 app.patch("/account/profile", limiter, guard(), wrap(async (req, res) => {
   const v = z.strictObject({ display_name: z.string().trim().max(80) }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Invalid display name" }); return; }
-  const { data, error } = await admin.from("identity_profiles")
-    .upsert({ user_id: principal(req).uid, display_name: v.data.display_name }).select("display_name").single();
-  if (error || data?.display_name !== v.data.display_name) {
-    res.status(503).json({ error: "profile_save_not_confirmed" }); return;
+  const signal = AbortSignal.timeout(4_000);
+  const result = await admin.from("identity_profiles")
+    .upsert({user_id:principal(req).uid,display_name:v.data.display_name})
+    .select("display_name").abortSignal(signal).single().then(value => value, () => null);
+  const stored = storedProfileName.safeParse(result?.data);
+  if (signal.aborted || !result || result.error || !stored.success ||
+      stored.data.display_name !== v.data.display_name) {
+    res.status(503).json({error:"profile_save_not_confirmed"}); return;
   }
-  res.json({ message: "Profile saved", display_name: data.display_name });
+  res.json({message:"Profile saved",display_name:stored.data.display_name});
 }));
 const communicationPreferencesInput = z.object({ optional_email_updates: z.boolean() }).strict();
 async function readCommunicationPreferences(uid: string) {
@@ -768,8 +784,8 @@ async function exportPolicyReceipts(uid: string, session: string | undefined) {
 
 app.get("/account/export", guard(), wrap(async (req, res) => {
   const p = principal(req);
-  const { data, error } = await admin.from("identity_profiles").select("display_name").eq("user_id", p.uid).maybeSingle();
-  if (error) { res.status(503).json({ error: "profile_export_unavailable" }); return; }
+  const profile = await readIdentityProfile(p.uid);
+  if (!profile.ok) { res.status(503).json({ error: "profile_export_unavailable" }); return; }
   const communicationPreferences = await readCommunicationPreferences(p.uid);
   if (!communicationPreferences) {
     res.status(503).json({ error: "communication_preferences_export_unavailable" }); return;
@@ -797,7 +813,7 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   };
   await audit("data_exported", p.uid);
   res.setHeader("Content-Disposition", 'attachment; filename="my-data.json"');
-  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: data ?? {}, communication_preferences: communicationPreferences, policy_receipts: policyReceipts, memberships: ownMemberships, app: appData, export_scope: exportScope });
+  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: profile.data ?? {}, communication_preferences: communicationPreferences, policy_receipts: policyReceipts, memberships: ownMemberships, app: appData, export_scope: exportScope });
 }));
 app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const p = principal(req);

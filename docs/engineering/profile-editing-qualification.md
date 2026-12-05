@@ -35,3 +35,23 @@ reloads the account's authoritative value; this avoids treating a lost
 or incompatible receipt as success. Both editors also reload after
 network failure or a server error. The original success message remains
 in the response for older clients.
+
+## Bounded profile storage reads and writes (91, 121, 129)
+
+Reinspected Appwrite's caller-scoped
+[Account/Get.php](https://github.com/Anselm04/Appwrite-Source-Code-Reference/blob/9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d/src/Appwrite/Platform/Modules/Account/Http/Account/Get.php)
+(blob `ebfce0fbf1fd8b7ad9ef5b57c573d88e14573707`, BSD-3-Clause;
+commercial reference in AGENTS.md). It distinguishes an absent account
+from a reported record. Identity does not import that account model.
+Its existing owner-scoped profile remains in the same store, with the
+transport deadline implemented with the pinned MIT PostgREST client
+1.21.3 `src/PostgrestTransformBuilder.ts` (blob
+`4619ed2ab2aa7325b641ad207cec63a02fd8c852`).
+
+Profile storage requests have a four-second deadline. A successful
+no-row result can show a blank profile; failed or malformed storage
+cannot. Account export shares the validated read, refuses a partial
+export after failure, and preserves an existing string even if an old
+profile exceeds the current editor limit. A write without a matching
+acknowledgment remains unconfirmed and is not retried automatically.
+No provider policies or data-retention rules were changed.
