@@ -1499,6 +1499,23 @@ async function qualifyApiSignupResend() {
     const post = (path,body) => get(apiUrl+path,{
       method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),
     });
+    const passwordPolicy = process.env.LOCAL_REGISTRATION_PASSWORD_POLICY === 'true';
+    const weak = 'synthetic123';
+    const unusedEmail = `weak-${randomUUID()}@identity.invalid`;
+    const weakReply = async address => {
+      const response = await post('/auth/register', { email: address, password: weak });
+      const body = JSON.stringify(await response.json());
+      assertState(response.status === 422 &&
+        body === JSON.stringify({ error: 'new_password_not_accepted' }),
+        'provider-only weak password refusal returns a fixed public response');
+      return body;
+    };
+    let weakUnknown;
+    if (passwordPolicy) {
+      step = 'check provider-only password rejection for an unused synthetic address';
+      weakUnknown = await weakReply(unusedEmail);
+      step = 'register with a provider-accepted password';
+    }
     const signup = await post('/auth/register',{email,password});
     const registeredAt = Date.now();
     const neutral = await signup.text();
@@ -1544,6 +1561,16 @@ async function qualifyApiSignupResend() {
       assertState(direct.error?.code === 'user_already_exists',
         'the disposable provider emits the explicit duplicate registration code for the fixture');
     }
+    if (passwordPolicy) {
+      step = 'check identical weak-password feedback for the same verified account';
+      const forExisting = await weakReply(email);
+      assertState(forExisting === weakUnknown, 'weak password messaging does not distinguish a verified account');
+      const messages = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+      const forAddress = addr => messages.messages.filter(m => m.To?.some(to => to.Address === addr)).length;
+      assertState(forAddress(unusedEmail) === 0 && forAddress(email) === 2,
+        'rejected requests deliver no verification mail to either address');
+      step = 'verify ordinary duplicate signup and original account continuity';
+    }
     const duplicate = await post('/auth/register',{email,password:duplicatePassword});
     assertState(duplicate.status===202 && await duplicate.text()===neutral,'duplicate confirmed signup is neutral');
     const wrong = await signIn(duplicatePassword);
@@ -1557,6 +1584,7 @@ async function qualifyApiSignupResend() {
     if (process.env.LOCAL_REGISTRATION_NEUTRAL_ERROR === 'true') {
       console.log('PASS Identity registration: provider duplicate error is neutral, and the original account remains unchanged');
     }
+    if (passwordPolicy) console.log('PASS registration password policy: strict provider refusal is identical for unused and verified synthetic addresses, with no mail for rejected requests');
     console.log('PASS Identity registration and resend: cooldown preserves neutral response, fresh email verifies the account, duplicate preserves original identity');
   } catch(error) {
     console.error(`FAIL Identity signup/resend at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
@@ -2248,7 +2276,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();

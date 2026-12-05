@@ -147,6 +147,11 @@ app.post("/auth/register", limiter, wrap(async (req, res) => {
   if (!v.success) { res.status(400).json({ error: "Use a valid email and a password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
   const { error } = await publicAuthClient().auth.signUp({ ...v.data, options: { emailRedirectTo: new URL("/verified", config.APP_URL).href } });
+  // The pinned provider rejects weak signup passwords before any account lookup.
+  // Report only the password policy outcome, not provider diagnostics or account state.
+  if (error?.status === 422 && error.code === "weak_password") {
+    res.status(422).json({ error: "new_password_not_accepted" }); return;
+  }
   if (error && !registrationReplyIsNeutral(error.code)) {
     res.status(error.status === 429 ? 429 : 503).json({
       error: error.status === 429 ? "too_many_requests" : "registration_unavailable",

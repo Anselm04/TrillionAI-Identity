@@ -90,3 +90,37 @@ The Flutter CI fixtures use the actual pinned client with mock transport:
 connection error, service outage, invalid error payload, rate limit
 and ordinary denied/ineligible credentials. Hosted-provider behavior
 and signed-device acceptance remain separate.
+
+## Provider password-policy refusal at public registration (12, 57)
+
+At Identity baseline `78db1bb52e3f4c630eececb6e8a74cc464b20d21`, reviewed the
+same pinned Supabase Auth MIT revision. In `internal/api/signup.go`, the
+provider validates password strength before looking up the email or writing
+an account. `internal/api/password.go` (blob
+`8939915932cd32a7c1fbe3af36e036357b8b81f4`) applies strength policy, and
+`internal/api/errors.go` (blob `2f815609822e2c7c9185f96b1459f15bd30e6bea`)
+returns the stable `weak_password` outcome with status 422. Identity emits
+only `new_password_not_accepted`, also 422, without copying detailed
+provider messages or weakness reasons. Registration cooldown, neutral
+duplicate replies and real provider outages are unchanged. Supabase still
+owns password strength policy.
+
+Run `bash scripts/qualify-email-change-loopback.sh --include-registration-password-policy`
+with the pinned disposable services and built Identity backend. This uses
+an 18-character minimum on the local provider only; the test value meets
+Identity's normal 12-code-point lower limit but is refused by the
+provider. The real HTTP fixture compares public replies for an unused
+synthetic address and a confirmed account, shows no mail was delivered
+from either refusal, and verifies the existing credential and principal
+remain unchanged. Separately, the offline SDK transport fixture supplies
+a synthetic provider error representing a leaked password and verifies
+the reply omits the provider's details. A simulated provider outage
+continues to return the generic unavailable response.
+
+This establishes the rejection contract, not breached-password detection.
+In the pinned provider, the breach check is optional and its outage
+behavior is separately configurable. Its setup is in `internal/api/api.go`
+(blob `2c3541526509817525723ffb6a90f37f05d3ba5c`) and
+`internal/conf/configuration.go` (blob
+`b03468c98456022fdfa0127b476b1051377cce9b`). No external breach lookup,
+hosted policy change, live email or deployment was performed.
