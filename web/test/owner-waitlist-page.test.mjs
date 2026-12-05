@@ -33,3 +33,12 @@ test("rejects extra private fields, duplicate IDs and invalid contact data", () 
     assert.equal(validatedWaitlistPage({requests:[invalid],next:null}),null);
   }
 });
+
+test("private waitlist pages respect time and ID ordering even within one millisecond",()=>{
+  const start={...row(9),requested_at:"2026-12-05T08:30:00.123456+00:00"};
+  const later={...row(1),requested_at:"2026-12-05T08:30:00.123457Z"};
+  assert.deepEqual(validatedWaitlistPage({requests:[later],next:null},cursor(start)),{requests:[later],next:null});
+  assert.equal(validatedWaitlistPage({requests:[start],next:null},cursor(start)),null);
+  assert.equal(validatedWaitlistPage({requests:[later,start],next:null}),null);
+  assert.equal(validatedWaitlistPage({requests:[row(1)],next:null},cursor(row(2))),null);
+});

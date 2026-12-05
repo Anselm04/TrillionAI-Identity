@@ -11,9 +11,24 @@ export type WaitlistCursor = { after_id: string; after_time: string };
 export type WaitlistRequest = { request_id: string; email: string; requested_at: string; expires_at: string };
 export const ownerWaitlistPageSize = 20;
 
-export function validatedWaitlistPage(data: unknown): { requests: WaitlistRequest[]; next: WaitlistCursor | null } | null {
+// PostgreSQL orders the existing cursor by timestamp then UUID. Date.parse
+// alone discards fractional precision beyond milliseconds.
+function nanosAfterMillis(value:string):number{
+  return Number((value.match(/\.(\d+)/)?.[1]??"").padEnd(9,"0").slice(3,9));
+}
+function compareRequest(a:WaitlistCursor,b:WaitlistCursor):number{
+  const difference=Date.parse(a.after_time)-Date.parse(b.after_time);
+  if(difference)return difference;
+  const finer=nanosAfterMillis(a.after_time)-nanosAfterMillis(b.after_time);
+  if(finer)return finer;
+  const aId=a.after_id.toLowerCase(),bId=b.after_id.toLowerCase();
+  return aId===bId?0:aId<bId?-1:1;
+}
+export function validatedWaitlistPage(data: unknown,after:WaitlistCursor|null=null): { requests: WaitlistRequest[]; next: WaitlistCursor | null } | null {
   if (!fields(data, ["requests", "next"]) || !Array.isArray(data.requests) ||
       data.requests.length > ownerWaitlistPageSize) return null;
+  if(after&&(!identifier(after.after_id)||!date(after.after_time)))return null;
+  let previous=after;
   const requests: WaitlistRequest[] = [];
   const ids = new Set<string>();
   for (const row of data.requests) {
@@ -21,6 +36,9 @@ export function validatedWaitlistPage(data: unknown): { requests: WaitlistReques
         !identifier(row.request_id) || ids.has(row.request_id.toLowerCase()) ||
         typeof row.email !== "string" || row.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) ||
         !date(row.requested_at) || !date(row.expires_at) || Date.parse(row.expires_at) <= Date.parse(row.requested_at)) return null;
+    const position={after_id:row.request_id,after_time:row.requested_at};
+    if(previous&&compareRequest(position,previous)<=0)return null;
+    previous=position;
     ids.add(row.request_id.toLowerCase());
     requests.push({ request_id: row.request_id, email: row.email, requested_at: row.requested_at, expires_at: row.expires_at });
   }
