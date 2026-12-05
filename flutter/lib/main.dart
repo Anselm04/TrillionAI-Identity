@@ -498,10 +498,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
       isCurrent: current,
       verifyFactor: () async { await auth.verifyTotp(id, enteredCode); },
       clearCode: code.clear,
-      confirmWithServer: () async {
-        final verified = await api.request('GET', '/owner/ping');
-        return verified['ok'] == true;
-      },
+      confirmWithServer: () => api.readOwnerStepUp(started),
     );
     if (accepted && current()) {
       setState(() => message = 'Fresh owner verification accepted.');

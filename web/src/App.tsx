@@ -258,7 +258,8 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       const approved=await api<{ok:boolean}>("/owner/ping","GET",undefined,started);
       if(!current())return;
       if(!approved.ok)throw Error(approved.error);
-      if(approved.data?.ok!==true)throw Error("Owner verification was not confirmed.");
+      if(approved.status!==200 || approved.data?.ok!==true || Object.keys(approved.data).length!==1)
+        throw Error("Owner verification was not confirmed.");
       setMessage("Owner MFA verified. Server-side privileged access is active for this session.","success");
     });
   }
