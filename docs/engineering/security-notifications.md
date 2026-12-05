@@ -30,8 +30,8 @@ to its loopback synthetic mailboxes. Tests verify:
   produces one notice when changing the password. The same account's AAL1
   session and incorrect password proof produce none. A previous test
   qualified the provider's direct self-service path separately.
-  Neither result qualifies owner-assisted resets, SMTP reliability or
-  hosted delivery.
+  Neither result qualifies direct administrator password mutation, SMTP
+  reliability or hosted delivery.
 
 Run `bash scripts/qualify-email-change-loopback.sh --include-recovery-notice`
 separately. With the provider's current-password and fresh-authentication
@@ -43,9 +43,21 @@ notice to the verified synthetic address, and the previous password and
 session cannot be used. The reset request email is not the notice.
 Neither fixture changes the delivery settings on a hosted provider.
 
+Run `bash scripts/qualify-email-change-loopback.sh --include-assisted-recovery-notice`
+separately with the built Identity backend. A fresh TOTP-verified owner can
+authorize a recovery email for a verified customer, not reset their
+password directly. Neither the owner's request, a passive callback view,
+nor redemption alone sends a password-changed notice. When the customer
+completes the reset, only the customer receives one safe notice and their
+prior session cannot refresh. The owner stays signed in and one
+authorization audit event identifies the owner and the customer. This is
+not a direct administrator password mutation or the owner's independent
+all-factor-loss recovery ceremony.
+
 Do not enable hosted notifications solely on this evidence. The provider
-sends these notices on a best-effort basis. Live delivery, administrative
-resets, suspicious-sign-in alerts, sender-domain configuration and signed
+sends these notices on a best-effort basis. Live delivery, any direct
+administrator password mutation, suspicious-sign-in alerts, sender-domain
+configuration and signed
 product acceptance remain open. The password mutation sends the original
 authorized access token, never a temporary lower-assurance proof token or an
 admin credential. If the provider demands fresher authentication, Identity
@@ -83,3 +95,12 @@ one-time link, recovery-session password policy, and dispatch. Its opt-in
 removal event covers both pending and verified factors, so the original
 removal template intentionally does not claim the removed method was
 verified. The fixture exercises verified TOTP removal only.
+
+Owner-assisted proof was checked against the exact prior notice-fixture
+candidate `8acb24a4c0d1777565953244648056ef02cbffce`. The pinned
+`internal/api/recover.go` sends the recovery request email without a
+password mutation; `internal/api/verify.go` handles token-hash verification
+via the recovery method; `internal/api/user.go` sends the later, separate
+password notice. Identity's fresh-owner gate and account-bound audit RPC
+remain unchanged. This test adds neither a second authority nor an email
+transport.

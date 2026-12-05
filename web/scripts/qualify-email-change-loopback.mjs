@@ -1131,6 +1131,10 @@ async function qualifyOwnerStepup() {
     if (process.env.LOCAL_API_ASSISTED === 'true') {
       step = 'start an owner-authorized recovery for a synthetic customer';
       const target = await createFixtureAccount();
+      const expectAssistedNoticeCount = async (count, excluded = [], quiet = true) => {
+        if (notificationAssertions) await expectSecurityNotices('security-password-changed',
+          target.email, count, [target.password, ...excluded], quiet);
+      };
       const assistedPath = '/reset/assisted';
       const recover = (token,uid) => get(apiUrl.replace(/\/ping$/, '/customers/'+uid+'/password-recovery'),{
         method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:'{}',
@@ -1139,6 +1143,7 @@ async function qualifyOwnerStepup() {
       assertState((await recover(ordinaryToken,target.uid)).status===403,'customer cannot authorize assisted email');
       assertState((await recover(ownerToken,owner.uid)).status===404,'owner recovery is not eligible for assisted customer email');
       assertState((await recover(ownerToken,target.uid)).status===202,'owner with current TOTP can request an assisted email');
+      await expectAssistedNoticeCount(0);
       const prior = await target.provider.auth.refreshSession(target.session);
       assertState(!prior.error && prior.data.session?.user.id===target.uid,'authorization alone does not end the customer’s existing session');
 
@@ -1174,8 +1179,19 @@ async function qualifyOwnerStepup() {
       assertState(!verified.error && verified.data.session?.user.id===target.uid,'explicit redemption opens only the customer recovery session');
       const operation = createPasswordRecovery(provider,verified.data.session);
       const newPassword = randomUUID()+'L8!';
+      const privateValues = [credential, newPassword, verified.data.session.access_token,
+        verified.data.session.refresh_token];
+      await expectAssistedNoticeCount(0, privateValues);
       await operation.updatePassword(newPassword,newPassword);
       await operation.revokeSessions();
+      if (notificationAssertions) {
+        await expectAssistedNoticeCount(1, privateValues, false);
+        const previousRefresh = await target.provider.auth.refreshSession(prior.data.session);
+        assertState(previousRefresh.error && !previousRefresh.data.session,
+          'the prior customer session cannot refresh after the completed reset');
+        await expectAssistedNoticeCount(1, privateValues);
+        console.log('PASS assisted password-reset notice: only completed customer reset sends one safe notice, and prior customer refresh is denied');
+      }
       const rejectedOld = await target.flow.signIn(target.email,target.password);
       const acceptedNew = await target.flow.signIn(target.email,newPassword);
       assertState(rejectedOld.error && !rejectedOld.data.session && !acceptedNew.error &&

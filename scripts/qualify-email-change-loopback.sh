@@ -37,6 +37,7 @@ magic_link_mode=false
 mounted_magic_link_mode=false
 security_notification_mode=false
 recovery_notice_mode=false
+assisted_notice_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-templates) email_templates_mode=true; otp_mode=true; recovery_mode=true ;;
@@ -62,6 +63,7 @@ for option in "$@"; do
     --qualify-api-readiness) api_session_mode=true; api_readiness_mode=true ;;
     --include-api-tenant) api_session_mode=true; api_tenant_mode=true ;;
     --include-api-assisted-email) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true ;;
+    --include-assisted-recovery-notice) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true; security_notification_mode=true; assisted_notice_mode=true ;;
     --qualify-session-timebox) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=timebox ;;
     --qualify-session-idle) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=idle ;;
     --qualify-session-single) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=single; api_session_mode=true ;;
@@ -80,7 +82,7 @@ for option in "$@"; do
     *) exit 2 ;;
   esac
 done
-if "$recovery_notice_mode" && [[ "$#" != 1 ]]; then
+if { "$recovery_notice_mode" || "$assisted_notice_mode"; } && [[ "$#" != 1 ]]; then
   echo 'Run disposable recovery-notice qualification separately.' >&2
   exit 2
 fi
