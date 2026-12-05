@@ -35,5 +35,26 @@ The disposable PostgreSQL fixture verifies empty installation, role grants,
 wrong subject or session, expiry/revocation, digest and action binding,
 repeat behavior, audit refusal rollback, new-version separation, and account
 deletion. The normal disposable PostgreSQL CI job runs the same SQL.
-No hosted database was changed. API presentation and caller-scoped export
+No hosted database was changed. Product presentation and caller-scoped export
 still require qualification, along with legal text and approval to publish.
+
+
+## Optional Identity API
+
+`IDENTITY_POLICY_RECEIPTS` defaults to false (both routes absent).
+When deliberately enabled against a qualified environment, the authenticated
+`GET /account/policy-receipts` returns only current versions and the caller's
+matching receipt timestamp, or an empty list when nothing is published.
+`POST /account/policy-receipts` requires the exact kind, version, SHA-256
+digest and explicit action. The server never accepts a caller-supplied
+account or session field. The API does not send document text, infer that it
+was shown, or enforce acceptance. The host must present approved, verified
+document bytes to the user before offering the action. Stale state requires
+a fresh read; persistence errors never return success. No live feature
+activation, document publication, or product installation is implied.
+
+Offline HTTP tests exercise strict request fields, the authenticated subject,
+disabled and empty states, distinct actions, stale updates, private no-store
+delivery and neutral errors. Disposable PostgreSQL separately checks that
+the status function matches only the exact current version, never borrowing
+an old receipt, and rejects inactive sessions and ordinary client execution.

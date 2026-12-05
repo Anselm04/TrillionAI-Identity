@@ -443,6 +443,51 @@ app.patch("/account/communication-preferences", limiter, guard(), wrap(async (re
   }
   res.json(input.data);
 }));
+const policyVersion = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/);
+const policyDigest = z.string().regex(/^[0-9a-f]{64}$/);
+const policyRecordedAt = z.iso.datetime({ offset: true });
+const currentPolicyReceipts = z.array(z.strictObject({
+  kind: z.enum(["terms", "privacy_notice"]),
+  version: policyVersion, document_sha256: policyDigest,
+  recorded_at: policyRecordedAt.nullable(),
+})).max(2).refine(rows => new Set(rows.map(row => row.kind)).size === rows.length);
+const policyReceiptInput = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("terms"), action: z.literal("accept_terms"),
+    version: policyVersion, document_sha256: policyDigest,
+  }),
+  z.strictObject({
+    kind: z.literal("privacy_notice"), action: z.literal("acknowledge_privacy_notice"),
+    version: policyVersion, document_sha256: policyDigest,
+  }),
+]);
+
+if (config.IDENTITY_POLICY_RECEIPTS) {
+  app.get("/account/policy-receipts", limiter, guard(), wrap(async (req, res) => {
+    const p = principal(req);
+    const { data, error } = await admin.rpc("identity_list_current_policy_receipts", {
+      p_user: p.uid, p_session: p.sessionId,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (!error && data === null) { res.status(401).json({ error: "invalid_session" }); return; }
+    const parsed = currentPolicyReceipts.safeParse(data);
+    if (error || !parsed.success) { res.status(503).json({ error: "policy_receipts_unavailable" }); return; }
+    res.json({ documents: parsed.data });
+  }));
+  app.post("/account/policy-receipts", limiter, guard(), wrap(async (req, res) => {
+    const parsed = policyReceiptInput.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: "invalid_policy_receipt" }); return; }
+    const p = principal(req);
+    const { kind, version, document_sha256, action } = parsed.data;
+    const { data, error } = await admin.rpc("identity_record_policy_receipt", {
+      p_user: p.uid, p_session: p.sessionId, p_kind: kind, p_version: version,
+      p_digest: document_sha256, p_action: action,
+    }).abortSignal(AbortSignal.timeout(5000));
+    if (!error && data === null) { res.status(409).json({ error: "policy_or_session_changed" }); return; }
+    const recordedAt = policyRecordedAt.safeParse(data);
+    if (error || !recordedAt.success) { res.status(503).json({ error: "policy_receipt_unconfirmed" }); return; }
+    res.json({ kind, version, document_sha256, recorded_at: recordedAt.data });
+  }));
+}
 app.get("/account/billing/plans",guard(),wrap(async(_req,res)=>{
  const plans=parseCheckoutPlans(process.env.STRIPE_CHECKOUT_PLANS);
  res.json({plans:process.env.STRIPE_SECRET_KEY?plans.map(p=>({id:p.id})):[]});

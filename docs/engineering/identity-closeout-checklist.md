@@ -66,7 +66,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 10 | Invite-only signup and waitlists | Trace | Current source and tests still need tracing; absence not established. |
 | 11 | Availability checks without enumeration | Partial | [Neutral registration receipt](registration-privacy-boundary.md) verified for the provider’s duplicate outcome. No public existence lookup added; raw provider and hosted behavior remain open. |
 | 12 | Input validation | Partial | [Signup checks](password-storage-qualification.md#new-password-minimum-unicode-parity-12) cover 12 Unicode code points and 72 UTF-8 bytes on web, Flutter and API. Broader and configured journeys remain open. |
-| 13 | Versioned terms/privacy consent | Partial | [Policy receipt storage](versioned-policy-receipts.md): Separate, version-bound storage tested; API, approved documents and presentation remain open. |
+| 13 | Versioned terms/privacy consent | Partial | [Policy receipt storage](versioned-policy-receipts.md): Version-bound storage and default-off API tested; approved documents and presentation remain open. |
 | 14 | Age and parental consent | Trace | Current source and tests still need tracing; absence not established. |
 | 15 | Welcome and onboarding | Partial | [Mounted verified web onboarding](web-verification-onboarding.md) passed signup, confirmation, guarded first steps and sign-out. [Flutter guide](native-account-first-steps.md) has an offline widget fixture; signed-device and hosted product acceptance remain open. |
 | 16 | Email verification | Partial | Disposable API rejects sign-in until a synthetic email verification reaches the exact HTTPS landing. [Evidence](api-signup-resend-qualification.md); hosted and rendered callbacks remain open. |
@@ -171,8 +171,8 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 115 | SCIM provisioning | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 116 | Tenant isolation | Partial | Real disposable API checks isolated organisation discovery and denies unrelated detail, roster and invite reads; removal ends access. [Evidence](api-tenant-qualification.md); product tenancy remains open. |
 | 117 | Account switching | Trace | Current source and tests still need tracing; absence not established. |
-| 118 | Consent records | Partial | [Policy receipt storage](versioned-policy-receipts.md): Same-account versioned receipts and atomic audit tested in disposable SQL; API, export and actual product acceptance remain open. |
-| 119 | Terms reacceptance | Partial | [Policy receipt storage](versioned-policy-receipts.md): A new version does not inherit acceptance in disposable SQL; presentation and enforcement remain open. |
+| 118 | Consent records | Partial | [Policy receipt storage](versioned-policy-receipts.md): Same-account receipts and atomic audit tested in disposable SQL; HTTP contract tested. Export and actual product acceptance remain open. |
+| 119 | Terms reacceptance | Partial | [Policy receipt storage](versioned-policy-receipts.md): A new version does not inherit acceptance or appear accepted in status; presentation and enforcement remain open. |
 | 120 | Nonessential cookie consent | Trace | Current source and tests still need tracing; absence not established. |
 | 121 | Data export | Partial | Actual local Identity API exported the caller’s profile and all 205 own memberships across pages, excluding unrelated data. Product-owned and hosted export remain open. |
 | 122 | Erasure | Partial | Signed receipt and inventory fixtures plus the [disposable API erasure hold](api-account-deletion-qualification.md) passed. Authoritative product cleanup, retention and billing remain open. |
