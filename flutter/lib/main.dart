@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'identity_api.dart';
@@ -21,6 +22,7 @@ import 'email_sign_in_code.dart';
 import 'profile_editor.dart';
 import 'communication_preferences.dart';
 import 'password_field.dart';
+import 'password_grant_http_client.dart';
 import 'validation.dart';
 import 'recovery_approval.dart';
 
@@ -44,8 +46,17 @@ Future<void> main() async {
   }
   final callbacks = configuredCallbacks();
   try {
-    final authOptions = await identityFlutterAuthOptions(url, rememberSession: rememberNativeSession);
-    await Supabase.initialize(url: url, anonKey: key, authOptions: authOptions);
+    final providerUrl = url.replaceFirst(RegExp(r'/+$'), '');
+    final authOptions = await identityFlutterAuthOptions(providerUrl, rememberSession: rememberNativeSession);
+    final providerHttp = PasswordGrantHttpClient(providerUrl, http.Client());
+    try {
+      await Supabase.initialize(
+        url: providerUrl, publishableKey: key, authOptions: authOptions, httpClient: providerHttp,
+      );
+    } catch (_) {
+      providerHttp.close();
+      rethrow;
+    }
   } on IdentityCredentialStorageUnavailable {
     runApp(const MaterialApp(home: Scaffold(body: Center(
       child: Text('Secure sign-in storage is unavailable. Unlock your device and reopen Identity.'),
