@@ -153,3 +153,20 @@ sign-out failure, no sign-out after a lost session binding, and no
 revocation after an unconfirmed update. This does not prove a hosted
 provider outage, signed-device behavior, or invalidation of access
 tokens already issued before sign-out.
+
+### Browser recovery and resend deadlines
+
+Reinspected the pinned MIT Auth provider's
+`internal/api/recover.go` (blob `7c967aaf009624b5479080292904650c3789806c`)
+and `internal/api/resend.go` (blob `22bac98ece6a6bf916b7bdda08b21479796ea20c`)
+at `de07a71a7245e11076c5cc385afd6cd55b71ef76`. They own request
+handling, mail policy and verification. The reference browser adds a
+transport bound only to POST requests on the exact configured provider
+recovery/resend paths. It rejects redirects, preserves caller
+cancellation, and makes no retry. It does not choose the callback,
+change PKCE state handling or imply that a timed-out request did not
+send email. The form asks the user to check their inbox before retrying.
+
+Offline tests exercise the actual pinned browser SDK against synthetic
+stalled requests. Mounted disposable provider recovery still passes.
+Hosted delivery and native-device acceptance are not certified.
