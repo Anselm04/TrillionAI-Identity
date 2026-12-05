@@ -970,6 +970,21 @@ class _IdentityScreenState extends State<IdentityScreen> {
     );
   }
 
+  Widget developerApplications() {
+    final started = supabase.auth.currentSession;
+    final id = started == null ? null : clientSessionId(started.accessToken);
+    if (started == null || id == null) return const SizedBox.shrink();
+    return DeveloperApplications(
+      key: ValueKey(('clients', started.user.id, id)),
+      request: (method, path, body) => requestForSession(started, method, path, body),
+      isCurrentSession: () {
+        final active = supabase.auth.currentSession;
+        return sameIdentitySession(started.accessToken, started.user.id,
+          active?.accessToken, active?.user.id);
+      },
+    );
+  }
+
   Widget accountForm() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Text(supabase.auth.currentUser?.email ?? 'Account'),
     AccountFirstSteps(
@@ -981,7 +996,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     domainJoinIntake(),
     supportView(),
     teamAdministration(),
-    DeveloperApplications(key: ValueKey('clients:'+ (supabase.auth.currentUser?.id ?? '')), api: api),
+    developerApplications(),
     const Divider(),
     organisationInvitations(),
     const Divider(),

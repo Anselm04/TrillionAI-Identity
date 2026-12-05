@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'identity_api.dart';
+import 'service_key_receipt.dart';
 
 class ServiceCredentials extends StatefulWidget {
- const ServiceCredentials({super.key,required this.api,required this.organisationId,required this.clientId});
- final IdentityApi api;
+ const ServiceCredentials({super.key,required this.request,
+   required this.isCurrentSession,required this.organisationId,required this.clientId});
+ final Future<Map<String,dynamic>> Function(String,String,Object?) request;
+ final bool Function() isCurrentSession;
  final String organisationId,clientId;
  @override State<ServiceCredentials> createState()=>_ServiceCredentialsState();
 }
@@ -14,34 +16,36 @@ class _ServiceCredentialsState extends State<ServiceCredentials> {
  String message='';
  int days=30;
  bool busy=false;
+ bool get current => mounted && widget.isCurrentSession();
  String get path=>'/v1/organisations/${Uri.encodeComponent(widget.organisationId)}/clients/${Uri.encodeComponent(widget.clientId)}/credentials';
  @override void dispose(){name.dispose();oneTimeSecret=null;super.dispose();}
  Future<void> run(Future<void> Function() task) async {
-  if(busy||!mounted)return;
+  if(busy||!current)return;
   setState((){busy=true;message='';});
-  try{await task();}catch(e){if(mounted)setState(()=>message=e.toString());}
-  finally{if(mounted)setState(()=>busy=false);}
+  try{await task();}catch(e){if(current)setState(()=>message=e.toString());}
+  finally{if(current)setState(()=>busy=false);}
  }
  Future<void> load({String? after}) async {
-  final data=await widget.api.request('GET',path+(after==null?'':'?after=${Uri.encodeComponent(after)}'));
-  if(!mounted)return;
+  final data=await widget.request('GET',path+(after==null?'':'?after=${Uri.encodeComponent(after)}'),null);
+  if(!current)return;
   final rows=(data['credentials'] as List).map((v)=>Map<String,dynamic>.from(v as Map)).toList();
   setState((){credentials=after==null?rows:[...credentials,...rows];cursor=data['next_cursor'] as String?;});
  }
  Future<void> create() async {
   final title=name.text.trim();
   if(title.isEmpty)throw StateError('Enter a credential name.');
-  final data=await widget.api.request('POST',path,{'name':title,'expires_in_days':days,'scopes':['identity:service:read']});
-  if(!mounted)return;
-  final secret=data['secret'] as String?;
-  if(secret==null)throw StateError('Credential generation was not confirmed.');
+  setState(()=>oneTimeSecret=null);
+  final data=await widget.request('POST',path,{'name':title,'expires_in_days':days,'scopes':['identity:service:read']});
+  if(!current)return;
+  final secret=parseOneTimeServiceKey(data,title);
+  if(secret==null)throw StateError('Credential creation status is unknown. Check the credential list before trying again.');
   name.clear();
   setState(()=>oneTimeSecret=secret);
   await load();
  }
  Future<void> revoke(String id) async {
-  await widget.api.request('DELETE','$path/${Uri.encodeComponent(id)}');
-  if(!mounted)return;
+  await widget.request('DELETE','$path/${Uri.encodeComponent(id)}',null);
+  if(!current)return;
   setState(()=>oneTimeSecret=null);
   await load();
  }
@@ -70,7 +74,7 @@ class _ServiceCredentialsState extends State<ServiceCredentials> {
        title:const Text('Revoke this credential?'),actions:[
         TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
         TextButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Revoke'))]));
-      if(ok==true&&mounted)await run(()=>revoke(item['id'] as String));
+      if(ok==true&&current)await run(()=>revoke(item['id'] as String));
     },child:const Text('Revoke'))),
    if(cursor!=null) OutlinedButton(onPressed:busy?null:()=>run(()=>load(after:cursor)),child:const Text('Load more')),
    if(message.isNotEmpty)Text(message)
