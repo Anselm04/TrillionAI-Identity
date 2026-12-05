@@ -55,11 +55,15 @@ void main() {
               organisationId: id,
               clientId: id,
               request: (method, path, body) async {
-                if (method == 'GET')
-                  return {
-                    'credentials': <Map<String, dynamic>>[],
-                    'next_cursor': null,
-                  };
+                expect(method, 'GET');
+                return {
+                  'credentials': <Map<String, dynamic>>[],
+                  'next_cursor': null,
+                };
+              },
+              requestMutation: (method, path, status, body) async {
+                expect(method, 'POST');
+                expect(status, 201);
                 posts++;
                 final pending = hold;
                 return pending == null ? reply : await pending.future;
