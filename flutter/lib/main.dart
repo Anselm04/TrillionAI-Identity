@@ -5,6 +5,7 @@ import 'confirmed_session_sign_out.dart';
 import 'team_administration.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -34,6 +35,7 @@ import 'validation.dart';
 import 'recovery_approval.dart';
 import 'recovery_email_receipt.dart';
 import 'observe_native_auth.dart';
+import 'flutter_auth_project.dart';
 
 const nativeSupportView = bool.fromEnvironment('IDENTITY_CUSTOMER_SUPPORT_VIEW');
 const nativeDomainJoinIntake = bool.fromEnvironment('IDENTITY_DOMAIN_JOIN_INTAKE');
@@ -61,8 +63,11 @@ Future<void> main() async {
     throw StateError('SUPABASE_PUBLISHABLE_KEY must not contain a privileged Supabase key.');
   }
   final callbacks = configuredCallbacks();
+  final protectedMobileStorage = !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+  final providerUrl = resolveFlutterAuthProject(url,
+    allowDebugLoopback: kDebugMode && !protectedMobileStorage);
   try {
-    final providerUrl = url.replaceFirst(RegExp(r'/+$'), '');
     final authOptions = await identityFlutterAuthOptions(providerUrl, rememberSession: rememberNativeSession);
     final providerHttp = PasswordGrantHttpClient(providerUrl, http.Client());
     try {
