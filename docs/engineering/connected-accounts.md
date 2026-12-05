@@ -56,3 +56,23 @@ authorization, account collisions and audit. The locked Auth JS
 authorization route. The Identity fixtures cover opt-in, assurance,
 account continuity and callback binding. The provider's manual-linking
 activation and safe unlinking are distinct acceptance items.
+
+## Removing a secondary social identity
+
+When the provider configuration has passed its independent checks,
+`IDENTITY_SOCIAL_UNLINK=true` exposes
+`DELETE /account/connected-identities/:id`. Pass the provider identity UUID
+for a supported social connection and the account's `current_password`
+in the JSON body. Include a fresh `captchaToken` if the host asks for one.
+The route needs a verified email, a TOTP-authenticated session and a
+retained email identity. It checks the password using that same primary
+email, immediately closes the temporary proof session and delegates
+removal to the provider's audited endpoint. The host should present this
+as a destructive account action.
+
+Success requires confirmed global session revocation. If the unlink
+response or revocation is unconfirmed, inspect the account state after
+re-authentication before offering a retry. The provider owns the
+atomic identity mutation. Qualify concurrent interactions with
+direct-provider unlink and email changes on the deployed project before
+activation. The Identity path cannot unlink an email or phone identity.

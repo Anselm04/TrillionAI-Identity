@@ -20,6 +20,7 @@ export const config = z.object({
   ALLOWED_ORIGINS: z.string().default("").transform(input => input.split(",").map(value => value.trim()).filter(Boolean))
     .pipe(z.array(webOrigin)),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(3).default(0),
+  IDENTITY_SOCIAL_UNLINK: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_POLICY_RECEIPTS: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_EMAIL_LINK_SIGN_IN: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_OWNER_EMAIL_RECOVERY: z.enum(["true", "false"]).default("false").transform(value => value === "true"),

@@ -411,6 +411,70 @@ app.delete("/account/sessions/:id", limiter, guard(), wrap(async (req,res) => {
   // The revocation RPC writes the audit event atomically with deletion.
   res.status(204).end();
 }));
+// Allow only removal of a social identity when the current email/password
+// sign-in remains usable. Supabase owns the identity mutation and its audit.
+if (config.IDENTITY_SOCIAL_UNLINK) {
+  app.delete("/account/connected-identities/:id", limiter, guard(), wrap(async (req, res) => {
+    const id = z.string().uuid().safeParse(req.params.id);
+    const input = z.strictObject({ current_password: z.string().min(1).max(128), captchaToken }).safeParse(req.body);
+    if (!id.success || !input.success) { res.status(400).json({ error: "invalid_unlink_request" }); return; }
+    const p = principal(req);
+    if (p.aal !== "aal2" || !p.totpFactorId || !p.email) {
+      res.status(403).json({ error: "unlink_requires_verified_email_and_mfa" }); return;
+    }
+
+    const authUrl = `${config.SUPABASE_URL}/auth/v1`;
+    const auth = publicAuthClient().auth;
+    const verified = await auth.getUser(p.token);
+    const user = verified.data.user;
+    if (verified.error || user?.id !== p.uid || !Array.isArray(user.identities)) {
+      res.status(503).json({ error: "connected_identities_unavailable" }); return;
+    }
+    const target = user.identities.find(row => row.identity_id === id.data && row.user_id === p.uid);
+    const fallback = user.identities.some(row => row.user_id === p.uid && row.provider === "email" &&
+      typeof row.identity_data?.email === "string" && row.identity_data.email.toLowerCase() === p.email.toLowerCase());
+    if (!target || !["google", "apple", "facebook"].includes(target.provider) || !fallback) {
+      res.status(409).json({ error: "identity_unlink_unavailable" }); return;
+    }
+
+    const proof = await auth.signInWithPassword({
+      email: p.email, password: input.data.current_password,
+      options: { captchaToken: input.data.captchaToken },
+    });
+    if (proof.error || !proof.data.session?.access_token || proof.data.user?.id !== p.uid) {
+      res.status(401).json({ error: "current_password_invalid" }); return;
+    }
+    const headers = (token: string) => ({
+      apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`,
+    });
+    const cleaned = await fetch(`${authUrl}/logout?scope=local`, {
+      method: "POST", headers: headers(proof.data.session.access_token),
+      redirect: "error", signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+    if (!cleaned?.ok) { res.status(502).json({ error: "reauthentication_cleanup_failed" }); return; }
+
+    const removed = await fetch(`${authUrl}/user/identities/${id.data}`, {
+      method: "DELETE", headers: headers(p.token), redirect: "error", signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+    if (!removed?.ok) { res.status(502).json({ error: "identity_unlink_unconfirmed" }); return; }
+    await removed.body?.cancel();
+    const revoked = await fetch(`${authUrl}/logout?scope=global`, {
+      method: "POST", headers: headers(p.token), redirect: "error", signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+    let signedOut = revoked?.ok === true;
+    if (!signedOut) {
+      try {
+        const result = await admin.rpc("identity_confirm_no_sessions", { p_user: p.uid })
+          .abortSignal(AbortSignal.timeout(4000));
+        signedOut = !result.error && result.data === true;
+      } catch { /* Do not report confirmed revocation. */ }
+    }
+    await audit("social_identity_unlinked", p.uid);
+    if (!signedOut) { res.status(502).json({ error: "identity_unlinked_session_revoke_unconfirmed" }); return; }
+    res.json({ unlinked: true, signedOut: true });
+  }));
+}
+
 app.get("/account/profile", guard(), wrap(async (req, res) => {
   const { data, error } = await admin.from("identity_profiles").select("display_name").eq("user_id", principal(req).uid).maybeSingle();
   if (error) { res.status(503).json({ error: "profile_unavailable" }); return; }
