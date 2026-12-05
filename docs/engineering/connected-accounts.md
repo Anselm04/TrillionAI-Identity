@@ -32,3 +32,27 @@ web build and type check passed. Native SDK HTTP fixture and widget coverage
 are included in the Flutter validation job. This is read-only source and
 offline qualification, not acceptance against linked Google or Apple
 identities in a hosted application, nor signed Android or iOS acceptance.
+
+## Opt-in social account linking
+
+Embedded web and Flutter clients can provide a separate HTTPS
+`accountLinkUrl` and use `startSocialAccountLink`. The selected social
+provider must be explicitly enabled in the same host configuration.
+The client checks the same active session before and after starting the
+provider flow and requires AAL2. It returns an HTTPS authorization URL
+and the originating account ID for the host's flow state. The host must
+use its existing provider callback handling and verify the callback
+account against that bound ID before displaying any account information.
+Do not enable the provider's global manual-linking setting until the
+configured environment's direct-provider assurance boundary and
+identity-conflict behavior have been qualified.
+
+Inspected MIT-licensed Supabase Auth at
+`0725a1d90cd9fbbb2a26f3baf18afd400a436f66`,
+`internal/api/identity.go` and `internal/api/external.go`. The provider
+binds the requested link to an authenticated target and controls OAuth
+authorization, account collisions and audit. The locked Auth JS
+`GoTrueClient.ts` and Dart `gotrue_client.dart` use that provider
+authorization route. The Identity fixtures cover opt-in, assurance,
+account continuity and callback binding. The provider's manual-linking
+activation and safe unlinking are distinct acceptance items.

@@ -7,6 +7,53 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trillionai_identity/trillionai_identity.dart';
 
 void main() {
+  test('manual linking is opt-in and uses the selected AAL2 account and callback', () async {
+    const providerUrl = 'https://identity.example';
+    const linkCallback = 'https://product.example/link';
+    var requests = 0;
+    final provider = SupabaseClient(providerUrl, 'fixture-public-key',
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit, autoRefreshToken: false),
+      httpClient: MockClient((request) async {
+        requests++;
+        expect(request.method, 'GET');
+        expect(request.url.path, '/auth/v1/user/identities/authorize');
+        expect(request.url.queryParameters['provider'], 'google');
+        expect(request.url.queryParameters['redirect_to'], linkCallback);
+        expect(request.headers['authorization'], startsWith('Bearer e30.'));
+        return http.Response('{"url":"https://accounts.example.test/authorize"}', 200,
+          headers: {'content-type': 'application/json'});
+      }));
+    addTearDown(provider.dispose);
+
+    Future<Session> session(String aal) async {
+      final claims = base64Url.encode(utf8.encode(jsonEncode({
+        'aal': aal, 'session_id': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
+      }))).replaceAll('=', '');
+      final response = await provider.auth.recoverSession(jsonEncode({
+        'access_token': 'e30.$claims.fixture', 'token_type': 'bearer',
+        'refresh_token': 'fixture-only', 'user': {
+          'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+          'aud': 'authenticated', 'created_at': '2026-12-05T12:00:00Z',
+          'app_metadata': <String, dynamic>{},
+        },
+      }));
+      return response.session!;
+    }
+
+    final identity = IdentityAuth(supabase: provider, accountLinkUrl: linkCallback,
+      social: SocialSignInConfiguration(providers: {IdentitySocialProvider.google},
+        redirectTo: 'https://product.example/sign-in'));
+    final aal1 = await session('aal1');
+    await expectLater(identity.startSocialAccountLink(IdentitySocialProvider.google, aal1), throwsStateError);
+    expect(requests, 0);
+    final aal2 = await session('aal2');
+    final result = await identity.startSocialAccountLink(IdentitySocialProvider.google, aal2);
+    expect(result.url, 'https://accounts.example.test/authorize');
+    expect(result.accountId, aal2.user.id);
+    expect(requests, 1);
+  });
+
   test('uses a fresh host challenge for each configured Auth request', () async {
     final actions = <IdentityCaptchaAction>[];
     final requests = <String>[];
