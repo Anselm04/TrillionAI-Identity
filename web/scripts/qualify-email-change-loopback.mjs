@@ -1064,6 +1064,21 @@ async function qualifyPolicyReceipts() {
     assert.deepEqual(await read(caller),[noted,stamped]);
     assert.deepEqual(await read(peer),first);
 
+    step = 'export only the authenticated account acknowledgements';
+    const exportUrl = new URL('/account/export',endpoint).href;
+    const readExport = async account => {
+      const response = await get(exportUrl,{headers:{authorization:'Bearer '+account.token}});
+      assertState(response.ok && response.headers.get('cache-control')==='no-store',
+        'account export is private and uncached');
+      return response.json();
+    };
+    const exported = await readExport(caller);
+    assertState(exported.account.id===caller.uid,'export binds to caller');
+    assert.deepEqual(exported.policy_receipts,[stamped,noted]);
+    const peerExport = await readExport(peer);
+    assertState(peerExport.account.id===peer.uid,'peer export binds to peer');
+    assert.deepEqual(peerExport.policy_receipts,[]);
+
     step = 'audit once and revoke the synthetic caller session';
     const audit = await get(base+'/rest/v1/identity_audit_log?select=action&user_id=eq.'+caller.uid,
       {headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY}});
@@ -1160,6 +1175,7 @@ async function qualifyApiExport() {
       ownIds.every(id=>data.memberships.some(row=>row.organisation_id===id)) &&
       !data.memberships.some(row=>row.organisation_id===foreignId),'complete paginated memberships exclude the separate account');
     assertState(data.app && Object.keys(data.app).length===0,'no product-owned export is claimed without a configured hook');
+    assert.deepEqual(data.policy_receipts,[],'a new account has no fabricated legal receipt');
     assertState(data.communication_preferences?.optional_email_updates === true &&
       Object.keys(data.communication_preferences).length === 1, 'export includes only the caller’s optional preference');
     step = 'verify opt-out and one audit per actual preference transition';

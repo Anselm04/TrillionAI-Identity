@@ -564,6 +564,32 @@ app.post("/account/subscriptions/:id/cancel", limiter, guard(), wrap(async (req,
       ? e.code : "cancellation_not_confirmed" });
   }
 }));
+const policyExportPage = z.array(z.strictObject({
+  kind: z.enum(["terms", "privacy_notice"]), version: policyVersion,
+  document_sha256: policyDigest, recorded_at: policyRecordedAt,
+})).max(200);
+async function exportPolicyReceipts(uid: string, session: string | undefined) {
+  if (!session) return null;
+  try {
+    const pages = [];
+    for (const kind of ["terms", "privacy_notice"] as const) {
+      pages.push(await collectPages(async after => {
+        const { data, error } = await admin.rpc("identity_export_policy_receipt_page", {
+          p_user: uid, p_session: session, p_kind: kind, p_after: after, p_limit: 200,
+        }).abortSignal(AbortSignal.timeout(4000));
+        const parsed = policyExportPage.safeParse(data);
+        if (error || !parsed.success || parsed.data.some(row => row.kind !== kind)) {
+          throw new Error("policy_receipt_export_unavailable");
+        }
+        return parsed.data;
+      }, row => row.version));
+    }
+    return pages.flat();
+  } catch {
+    return null;
+  }
+}
+
 app.get("/account/export", guard(), wrap(async (req, res) => {
   const p = principal(req);
   const { data, error } = await admin.from("identity_profiles").select("display_name").eq("user_id", p.uid).maybeSingle();
@@ -572,6 +598,9 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   if (!communicationPreferences) {
     res.status(503).json({ error: "communication_preferences_export_unavailable" }); return;
   }
+  // Historical receipts remain exportable even if new records are disabled.
+  const policyReceipts = await exportPolicyReceipts(p.uid, p.sessionId ?? undefined);
+  if (!policyReceipts) { res.status(503).json({ error: "policy_receipt_export_unavailable" }); return; }
   const ownMemberships = await collectPages(async after => {
     let query = admin.from("identity_memberships")
       .select("organisation_id,role,status,created_at").eq("user_id", p.uid)
@@ -584,7 +613,7 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   const appData = hooks.exportUserData ? await hooks.exportUserData(p.uid) : {};
   await audit("data_exported", p.uid);
   res.setHeader("Content-Disposition", 'attachment; filename="my-data.json"');
-  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: data ?? {}, communication_preferences: communicationPreferences, memberships: ownMemberships, app: appData });
+  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: data ?? {}, communication_preferences: communicationPreferences, policy_receipts: policyReceipts, memberships: ownMemberships, app: appData });
 }));
 app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const p = principal(req);

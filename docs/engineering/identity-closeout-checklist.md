@@ -171,10 +171,10 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 115 | SCIM provisioning | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 116 | Tenant isolation | Partial | Real disposable API checks isolated organisation discovery and denies unrelated detail, roster and invite reads; removal ends access. [Evidence](api-tenant-qualification.md); product tenancy remains open. |
 | 117 | Account switching | Trace | Current source and tests still need tracing; absence not established. |
-| 118 | Consent records | Partial | [Policy receipt storage](versioned-policy-receipts.md): Same-account receipts and atomic audit tested in disposable SQL; actual API and provider verified account-private receipt status. Export and actual product acceptance remain open. |
+| 118 | Consent records | Partial | [Policy receipt storage](versioned-policy-receipts.md): Same-account receipts and atomic audit tested in disposable SQL; actual API and provider verified account-private status and export. Installed-product acceptance remains open. |
 | 119 | Terms reacceptance | Partial | [Policy receipt storage](versioned-policy-receipts.md): A new version does not inherit acceptance or appear accepted in status; presentation and enforcement remain open. |
 | 120 | Nonessential cookie consent | Trace | Current source and tests still need tracing; absence not established. |
-| 121 | Data export | Partial | Actual local Identity API exported the caller’s profile and all 205 own memberships across pages, excluding unrelated data. Product-owned and hosted export remain open. |
+| 121 | Data export | Partial | Actual local Identity API exported the caller’s profile and all 205 own memberships across pages, excluding unrelated data. [Policy history](versioned-policy-receipts.md#private-receipt-history-in-account-exports) stays scoped to the caller. Product-owned and hosted export remain open. |
 | 122 | Erasure | Partial | Signed receipt and inventory fixtures plus the [disposable API erasure hold](api-account-deletion-qualification.md) passed. Authoritative product cleanup, retention and billing remain open. |
 | 123 | Retention | Partial | [Disposable Identity API](api-account-deletion-qualification.md) verifies ownership and erasure holds, and hard deletion only for the eligible synthetic account. Authoritative product cleanup, retention and billing remain open. |
 | 124 | Child protection | Trace | Current source and tests still need tracing; absence not established. |

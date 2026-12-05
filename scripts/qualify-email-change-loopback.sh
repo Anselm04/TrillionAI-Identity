@@ -369,9 +369,12 @@ if "$api_session_mode"; then
         "$root/supabase/migrations/20261203000003_identity_confirm_session_revocation.sql" \
         "$root/supabase/migrations/20261204000004_identity_recorded_password_signins.sql" \
         "$root/supabase/migrations/20261205000001_identity_communication_preferences.sql"
-    if "$policy_receipt_mode"; then
+    if "$policy_receipt_mode" || "$api_export_mode"; then
       cat "$root/supabase/migrations/20261205000002_identity_policy_receipts.sql" \
-          "$root/supabase/migrations/20261205000003_identity_policy_receipt_status.sql"
+          "$root/supabase/migrations/20261205000003_identity_policy_receipt_status.sql" \
+          "$root/supabase/migrations/20261205000004_identity_policy_receipt_export.sql"
+    fi
+    if "$policy_receipt_mode"; then
       cat <<'SQL'
 insert into public.identity_policy_documents(kind,version,document_sha256,is_current) values
  ('terms','fixture-v1',repeat('a',64),false),
@@ -385,7 +388,7 @@ SQL
     if "$api_assisted_mode"; then cat "$root/supabase/migrations/20261202000002_identity_owner_password_recovery.sql"; fi
     if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
     if "$security_notification_mode"; then cat "$root/scripts/test-password-reauth-session-fixture.sql"; fi
-    if "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode" || "$api_deletion_mode" || "$service_credentials_mode"; then
+    if "$policy_receipt_mode" || "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode" || "$api_deletion_mode" || "$service_credentials_mode"; then
       cat "$root/supabase/migrations/20261113000001_identity_organisations.sql"
     fi
     if "$service_credentials_mode"; then
