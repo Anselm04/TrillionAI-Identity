@@ -1174,6 +1174,33 @@ app.post("/owner/mfa-recovery/requests/:caseId/reset", limiter, guard("owner"), 
   }
   res.json({ resetRecorded: true, sessionsRevokedAtReset: true });
 }));
+// Exact, privacy-minimized support lookup; the database rechecks owner and
+// session and requires its audit write before releasing the customer UUID.
+if (config.IDENTITY_OWNER_CUSTOMER_LOOKUP) {
+  app.post("/owner/customers/lookup", limiter, guard("owner"), wrap(async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const selector = z.union([
+      z.strictObject({customer_id: z.string().uuid()}),
+      z.strictObject({email: z.string().trim().max(254).email().transform(email => email.toLowerCase())}),
+    ]).safeParse(req.body);
+    if (!selector.success) { res.status(400).json({error:"invalid_customer_lookup"}); return; }
+    const actor = principal(req);
+    const result = await admin.rpc("identity_owner_lookup_customer", {
+      p_actor: actor.uid, p_session: actor.sessionId,
+      p_customer: "customer_id" in selector.data ? selector.data.customer_id : null,
+      p_email: "email" in selector.data ? selector.data.email : null,
+    }).abortSignal(AbortSignal.timeout(4000)).then(x => x, () => null);
+    if (!result || result.error) { res.status(503).json({error:"customer_lookup_unavailable"}); return; }
+    if (result.data === null) { res.status(404).json({error:"customer_lookup_not_confirmed"}); return; }
+    const customer = z.string().uuid().safeParse(result.data);
+    if (!customer.success || customer.data === actor.uid ||
+        ("customer_id" in selector.data && customer.data.toLowerCase() !== selector.data.customer_id.toLowerCase())) {
+      res.status(503).json({error:"customer_lookup_unavailable"}); return;
+    }
+    res.json({customer_id:customer.data});
+  }));
+}
+
 app.delete("/owner/customers/:id/sessions", limiter, guard("owner"), wrap(async (req, res) => {
   const subject = z.string().uuid().safeParse(req.params.id);
   if (!subject.success) {
