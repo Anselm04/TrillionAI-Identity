@@ -13,7 +13,7 @@ function endpoint(path: string): URL {
   if (target.origin !== base.origin) throw new Error("Cross-origin API path");
   return target;
 }
-export type ApiResult<T=unknown> = { ok: true; data: T } | { ok: false; status: number; error: string; data?: unknown; timedOut?: true };
+export type ApiResult<T=unknown> = { ok: true; data: T; status?: number } | { ok: false; status: number; error: string; data?: unknown; timedOut?: true };
 export async function api<T=unknown>(path: string, method="GET", body?: unknown,
   expectedSession?: ClientSessionSnapshot): Promise<ApiResult<T>> {
   try {
@@ -40,7 +40,7 @@ export async function api<T=unknown>(path: string, method="GET", body?: unknown,
         ? data.error : "Request failed";
       return { ok: false, status: response.status, error, data };
     }
-    return { ok: true, data: data as T };
+    return { ok: true, data: data as T, status: response.status };
   } catch (error) {
     return { ok: false, status: 0, error: error instanceof IdentityApiDeadlineExceeded
       ? identityApiDeadlineMessage(method) : "Cannot reach the Identity server" };

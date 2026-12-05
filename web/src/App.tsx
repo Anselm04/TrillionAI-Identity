@@ -541,7 +541,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       </section>}
       <p>Signed in as {session.user.email}</p><button className="secondary" onClick={()=>void signOut()}>Sign out</button>
       <section id="session-management"><h2>Session management</h2>
-        <SessionInventory key={session.user.id+":"+sessionInventoryRevision}/>
+        {connectedAccountKey && <SessionInventory key={session.user.id+":"+connectedAccountKey+":"+sessionInventoryRevision} session={session}/>}
         {connectedAccountKey && <RecordedPasswordSignIns key={session.user.id+":"+connectedAccountKey} session={session}/>}
         <button disabled={busy} onClick={()=>{if(window.confirm("Sign out all other devices?"))void signOut("others");}}>Sign out other devices</button>
         <button disabled={busy} onClick={()=>{if(window.confirm("Sign out every device, including this one?"))void signOut("global");}}>Sign out all devices</button>

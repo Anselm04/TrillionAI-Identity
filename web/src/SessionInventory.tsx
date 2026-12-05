@@ -3,14 +3,14 @@ import { api } from "./api";
 import { supabase } from "./supabase";
 import { RequestGeneration } from "./request-generation";
 
-type AccountSession = {id:string;created_at:string|null;updated_at:string|null;current_session:boolean;
-  last_refreshed_at?:string|null;session_kind?:"account"|"connected_application"};
+import { clientSessionId, type ClientSessionSnapshot } from "./session-continuity";
+import { readSessionInventory, type AccountSession } from "./session-inventory-receipt";
 
 /**
  * Only the latest operation may update session rows. Authentication events
  * invalidate any in-flight work; Supabase Auth owns actual token refresh.
  */
-export function SessionInventory(){
+export function SessionInventory({ session }: { session: ClientSessionSnapshot }){
   const [rows,setRows]=useState<AccountSession[]|null>(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
@@ -35,13 +35,16 @@ export function SessionInventory(){
   },[]);
 
   async function load(ticket:number){
-    const result=await api<{sessions:AccountSession[]}>("/account/sessions");
+    const activeId=clientSessionId(session.access_token);
+    if (!activeId) {setRows(null);throw Error("Session inventory could not be verified.");}
+    const result=await api("/account/sessions","GET",undefined,session);
     if(!operations.current.isCurrent(ticket))return;
     if(!result.ok){setRows(null);throw Error(result.error);}
-    if(!Array.isArray(result.data.sessions)){
-      setRows(null);throw Error("Invalid session response");
+    const accepted=readSessionInventory(result.data,activeId);
+    if(!accepted){
+      setRows(null);throw Error("Session inventory could not be verified.");
     }
-    setRows(result.data.sessions);
+    setRows(accepted);
   }
   async function run(fn:(ticket:number)=>Promise<void>){
     // useRef closes the same-tick double-click window before React renders.
@@ -71,9 +74,12 @@ export function SessionInventory(){
       {!row.current_session&&<button disabled={busy} onClick={()=>{
         if(!window.confirm("Revoke this session?"))return;
         void run(async(ticket)=>{
-          const result=await api("/account/sessions/"+encodeURIComponent(row.id),"DELETE");
+          const result=await api("/account/sessions/"+encodeURIComponent(row.id),"DELETE",undefined,session);
           if(!operations.current.isCurrent(ticket))return;
-          if(!result.ok)throw Error(result.error);
+          if(!result.ok || result.status!==204){
+            setRows(null);
+            throw Error("Session revocation could not be verified. Reload sessions before trying again.");
+          }
           setRows(previous=>previous?.filter(s=>s.id!==row.id)??null);
           setMessage("Session revoked.");
         });
