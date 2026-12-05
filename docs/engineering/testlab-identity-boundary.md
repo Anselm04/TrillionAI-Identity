@@ -91,3 +91,22 @@ protected-storage change. Do not reuse it as a pass for a newer revision.
 
 This preflight does not change TestLab or establish an enabled build,
 protected host storage, or signed-device acceptance for the newer revision.
+
+### Exact build inputs
+
+The enabled TestLab web qualification now materializes both package trees
+from the verified Git commits into disposable scratch directories. Every
+ordinary Git blob is checked against its object ID before use. Untracked
+files and changes found only in a working tree never reach the build.
+Unsupported link or submodule entries fail the qualification rather than
+being followed. The generated app resolves the scratch Identity package
+and still verifies that it has not silently selected the consumer's old
+pin. Both original repositories remain untouched.
+
+This follows the explicit input-key and provenance distinction in the
+[upstream setup-node cache implementation](https://github.com/actions/setup-node/blob/49933ea5288caeca8642d1e84afbd3f7d6820020/src/cache-restore.ts)
+(MIT, blob `af12ad83c205c6a94ec01c302e2e4e7b4fd08280`), without copying
+upstream code or relying on a cache. Local fixture tests demonstrate exact
+bytes, exclusion of dirty and untracked input, and safe refusal of a link.
+The full enabled Flutter build still runs only on the restricted standard
+public runner.
