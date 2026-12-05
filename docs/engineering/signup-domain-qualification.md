@@ -30,3 +30,27 @@ does not install policy on a hosted provider, supply a maintained
 disposable-domain feed, or qualify hosted rollout, different signup modes,
 or signed devices. Existing accounts and email changes are not asserted to
 be governed by this new-user hook.
+
+## Offline preflight for an operator-maintained denylist
+
+An operator can validate a separately reviewed local denylist snapshot
+against its approved SHA-256 digest. Use one exact lowercase ASCII DNS
+name per LF-terminated line, sorted bytewise with no duplicate, comment,
+wildcard, URL, mailbox, or trailing dot. Names such as IDNs are recorded
+in ASCII DNS form. A subdomain is not implicitly covered by its parent.
+The preflight reads a bounded local file and returns only the count and
+digest. It does not download or supply a list, probe domains, configure
+an allowlist, apply rows, change existing Identity policy, or send data.
+
+```sh
+cd backend
+node --import tsx scripts/check-signup-denylist.ts APPROVED_SHA256 approved-denylist.txt
+```
+
+Maintaining the real list, choosing its contents, and applying an approved
+provider change remain operating decisions. The local check does not
+establish that a domain is disposable. The validator follows the existing
+Identity SQL and reviewed Supabase before-user-created reference above;
+Supabase Auth `de07a71a7245e11076c5cc385afd6cd55b71ef76`,
+`internal/api/signup.go` still owns provider signup and hook invocation.
+No upstream code was copied and no dependency was added.
