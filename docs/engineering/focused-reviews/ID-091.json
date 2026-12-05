@@ -1,0 +1,145 @@
+{
+  "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Reference clients edit the authenticated display name only. Stored absence is distinct from timeout, and a save is not confirmed until the returned value agrees.",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "backend/test/account-http.test.mjs",
+    "flutter/lib/profile_editor.dart",
+    "flutter/test/profile_editor_test.dart",
+    "web/src/ProfileEditor.tsx",
+    "web/src/profile-editor-state.ts",
+    "web/test/profile-editor-state.test.mjs"
+  ],
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "backend/src/server.ts",
+      481,
+      640
+    ],
+    [
+      "backend/test/account-http.test.mjs",
+      161,
+      320
+    ],
+    [
+      "backend/test/account-http.test.mjs",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/profile_editor.dart",
+      1,
+      119
+    ],
+    [
+      "flutter/test/profile_editor_test.dart",
+      1,
+      112
+    ],
+    [
+      "web/src/ProfileEditor.tsx",
+      1,
+      73
+    ],
+    [
+      "web/src/profile-editor-state.ts",
+      1,
+      12
+    ],
+    [
+      "web/test/profile-editor-state.test.mjs",
+      1,
+      18
+    ]
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 583,
+      "end": 613,
+      "symbol": "Bounded caller-scoped profile reads and exact save acknowledgement"
+    },
+    {
+      "path": "web/src/ProfileEditor.tsx",
+      "start": 1,
+      "end": 73,
+      "symbol": "Web editor loads authoritative state and does not adopt stale results"
+    },
+    {
+      "path": "flutter/lib/profile_editor.dart",
+      "start": 1,
+      "end": 119,
+      "symbol": "Native session-scoped profile editor and exact acknowledgement"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/profile-editor-state.test.mjs",
+      "start": 1,
+      "end": 18,
+      "symbol": "Web empty authoritative value and load/save error handling"
+    },
+    {
+      "path": "flutter/test/profile_editor_test.dart",
+      "start": 1,
+      "end": 112,
+      "symbol": "Flutter edit, reload and session change fixtures"
+    },
+    {
+      "path": "backend/test/account-http.test.mjs",
+      "start": 275,
+      "end": 334,
+      "symbol": "Caller scoping, malformed/stalled storage and exact save receipt"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "end": 73,
+      "symbol": "Verified current account guard"
+    },
+    {
+      "path": "web/src/profile-editor-state.ts",
+      "start": 1,
+      "end": 12,
+      "symbol": "Exact web profile contract"
+    }
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "profile-http-and-web",
+      "command": "node --experimental-strip-types --test backend/test/account-http.test.mjs web/test/profile-editor-state.test.mjs",
+      "evidence": "Exact target independently passed both scoped HTTP and web profile fixtures.",
+      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "exact-reference-flutter",
+      "command": "flutter test",
+      "evidence": "The exact merged main Flutter validation job 47551318706 completed successfully, including the recorded account-specific regression fixtures.",
+      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Hosted and signed-device profile editing still need installed-client verification."
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Identity implements recent successful authentication history for its own recorded password route; a provider-side login not recorded by Identity is explicitly outside that result.",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "flutter/lib/recorded_password_sign_ins.dart",
+    "flutter/test/recorded_password_sign_ins_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-recorded-password-signins.sql",
+    "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/RecordedPasswordSignIns.tsx"
+  ],
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "backend/src/server.ts",
+      481,
+      640
+    ],
+    [
+      "flutter/lib/recorded_password_sign_ins.dart",
+      1,
+      74
+    ],
+    [
+      "flutter/test/recorded_password_sign_ins_test.dart",
+      1,
+      72
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "scripts/test-recorded-password-signins.sql",
+      1,
+      66
+    ],
+    [
+      "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+      1,
+      45
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1121,
+      1280
+    ],
+    [
+      "web/src/RecordedPasswordSignIns.tsx",
+      1,
+      61
+    ]
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 458,
+      "end": 489,
+      "symbol": "Caller-bound, bounded and sanitized password sign-in history"
+    },
+    {
+      "path": "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+      "start": 1,
+      "end": 45,
+      "symbol": "Date-only Identity password history for caller and active session"
+    },
+    {
+      "path": "web/src/RecordedPasswordSignIns.tsx",
+      "start": 1,
+      "end": 61,
+      "symbol": "Reference history status and refresh"
+    },
+    {
+      "path": "flutter/lib/recorded_password_sign_ins.dart",
+      "start": 1,
+      "end": 74,
+      "symbol": "Native bounded exact history parser"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1172,
+      "end": 1276,
+      "symbol": "Actual disposable Auth and Identity recorded sign-in checks"
+    },
+    {
+      "path": "scripts/test-recorded-password-signins.sql",
+      "start": 1,
+      "end": 66,
+      "symbol": "Disposable PostgreSQL session and account scope"
+    },
+    {
+      "path": "flutter/test/recorded_password_sign_ins_test.dart",
+      "start": 1,
+      "end": 72,
+      "symbol": "Native exact-row and malformed history fixtures"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "end": 73,
+      "symbol": "Verified current account guard"
+    },
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Pinned loopback real Auth and PostgREST harness"
+    }
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "recorded-sign-in-disposable",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-sessions",
+      "evidence": "Real disposable Auth and PostgREST showed caller-scoped, date-only entries, no provider-only entries and revoked-session denial.",
+      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "exact-reference-flutter",
+      "command": "flutter test",
+      "evidence": "The exact merged main Flutter validation job 47551318706 completed successfully, including the recorded account-specific regression fixtures.",
+      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "No universal history aggregation across direct provider login, installed products or a configured hosted environment was established."
+  ]
+}
