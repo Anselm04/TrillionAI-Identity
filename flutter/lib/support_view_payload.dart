@@ -39,3 +39,9 @@ bool? supportAuthenticatorStatus(Map<String, dynamic> data) {
       ? configured
       : null;
 }
+
+bool confirmedSupportConsentResponse(int expected, int status, String body) =>
+    ((expected == 200 || expected == 201) &&
+        status == expected &&
+        body.isNotEmpty) ||
+    (expected == 204 && status == 204 && body.isEmpty);
