@@ -1,5 +1,5 @@
 {
-  "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+  "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "implementation": "implemented",
@@ -8,9 +8,12 @@
     "backend/src/guards.ts",
     "backend/src/server.ts",
     "backend/test/account-http.test.mjs",
+    "flutter/lib/identity_api.dart",
     "flutter/lib/profile_editor.dart",
+    "flutter/lib/profile_response_receipt.dart",
     "flutter/test/profile_editor_test.dart",
     "web/src/ProfileEditor.tsx",
+    "web/src/api.ts",
     "web/src/profile-editor-state.ts",
     "web/test/profile-editor-state.test.mjs"
   ],
@@ -36,14 +39,29 @@
       480
     ],
     [
+      "flutter/lib/identity_api.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/identity_api.dart",
+      161,
+      233
+    ],
+    [
       "flutter/lib/profile_editor.dart",
       1,
       119
     ],
     [
+      "flutter/lib/profile_response_receipt.dart",
+      1,
+      5
+    ],
+    [
       "flutter/test/profile_editor_test.dart",
       1,
-      112
+      123
     ],
     [
       "web/src/ProfileEditor.tsx",
@@ -51,14 +69,19 @@
       73
     ],
     [
+      "web/src/api.ts",
+      1,
+      67
+    ],
+    [
       "web/src/profile-editor-state.ts",
       1,
-      12
+      16
     ],
     [
       "web/test/profile-editor-state.test.mjs",
       1,
-      18
+      28
     ]
   ],
   "source": [
@@ -79,6 +102,12 @@
       "start": 1,
       "end": 119,
       "symbol": "Native session-scoped profile editor and exact acknowledgement"
+    },
+    {
+      "path": "flutter/lib/profile_response_receipt.dart",
+      "start": 1,
+      "end": 5,
+      "symbol": "Only completed 200 profile response is valid"
     }
   ],
   "tests": [
@@ -113,6 +142,18 @@
       "start": 1,
       "end": 12,
       "symbol": "Exact web profile contract"
+    },
+    {
+      "path": "flutter/lib/identity_api.dart",
+      "start": 1,
+      "end": 233,
+      "symbol": "Dedicated profile transport validates HTTP 200 before returning a session-bound result"
+    },
+    {
+      "path": "web/src/api.ts",
+      "start": 1,
+      "end": 67,
+      "symbol": "Browser transports exact session-bound HTTP status"
     }
   ],
   "qualification": [
@@ -120,8 +161,8 @@
       "status": "targeted pass",
       "check_id": "profile-http-and-web",
       "command": "node --experimental-strip-types --test backend/test/account-http.test.mjs web/test/profile-editor-state.test.mjs",
-      "evidence": "Exact target independently passed both scoped HTTP and web profile fixtures.",
-      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "evidence": "Seventeen HTTP and three focused profile parser tests passed at the exact candidate; HTTP 202 cannot confirm the profile.",
+      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -129,17 +170,19 @@
       "status": "targeted pass",
       "check_id": "exact-reference-flutter",
       "command": "flutter test",
-      "evidence": "The exact merged main Flutter validation job 47551318706 completed successfully, including the recorded account-specific regression fixtures.",
-      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "evidence": "Pinned exact candidate Flutter validation passed (GitHub CI 47554205371), including the 200 receipt checks. Hosted and installed-device qualification remain separate.",
+      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
-      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
-      "status": "external pending"
+      "status": "external pending",
+      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772"
     }
   ],
   "blockers": [
     "Hosted and signed-device profile editing still need installed-client verification."
-  ]
+  ],
+  "prior_review_revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+  "dependency_review": "Compared the exact backend, web and Flutter entry points to the prior trace; both reference clients now require completed HTTP 200 acknowledgment. Reran relevant offline and disposable fixtures."
 }
