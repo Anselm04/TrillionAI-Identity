@@ -16,6 +16,7 @@ import 'identity_credential_fields.dart';
 import 'identity_operation_status.dart';
 import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
+import 'account_export_receipt.dart';
 import 'account_mutation_receipt.dart';
 import 'account_presentation_boundary.dart';
 import 'account_first_steps.dart';
@@ -621,8 +622,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
     }
     final agreed = await confirmPrivateExportCopy(context);
     if (!agreed || !current()) return;
-    final data = await api.request('GET', '/account/export');
+    final data = await requestForSession(started, 'GET', '/account/export');
     if (!current()) return;
+    if (!receivedOwnAccountExport(data, started.user.id)) {
+      setState(() => message = 'Identity could not verify this export. Nothing was copied.');
+      return;
+    }
     try {
       await Clipboard.setData(ClipboardData(
         text: const JsonEncoder.withIndent('  ').convert(data)));
