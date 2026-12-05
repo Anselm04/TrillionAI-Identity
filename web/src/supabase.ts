@@ -13,7 +13,7 @@ export const saveBrowserSessionPreference = (keepSignedIn: boolean) =>
   setBrowserSessionPreference(storageKey, window.sessionStorage, keepSignedIn);
 export const emailLinkSettings = import.meta.env.VITE_IDENTITY_EMAIL_LINK_SIGN_IN === "true"
   ? { callbackUrl: new URL("/sign-in/link", window.location.origin).href,
-      apiUrl: import.meta.env.VITE_IDENTITY_API_URL ?? "http://localhost:3000" }
+      apiUrl: import.meta.env.VITE_IDENTITY_API_URL, development: import.meta.env.DEV === true }
   : null;
 const providerTransport = recoveryMailTransport(providerUrl, passwordGrantTransport(providerUrl));
 export const supabase = createClient(providerUrl, key, {

@@ -3161,7 +3161,7 @@ async function qualifyMagicLink() {
     });
     assertState(registration.status === 400, 'caller-supplied callback is rejected before delivery');
     const transport = emailLinkTransport({
-      providerUrl: base, apiUrl: `http://127.0.0.1:${api.address().port}`, callbackUrl: linkCallback,
+      providerUrl: base, apiUrl: `http://127.0.0.1:${api.address().port}`, callbackUrl: linkCallback, development: true,
       transport: async (input, init) => {
         const response = await fetch(input, init);
         const url = new URL(input instanceof Request ? input.url : String(input));

@@ -2,16 +2,12 @@ import { supabase } from "./supabase";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity";
 import { IdentityApiDeadlineExceeded, identityApiDeadlineMessage, readIdentityApiResponse } from "./api-deadline";
 import { acceptedPasswordlessEmailReceipt } from "./passwordless-email-request-result";
-const apiUrl = import.meta.env.VITE_IDENTITY_API_URL ?? "http://localhost:3000";
+import { resolveBrowserIdentityApiOrigin, resolveBrowserIdentityApiTarget } from "./identity-api-origin.ts";
 function endpoint(path: string): URL {
-  const base = new URL(apiUrl);
-  if (base.protocol !== "https:" && !(base.protocol === "http:" && ["localhost","127.0.0.1","[::1]"].includes(base.hostname))) {
-    throw new Error("Identity API requires HTTPS");
-  }
-  if (base.username || base.password || base.search || base.hash || !/^\/(?![\/\\])/.test(path)) throw new Error("Invalid API endpoint");
-  const target = new URL(path, base.origin);
-  if (target.origin !== base.origin) throw new Error("Cross-origin API path");
-  return target;
+  const origin = resolveBrowserIdentityApiOrigin(
+    import.meta.env.VITE_IDENTITY_API_URL, import.meta.env.DEV === true,
+  );
+  return resolveBrowserIdentityApiTarget(origin, path);
 }
 export type ApiResult<T=unknown> = { ok: true; data: T; status?: number } | { ok: false; status: number; error: string; data?: unknown; timedOut?: true };
 export async function api<T=unknown>(path: string, method="GET", body?: unknown,
