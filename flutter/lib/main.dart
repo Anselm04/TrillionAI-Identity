@@ -104,6 +104,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
   late StreamSubscription<AuthState> changes;
   SupabaseClient get supabase => Supabase.instance.client;
   AuthState? recoveryEvent;
+  NativeRecoveryCompletion? recoveryCompletion;
   late final IdentityAuth auth = IdentityAuth(
     supabase: supabase,
     requestCaptcha: widget.requestCaptcha,
@@ -163,6 +164,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
       if (changedAccount || signedOut) {
         page = 'signin';
         recoveryEvent = null;
+        recoveryCompletion = null;
         enrollId = null;
         qr = null;
         secret = null;
@@ -181,6 +183,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
           !sameIdentitySession(previousRecovery.accessToken, previousRecovery.user.id,
             active?.accessToken, active?.user.id)) {
         recoveryEvent = null;
+        recoveryCompletion = null;
         if (page == 'reset') page = 'signin';
         password.clear();
         confirm.clear();
@@ -189,6 +192,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
       if (state.event == AuthChangeEvent.passwordRecovery &&
           sameIdentitySession(incoming?.accessToken, incoming?.user.id,
             active?.accessToken, active?.user.id)) {
+        if (recoveryCompletion == null) recoveryCompletion = auth.beginRecovery(state);
         recoveryEvent = state;
         page = 'reset';
       }
@@ -349,13 +353,25 @@ class _IdentityScreenState extends State<IdentityScreen> {
       return sameIdentitySession(started?.accessToken, started?.user.id,
         active?.accessToken, active?.user.id);
     }
-    final validation = newPasswordValidation(password.text, confirm.text);
-    if (validation != null) throw StateError(validation);
     if (page == 'reset') {
-      final recovery = recoveryEvent;
+      final recovery = recoveryCompletion;
       if (recovery == null) throw StateError('Start password recovery again.');
-      await auth.completeRecovery(recovery, password.text, confirm.text);
+      try {
+        await recovery.complete(
+          password: recovery.passwordUpdated ? null : password.text,
+          confirmation: recovery.passwordUpdated ? null : confirm.text,
+        );
+      } finally {
+        if (mounted && identical(recoveryCompletion, recovery) &&
+            recovery.passwordUpdated) {
+          password.clear();
+          confirm.clear();
+          setState(() {});
+        }
+      }
     } else {
+      final validation = newPasswordValidation(password.text, confirm.text);
+      if (validation != null) throw StateError(validation);
       if (currentPassword.text.isEmpty) throw StateError('Enter your current password.');
       final current = currentPassword.text;
       final replacement = password.text;
@@ -1018,10 +1034,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
           if (!signedIn) authForm()
           else if (page == 'reset') Column(children: [
             const Text('Set new password'),
-            field('New password', password, obscured: true, newPassword: true, showStrength: true),
-            field('Confirm password', confirm, obscured: true, newPassword: true),
-            FilledButton(onPressed: busy ? null : savePassword,
-              child: const Text('Save password')),
+            if (recoveryCompletion?.passwordUpdated != true) ...[
+              field('New password', password, obscured: true, newPassword: true, showStrength: true),
+              field('Confirm password', confirm, obscured: true, newPassword: true),
+            ],
+            FilledButton(onPressed: busy || recoveryCompletion == null ? null : savePassword,
+              child: Text(recoveryCompletion?.passwordUpdated == true ? 'Retry sign-out' : 'Save password')),
           ])
           else if (needsMfa) mfaForm()
           else if (accountRole == null) Column(children: [

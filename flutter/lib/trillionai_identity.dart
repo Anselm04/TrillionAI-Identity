@@ -6,7 +6,9 @@ import 'auth_callbacks.dart';
 import 'identity_captcha.dart';
 import 'session_continuity.dart';
 import 'validation.dart';
+import 'native_recovery_completion.dart';
 
+export 'native_recovery_completion.dart' show NativeRecoveryCompletion, RecoverySignOutUnconfirmed;
 export 'auth_callbacks.dart' show AuthCallbacks;
 export 'identity_captcha.dart';
 export 'identity_policy_receipts.dart';
@@ -514,12 +516,8 @@ class IdentityAuth {
     return user;
   }
 
-  /// Complete recovery using the event emitted by the product's Auth client.
-  Future<void> completeRecovery(
-    AuthState recovery,
-    String password,
-    String confirmation,
-  ) async {
+  /// Bind the retryable operation to the active provider recovery event.
+  NativeRecoveryCompletion beginRecovery(AuthState recovery) {
     final confirmedSession = recovery.session;
     bool matchesRecoverySession() {
       final current = session;
@@ -535,14 +533,25 @@ class IdentityAuth {
         !matchesRecoverySession()) {
       throw StateError('A current password recovery session is required.');
     }
-    final validation = newPasswordValidation(password, confirmation);
-    if (validation != null) throw ArgumentError(validation);
-    await _supabase.auth.updateUser(UserAttributes(password: password));
-    if (!matchesRecoverySession()) {
-      throw StateError('Password updated; session revocation was not confirmed.');
-    }
-    await _supabase.auth.signOut(scope: SignOutScope.global);
+    return NativeRecoveryCompletion(
+      isCurrent: matchesRecoverySession,
+      updatePassword: (password) async {
+        await _supabase.auth.updateUser(UserAttributes(password: password));
+      },
+      signOut: () => _supabase.auth.signOut(scope: SignOutScope.global),
+    );
   }
+
+  /// Complete recovery using the event emitted by the product's Auth client.
+  /// Hosts needing a safe sign-out retry can retain [beginRecovery]'s result.
+  Future<void> completeRecovery(
+    AuthState recovery,
+    String password,
+    String confirmation,
+  ) async => beginRecovery(recovery).complete(
+    password: password,
+    confirmation: confirmation,
+  );
 
   AuthMFAGetAuthenticatorAssuranceLevelResponse get assurance =>
       _supabase.auth.mfa.getAuthenticatorAssuranceLevel();

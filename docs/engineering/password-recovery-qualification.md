@@ -136,3 +136,20 @@ The mounted browser fixture asserts the neutral receipt for a controlled
 429 and then performs the real disposable-provider reset. Focused web
 and Dart tests cover the status policy. No hosted SMTP or signed-device
 acceptance is established.
+
+### Flutter recovery sign-out retry
+
+The reference Flutter app retains a recovery completion operation bound
+to the original SDK recovery session. Once the provider acknowledges the
+password change, the app clears both password fields. If global sign-out
+is not confirmed, the next action retries only sign-out after checking
+the same session. It does not write the password again or sign out a
+replacement session discovered after the password write. The existing
+one-shot SDK method remains available; hosts that need explicit retry
+can retain the operation returned by `beginRecovery`.
+
+Focused Dart tests cover one confirmed update across a temporary
+sign-out failure, no sign-out after a lost session binding, and no
+revocation after an unconfirmed update. This does not prove a hosted
+provider outage, signed-device behavior, or invalidation of access
+tokens already issued before sign-out.
