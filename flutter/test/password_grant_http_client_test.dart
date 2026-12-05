@@ -17,6 +17,23 @@ class FixtureClient extends http.BaseClient {
       reply(request);
 }
 
+class FixturePkceStore extends GotrueAsyncStorage {
+  final Map<String,String> values = {};
+
+  @override
+  Future<String?> getItem({required String key}) async => values[key];
+
+  @override
+  Future<void> setItem({required String key, required String value}) async {
+    values[key] = value;
+  }
+
+  @override
+  Future<void> removeItem({required String key}) async {
+    values.remove(key);
+  }
+}
+
 void main() {
   test('real SDK gets an unavailable result, no retry or session, when the grant body stalls', () async {
     var calls = 0;
@@ -94,7 +111,11 @@ void main() {
         provider,
         'fixture-public-key',
         httpClient: client,
-        authOptions: const AuthClientOptions(autoRefreshToken: false),
+        authOptions: AuthClientOptions(
+          authFlowType: AuthFlowType.pkce,
+          autoRefreshToken: false,
+          pkceAsyncStorage: FixturePkceStore(),
+        ),
       );
       addTearDown(() async {
         await providerClient.dispose();
