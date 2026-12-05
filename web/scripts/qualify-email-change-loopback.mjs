@@ -109,6 +109,7 @@ async function openFixtureIdentityApi() {
       IDENTITY_OWNER_EMAIL_RECOVERY: String(process.env.LOCAL_API_ASSISTED === 'true'),
       IDENTITY_OWNER_CUSTOMER_SUSPENSION: String(process.env.LOCAL_API_OWNER_SUSPENSION === 'true'),
       IDENTITY_OWNER_CUSTOMER_LOOKUP: String(process.env.LOCAL_API_OWNER_LOOKUP === 'true'),
+      IDENTITY_CUSTOMER_SUPPORT_VIEW: String(process.env.LOCAL_API_SUPPORT_VIEW === 'true'),
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
       IDENTITY_SOCIAL_UNLINK: String(process.env.LOCAL_API_SOCIAL_UNLINK === 'true'),
       IDENTITY_DOMAIN_JOIN_INTAKE: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
@@ -1655,6 +1656,77 @@ async function qualifyOwnerStepup() {
     assertState(accepted.ok && (await accepted.json()).ok===true,'owner with fresh provider-verified TOTP can use the owner route');
     step = 'verify genuine TOTP does not grant owner privileges to a customer';
     const ordinaryToken = await stepUp(ordinary);
+    if (process.env.LOCAL_API_SUPPORT_VIEW === 'true') {
+      step = 'require explicit customer consent and return only two booleans to fresh owner';
+      const root = new URL(apiUrl).origin;
+      const submit = (token,path,method,body) => get(root+path,{
+        method,headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+        ...(body ? {body:JSON.stringify(body)} : {}),
+      });
+      const path = '/account/support-view';
+      const consent = {confirmation:'ALLOW_READ_ONLY_SUPPORT'};
+      const open = () => submit(ordinaryToken,path,'POST',consent);
+      const read = (token,grant_id) => submit(token,'/owner/support-view/read','POST',{grant_id});
+      assertState((await submit(ordinaryToken,path,'POST',{confirmation:'wrong'})).status===400,
+        'grant needs the explicit confirmation');
+      const ready = await open();
+      const grant = await ready.json();
+      assertState(ready.status===201 && /^[0-9a-f-]{36}$/.test(grant.grant_id) &&
+        Object.keys(grant).sort().join(',')==='expires_at,grant_id','customer receives only a limited lookup handle');
+      const repeat = await open();
+      assertState(repeat.status===201 && (await repeat.json()).grant_id===grant.grant_id,
+        'repeating within the original session does not extend consent');
+      assertState((await read(owner.session.access_token,grant.grant_id)).status===401,'owner without fresh MFA is denied');
+      assertState((await read(ordinaryToken,grant.grant_id)).status===403,'customer with MFA is not a support owner');
+      const view = await read(ownerToken,grant.grant_id);
+      assertState(view.ok && view.headers.get('cache-control')==='no-store','owner receives uncached read-only state');
+      assert.deepEqual(await view.json(),{email_verified:true,authenticator_configured:true});
+      const runOperator = sql => promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL,[
+        '-XwAtq','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432','-U','postgres','-d','postgres','-c',sql,
+      ], {cwd:process.cwd(),env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+        PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096});
+      await runOperator(`create function public.fixture_support_audit_deny() returns trigger language plpgsql
+        as $fixture$begin if new.action='support_view_read' then raise exception 'synthetic audit unavailable'; end if;
+        return new; end;$fixture$;
+        create trigger fixture_support_audit_deny before insert on public.identity_audit_log
+          for each row execute function public.fixture_support_audit_deny();`);
+      try {
+        const blocked = await read(ownerToken,grant.grant_id);
+        assertState(blocked.status===503,'audit outage withholds the support view');
+        assert.deepEqual(await blocked.json(),{error:'support_view_unavailable'});
+      } finally {
+        await runOperator('drop trigger fixture_support_audit_deny on public.identity_audit_log; drop function public.fixture_support_audit_deny();');
+      }
+      const peer = await createFixtureAccount();
+      assertState((await submit(peer.session.access_token,path,'DELETE')).status===204,'peer can only revoke own request');
+      assertState((await read(ownerToken,grant.grant_id)).ok,'peer revocation cannot change another consent');
+      assertState((await submit(ordinaryToken,path,'DELETE')).status===204 &&
+        (await read(ownerToken,grant.grant_id)).status===404,'customer revoke removes owner access immediately');
+
+      step = 'invalidate support views on expiry and customer sign-out';
+      const reissued = await open();
+      const expiring = await reissued.json();
+      assertState(reissued.status===201 && /^[0-9a-f-]{36}$/.test(expiring.grant_id),'a fresh grant is synthetic');
+      await runOperator(`update public.identity_customer_support_views set created_at=now()-interval '20 minutes',
+        expires_at=now()-interval '10 minutes' where grant_id='${expiring.grant_id}'::uuid;`);
+      assertState((await read(ownerToken,expiring.grant_id)).status===404,'expired reference cannot be read');
+      const last = await open();
+      const fresh = await last.json();
+      assertState(last.status===201 && fresh.grant_id!==expiring.grant_id,'new eligible consent gets a different reference');
+      assertState(!(await ordinary.flow.signOut('local')).error,'customer signs out of the original session');
+      assertState((await read(ownerToken,fresh.grant_id)).status===404,'customer sign-out removes support consent');
+      const audit = await get(base+"/rest/v1/identity_audit_log?select=action,user_id,subject_user_id&action=in.(support_view_opened,support_view_read,support_view_revoked)",{
+        headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+      });
+      const entries = await audit.json();
+      assertState(audit.ok && entries.length===6 &&
+        entries.filter(e=>e.action==='support_view_opened' && e.user_id===ordinary.uid).length===3 &&
+        entries.filter(e=>e.action==='support_view_read' && e.user_id===owner.uid && e.subject_user_id===ordinary.uid).length===2 &&
+        entries.filter(e=>e.action==='support_view_revoked' && e.user_id===ordinary.uid).length===1,
+        'audit records consent, real reads and customer revocation without storing the grant handle');
+      console.log('PASS customer-consented support: fresh owner MFA, fixed read-only state, explicit revocation, expiry, sign-out and scoped audit');
+      return;
+    }
     const denied = await ping(ordinaryToken);
     assertState(denied.status===403 && (await denied.json()).error==='forbidden','fresh MFA alone does not change role');
     console.log('PASS Identity API owner guard: no bearer or AAL1 denied, fresh verified TOTP admits only the synthetic database owner');
@@ -3218,7 +3290,7 @@ try {
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
   // The dedicated tenant fixture needs its own ordinary request budget;
   // it must not drain or relax the same limiter via a second fixture.
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_ACCESS_WINDOWS !== 'true' && process.env.LOCAL_API_TENANT !== 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_API_LOGOUT_SCOPES !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_SUPPORT_VIEW !== 'true' && process.env.LOCAL_API_ACCESS_WINDOWS !== 'true' && process.env.LOCAL_API_TENANT !== 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_API_LOGOUT_SCOPES !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();

@@ -1,0 +1,22 @@
+# Customer-consented support view (ID 107)
+
+Identity's default-off support view requires an explicit confirmation sent
+by a verified ordinary customer. The resulting opaque reference is usable
+only by a freshly MFA-verified global owner, for at most ten minutes, while
+the consenting first-party session remains active. The customer can revoke
+consent immediately. Repeating the same confirmation within the same
+session does not extend the deadline.
+
+The owner sees only whether the account's email is verified and whether a
+verified authenticator is configured. The reference is deliberately not an
+authentication token. It confers no customer login, role change, billing,
+session export, secrets or write permission. The recipient account is
+never entered into the owner client. No email or other external message
+is sent by Identity.
+
+Consent, actual reads and revocation are recorded without storing the
+reference in the audit event. The owner and customer roles are checked
+again inside the database transaction. The synthetic disposable fixture
+verifies the restricted response, denial without owner authority and fresh
+MFA, another account's inability to revoke, expiry, customer sign-out and
+that audit failure prevents disclosure. No live account, installed UI or broader impersonation is qualified.
