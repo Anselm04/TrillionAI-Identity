@@ -9,6 +9,7 @@ import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
 import { RecoveryReview } from "./RecoveryReview";
 import { ProfileEditor } from "./ProfileEditor";
+import { CommunicationPreferences } from "./CommunicationPreferences";
 import { ConnectedAccounts } from "./ConnectedAccounts";
 import { readAuthenticatorCode } from "./authenticator-code-form";
 import { chooseVerifiedTotpFactor, mayEnrollBackupTotp, verifiedTotpFactorIds } from "./mfa-factor-selection";
@@ -459,6 +460,7 @@ export default function App(){
       </section>}
       {connectedAccountKey && <ConnectedAccounts key={session.user.id + ":" + connectedAccountKey} load={loadConnectedAccounts}/>}
       <ProfileEditor key={session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
+      <CommunicationPreferences key={"comms:" + session.user.id + ":" + clientSessionId(session.access_token)} session={session}/>
       <section><h2>Change email</h2><p>New email must be verified.</p>
         <button disabled={busy} onClick={()=>void submit(async(current)=>{
           const next=window.prompt("New email");if(!next||!current())return;

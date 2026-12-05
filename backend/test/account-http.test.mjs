@@ -106,6 +106,10 @@ test("account HTTP routes enforce session scope, security headers and password p
         assert.equal(url.searchParams.get("scope"), "global");
         assert.equal(authorization, "Bearer " + bearer);
         return new Response(null, { status: globalLogoutAllowed ? 204 : 503 });
+      case "/rest/v1/identity_communication_preferences":
+        assert.equal(url.searchParams.get("user_id"), "eq." + uid);
+        assert.equal(url.searchParams.get("select"), "optional_email_updates");
+        return Response.json([]);
       case "/rest/v1/identity_memberships":
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         return Response.json([]);
