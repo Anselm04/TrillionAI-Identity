@@ -121,3 +121,13 @@ This separation uses the reviewed GitHub setup-node commit
 as a precedent for distinguishing a valid input-keyed result from
 retained historical data. No upstream source was copied. Identity only
 changes the queue and reporting; no invalidation or gate rules are relaxed.
+
+For a small review, `python3 scripts/engineering-evidence.py queue ID-070`
+returns just that requirement when it needs inspection. It does not
+refresh the checkpoint. `python3 scripts/engineering-evidence.py --at HEAD search
+'identity_owner_replacement_status' supabase/migrations` searches the resolved
+HEAD commit, with its full SHA in the grep output. If `--at` is omitted,
+search stays pinned to the existing evidence checkpoint. Use the scoped
+queue and exact search together before deciding a stale finding is missing.
+Neither command changes implementation status, historical evidence, or the
+engineering completion gate.

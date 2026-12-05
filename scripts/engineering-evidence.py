@@ -425,13 +425,18 @@ def summary(checkpoint, ids):
     }
 
 
-def trace_queue(checkpoint, register):
+def trace_queue(checkpoint, register, selected=None):
+    if selected is not None:
+        require(any(row["id"] == selected for row in register["requirements"]),
+                "Unknown requirement ID: " + selected)
     files = checkpoint["files"]
     reviews = checkpoint["reviews"]
     queue = {}
     drift = review_drift(checkpoint, revision("HEAD"))
     for row in register["requirements"]:
         requirement = row["id"]
+        if selected is not None and requirement != selected:
+            continue
         saved = reviews.get(requirement, {})
         changed = drift.get(requirement)
         if not changed and saved.get("implementation", "uninspected") != "uninspected":
@@ -460,12 +465,22 @@ def trace_queue(checkpoint, register):
     return queue
 
 
+def search_arguments(checkpoint, pattern, paths, at=None):
+    # Resolve a requested ref up front so selection is pinned and a ref is
+    # never interpolated as an option. Existing searches default to the index.
+    commit = revision(at) if at is not None else checkpoint["revision"]
+    return ["git", "grep", "-nI", "-E", "-e", pattern, commit, "--", *paths]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("seed", "refresh", "validate", "status", "search", "queue"))
-    parser.add_argument("value", nargs="?", help="Revision for refresh; regex for search")
+    parser.add_argument("value", nargs="?", help="Revision for refresh; regex for search; optional ID for queue")
+    parser.add_argument("--at", help="Search a specific Git revision without changing the checkpoint")
     parser.add_argument("paths", nargs="*", help="Git pathspecs for search")
     args = parser.parse_args()
+    require(args.at is None or args.command == "search", "--at is only supported by search")
+    require(args.command == "search" or not args.paths, "Git pathspecs are only supported by search")
     os.chdir(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\n")))
     if args.command == "seed":
         require(not Path(REGISTER).exists(), "Current register already exists")
@@ -487,13 +502,12 @@ def main():
         if args.command == "status":
             print(json.dumps(summary(checkpoint, ids), indent=2))
         elif args.command == "queue":
-            print(json.dumps(trace_queue(checkpoint, register), indent=2))
+            print(json.dumps(trace_queue(checkpoint, register, args.value), indent=2))
         elif args.command == "search":
             require(args.value, "Supply a search expression")
-            raise SystemExit(subprocess.call([
-                "git", "grep", "-nI", "-E", "-e", args.value,
-                checkpoint["revision"], "--", *args.paths,
-            ]))
+            raise SystemExit(subprocess.call(search_arguments(
+                checkpoint, args.value, args.paths, args.at,
+            )))
         else:
             print(f"Validated {len(ids)} requirement IDs at {checkpoint['revision']}")
 
