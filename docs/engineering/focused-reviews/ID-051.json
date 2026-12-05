@@ -1,0 +1,206 @@
+{
+  "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "The Identity new-password boundary uses Unicode code points and an independent UTF-8 byte limit.",
+  "scope": [
+    "backend/src/server.ts",
+    "backend/test/new-password-boundary.test.mjs",
+    "flutter/lib/validation.dart",
+    "flutter/test/validation_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/validation.ts",
+    "web/test/validation.test.mjs"
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 104,
+      "end": 108,
+      "symbol": "New password server rule"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 163,
+      "end": 186,
+      "symbol": "Identity forwards only validated signup through the configured Auth service"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 334,
+      "end": 341,
+      "symbol": "Current-password change uses the same new-password rule"
+    },
+    {
+      "path": "web/src/validation.ts",
+      "start": 1,
+      "end": 15,
+      "symbol": "Web Unicode and UTF-8 validation"
+    },
+    {
+      "path": "flutter/lib/validation.dart",
+      "start": 1,
+      "end": 20,
+      "symbol": "Flutter Unicode and UTF-8 validation"
+    }
+  ],
+  "tests": [
+    {
+      "path": "backend/test/new-password-boundary.test.mjs",
+      "start": 1,
+      "end": 57,
+      "symbol": "Synthetic registration boundary and provider refusal responses"
+    },
+    {
+      "path": "web/test/validation.test.mjs",
+      "start": 1,
+      "end": 18,
+      "symbol": "Web character and byte boundaries"
+    },
+    {
+      "path": "flutter/test/validation_test.dart",
+      "start": 1,
+      "end": 24,
+      "symbol": "Flutter character and byte boundaries"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 786,
+      "end": 835,
+      "symbol": "Disposable provider qualification of new passwords"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Pinned disposable Supabase Auth and PostgreSQL runner"
+    }
+  ],
+  "integration": [],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "backend/test/new-password-boundary.test.mjs",
+      1,
+      57
+    ],
+    [
+      "flutter/lib/validation.dart",
+      1,
+      20
+    ],
+    [
+      "flutter/test/validation_test.dart",
+      1,
+      24
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      641,
+      800
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      801,
+      960
+    ],
+    [
+      "web/src/validation.ts",
+      1,
+      15
+    ],
+    [
+      "web/test/validation.test.mjs",
+      1,
+      18
+    ]
+  ],
+  "qualification": [
+    {
+      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "status": "targeted pass",
+      "check_id": "api-new-password-boundary",
+      "command": "cd backend && node --test test/new-password-boundary.test.mjs",
+      "evidence": "Loopback accepted 12 code points, declined 11, accepted 72 bytes, declined 73.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "status": "targeted pass",
+      "check_id": "web-new-password-boundary",
+      "command": "cd web && node --experimental-strip-types --test test/validation.test.mjs test/password-input-boundary.test.mjs",
+      "evidence": "Seven focused web tests passed.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "status": "targeted pass",
+      "check_id": "flutter-new-password-boundary",
+      "command": "flutter test",
+      "evidence": "The pinned exact main Flutter job passed in run 47565693881.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "status": "targeted pass",
+      "check_id": "provider-new-password-boundary",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
+      "evidence": "Disposable Auth accepted 72 bytes and declined 73 for both ASCII and multibyte inputs.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Hosted policy parity and installed application acceptance remain unverified."
+  ]
+}

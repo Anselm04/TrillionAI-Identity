@@ -1,0 +1,110 @@
+{
+  "revision": "98972dd9a9e007a2d6b422b4fb3b89a07fdffdea",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Android and iOS reference startup use protected session and PKCE stores with no preference fallback. Process-only mode verifies removal of saved sessions in the selected provider namespace.",
+  "scope": [
+    "flutter/lib/main.dart",
+    "flutter/lib/native_auth_storage.dart",
+    "flutter/pubspec.lock",
+    "flutter/test/native_auth_storage_test.dart"
+  ],
+  "source": [
+    {
+      "path": "flutter/lib/native_auth_storage.dart",
+      "start": 1,
+      "end": 141,
+      "symbol": "Protected OS storage, per-provider session/PKCE namespaces and verified legacy cleanup"
+    }
+  ],
+  "tests": [
+    {
+      "path": "flutter/test/native_auth_storage_test.dart",
+      "start": 1,
+      "end": 159,
+      "symbol": "Platform-channel fixtures for Android and iOS options, process-only opt-out, and failure handling"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "flutter/pubspec.lock",
+      "start": 1,
+      "end": 834,
+      "symbol": "Pinned secure storage bridge and Supabase dependencies"
+    }
+  ],
+  "integration": [
+    {
+      "path": "flutter/lib/main.dart",
+      "start": 80,
+      "end": 102,
+      "symbol": "Mobile reference supplies protected storage options before Auth startup"
+    }
+  ],
+  "inspected": [
+    [
+      "flutter/lib/main.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/native_auth_storage.dart",
+      1,
+      141
+    ],
+    [
+      "flutter/pubspec.lock",
+      1,
+      160
+    ],
+    [
+      "flutter/pubspec.lock",
+      161,
+      320
+    ],
+    [
+      "flutter/pubspec.lock",
+      321,
+      480
+    ],
+    [
+      "flutter/pubspec.lock",
+      481,
+      640
+    ],
+    [
+      "flutter/pubspec.lock",
+      641,
+      800
+    ],
+    [
+      "flutter/pubspec.lock",
+      801,
+      834
+    ],
+    [
+      "flutter/test/native_auth_storage_test.dart",
+      1,
+      159
+    ]
+  ],
+  "qualification": [
+    {
+      "revision": "98972dd9a9e007a2d6b422b4fb3b89a07fdffdea",
+      "status": "targeted pass",
+      "check_id": "native-protected-storage-channel",
+      "command": "flutter test",
+      "evidence": "Pinned Flutter 3.50.1 job 47565821992 passed; storage tests exercise Android namespace, iOS device-only/non-sync options, opt-out, preference cleanup and error handling through a double.",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "98972dd9a9e007a2d6b422b4fb3b89a07fdffdea",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Signed Android/iOS hosts must separately verify actual Keystore/Keychain protection, Android backup exclusions, locked-device behavior, and upgrade/logout on the intended devices."
+  ]
+}
