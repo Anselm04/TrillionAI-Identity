@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity";
+import { IdentityApiDeadlineExceeded, identityApiDeadlineMessage, readIdentityApiResponse } from "./api-deadline";
 const apiUrl = import.meta.env.VITE_IDENTITY_API_URL ?? "http://localhost:3000";
 function endpoint(path: string): URL {
   const base = new URL(apiUrl);
@@ -20,23 +21,29 @@ export async function api<T=unknown>(path: string, method="GET", body?: unknown,
     if (expectedSession && !sameClientSession(expectedSession, session.session)) {
       return { ok: false, status: 401, error: "Session changed. Please retry." };
     }
-    const response = await fetch(endpoint(path), {
+    const { response, data } = await readIdentityApiResponse(endpoint(path), {
       redirect: "error",
       cache: "no-store",
       method,
       headers: { Authorization: `Bearer ${session.session.access_token}`, ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
-    const data = await response.json().catch(() => ({}));
     // The network response may finish after logout/login or account switching.
     // Supabase owns token refresh; allow rotation within the same session only.
     const { data: latest } = await supabase.auth.getSession();
     if (!sameClientSession(session.session, latest.session)) {
       return { ok: false, status: 401, error: "Session changed. Please retry." };
     }
-    if (!response.ok) return { ok: false, status: response.status, error: data.error ?? "Request failed", data };
+    if (!response.ok) {
+      const error = typeof data === "object" && data !== null && "error" in data && typeof data.error === "string"
+        ? data.error : "Request failed";
+      return { ok: false, status: response.status, error, data };
+    }
     return { ok: true, data: data as T };
-  } catch { return { ok: false, status: 0, error: "Cannot reach the Identity server" }; }
+  } catch (error) {
+    return { ok: false, status: 0, error: error instanceof IdentityApiDeadlineExceeded
+      ? identityApiDeadlineMessage(method) : "Cannot reach the Identity server" };
+  }
 }
 export async function publicPost(path:string, body:unknown):Promise<ApiResult> {
   if(path !== '/auth/passwordless/email') return {ok:false,status:400,error:'Unsupported public API path'};
