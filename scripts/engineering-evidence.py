@@ -386,6 +386,10 @@ def summary(checkpoint, ids):
     covered = {tuple(chunk) for review in reviews.values() for chunk in review.get("inspected", [])}
     blockers = engineering_blockers(ids, reviews)
     blockers.update({requirement: "checkpoint refresh required" for requirement in unrefreshed})
+    qualification = {
+        requirement: reviews.get(requirement, {}).get("qualification") or [{"status": "not run"}]
+        for requirement in sorted(ids)
+    }
     return {
         "revision": checkpoint["revision"],
         "head_revision": head,
@@ -418,9 +422,13 @@ def summary(checkpoint, ids):
             for requirement in by_status["confirmed missing"] + by_status["partial"]
             if requirement not in unrefreshed
         },
-        "qualification": {
-            requirement: reviews.get(requirement, {}).get("qualification") or [{"status": "not run"}]
-            for requirement in sorted(ids)
+        # Keep historical qualification for existing consumers and expose a
+        # separate HEAD-aware view. A stale pass is not a new failed test.
+        "qualification": qualification,
+        "current_qualification": {
+            requirement: ([{"status": "refresh required", "changed_paths": unrefreshed[requirement]}]
+                          if requirement in unrefreshed else evidence)
+            for requirement, evidence in qualification.items()
         },
     }
 

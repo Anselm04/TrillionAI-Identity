@@ -74,7 +74,12 @@ provenance. Reviewers establish whether the cited evidence actually proves
 the requirement and whether the declared dependency scope is complete.
 
 Use the machine-readable status output for the engineering backlog,
-uninspected queue, and qualification pipeline. Record targeted checks in
+uninspected queue, and qualification pipeline. For current qualification use
+`current_qualification`: if tracked paths affected a review, it reports
+`refresh required` and the changed paths, rather than passing through old
+test results as current. The separate `qualification` field preserves
+historical evidence for audit and existing readers. Refresh required means
+evidence is stale, not that a test failed. Record targeted checks in
 execution order. The engineering gate reports unresolved implementation
 states and missing or failing targeted checks independently of TestLab.
 A passing rerun clears a targeted failure for the same command or stable
