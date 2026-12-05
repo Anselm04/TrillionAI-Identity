@@ -258,14 +258,14 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   const v = z.object({ refresh_token: refreshCredentialSchema }).safeParse(req.body);
   if (!v.success) { res.status(401).json({ error: "session_expired" }); return; }
   const { data, error } = await publicAuthClient().auth.refreshSession({ refresh_token: v.data.refresh_token });
-  if (error?.status && error.status >= 500) { res.status(503).json({ error: "authentication_unavailable" }); return; }
+  if (isAuthRetryableFetchError(error) || (error && (error.status ?? 0) >= 500)) { res.status(503).json({ error: "authentication_unavailable" }); return; }
   if (error || !data.session || !data.user || !verifiedContact(data.user, config.IDENTITY_ALLOW_PHONE_ONLY)) { res.status(401).json({ error: "session_expired" }); return; }
   // A successful refresh by itself is insufficient: bind the returned JWT to
   // the provider-verified user, then require its session to remain active.
   // Never return freshly rotated credentials while this check is unresolved.
   const refreshedToken=data.session.access_token;
-  const {data:verified,error:verificationError}=await publicAuthClient().auth.getUser(refreshedToken);
-  if(verificationError?.status && verificationError.status>=500){
+  const {data:verified,error:verificationError}=await publicAuthClient(boundedAuthProviderFetch()).auth.getUser(refreshedToken);
+  if(isAuthRetryableFetchError(verificationError) || (verificationError && (verificationError.status??0)>=500)){
     res.status(503).json({error:"authentication_unavailable"});return;
   }
   if(verificationError||!verified.user){
@@ -278,7 +278,7 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   if(!binding){res.status(401).json({error:"session_expired"});return;}
   const {data:active,error:inventoryError}=await admin.rpc("identity_session_active",{
     p_user:binding.userId,p_session:binding.sessionId,
-  });
+  }).abortSignal(AbortSignal.timeout(4_000));
   const decision=refreshedSessionDecision(active,Boolean(inventoryError));
   if(decision==="unavailable"){res.status(503).json({error:"session_validation_unavailable"});return;}
   if(decision==="revoked"){res.status(401).json({error:"session_revoked"});return;}
