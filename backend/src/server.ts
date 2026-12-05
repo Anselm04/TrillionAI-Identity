@@ -158,7 +158,7 @@ app.post("/auth/register", limiter, wrap(async (req, res) => {
   if (!v.success) { res.status(400).json({ error: "Use a valid email and a password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
   const { email: address, password, captchaToken: proof } = v.data;
-  const { error } = await publicAuthClient().auth.signUp({ email: address, password,
+  const { error } = await publicAuthClient(boundedAuthProviderFetch()).auth.signUp({ email: address, password,
     options: { emailRedirectTo: new URL("/verified", config.APP_URL).href, captchaToken: proof } });
   // The pinned provider rejects weak signup passwords before any account lookup.
   // Report only the password policy outcome, not provider diagnostics or account state.
@@ -193,7 +193,7 @@ app.post("/auth/resend", limiter, wrap(async (req, res) => {
   const v = z.object({ email, captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Valid email required" }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
-  const { error } = await publicAuthClient().auth.resend({ email: v.data.email, type: "signup",
+  const { error } = await publicAuthClient(boundedAuthProviderFetch()).auth.resend({ email: v.data.email, type: "signup",
     options: { emailRedirectTo: new URL("/verified", config.APP_URL).href, captchaToken: v.data.captchaToken } });
   if (error) {
     if (verificationResendIsNeutral(error.code)) {
