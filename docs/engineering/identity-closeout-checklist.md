@@ -61,7 +61,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 5 | Magic link | Partial | [Mounted opt-in email-link flow](email-sign-in-link-qualification.md) passed with disposable Identity API, real Auth and same-browser PKCE. Numeric sign-in stayed separate; hosted and device acceptance remain open. |
 | 6 | Email OTP | Partial | Disposable Auth numeric delivery/redemption passed. [Web and Flutter feedback](email-template-qualification.md) have offline tests; hosted delivery, rate behavior, and mounted device journeys remain open. |
 | 7 | Passkeys | Partial | [Mounted web enrollment, sign-in and removal](passkey-browser-qualification.md) passed. The [Flutter host adapter](native-passkey-adapter.md) passed SDK fixtures. Hosted relying party, host wiring and signed-device acceptance remain open. |
-| 8 | Local biometric unlock | Trace | Current source and tests still need tracing; absence not established. |
+| 8 | Local biometric unlock | Partial | [Opt-in native account view lock](native-local-unlock.md) binds approval to the same foreground provider session. Host OS prompt, real signed apps and device acceptance remain open. |
 | 9 | Anonymous account and conversion | Trace | Current source and tests still need tracing; absence not established. |
 | 10 | Invite-only signup and waitlists | Trace | Current source and tests still need tracing; absence not established. |
 | 11 | Availability checks without enumeration | Partial | [Neutral registration receipt](registration-privacy-boundary.md) verified for the provider’s duplicate outcome. No public existence lookup added; raw provider and hosted behavior remain open. |
