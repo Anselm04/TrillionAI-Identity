@@ -333,6 +333,36 @@ function fixtureAuthenticatorCode(secret, period) {
   return String((mac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
+const notificationAssertions = process.env.LOCAL_SECURITY_NOTIFICATIONS === 'true';
+async function countSecurityNotices(marker, address, excluded = []) {
+  const list = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+  let count = 0;
+  for (const message of list.messages ?? []) {
+    const detail = await (await get('http://127.0.0.1:38025/api/v1/message/' +
+      encodeURIComponent(message.ID))).json();
+    if (!(detail.HTML ?? '').includes('data-identity-template="' + marker + '"')) continue;
+    assertState(message.To?.length === 1 && message.To[0].Address === address,
+      'the tracked security notice reached only the intended synthetic mailbox');
+    assertState(!/<(?:a|img|iframe|script|form)\b|https?:\/\//i.test(detail.HTML) &&
+      !excluded.some(secret => secret && detail.HTML.includes(secret)),
+      'a security notice must not expose secrets, links, embedded assets or actions');
+    count++;
+  }
+  return count;
+}
+
+async function expectSecurityNotices(marker, address, count, excluded = [], quiet = false) {
+  // Sender is synchronous in the tested provider; allow for mailbox indexing.
+  // A zero-count assertion samples several times instead of racing delivery.
+  let observed = -1;
+  for (let index=0; index<(quiet ? 3 : 30); index++) {
+    observed = await countSecurityNotices(marker, address, excluded);
+    if (observed > count || (!quiet && observed === count)) break;
+    await sleep(150);
+  }
+  assertState(observed === count, 'expected security notice count for the observed action');
+}
+
 async function qualifyBackupTotp() {
   let step = 'confirm synthetic sign-up';
   try {
@@ -354,12 +384,19 @@ async function qualifyBackupTotp() {
     const confirmed = await identity.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
     assertState(!confirmed.error && confirmed.data.user?.id === uid, 'confirmed expected synthetic account');
     const period = () => Math.floor(Date.now() / 30_000);
+    let notices = 0;
     const enroll = async label => {
       const { data, error } = await identity.mfa.enrollTotp(label);
       assertState(!error && data?.type === 'totp' && typeof data.totp?.secret === 'string', 'provider enrollment succeeds');
+      if (notificationAssertions) {
+        await expectSecurityNotices('security-authenticator-added', email, notices, [data.totp.secret], true);
+      }
       const window = period();
       const verified = await identity.mfa.verifyTotp(data.id, fixtureAuthenticatorCode(data.totp.secret, window));
       assertState(!verified.error, 'provider verifies the enrolled factor');
+      if (notificationAssertions) {
+        await expectSecurityNotices('security-authenticator-added', email, ++notices, [data.totp.secret]);
+      }
       return { id: data.id, secret: data.totp.secret, window };
     };
     const assurance = async (flow, level) => {
@@ -406,6 +443,9 @@ async function qualifyBackupTotp() {
     assertState(!remaining.error && remaining.data.totp.length === 1 &&
       remaining.data.totp[0].id === backup.id, 'only the verified backup remains');
     console.log('PASS backup authenticator: separate factors, AAL1 cannot add or remove verified factors, backup grants AAL2 and remains verified after primary removal');
+    if (notificationAssertions) {
+      console.log('PASS authenticator-added notices: no notice for pending enrollment; a safe notice for each verified factor only');
+    }
   } catch (error) {
     console.error(`FAIL backup authenticator at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
@@ -860,6 +900,9 @@ async function qualifyApiPasswordChange() {
       'wrong current password is rejected');
     const before = await prior.provider.auth.refreshSession();
     assertState(!before.error && before.data.session?.user.id===uid,'an unrelated action did not revoke the prior session');
+    if (notificationAssertions) {
+      await expectSecurityNotices('security-password-changed', email, 0, [current, replacement], true);
+    }
     step = 'accept authenticated password change and confirm global sign-out';
     const accepted = await submit(current);
     const result = await accepted.json();
@@ -879,6 +922,19 @@ async function qualifyApiPasswordChange() {
     const entries = await audit.json();
     assertState(audit.ok && entries.length===1 && entries[0].user_id===uid,'successful password change is audited once');
     console.log('PASS authenticated password change: incorrect current password denied, new password verified for the same account, old sessions revoked, and one audit event');
+    if (notificationAssertions) {
+      step = 'distinguish the admin-backed Identity API from the provider self-service notice';
+      await expectSecurityNotices('security-password-changed', email, 0, [current, replacement], true);
+      const selfServicePassword = randomUUID() + 'S4!';
+      const updated = await fresh.provider.auth.updateUser({
+        password: selfServicePassword, current_password: replacement,
+      });
+      assertState(!updated.error && updated.data.user?.id === uid,
+        'disposable provider self-service password update succeeded on the same account');
+      await expectSecurityNotices('security-password-changed', email, 1,
+        [current, replacement, selfServicePassword]);
+      console.log('PASS password-changed notice boundary: the provider self-service update sends one safe notice; the admin-backed Identity API does not issue this provider notice');
+    }
   } catch (error) {
     console.error(`FAIL authenticated password change at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;

@@ -35,9 +35,11 @@ browser_passkey_mode=false
 browser_passkey_transport=internal
 magic_link_mode=false
 mounted_magic_link_mode=false
+security_notification_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-templates) email_templates_mode=true; otp_mode=true; recovery_mode=true ;;
+    --include-security-notifications) security_notification_mode=true; api_session_mode=true; api_password_mode=true; totp_mode=true ;;
     --include-mounted-magic-link) mounted_magic_link_mode=true; magic_link_mode=true; api_session_mode=true ;;
     --include-magic-link) magic_link_mode=true; api_session_mode=true ;;
     --include-email-otp) otp_mode=true ;;
@@ -161,10 +163,10 @@ if "$api_session_mode"; then
   [[ "$POSTGREST_BIN" = /* && -x "$POSTGREST_BIN" && "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
 fi
 # Refuse to start if a test port already belongs to another process.
-LOCAL_API_SESSIONS="$api_session_mode" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_MAGIC_LINK="$magic_link_mode" node --input-type=module <<'JS'
+LOCAL_API_SESSIONS="$api_session_mode" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" node --input-type=module <<'JS'
 import { createServer } from 'node:net';
 const ports = [38432, 38025, 38026, 38881, 38444];
-if (process.env.LOCAL_EMAIL_OTP === 'true' || process.env.LOCAL_API_ASSISTED === 'true' || process.env.LOCAL_MAGIC_LINK === 'true') ports.push(38020);
+if (process.env.LOCAL_EMAIL_OTP === 'true' || process.env.LOCAL_API_ASSISTED === 'true' || process.env.LOCAL_MAGIC_LINK === 'true' || process.env.LOCAL_SECURITY_NOTIFICATIONS === 'true') ports.push(38020);
 if (process.env.LOCAL_API_SESSIONS === 'true') ports.push(38023);
 if (process.env.LOCAL_BROWSER_PASSKEY === 'true') ports.push(38445);
 for (const port of ports) {
@@ -222,7 +224,7 @@ pg_started=true
   --smtp-allowed-recipients '^[a-zA-Z0-9-]+@identity\.invalid$' --database "$run/mail.db" >"$run/mail.log" 2>&1 &
 mail_pid=$!
 template_config=()
-if "$otp_mode" || "$api_assisted_mode" || "$magic_link_mode"; then
+if "$otp_mode" || "$api_assisted_mode" || "$magic_link_mode" || "$security_notification_mode"; then
   IDENTITY_TEMPLATE_DIRECTORY="$root/supabase/templates" node --input-type=module >"$run/template.log" 2>&1 <<'JS' &
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
@@ -233,6 +235,8 @@ const tracked = new Map([
   ['/confirmation', 'signup-confirmation.html'],
   ['/recovery', 'standard-password-recovery.html'],
   ['/email-change', 'email-address-change.html'],
+  ['/password-changed', 'password-changed-notification.html'],
+  ['/authenticator-added', 'authenticator-added-notification.html'],
 ].map(([path, file]) => [path, readFileSync(join(process.env.IDENTITY_TEMPLATE_DIRECTORY, file), 'utf8')]));
 createServer((req, res) => {
   if (req.method !== 'GET' || !(tracked.has(req.url) || req.url === '/owner-assisted' || req.url === '/passwordless-routing')) {
@@ -262,6 +266,12 @@ JS
       GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE=http://127.0.0.1:38020/email-change)
   fi
   if "$api_assisted_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/owner-assisted); fi
+  if "$security_notification_mode"; then
+    template_config+=(GOTRUE_MAILER_NOTIFICATIONS_PASSWORD_CHANGED_ENABLED=true
+      GOTRUE_MAILER_NOTIFICATIONS_MFA_FACTOR_ENROLLED_ENABLED=true
+      GOTRUE_MAILER_TEMPLATES_PASSWORD_CHANGED_NOTIFICATION=http://127.0.0.1:38020/password-changed
+      GOTRUE_MAILER_TEMPLATES_MFA_FACTOR_ENROLLED_NOTIFICATION=http://127.0.0.1:38020/authenticator-added)
+  fi
 fi
 allow_redirects=https://127.0.0.1:38444/verified,https://127.0.0.1:38444/reset
 if "$api_assisted_mode"; then allow_redirects+=,https://127.0.0.1:38444/reset/assisted; fi
@@ -386,7 +396,7 @@ JS
 fi
 cd -- "$run"
 env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
-  LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
+  LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
   timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
 
 if "$password_storage_mode"; then
