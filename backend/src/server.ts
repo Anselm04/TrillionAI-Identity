@@ -1279,6 +1279,34 @@ app.post("/owner/customers/:id/password-recovery", limiter, guard("owner"), wrap
   res.status(202).json(neutral);
 }));
 
+if (config.IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW) {
+  app.get("/owner/signup-waitlist", limiter, guard("owner"), wrap(async (req, res) => {
+    const timestamp = z.string().datetime({offset:true});
+    const query = z.strictObject({
+      limit: z.string().regex(/^[0-9]{1,2}$/).optional(),
+      after_time: timestamp.optional(),
+      after_id: z.string().uuid().optional(),
+    }).safeParse(req.query);
+    if (!query.success) { res.status(400).json({error:"invalid_waitlist_page"}); return; }
+    const size = Number(query.data.limit ?? 20);
+    if (size < 1 || size > 25 || Boolean(query.data.after_time) !== Boolean(query.data.after_id)) {
+      res.status(400).json({error:"invalid_waitlist_page"}); return;
+    }
+    const actor = principal(req);
+    const result = await admin.rpc("identity_owner_signup_waitlist_page", {
+      p_actor: actor.uid, p_session: actor.sessionId, p_limit: size,
+      p_after_time: query.data.after_time ?? null, p_after_id: query.data.after_id ?? null,
+    }).abortSignal(AbortSignal.timeout(4000)).then(value=>value,()=>null);
+    if (!result || result.error) { res.status(503).json({error:"waitlist_review_unavailable"}); return; }
+    const rows = z.array(z.strictObject({
+      request_id: z.string().uuid(), email,
+      requested_at: timestamp, expires_at: timestamp,
+    })).max(size).safeParse(result.data);
+    if (!rows.success) { res.status(503).json({error:"waitlist_review_unavailable"}); return; }
+    const last = rows.data.length === size ? rows.data.at(-1) : undefined;
+    res.json({requests:rows.data,next:last ? {after_id:last.request_id,after_time:last.requested_at} : null});
+  }));
+}
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));
 app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (_err instanceof BrowserOriginDenied) {
