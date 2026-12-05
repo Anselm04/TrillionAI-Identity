@@ -1,7 +1,7 @@
 import {useScopedOperation} from "./use-scoped-operation";
 import {useState} from "react";
 import {api} from "./api";
-import {parseOneTimeServiceKey} from "./service-key-receipt";
+import {parseOneTimeServiceKey,readServiceCredentialPage,serviceCredentialRevocationConfirmed} from "./service-key-receipt";
 import type {ClientSessionSnapshot} from "./session-continuity";
 
 type Credential={id:string;name:string;secret_hint:string;scopes:string[];expires_at:string;revoked_at:string|null};
@@ -11,11 +11,15 @@ export function ServiceCredentials({organisationId,clientId,session}:{organisati
  const {busy,message,run,current}=useScopedOperation(()=>{setItems([]);setCursor(null);setName("");setDays(30);setIssued(null);});
  const path="/v1/organisations/"+encodeURIComponent(organisationId)+"/clients/"+encodeURIComponent(clientId)+"/credentials";
  async function load(ticket:number,after:string|null=null){
-  const result=await api<{credentials:Credential[];next_cursor:string|null}>(path+(after?"?after="+encodeURIComponent(after):""),"GET",undefined,session);
+  const result=await api(path+(after?"?after="+encodeURIComponent(after):""),"GET",undefined,session);
   if(!current(ticket))return;
-  if(!result.ok)throw Error(result.error);
-  setItems(previous=>after?[...previous,...result.data.credentials]:result.data.credentials);
-  setCursor(result.data.next_cursor);
+  const page=result.ok?readServiceCredentialPage(result.status,result.data,after):null;
+  if(!page){
+   setItems([]);setCursor(null);
+   throw Error("Credential inventory could not be verified. Reload the list before trying again.");
+  }
+  setItems(previous=>after?[...previous,...page.credentials]:page.credentials);
+  setCursor(page.next_cursor);
  }
  async function create(ticket:number){
   const expectedName=name.trim();
@@ -24,7 +28,7 @@ export function ServiceCredentials({organisationId,clientId,session}:{organisati
   const result=await api(path,"POST",{name:expectedName,expires_in_days:days,scopes:["identity:service:read"]},session);
   if(!current(ticket))return;
   if(!result.ok)throw Error(result.error);
-  const secret=parseOneTimeServiceKey(result.data,expectedName);
+  const secret=result.status===201?parseOneTimeServiceKey(result.data,expectedName):null;
   if(!secret)throw Error("Credential creation status is unknown. Check the credential list before trying again.");
   setIssued(secret);setName("");
   await load(ticket);
@@ -32,8 +36,12 @@ export function ServiceCredentials({organisationId,clientId,session}:{organisati
  async function revoke(ticket:number,id:string){
   const result=await api(path+"/"+encodeURIComponent(id),"DELETE",undefined,session);
   if(!current(ticket))return;
-  if(!result.ok)throw Error(result.error);
-  setIssued(null);await load(ticket);
+  setIssued(null);
+  if(!result.ok||!serviceCredentialRevocationConfirmed(result.status)){
+   setItems([]);setCursor(null);
+   throw Error("Credential revocation could not be verified. Reload the list before trying again.");
+  }
+  await load(ticket);
  }
  return <section>
   <h4>Server-to-server credentials</h4>
