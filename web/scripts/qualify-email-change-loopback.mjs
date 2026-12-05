@@ -315,6 +315,43 @@ async function qualifyApiReadiness() {
       await status('/ready',200,'ready');
     }
     console.log('PASS readiness requires disposable Auth and role store; liveness and recovery remain independent');
+
+    step = 'confirm a synthetic customer through the real provider';
+    const client = createClient(base,'synthetic-local-publishable-key',{
+      auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+    });
+    const flow = createIdentityAuth({supabase:client,verificationUrl:callback,recoveryUrl:base+'/reset'});
+    const email = `protected-readiness-${randomUUID()}@identity.invalid`;
+    const signup = await flow.signUp(email,randomUUID()+'R5!');
+    assertState(!signup.error && signup.data.user?.id,'synthetic customer registration succeeds');
+    const verified = await follow((await localMail([email],'signup')).get(email));
+    const signedIn = await flow.exchangeCallbackCode(verified.searchParams.get('code')??'');
+    const session = signedIn.data.session;
+    assertState(!signedIn.error && session?.user.id===signup.data.user.id,'same synthetic customer confirmed');
+    const me = () => get(apiUrl+'/me',{headers:{authorization:'Bearer '+session.access_token}});
+    const accountIsAccessible = async () => {
+      const response = await me();
+      const body = await response.json();
+      assertState(response.ok && body.id===session.user.id && body.role==='customer',
+        'the same first-party session has only its expected customer access');
+    };
+    await accountIsAccessible();
+    for (const [path,error] of [
+      ['/auth/v1/user','authentication_unavailable'],
+      ['/rest/v1/rpc/identity_session_active','session_validation_unavailable'],
+      ['/rest/v1/identity_global_roles','authorization_unavailable'],
+    ]) {
+      step = 'interrupt a dependency while checking protected account access: '+path;
+      readinessUnavailablePath = path;
+      const response = await me();
+      const body = await response.json();
+      assertState(response.status===503 && response.headers.get('cache-control')==='no-store'
+        && Object.keys(body).join()==='error' && body.error===error,
+        'a dependency outage withholds account data and does not claim the session was rejected');
+      readinessUnavailablePath = '';
+      await accountIsAccessible();
+    }
+    console.log('PASS disposable protected-route outages: Auth, session and role interruptions remain unavailable, same session recovered each time');
   } catch (error) {
     console.error(`FAIL Identity readiness during ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode=1;

@@ -22,3 +22,17 @@ and rate limit, a rejected bearer, a confirmed revoked session, and an
 actually aborted role lookup. It verifies downstream authorization reads
 are not invoked after earlier failures. This does not establish hosted
 service performance or change guard configuration in another product.
+
+## Disposable provider verification
+
+The `--qualify-api-readiness` mode also opens an actual synthetic
+customer session using the pinned Auth instance, disposable PostgreSQL,
+PostgREST and local mail. The fixture proxy interrupts Auth's bearer
+verification, the active-session RPC, and the role read separately.
+During each interruption the protected account endpoint returns only
+the appropriate unavailable response, with no account data. Restoring
+the dependency makes the same existing customer session usable, without
+signing in again or granting a higher role.
+
+This complements the deterministic timeout/cancellation fixture; it
+uses no hosted services, production accounts or provider credentials.
