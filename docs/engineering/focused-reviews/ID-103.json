@@ -1,0 +1,201 @@
+{
+  "revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "The approved exact-search capability is implemented for the global owner. Search by verified email or exact customer UUID returns only one customer UUID, with an audit. Broad enumeration and staff or tenant-owner directory access are not authorized by this workflow.",
+  "scope": [
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-owner-customer-lookup.sql",
+    "supabase/migrations/20261206120001_identity_owner_customer_lookup.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-owner-lookup-console.mjs",
+    "web/src/App.tsx",
+    "web/src/OwnerCustomerLookup.tsx",
+    "web/src/owner-customer-lookup.ts"
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 1369,
+      "end": 1393,
+      "symbol": "Owner-only exact verified customer lookup; no directory"
+    },
+    {
+      "path": "supabase/migrations/20261206120001_identity_owner_customer_lookup.sql",
+      "start": 1,
+      "end": 54,
+      "symbol": "Verified exact selector with active owner MFA session and mandatory audit"
+    },
+    {
+      "path": "web/src/OwnerCustomerLookup.tsx",
+      "start": 1,
+      "end": 82,
+      "symbol": "Private form and session-loss handling"
+    },
+    {
+      "path": "web/src/owner-customer-lookup.ts",
+      "start": 1,
+      "end": 36,
+      "symbol": "Default-off owner visibility, exact request and result validation"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1915,
+      "end": 1949,
+      "symbol": "Disposable API real Auth MFA and committed lookup audit"
+    },
+    {
+      "path": "web/scripts/qualify-owner-lookup-console.mjs",
+      "start": 1,
+      "end": 103,
+      "symbol": "Mounted reference owner console: keyboard, redacted exact receipt, stale-session handling"
+    },
+    {
+      "path": "scripts/test-owner-customer-lookup.sql",
+      "start": 1,
+      "end": 91,
+      "symbol": "SQL lookup privileges, invalid sessions, no partial directory, audit"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "backend/src/config.ts",
+      "start": 43,
+      "end": 43,
+      "symbol": "Owner lookup defaults off"
+    },
+    {
+      "path": "web/src/App.tsx",
+      "start": 616,
+      "end": 625,
+      "symbol": "Owner-only conditional console with session-scoped request"
+    },
+    {
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "end": 73,
+      "symbol": "Privileged guard and fresh verified MFA"
+    },
+    {
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "end": 673,
+      "symbol": "Pinned disposable real Auth/PostgreSQL tooling"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/config.ts",
+      1,
+      89
+    ],
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "backend/src/server.ts",
+      1281,
+      1440
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      673
+    ],
+    [
+      "scripts/test-owner-customer-lookup.sql",
+      1,
+      91
+    ],
+    [
+      "supabase/migrations/20261206120001_identity_owner_customer_lookup.sql",
+      1,
+      54
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1761,
+      1920
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1921,
+      2080
+    ],
+    [
+      "web/scripts/qualify-owner-lookup-console.mjs",
+      1,
+      103
+    ],
+    [
+      "web/src/App.tsx",
+      481,
+      640
+    ],
+    [
+      "web/src/OwnerCustomerLookup.tsx",
+      1,
+      82
+    ],
+    [
+      "web/src/owner-customer-lookup.ts",
+      1,
+      36
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "owner-exact-search-disposable-auth",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-lookup",
+      "evidence": "Disposable HTTP qualified owner role and fresh real Auth MFA, exact results only, verified email, neutral miss and committed audit.",
+      "revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "owner-exact-search-mounted",
+      "command": "node web/scripts/qualify-owner-lookup-console.mjs",
+      "evidence": "Pinned browser fixture covered keyboard submission, receipt validation and session-switch cleanup.",
+      "revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3"
+    }
+  ],
+  "blockers": [
+    "Real operator environment and installed product acceptance remain pending. The feature stays off by default."
+  ]
+}
