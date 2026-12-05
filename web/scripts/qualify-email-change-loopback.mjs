@@ -112,6 +112,7 @@ async function openFixtureIdentityApi() {
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
       IDENTITY_SOCIAL_UNLINK: String(process.env.LOCAL_API_SOCIAL_UNLINK === 'true'),
       IDENTITY_DOMAIN_JOIN_INTAKE: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
+      IDENTITY_DATABASE_ACCESS_WINDOWS: String(process.env.LOCAL_API_ACCESS_WINDOWS === 'true'),
       IDENTITY_DOMAIN_JOIN_REVIEW: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
       IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
     });
@@ -2728,6 +2729,63 @@ async function qualifyManagedOAuth() {
   }
 }
 
+async function qualifyIdentityAccessWindows() {
+  const api = await openFixtureIdentityApi();
+  try {
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const createAccount = async () => {
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const auth = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `window-${randomUUID()}@identity.invalid`;
+      const signup = await auth.signUp(email,randomUUID()+'T9!');
+      assertState(!signup.error && signup.data.user?.id,'synthetic sign-up accepted');
+      const landing = await follow((await localMail([email],'signup')).get(email));
+      const confirmed = await auth.exchangeCallbackCode(landing.searchParams.get('code')??'');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===signup.data.user.id,'synthetic account confirmed');
+      const session = confirmed.data.session;
+      const claims = JSON.parse(Buffer.from(session.access_token.split('.')[1],'base64url'));
+      assertState(/^[0-9a-f-]{36}$/.test(claims.session_id) &&
+        claims.exp > Math.floor(Date.now()/1000)+120,'fixture uses a genuinely issued unexpired access token');
+      return {provider, session, id:claims.session_id};
+    };
+    const control = await createAccount();
+    const aged = await createAccount();
+    const idle = await createAccount();
+    const call = account => get(apiUrl+'/me',{headers:{authorization:'Bearer '+account.session.access_token}});
+    const check = async(response,status,error) => {
+      assertState(response.status===status && (await response.json()).error===error,
+        `Identity access window returns ${status} ${error}, observed ${response.status}`);
+    };
+    const runSql = async(sql)=>(await promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL,[
+      '-XwAtq','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432','-U','postgres','-d','postgres','-c',sql,
+    ],{cwd:process.cwd(),env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+      PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096})).stdout.trim();
+    await check(await call(control),503,'session_validation_unavailable');
+    await runSql('insert into public.identity_access_session_window(absolute_seconds,idle_seconds) values (60,30)');
+    assertState((await call(control)).ok,'current control session is usable');
+    await runSql(`update auth.sessions set created_at=now()-interval '100 seconds',
+      refreshed_at=timezone('UTC',now()) where id='${aged.id}'::uuid;`);
+    await runSql(`update auth.sessions set created_at=now()-interval '45 seconds',
+      refreshed_at=timezone('UTC',now()-interval '40 seconds') where id='${idle.id}'::uuid;`);
+    assertState(!(await aged.provider.auth.getUser(aged.session.access_token)).error,
+      'provider still verifies the unexpired bearer without this separate API policy');
+    await check(await call(aged),401,'session_expired');
+    await check(await call(idle),401,'session_expired');
+    const refresh = await get(apiUrl+'/auth/refresh',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({refresh_token:aged.session.refresh_token})});
+    await check(refresh,401,'session_expired');
+    assertState((await call(control)).ok,'unrelated active session remains usable');
+    const noPermission=await runSql("select not has_table_privilege('service_role','public.identity_access_session_window','INSERT,UPDATE,DELETE')");
+    assertState(noPermission==='t','the runtime cannot configure the access window');
+    console.log('PASS optional Identity API access windows: unavailable policy fails closed, idle and absolute expiry deny unexpired access, and absolute expiry withholds renewed credentials');
+  } finally {
+    api.closeAllConnections();
+    await new Promise(resolve=>api.close(resolve));
+  }
+}
+
 async function qualifyApiAccessExpiry(mode) {
   let step = 'confirm a synthetic account and receive an ordinary access token';
   let api;
@@ -3088,7 +3146,9 @@ async function qualifyBrowserPasskey() {
 }
 
 try {
-  if (process.env.LOCAL_API_GUEST_BOUNDARY === 'true') {
+  if (process.env.LOCAL_API_ACCESS_WINDOWS === 'true') {
+    await qualifyIdentityAccessWindows();
+  } else if (process.env.LOCAL_API_GUEST_BOUNDARY === 'true') {
     await qualifyGuestAccountBoundary();
   } else if (process.env.LOCAL_API_DENIAL_SIGNAL === 'true') {
     await qualifyPasswordDenialSignal();
@@ -3125,7 +3185,7 @@ try {
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
   // The dedicated tenant fixture needs its own ordinary request budget;
   // it must not drain or relax the same limiter via a second fixture.
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_TENANT !== 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_API_LOGOUT_SCOPES !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_ACCESS_WINDOWS !== 'true' && process.env.LOCAL_API_TENANT !== 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_API_LOGOUT_SCOPES !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();

@@ -1,6 +1,7 @@
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { boundedAuthProviderFetch } from "./auth-provider-fetch.js";
 import { config } from "./config.js";
+import { checkedSessionInventory } from "./checked-session-inventory.js";
 import { verifiedContact } from "./verified-contact.js";
 import { authenticatedIdentityTokenAudience, authenticatedPermanentIdentity, authenticatedSessionId, authenticatedSessionAssurance } from "./session-id.js";
 import type { Request, RequestHandler } from "express";
@@ -32,10 +33,9 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
       }
       const sessionId = authenticatedSessionId(token,user.id);
       if (!sessionId) { res.status(401).json({error:"invalid_session"}); return; }
-      const {data: active,error: sessionError} = await admin.rpc("identity_session_active",{p_user:user.id,p_session:sessionId})
-        .abortSignal(AbortSignal.timeout(4_000));
-      if (sessionError || typeof active !== "boolean") { res.status(503).json({error:"session_validation_unavailable"}); return; }
-      if (!active) { res.status(401).json({error:"session_revoked"}); return; }
+      const decision = await checkedSessionInventory(user.id,sessionId);
+      if (decision === "unavailable") { res.status(503).json({error:"session_validation_unavailable"}); return; }
+      if (decision !== "active") { res.status(401).json({error:decision === "expired" ? "session_expired" : "session_revoked"}); return; }
       const { data: roleRow, error: roleError } = await admin.from("identity_global_roles").select("role")
         .eq("user_id", user.id).abortSignal(AbortSignal.timeout(4_000)).maybeSingle();
       if (roleError || (roleRow && !["owner","admin"].includes(roleRow.role))) {

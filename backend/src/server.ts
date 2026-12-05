@@ -1,3 +1,4 @@
+import { checkedSessionInventory } from "./checked-session-inventory.js";
 import { checkFreshAuthenticator } from "./authz.js";
 import { createPasswordDenialSignal } from "./password-denial-signal.js";
 import { verifiedContact } from "./verified-contact.js";
@@ -24,7 +25,7 @@ import { config } from "./config.js";
 import { admin, publicAuthClient } from "./supabase.js";
 import { guard, type AuthRequest } from "./guards.js";
 import { authenticatedPermanentIdentity } from "./session-id.js";
-import { refreshCredentialSchema, refreshedSessionBinding, refreshedSessionDecision } from "./refresh-session-guard.js";
+import { refreshCredentialSchema, refreshedSessionBinding } from "./refresh-session-guard.js";
 import { hooks } from "./hooks.js";
 import { initializeStripeBilling } from "./stripe-bootstrap.js";
 import { cancelDirectSubscriptionVerified, BillingVerificationError } from "./billing.js";
@@ -297,12 +298,9 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
     verifiedContactConfirmed:Boolean(verifiedContact(verified.user, config.IDENTITY_ALLOW_PHONE_ONLY)),
   });
   if(!binding){res.status(401).json({error:"session_expired"});return;}
-  const {data:active,error:inventoryError}=await admin.rpc("identity_session_active",{
-    p_user:binding.userId,p_session:binding.sessionId,
-  }).abortSignal(AbortSignal.timeout(4_000));
-  const decision=refreshedSessionDecision(active,Boolean(inventoryError));
+  const decision=await checkedSessionInventory(binding.userId,binding.sessionId);
   if(decision==="unavailable"){res.status(503).json({error:"session_validation_unavailable"});return;}
-  if(decision==="revoked"){res.status(401).json({error:"session_revoked"});return;}
+  if(decision!=="active"){res.status(401).json({error:decision==="expired"?"session_expired":"session_revoked"});return;}
   res.json({ access_token:refreshedToken, refresh_token:data.session.refresh_token,
     expires_at:data.session.expires_at });
 }));

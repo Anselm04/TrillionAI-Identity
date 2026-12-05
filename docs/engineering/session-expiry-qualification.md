@@ -85,3 +85,29 @@ Build the backend and run the existing disposable loopback harness separately
 with `--qualify-session-single` and `--qualify-session-multiple`. This replay
 uses synthetic accounts only and does not print or transmit keys to external
 systems.
+
+## Optional Identity API access windows
+
+When the default-off `IDENTITY_DATABASE_ACCESS_WINDOWS` option is enabled,
+Identity's protected API and refresh response perform a second database
+check using an independently configured operator policy. No policy row is
+installed; if the feature is enabled without one, the API fails closed.
+The runtime cannot edit that policy. A checked session can fail for
+absolute age or elapsed time since the provider's recorded refresh
+(using creation time if no refresh was recorded). Auth timestamps are
+interpreted in UTC; the policy does not change those timestamps.
+
+This is an additional Identity API boundary, not a Supabase setting.
+Hosted operators must align it with provider policies, particularly for
+idle renewal: the API verifies the result after the provider rotation,
+and the provider must reject a refresh for a session it considers idle.
+This change does not stop direct use of a bearer with another service
+or prove hosted timing. Normal provider validation, MFA, roles and
+revocation are preserved.
+
+Run `bash scripts/qualify-email-change-loopback.sh --qualify-identity-access-windows`
+against a disposable provider. The fixture confirms that an existing
+unexpired bearer is denied by Identity after the optional absolute or
+idle window, absolute age withholds renewed credentials, missing policy
+fails closed, a current session still works and the runtime cannot
+modify the policy.
