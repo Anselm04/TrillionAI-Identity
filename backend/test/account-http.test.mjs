@@ -50,6 +50,9 @@ test("account HTTP routes enforce session scope, security headers and password p
   let historyReply = [];
   let historyStalled = false;
   let historyAborted = false;
+  let profileRows = [{display_name:"Existing name"}];
+  let profileReadStalled = false;
+  let profileReadAborted = false;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://supabase.invalid");
@@ -96,13 +99,19 @@ test("account HTTP routes enforce session scope, security headers and password p
         assert.equal(body.email, "verified@example.test");
         return Response.json({}, { status: recoveryUnavailable ? 503 : 200 });
       case "/rest/v1/identity_profiles":
+        assert.ok(options.signal instanceof AbortSignal, "profile storage traffic has a deadline");
         if (options.method === "POST") {
           assert.equal(url.searchParams.get("select"), "display_name");
           return Response.json({ display_name: body.display_name === "Unconfirmed name"
             ? "Different stored name" : body.display_name }, { status: 201 });
         }
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
-        return Response.json([{ display_name: "Existing name" }]);
+        if (profileReadStalled) return new Promise((_,reject) =>
+          options.signal.addEventListener("abort",() => {
+            profileReadAborted = true;
+            reject(options.signal.reason);
+          },{once:true}));
+        return Response.json(profileRows);
       case "/auth/v1/token":
         assert.equal(url.searchParams.get("grant_type"), "password");
         assert.equal(body.email, user.email);
@@ -239,6 +248,31 @@ test("account HTTP routes enforce session scope, security headers and password p
   assert.deepEqual(await saved.json(), { message: "Profile saved", display_name: "New name" });
   assert.deepEqual(calls.find(call => call.path.startsWith("/rest/v1/identity_profiles") && call.method === "POST" &&
     call.body.display_name === "New name")?.body, { user_id: uid, display_name: "New name" });
+
+  await t.test("unavailable profile reads do not masquerade as a blank profile", async subtest => {
+    subtest.after(() => { profileRows = [{display_name:"Existing name"}]; profileReadStalled = false; });
+    profileReadStalled = true;
+    const timedOut = await request("/account/profile");
+    assert.equal(timedOut.status,503);
+    assert.equal(timedOut.headers.get("cache-control"),"no-store");
+    assert.deepEqual(await timedOut.json(),{error:"profile_unavailable"});
+    assert.equal(profileReadAborted,true);
+    profileReadStalled = false;
+    profileRows = [{display_name:null}];
+    const malformed = await request("/account/profile");
+    assert.equal(malformed.status,503);
+    assert.deepEqual(await malformed.json(),{error:"profile_unavailable"});
+    const since = calls.length;
+    const exportFailure = await request("/account/export");
+    assert.equal(exportFailure.status,503);
+    assert.equal(exportFailure.headers.get("content-disposition"),null);
+    assert.deepEqual(await exportFailure.json(),{error:"profile_export_unavailable"});
+    assert.equal(calls.slice(since).some(call=>call.path==="/rest/v1/identity_audit_log"),false);
+    profileRows = [];
+    const noRow = await request("/account/profile");
+    assert.equal(noRow.status,200);
+    assert.deepEqual(await noRow.json(),{display_name:""});
+  });
 
   await t.test("recorded sign-in history bounds a failed read without treating it as empty", async subtest => {
     const {app:historyApp} = await import("../src/server.ts?history-read-boundary");
