@@ -94,7 +94,8 @@ async function openFixtureIdentityApi() {
       IDENTITY_RATE_MODE: process.env.LOCAL_API_OWNER_WAITLIST === 'true' || process.env.LOCAL_API_DENIAL_SIGNAL === 'true'
         ? 'shared' : 'local',
       IDENTITY_LOGIN_DENIAL_SIGNAL: String(process.env.LOCAL_API_DENIAL_SIGNAL === 'true'),
-      TRUST_PROXY_HOPS: '0',
+      IDENTITY_PRIVILEGED_NETWORKS: process.env.LOCAL_API_PRIVILEGED_NETWORKS === 'true' ? '127.0.0.1/32' : '',
+      TRUST_PROXY_HOPS: process.env.LOCAL_API_PRIVILEGED_NETWORKS === 'true' ? '1' : '0',
       IDENTITY_RATE_SECRET: randomUUID() + randomUUID(),
       IDENTITY_SIGNUP_WAITLIST: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
       IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
@@ -1628,6 +1629,20 @@ async function qualifyOwnerStepup() {
     const denied = await ping(ordinaryToken);
     assertState(denied.status===403 && (await denied.json()).error==='forbidden','fresh MFA alone does not change role');
     console.log('PASS Identity API owner guard: no bearer or AAL1 denied, fresh verified TOTP admits only the synthetic database owner');
+    if (process.env.LOCAL_API_PRIVILEGED_NETWORKS === 'true') {
+      step = 'require the allowlisted source as well as the same verified owner proof';
+      const headers = {authorization:'Bearer '+ownerToken,'x-forwarded-for':'192.0.2.23'};
+      const outside = await get(apiUrl,{headers});
+      const outsideBody = await outside.json();
+      assertState(outside.status===403 && Object.keys(outsideBody).join()==='error'
+        && outsideBody.error==='privileged_network_required','the same verified owner is denied outside the fixture network');
+      const restored = await ping(ownerToken);
+      assertState(restored.ok && (await restored.json()).ok===true,'the same owner remains eligible from the allowed loopback source');
+      const customerRoute = await get(new URL('/me',apiUrl),{headers});
+      const profile = await customerRoute.json();
+      assertState(customerRoute.ok && profile.id===owner.uid,'ordinary account access is unchanged');
+      console.log('PASS disposable privileged network: actual verified owner, outside-source denial, permitted loopback, ordinary account unaffected');
+    }
     if (process.env.LOCAL_API_OWNER_WAITLIST === 'true') {
       step = 'open only the dedicated disposable database gates';
       const psql = process.env.LOCAL_WAITLIST_PSQL;

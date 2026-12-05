@@ -30,3 +30,11 @@ rejection of invalid configuration, an owner route inside/outside the
 explicit network and a synthetic trusted proxy chain. The same account
 retains ordinary access outside the network. Actual hosted ingress and
 operator activation remain separate.
+
+For a disposable provider integration check, run
+`bash scripts/qualify-email-change-loopback.sh --qualify-api-privileged-networks`
+with the pinned local qualification tools. The fixture uses synthetic accounts
+and real Supabase Auth, PostgREST and PostgreSQL. A freshly MFA-verified owner
+can reach the owner route from the allowed test network. The same owner is
+denied from a separate test source and retains ordinary account access. This
+does not verify a hosted ingress or enable the policy anywhere.
