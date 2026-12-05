@@ -1,5 +1,5 @@
 {
-  "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+  "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -8,8 +8,10 @@
     "backend/src/config.ts",
     "backend/src/guards.ts",
     "backend/src/mfa-recovery-assessment.ts",
+    "backend/src/mfa-recovery-queue.ts",
     "backend/src/server.ts",
     "backend/src/supabase.ts",
+    "backend/test/account-http.test.mjs",
     "flutter/lib/identity_api.dart",
     "flutter/lib/main.dart",
     "flutter/lib/recovery_approval.dart",
@@ -34,14 +36,14 @@
   "source": [
     {
       "path": "backend/src/server.ts",
-      "start": 1247,
-      "end": 1363,
+      "start": 1229,
+      "end": 1352,
       "symbol": "Independent case assessment, approval, preview and limited reset"
     },
     {
       "path": "backend/src/server.ts",
-      "start": 1453,
-      "end": 1490,
+      "start": 1442,
+      "end": 1479,
       "symbol": "Owner-assisted customer email with bounded delivery"
     },
     {
@@ -85,6 +87,18 @@
       "start": 1,
       "end": 38,
       "symbol": "Exact Flutter read-only and approval/reset receipts"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 1180,
+      "end": 1200,
+      "symbol": "Bounded private recovery queues with exact ordered projection"
+    },
+    {
+      "path": "backend/src/mfa-recovery-queue.ts",
+      "start": 1,
+      "end": 43,
+      "symbol": "Exact private queue projection"
     }
   ],
   "tests": [
@@ -117,6 +131,12 @@
       "start": 1,
       "end": 61,
       "symbol": "Native receipt and factor inventory checks"
+    },
+    {
+      "path": "backend/test/account-http.test.mjs",
+      "start": 699,
+      "end": 723,
+      "symbol": "Loopback verifies abort, shared assessment deadline and no partial reply"
     }
   ],
   "inspected": [
@@ -124,6 +144,11 @@
       "backend/src/mfa-recovery-assessment.ts",
       1,
       61
+    ],
+    [
+      "backend/src/mfa-recovery-queue.ts",
+      1,
+      43
     ],
     [
       "backend/src/server.ts",
@@ -138,7 +163,12 @@
     [
       "backend/src/server.ts",
       1441,
-      1589
+      1578
+    ],
+    [
+      "backend/test/account-http.test.mjs",
+      641,
+      739
     ],
     [
       "flutter/lib/recovery_approval_receipt.dart",
@@ -205,7 +235,7 @@
       "check_id": "disposable-assisted-customer-recovery",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
       "evidence": "Pinned local Auth, PostgreSQL and PostgREST verified fresh real TOTP, verified customer inbox only, passive GET preserved redemption, same customer chose a replacement password and one audit recorded the exact owner and customer.",
-      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -213,8 +243,8 @@
       "status": "targeted pass",
       "check_id": "disposable-governed-customer-mfa-reset",
       "command": "bash scripts/qualify-recovery-postgres.sh",
-      "evidence": "Exact candidate postgres-recovery CI 47542940346 passed, including governed approval, TOTP reset, scope and audit.",
-      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "evidence": "Exact candidate PostgreSQL recovery CI 47547027741 passed the existing governed approval, reset and audit checks.",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -223,7 +253,7 @@
       "check_id": "review-browser-exact-receipts",
       "command": "node --experimental-strip-types --test web/test/recovery-review-receipt.test.mjs",
       "evidence": "All three browser recovery receipt tests passed on the exact candidate.",
-      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -231,8 +261,8 @@
       "status": "targeted pass",
       "check_id": "review-backend-focused",
       "command": "cd backend && npm exec --no -- vitest run src/mfa-recovery-assessment.test.ts src/mfa-recovery-queue.test.ts src/mfa-recovery-rejection.test.ts src/mfa-recovery-reset-preview.test.ts src/mfa-recovery-review.test.ts",
-      "evidence": "All 23 exact candidate offline policy and projection tests passed.",
-      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "evidence": "All 24 exact candidate offline queue, assessment, review, reset preview and rejection tests passed.",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -240,16 +270,25 @@
       "status": "targeted pass",
       "check_id": "review-native-exact-receipts",
       "command": "cd flutter && flutter test",
-      "evidence": "Exact candidate Flutter CI 47542940346 passed including native recovery approval receipt tests. No signed-device claim.",
-      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "evidence": "Exact candidate pinned Flutter CI 47547027741 passed the applicable reference fixtures. No signed-device acceptance.",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "recovery-read-deadline-http",
+      "command": "cd backend && node --experimental-strip-types --test test/account-http.test.mjs",
+      "evidence": "Exact loopback HTTP fixture confirmed abort on a stalled queue, fail-closed unavailable response, and one shared assessment signal; no provider action.",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2"
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04"
     }
   ],
-  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "dependency_review": "Retained exact source/test citations or mapped unchanged lines after layout changes. Reran the scoped tests at the exact candidate. No release or real traffic verification claimed."
+  "prior_review_revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+  "dependency_review": "Retained exact earlier policy citations and updated the changed reference response or assessment boundary. Reran disposable and scoped fixtures at the exact candidate."
 }
