@@ -114,6 +114,45 @@ async function openFixtureIdentityApi() {
     return api;
 }
 
+async function qualifyGuestAccountBoundary() {
+  const api = await openFixtureIdentityApi();
+  const apiBase = `http://127.0.0.1:${api.address().port}`;
+  const client = () => createClient(base,'synthetic-local-publishable-key',{
+    auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+  });
+  const me = token => get(apiBase+'/me',{headers:{authorization:'Bearer '+token}});
+  try {
+    const guest = await client().auth.signInAnonymously();
+    const session = guest.data.session;
+    assertState(!guest.error && session && guest.data.user?.is_anonymous===true,
+      'the pinned disposable provider issues an explicitly anonymous test session');
+    const protectedReply = await me(session.access_token);
+    const body = await protectedReply.json();
+    assertState(protectedReply.status===403 && Object.keys(body).join()==='error'
+      && body.error==='verified_account_session_required','the guest cannot access verified account data');
+    const refresh = await get(apiBase+'/auth/refresh',{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({refresh_token:session.refresh_token}),
+    });
+    const renewal = await refresh.json();
+    assertState(refresh.status===401 && Object.keys(renewal).join()==='error','Identity does not issue guest refresh credentials');
+
+    const flow = createIdentityAuth({supabase:client(),verificationUrl:callback,recoveryUrl:base+'/reset'});
+    const email = `permanent-boundary-${randomUUID()}@identity.invalid`;
+    const signup = await flow.signUp(email,randomUUID()+'B8!');
+    assertState(!signup.error && signup.data.user?.id,'separate synthetic signup succeeds');
+    const landing = await follow((await localMail([email],'signup')).get(email));
+    const permanent = await flow.exchangeCallbackCode(landing.searchParams.get('code')??'');
+    assertState(!permanent.error && permanent.data.session?.user.id===signup.data.user.id,
+      'verified test account is not the guest');
+    const allowed = await me(permanent.data.session.access_token);
+    const account = await allowed.json();
+    assertState(allowed.ok && account.id===signup.data.user.id && account.role==='customer',
+      'the permanent test account retains its existing scoped access');
+    console.log('PASS disposable Auth guest boundary: provider guest refused protected access and renewal; verified customer unchanged');
+  } finally { await new Promise(resolve=>api.close(resolve)); }
+}
+
 async function qualifyPasswordDenialSignal() {
   let api;
   const originalWarning = console.warn;
@@ -2838,7 +2877,9 @@ async function qualifyBrowserPasskey() {
 }
 
 try {
-  if (process.env.LOCAL_API_DENIAL_SIGNAL === 'true') {
+  if (process.env.LOCAL_API_GUEST_BOUNDARY === 'true') {
+    await qualifyGuestAccountBoundary();
+  } else if (process.env.LOCAL_API_DENIAL_SIGNAL === 'true') {
     await qualifyPasswordDenialSignal();
   } else if (process.env.LOCAL_PROVIDER_CAPTCHA_REQUIRED === 'true') {
     await qualifyRequiredProviderCaptcha();
@@ -2871,7 +2912,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
