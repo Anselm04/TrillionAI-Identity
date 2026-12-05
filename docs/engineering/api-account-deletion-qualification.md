@@ -66,3 +66,11 @@ product's mapping export.
 Offline HTTP tests also verify that provider outage during password proof,
 or a temporary-session logout that lacks the provider's 204 confirmation,
 stops before the erasure check and any subscription or deletion action.
+
+Once the anonymized deletion intent is committed, Identity requires the
+provider to confirm sign-out of other sessions before billing cancellation,
+product cleanup or identity deletion. The current session stays available.
+The disposable route test injects an ambiguous provider response at that
+step and verifies that the eligible account remains active and neither
+cancellation nor cleanup starts. A later normal request still deletes only
+that eligible synthetic account.

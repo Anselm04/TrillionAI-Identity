@@ -83,9 +83,12 @@ test("account HTTP routes enforce session scope, security headers and password p
         assert.deepEqual(body, { p_actor: uid, p_session: session, p_subject: unrelated });
         return Response.json(customerLogoutResult);
       case "/rest/v1/rpc/identity_authorize_customer_password_recovery":
+        assert.ok(options.signal instanceof AbortSignal);
         assert.deepEqual(body, { p_actor: uid, p_session: session, p_subject: unrelated });
         return Response.json(recoveryAuthorization ?? null);
       case "/auth/v1/recover":
+        assert.equal(options.redirect,"error");
+        assert.ok(options.signal instanceof AbortSignal);
         assert.equal(url.searchParams.get("redirect_to"), "https://app.invalid/reset/assisted");
         assert.equal(body.email, "verified@example.test");
         return Response.json({}, { status: recoveryUnavailable ? 503 : 200 });
