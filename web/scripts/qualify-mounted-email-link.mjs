@@ -466,11 +466,16 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(await privateControl(sharedPeer).count(),0);
         console.log('PASS mounted protected pages: password-only MFA session hides controls, verified authenticator opens them, sign-out clears both tabs');
 
+        const meReply = sharedPrimary.waitForResponse(response =>
+          response.url() === SITE+'/me' && response.ok());
         await signIn(sharedPrimary,email,password);
+        const {id:exportSubject} = await (await meReply).json();
+        assert.match(exportSubject,/^[0-9a-f-]{36}$/i);
         await signedInAs(sharedPeer,email).waitFor();
         const exportButton = sharedPrimary.getByRole('button',{name:'Export Identity data',exact:true});
         const exportPath = SITE+'/account/export';
-        const exportFixture = { account:{id:'synthetic-fixture'}, app:{},
+        const exportFixture = { account:{id:exportSubject}, app:{}, profile:{},
+          communication_preferences:{optional_email_updates:false}, memberships:[], policy_receipts:[],
           export_scope:{account_records:'identity',additional_records:'not_configured',product_coverage:'not_verified'} };
         let intercepted, finishResponse;
         const arrived = new Promise(resolve=>{intercepted=resolve;});
@@ -496,6 +501,16 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(exportedFiles,0,'a response arriving after sign-out must never download');
 
         await signIn(sharedPrimary,email,password);
+        const wrongSubject = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+        assert.notEqual(exportSubject, wrongSubject);
+        for (const payload of [{}, {...exportFixture, account:{id:wrongSubject}}]) {
+          await sharedPrimary.route(exportPath,route=>route.fulfill({
+            status:200,contentType:'application/json',json:payload,
+          }),{times:1});
+          await exportButton.click();
+          await sharedPrimary.getByText('Identity could not verify this export. No file was downloaded.',{exact:true}).waitFor();
+          assert.equal(exportedFiles,0,'invalid or wrong-subject response must never download');
+        }
         await sharedPrimary.route(exportPath,route=>route.fulfill({
           status:200,contentType:'application/json',json:exportFixture,
         }),{times:1});
@@ -504,7 +519,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(exportedFiles,1,'only the currently authenticated operation downloads');
         await sharedPrimary.getByRole('button',{name:'Sign out',exact:true}).click();
         await sharedPrimary.locator('#login-email').waitFor();
-        console.log('PASS mounted export: scope notice, stale response discarded after cross-tab sign-out, active session downloads once');
+        console.log('PASS mounted export: scope notice, stale/invalid/wrong-subject replies denied, active session downloads once');
         await signIn(isolated,email,password);
         isolated.once('dialog',dialog=>dialog.accept());
         const globalReceipt = isolated.waitForResponse(response =>
