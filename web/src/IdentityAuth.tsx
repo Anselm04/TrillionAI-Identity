@@ -16,11 +16,12 @@ const labels = {
   resend: "Resend verification",
 };
 
-export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, passkeyOrigin, browserSessionPreference, requestCaptcha }: {
+export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, signupWaitlist, passkeyOrigin, browserSessionPreference, requestCaptcha }: {
   supabase: SupabaseClient;
   verificationUrl: string;
   recoveryUrl: string;
   passwordless?: ReactNode;
+  signupWaitlist?: ReactNode;
   requestCaptcha?: RequestIdentityCaptcha;
   passkeyOrigin?: string;
   browserSessionPreference?: ReactNode;
@@ -86,7 +87,8 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
       </section>}
       {passwordless}
     </> : page === "signup" ?
-      <SignUpForm auth={auth} headingRef={heading} onSignIn={() => selectPage("login", true)}/> :
+      <><SignUpForm auth={auth} headingRef={heading} onSignIn={() => selectPage("login", true)}/>
+        {signupWaitlist}</> :
       <RecoveryEmailForm key={page} mode={page} auth={auth} headingRef={heading}/>}
   </LoginIntentContext.Provider>;
 }

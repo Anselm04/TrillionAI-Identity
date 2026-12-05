@@ -8,6 +8,7 @@ import { clientSessionId, sameClientSession } from "./session-continuity";
 import { BrowserSignInPreference } from "./BrowserSignInPreference";
 import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
+import { SignupWaitlist } from "./SignupWaitlist";
 import { RecoveryReview } from "./RecoveryReview";
 import { OwnerCustomerLookup } from "./OwnerCustomerLookup";
 import { showOwnerCustomerLookup } from "./owner-customer-lookup";
@@ -396,6 +397,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       requestCaptcha={requestCaptcha}
       passkeyOrigin={import.meta.env.VITE_IDENTITY_PASSKEY_ORIGIN}
       browserSessionPreference={<BrowserSignInPreference/>}
+      signupWaitlist={import.meta.env.VITE_IDENTITY_SIGNUP_WAITLIST === "true" ? <SignupWaitlist/> : undefined}
       passwordless={<><PasswordlessSignIn requestCaptcha={requestCaptcha}/><EmailLinkSignIn requestCaptcha={requestCaptcha}/></>}/>:
     mfaPending?<section><h2>Two-step verification required</h2>
       {factorIds.length>1&&<label>Choose authenticator
