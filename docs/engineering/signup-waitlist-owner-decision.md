@@ -28,3 +28,19 @@ Synthetic HTTP and disposable PostgreSQL cover permission checks,
 confirmation, stale IDs, domain policy, mandatory audit rollback,
 and unchanged account creation. Operator UI, native intake and installed
 acceptance remain open; nothing was activated.
+
+## Integrated disposable qualification
+
+`scripts/qualify-email-change-loopback.sh --include-api-owner-waitlist`
+exercises the actual Identity API, pinned Supabase Auth, PostgREST,
+PostgreSQL shared rate RPCs and loopback Mailpit. It verifies neutral
+public intake, no admission or mail from requesting, and that an owner
+without fresh TOTP or a customer with TOTP cannot decide. The owner
+approves and declines two different requests exactly once; both are
+attributed in the audit, and neither decision sends mail. Only the
+approved address can attempt signup, which returns no session until
+the provider confirms the same account through its email verification.
+
+All accounts, database flags and inboxes are disposable and isolated.
+This is not an installed policy, live email, signed-device, or
+product-host acceptance result.

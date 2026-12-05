@@ -85,7 +85,11 @@ async function openFixtureIdentityApi() {
       NODE_ENV: 'test', APP_URL: base, SUPABASE_URL: base,
       SUPABASE_PUBLISHABLE_KEY: 'synthetic-local-publishable-key',
       SUPABASE_SERVICE_ROLE_KEY: process.env.LOCAL_PGRST_SERVICE_KEY || 'synthetic-unused-fixture-admin-key',
-      IDENTITY_RATE_MODE: 'local', TRUST_PROXY_HOPS: '0',
+      IDENTITY_RATE_MODE: process.env.LOCAL_API_OWNER_WAITLIST === 'true' ? 'shared' : 'local', TRUST_PROXY_HOPS: '0',
+      IDENTITY_RATE_SECRET: randomUUID() + randomUUID(),
+      IDENTITY_SIGNUP_WAITLIST: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
+      IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
+      IDENTITY_OWNER_SIGNUP_WAITLIST_DECISION: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
       IDENTITY_OWNER_EMAIL_RECOVERY: String(process.env.LOCAL_API_ASSISTED === 'true'),
       IDENTITY_OWNER_CUSTOMER_LOOKUP: String(process.env.LOCAL_API_OWNER_LOOKUP === 'true'),
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
@@ -1302,6 +1306,72 @@ async function qualifyOwnerStepup() {
     const denied = await ping(ordinaryToken);
     assertState(denied.status===403 && (await denied.json()).error==='forbidden','fresh MFA alone does not change role');
     console.log('PASS Identity API owner guard: no bearer or AAL1 denied, fresh verified TOTP admits only the synthetic database owner');
+    if (process.env.LOCAL_API_OWNER_WAITLIST === 'true') {
+      step = 'open only the dedicated disposable database gates';
+      const psql = process.env.LOCAL_WAITLIST_PSQL;
+      await promisify(execFile)(psql, [
+        '-XwAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432','-U','postgres','-d','postgres','-c',
+        'BEGIN; INSERT INTO public.identity_signup_admission_policy(required) VALUES (true); INSERT INTO public.identity_signup_waitlist_policy(enabled) VALUES (true); COMMIT;',
+      ], {cwd:process.cwd(), env:{HOME:process.cwd(), PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+        PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096});
+      const address = `waitlist-${randomUUID()}@identity.invalid`;
+      const otherAddress = `waitlist-${randomUUID()}@identity.invalid`;
+      const password = randomUUID()+'A8!';
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const visitor = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const root = new URL(apiUrl).origin;
+      const headers = token => ({'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})});
+      const list = token => get(root+'/owner/signup-waitlist',{headers:headers(token)});
+      const decide = (token,id,decision) => get(root+'/owner/signup-waitlist/'+id+'/decision',{
+        method:'POST',headers:headers(token),body:JSON.stringify({decision,confirmation:decision==='approve'?'APPROVE_24_HOURS':'DECLINE'}),
+      });
+      step = 'submit two neutral waitlist requests without creating or emailing accounts';
+      for (const email of [address,otherAddress]) {
+        const queued=await get(root+'/auth/waitlist',{
+          method:'POST',headers:headers(),body:JSON.stringify({email,request_invite_contact:true}),
+        });
+        assertState(queued.status===202 && Object.keys(await queued.json()).length===1,'waitlist returns a neutral receipt');
+      }
+      const inboxHas = async () => {
+        const box=await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+        return (box.messages??[]).some(message=>[address,otherAddress].includes(message.To?.[0]?.Address));
+      };
+      assertState(!await inboxHas(),'no waitlist email was delivered');
+      assertState((await visitor.signUp(address,password)).error,'waitlist registration alone cannot pass provider admission');
+      assertState((await list(ordinaryToken)).status===403,'ordinary MFA cannot view the queue');
+      step = 'exercise exact owner approval, decline and one-time audit';
+      const inbox = await list(ownerToken);
+      const rows = (await inbox.json()).requests;
+      assertState(inbox.ok && rows?.length===2,'only fresh owner receives two pending contacts');
+      const first = rows.find(row=>row.email===address)?.request_id;
+      const second = rows.find(row=>row.email===otherAddress)?.request_id;
+      assertState(first && second && first!==second,'review records have distinct opaque IDs');
+      assertState((await decide(owner.session.access_token,first,'approve')).status===401,'owner without current TOTP cannot decide');
+      assertState((await decide(ordinaryToken,first,'approve')).status===403,'customer MFA cannot decide');
+      const approved = await decide(ownerToken,first,'approve');
+      const declined = await decide(ownerToken,second,'decline');
+      assertState(approved.ok && (await approved.json()).decision==='approved' && declined.ok &&
+        (await declined.json()).decision==='declined','exact decisions committed');
+      assertState((await decide(ownerToken,first,'approve')).status===409,'the same approval is never repeated');
+      assertState(!(await (await list(ownerToken)).json()).requests?.length,'reviewed rows leave the pending queue');
+      assertState(!await inboxHas(),'decisions did not send email');
+      const audit = await get(base+'/rest/v1/identity_audit_log?select=action,user_id&action=in.(signup_waitlist_approved,signup_waitlist_declined)',{
+        headers:headers(process.env.LOCAL_PGRST_SERVICE_KEY),
+      });
+      const entries=await audit.json();
+      assertState(audit.ok && entries.length===2 && entries.every(row=>row.user_id===owner.uid) &&
+        new Set(entries.map(row=>row.action)).size===2,'both decisions were attributed once');
+      step = 'verify exact approved signup still requires provider email confirmation';
+      assertState((await visitor.signUp(otherAddress,password)).error,'declined address is not admitted');
+      const admitted=await visitor.signUp(address,password);
+      assertState(!admitted.error && admitted.data.user?.id && !admitted.data.session,'approval permits only an unverified signup');
+      const landing=await follow((await localMail([address],'signup')).get(address));
+      const confirmed=await visitor.exchangeCallbackCode(landing.searchParams.get('code')??'');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===admitted.data.user.id,'provider confirms only the same separately verified account');
+      console.log('PASS owner waitlist end to end: neutral intake, separate fresh TOTP, exact one-time decisions and audit, provider-controlled email verification');
+    }
     if (process.env.LOCAL_API_OWNER_LOOKUP === 'true') {
       step = 'verify exact lookup is restricted to the provider-authenticated owner';
       const target = await createFixtureAccount();
@@ -2476,7 +2546,7 @@ try {
     await qualifyConcurrentSessions(process.env.LOCAL_SESSION_EXPIRY);
   } else if (['timebox','idle'].includes(process.env.LOCAL_SESSION_EXPIRY)) {
     await qualifySessionExpiry(process.env.LOCAL_SESSION_EXPIRY);
-  } else if (process.env.LOCAL_SIGNUP_ADMISSION !== 'true') {
+  } else if (process.env.LOCAL_SIGNUP_ADMISSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true') {
     await oneOrder('old');
     await oneOrder('new');
   }
@@ -2484,9 +2554,9 @@ try {
   if (process.env.LOCAL_BACKUP_TOTP === 'true') await qualifyBackupTotp();
   if (process.env.LOCAL_PASSWORD_STORAGE === 'true') await qualifyPasswordStorage();
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
-  if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
+  if (process.env.LOCAL_SIGNUP_DOMAINS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
