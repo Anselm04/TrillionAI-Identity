@@ -8,6 +8,7 @@ otp_mode=false
 email_templates_mode=false
 totp_mode=false
 recovery_mode=false
+recovery_audit_mode=false
 email_link_ttl=0
 signup_link_mode=false
 domain_mode=false
@@ -51,6 +52,7 @@ for option in "$@"; do
     --include-browser-security-key) browser_passkey_mode=true; browser_passkey_transport=usb; api_session_mode=true ;;
     --include-backup-totp) totp_mode=true ;;
     --include-password-recovery) recovery_mode=true ;;
+    --include-recovery-audit) recovery_mode=true; recovery_audit_mode=true ;;
     --include-recovery-link-lifecycle) recovery_mode=true; email_link_ttl=10 ;;
     --include-recovery-notice) recovery_mode=true; email_link_ttl=10; security_notification_mode=true; recovery_notice_mode=true ;;
     --include-signup-link-lifecycle) signup_link_mode=true; email_link_ttl=15 ;;
@@ -165,6 +167,14 @@ fi
 for executable in "$PG_BIN/initdb" "$PG_BIN/postgres" "$PG_BIN/pg_ctl" "$AUTH_BIN" "$MAILPIT_BIN"; do
   [[ -x "$executable" ]] || { echo 'A required local binary is unavailable.' >&2; exit 2; }
 done
+recovery_audit_env=()
+if "$recovery_audit_mode"; then
+  [[ "$#" = 1 ]] || { echo 'Run disposable recovery audit qualification separately.' >&2; exit 2; }
+  : "${PSQL_BIN:?set PSQL_BIN to the PostgreSQL client executable}"
+  [[ "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
+  # Paths only; neither the database password nor raw audit rows leave the fixture.
+  recovery_audit_env=(LOCAL_RECOVERY_AUDIT_PSQL="$PSQL_BIN")
+fi
 if "$password_storage_mode"; then
   : "${PSQL_BIN:?set PSQL_BIN to the PostgreSQL client executable}"
   [[ "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
@@ -435,7 +445,7 @@ fi
 cd -- "$run"
 env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_REGISTRATION_PASSWORD_POLICY="$registration_password_policy_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
-  timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
+  "${recovery_audit_env[@]}" timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
 
 if "$password_storage_mode"; then
   # Only a boolean may leave the fixture database. Never print stored verifiers.

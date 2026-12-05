@@ -121,3 +121,33 @@ Use the official async `execFile` timeout and process/error result instead of
 copying its implementation. This is the Node runtime already used by the
 repository's commercially operated GitHub Actions runner. Only synthetic test
 fixtures and no runtime Identity or provider settings changed.
+
+## Offline password-recovery audit qualification
+
+Run `bash scripts/qualify-email-change-loopback.sh --include-recovery-audit`
+with the fixture's pinned local PostgreSQL, GoTrue, Mailpit and PostgreSQL client
+binaries. This mode runs separately. It uses the actual web recovery client and
+an isolated, loopback-only database and mailbox. The database connection is
+read-only and returns only two counts for a dedicated synthetic account.
+
+Before requesting recovery, both event counts must be zero. After the request
+and again after the HTTPS callback produces the account's recovery session, the
+committed audit log must show one recovery request and no password update.
+After resetting, the old password and prior session are rejected and the new
+password signs in to the same account. Only then does the fixture require
+exactly one committed password update and one request for that account.
+Missing or duplicate events fail this qualification. A password-update audit
+entry alone does not identify how the account reached the update endpoint.
+
+Reference inspected before implementation: Supabase Auth revision
+`de07a71a7245e11076c5cc385afd6cd55b71ef76`, MIT license, commercial evidence
+in AGENTS.md. The exact `internal/api/mail.go`, `internal/api/verify.go`,
+`internal/api/user.go` and `internal/models/audit_log_entry.go` blobs listed
+above distinguish the request, token redemption and committed password update.
+This fixture uses those event contracts without copying upstream code.
+Destination baseline `a0964c480a241a009e9577b55d6750d2be091916`; the loopback
+run with the pinned GoTrue binary (SHA-256
+`4191255f0c4a5b17101b168d70f48622f053b9f4ec7e546f71e3c51aec9f9d24`)
+passed the recovery and both email-change confirmation orders. It does not
+prove hosted provider capture, external delivery or witness and retention
+operation.
