@@ -80,3 +80,17 @@ before the fix and checks Enter on the password form, heading focus, Tab
 to the code for the one-authenticator case, an unfocused peer prompt,
 and completion of actual disposable provider MFA. This is keyboard
 evidence, not a screen-reader or installed-product sign-off.
+
+## Accessible operation feedback
+
+The reference web account screen and web email-link, email-code and passkey
+sign-in forms keep a status region mounted before adding feedback. A
+mounted Chromium fixture verifies the email-link receipt updates that same
+region in place, without changing the existing message or authentication.
+This follows the [W3C status-message technique](https://www.w3.org/WAI/WCAG21/Techniques/aria/ARIA22).
+
+The reference Flutter screen keeps a stable
+[polite live region](https://api.flutter.dev/flutter/semantics/SemanticsProperties/liveRegion.html)
+for its existing feedback. The widget test checks that the same live-region
+widget receives the new text. These checks do not establish spoken
+announcements on a real screen reader, mobile-device or product acceptance.

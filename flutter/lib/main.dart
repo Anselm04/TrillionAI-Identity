@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'identity_api.dart';
+import 'identity_operation_status.dart';
 import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
 import 'account_first_steps.dart';
@@ -842,9 +843,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
           ])
           else accountForm(),
           if (busy) const LinearProgressIndicator(),
-          if (message.isNotEmpty) Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(message)),
+          IdentityOperationStatus(message: message),
         ]),
       )));
   }
