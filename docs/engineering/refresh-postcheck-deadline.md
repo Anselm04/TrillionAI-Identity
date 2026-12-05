@@ -33,3 +33,9 @@ The deadline test observes cancellation of a stalled rotation transport
 and ensures another call after that deadline does not reach the provider.
 The HTTP fixture also verifies an upstream 408 remains an unavailable
 response with no credential output or read-only postcheck.
+
+An explicit provider 429 now remains a generic rate-limit outcome rather
+than becoming session expiry. The same distinction applies to password
+proof for password changes, account deletion, and unlinking. Those routes
+do not perform mutations after throttled proof, and reference password
+change displays a retry-later message without provider details.

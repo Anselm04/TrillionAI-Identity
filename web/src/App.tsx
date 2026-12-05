@@ -300,6 +300,9 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         current_password:currentPassword,new_password:password,...proof,
       },session);
       if(!r.ok) {
+        if (r.error === "too_many_requests") {
+          throw Error("Too many password verification attempts. Try again later.");
+        }
         if (r.error === "password_proof_unavailable") {
           throw Error("Password verification is temporarily unavailable. Your password wasn't changed.");
         }

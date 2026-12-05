@@ -25,6 +25,7 @@ test("refresh withholds rotated credentials when either read-only check is unava
       assert.ok(init.signal instanceof AbortSignal);
       rotations++;
       if (mode==="rotation-timeout") return Response.json({message:"private provider timeout"},{status:408});
+      if (mode==="rotation-throttled") return Response.json({message:"private provider rate limit"},{status:429});
       return Response.json({access_token:token,refresh_token:"rotated-fixture",expires_in:300, token_type:"bearer",user});
     }
     if(url.pathname==="/auth/v1/user") {
@@ -93,5 +94,13 @@ test("refresh withholds rotated credentials when either read-only check is unava
   assert.deepEqual(await timedOut.json(),{error:"authentication_unavailable"});
   assert.equal(rotations,5,"the pinned SDK does not repeat a timeout-status rotation");
   assert.equal(verifications,4,"no postcheck runs without successful rotation");
+  assert.equal(reads,3);
+
+  mode="rotation-throttled";
+  const throttled=await refresh();
+  assert.equal(throttled.status,429);
+  assert.deepEqual(await throttled.json(),{error:"too_many_requests"});
+  assert.equal(rotations,6);
+  assert.equal(verifications,4);
   assert.equal(reads,3);
 });
