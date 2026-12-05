@@ -27,6 +27,7 @@ import { DeveloperApplications } from "./DeveloperApplications";
 import { SessionInventory } from "./SessionInventory";
 import { DeletionReadiness } from "./DeletionReadiness";
 import { BillingCheckout } from "./BillingCheckout";
+import { readAccountSubscriptions, type Subscription } from "./subscription-list-receipt";
 import { TeamAdministration } from "./TeamAdministration";
 import { DomainJoinIntake, DomainJoinReview } from "./DomainJoin";
 import { domainJoinPagePath } from "./domain-join-page";
@@ -64,7 +65,7 @@ if (recoveryCallback) {
 let pendingRecoveryToken = recoveryCallback?.token ?? null;
 
 type Profile = AccountAccessProfile;
-type Subscription = {id:string;plan:string;amountLabel:string;status:string;renewsAt:string|null;accessUntil:string|null;store:string;manageUrl?:string};
+
 function AuthenticatorCodeInput({label,busy}:{label:string;busy:boolean}) {
   return <label>{label}<input name="authenticatorCode" type="text" inputMode="numeric"
     autoComplete="one-time-code" spellCheck={false} disabled={busy} required/></label>;
@@ -405,18 +406,22 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       const r=await api(`/account/subscriptions/${encodeURIComponent(s.id)}/cancel`,"POST",undefined,expected);
       if (!current()) return;
       if(!r.ok)throw Error(r.error);
-      const access = confirmedSubscriptionAccess(r.data);
+      const access = r.status===200?confirmedSubscriptionAccess(r.data):null;
       if (!access) throw Error("Cancellation status is unknown. Review your subscription before trying again.");
       setMessage("Cancellation confirmed. Access until "+(access.accessUntil??"end of current period"),"success");
       await loadSubscriptions();
     });
   }
   async function loadSubscriptions(){
+    const expected=session;
+    if(!expected)return;
     const ticket=subscriptionsReload.current.begin();
-    const r=await api<{subscriptions:Subscription[]}>("/account/subscriptions");
+    setSubscriptions(null);
+    const r=await api("/account/subscriptions","GET",undefined,expected);
     if(!subscriptionsReload.current.isCurrent(ticket))return;
-    if(r.ok && Array.isArray(r.data.subscriptions))setSubscriptions(r.data.subscriptions);
-    else setMessage(r.ok?"Invalid subscriptions response":r.error);
+    const verified=r.ok?readAccountSubscriptions(r.status,r.data):null;
+    if(verified)setSubscriptions(verified);
+    else setMessage("Subscriptions could not be verified.");
   }
   async function exportData(){await submit(async current=>{
     const expected=session;
