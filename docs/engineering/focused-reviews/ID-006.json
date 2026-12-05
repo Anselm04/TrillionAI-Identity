@@ -1,0 +1,126 @@
+{
+  "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/server.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/public_identity_acknowledgement.dart",
+    "flutter/test/public_identity_acknowledgement_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/api.ts",
+    "web/src/passwordless-email-request-result.ts",
+    "web/test/passwordless-email-request-result.test.mjs"
+  ],
+  "implementation": "implemented",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 214,
+      "end": 225,
+      "symbol": "Existing-user-only numeric code neutral acknowledgement"
+    },
+    {
+      "path": "web/src/passwordless-email-request-result.ts",
+      "start": 1,
+      "end": 27,
+      "symbol": "Exact route-specific neutral public response"
+    },
+    {
+      "path": "flutter/lib/public_identity_acknowledgement.dart",
+      "start": 1,
+      "end": 17,
+      "symbol": "Native endpoint-specific 202 acknowledgement"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/passwordless-email-request-result.test.mjs",
+      "start": 1,
+      "end": 25,
+      "symbol": "Neutral route confirmation and no delivery inference"
+    },
+    {
+      "path": "flutter/test/public_identity_acknowledgement_test.dart",
+      "start": 1,
+      "end": 48,
+      "symbol": "Different route acknowledgements cannot substitute each other"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 515,
+      "end": 576,
+      "symbol": "Disposable Auth email code check"
+    }
+  ],
+  "rationale": "Numeric email code is provider-backed and reference controls do not claim delivery from a neutral acknowledgement.",
+  "blockers": [
+    "Hosted email delivery, installed product callbacks and signed-device acceptance remain separate."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-numeric-email-code",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "evidence": "Actual disposable API and Auth returned neutral replies, sent mail only to the existing synthetic account, and verified the same principal.",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "public-acknowledgement-reference",
+      "command": "node --experimental-strip-types --test web/test/passwordless-email-request-result.test.mjs web/test/signup-waitlist-request.test.mjs",
+      "evidence": "Exact route-specific neutral payload rules passed, and no delivery, account or approval outcome is inferred.",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "public-acknowledgement-flutter",
+      "command": "cd flutter && flutter test",
+      "evidence": "Exact pinned run 47547027741 passed the Flutter endpoint-specific acknowledgement fixtures. No signed-device acceptance.",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/public_identity_acknowledgement.dart",
+      1,
+      17
+    ],
+    [
+      "flutter/test/public_identity_acknowledgement_test.dart",
+      1,
+      48
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      481,
+      640
+    ],
+    [
+      "web/src/passwordless-email-request-result.ts",
+      1,
+      27
+    ],
+    [
+      "web/test/passwordless-email-request-result.test.mjs",
+      1,
+      25
+    ]
+  ]
+}

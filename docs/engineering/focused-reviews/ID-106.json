@@ -1,5 +1,5 @@
 {
-  "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+  "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -32,8 +32,8 @@
   "source": [
     {
       "path": "backend/src/server.ts",
-      "start": 1430,
-      "end": 1492,
+      "start": 1419,
+      "end": 1481,
       "symbol": "Separate owner forced logout and verified-customer assisted email"
     },
     {
@@ -72,7 +72,7 @@
     [
       "backend/src/server.ts",
       1441,
-      1589
+      1578
     ],
     [
       "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
@@ -104,7 +104,7 @@
       "check_id": "disposable-owner-logout",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
       "evidence": "Fresh actual owner MFA, both selected customer sessions ended, other customer and owner preserved, one scoped audit.",
-      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -113,15 +113,15 @@
       "check_id": "disposable-owner-assisted-recovery",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
       "evidence": "Fresh actual owner MFA, verified inbox only, passive GET preserved redemption and the same customer reset the password. One authorization audit.",
-      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2"
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04"
     }
   ],
-  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "dependency_review": "Retained exact source/test citations or mapped unchanged lines after layout changes. Reran the scoped tests at the exact candidate. No release or real traffic verification claimed."
+  "prior_review_revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+  "dependency_review": "Retained exact earlier policy citations and updated the changed reference response or assessment boundary. Reran disposable and scoped fixtures at the exact candidate."
 }

@@ -1,0 +1,87 @@
+{
+  "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/server.ts",
+    "flutter/lib/identity_api.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/api.ts",
+    "web/src/email-link-transport.ts"
+  ],
+  "implementation": "implemented",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 226,
+      "end": 237,
+      "symbol": "Default-off link receipt bound to the configured callback"
+    },
+    {
+      "path": "web/src/email-link-transport.ts",
+      "start": 1,
+      "end": 40,
+      "symbol": "Reference link transport exact origin and provider callback"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 1,
+      "end": 609,
+      "symbol": "Mounted reference link flows and account binding"
+    }
+  ],
+  "rationale": "Email-link sign-in is provider-backed and reference controls do not claim delivery from a neutral acknowledgement.",
+  "blockers": [
+    "Hosted email delivery, installed product callbacks and signed-device acceptance remain separate."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "mounted-disposable-email-link",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "evidence": "Exact mounted reference and actual disposable Auth passed neutral delivery, exact same-browser callback and same-account redemption.",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      481,
+      609
+    ],
+    [
+      "web/src/email-link-transport.ts",
+      1,
+      40
+    ]
+  ]
+}
