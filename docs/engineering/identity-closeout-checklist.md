@@ -121,7 +121,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 62 | Optional enterprise password expiry | Trace | Current source and tests still need tracing; absence not established. |
 | 63 | SMS MFA | Trace | Current source and tests still need tracing; absence not established. |
 | 64 | Email MFA | Trace | Current source and tests still need tracing; absence not established. |
-| 65 | TOTP | Partial | Primary and backup TOTP verified against disposable Auth. [Separate reference web code inputs](web-authenticator-code-inputs.md) have offline tests. Hosted, mounted browser and signed-device acceptance remain open. |
+| 65 | TOTP | Partial | Primary and backup TOTP verified against disposable Auth. [Separate reference web code inputs](web-authenticator-code-inputs.md) have offline tests. [Mounted disposable browser](focused-reviews/ID-065.json) enrolled and verified a primary authenticator before showing protected pages. Hosted and signed-device acceptance remain open. |
 | 66 | Push approval | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 67 | Hardware security keys | Partial | [Disposable virtual USB key](usb-security-key-qualification.md) passed enrollment, verified sign-in and removal in the mounted web app. Physical keys and hosted or signed-device acceptance remain open. |
 | 68 | Backup codes | Partial | Identity offers independently verified backup TOTP, not recovery codes. [Default and privilege tests](backup-totp-qualification.md#provider-code-capability-versus-identity-policy-68); hosted provider settings and all-factor loss remain open. |
