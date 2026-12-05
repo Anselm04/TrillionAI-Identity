@@ -56,3 +56,18 @@ review data clearing, an intervening team change and MFA-required guidance.
 The default mounted sign-in flow checks that intake is not shown without an
 explicit frontend opt-in. These controls do not certify installation or
 native device behavior.
+
+## Expiry and operator cleanup
+
+A request expires no later than the approval evidence it was created
+under. Renewal changes the verification timestamp and evidence digest, and does not bring
+prior requests back into the queue. A verified user can deliberately
+submit a fresh request under the current evidence. The same request
+remains idempotent while its approval is unchanged and active.
+
+A separately authorized database operator can prune up to 250 expired or
+superseded requests at a time; the runtime cannot call the purge. No job
+is enabled and approval evidence is not deleted. The disposable check
+covers renewal, a fresh request, denied runtime execute permission and
+bounded cleanup that preserves the current request. Approved retention
+operation in any installed environment remains separate.
