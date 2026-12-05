@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { register } from "tsx/esm/api";
 import test from "node:test";
 
-test("recovery approval and factor preview require a timely provider response",async t=>{
+test("recovery intake, approval and preview require a timely provider response",async t=>{
   Object.assign(process.env,{
     NODE_ENV:"test",APP_URL:"https://app.invalid",SUPABASE_URL:"https://provider.invalid",
     SUPABASE_PUBLISHABLE_KEY:"offline-public-key",SUPABASE_SERVICE_ROLE_KEY:"offline-service-role-key",
@@ -15,17 +15,20 @@ test("recovery approval and factor preview require a timely provider response",a
   const claimant="dddddddd-dddd-4ddd-8ddd-dddddddddddd";
   const token="header."+Buffer.from(JSON.stringify({sub:uid,session_id:session,aal:"aal2",
     amr:[{method:"totp",timestamp:Math.floor(Date.now()/1_000)}]})).toString("base64url")+".fixture";
+  const intakeToken="header."+Buffer.from(JSON.stringify({sub:uid,session_id:session,aal:"aal1",
+    amr:[{method:"password",timestamp:Math.floor(Date.now()/1_000)}]})).toString("base64url")+".fixture";
   const originalFetch=globalThis.fetch;
   let waiting=true,aborted=false,writes=0;
+  let intakeMode="stalled",intakes=0,intakeAborted=false;
   let previewMode="ineligible",previews=0,reads=0,previewSignal,inventoryAborted=false;
   globalThis.fetch=async(input,options)=>{
     const url=new URL(input);
     assert.equal(url.origin,"https://provider.invalid");
     switch(url.pathname){
       case "/auth/v1/user":
-        assert.equal(new Headers(options?.headers).get("authorization"),"Bearer "+token);
+        assert.ok([token,intakeToken].some(bearer=>new Headers(options?.headers).get("authorization")==="Bearer "+bearer));
         return Response.json({id:uid,email:"fixture@example.invalid",email_confirmed_at:"2026-12-05T00:00:00Z",
-          factors:[{factor_type:"totp",status:"verified"}]});
+          factors:[{id:claimant,factor_type:"totp",status:"verified"}]});
       case "/rest/v1/rpc/identity_session_active":
         assert.deepEqual(JSON.parse(options.body),{p_user:uid,p_session:session});
         return Response.json(true);
@@ -40,6 +43,14 @@ test("recovery approval and factor preview require a timely provider response",a
           aborted=true;reject(options.signal.reason);
         },{once:true}));
         return Response.json(true);
+      case "/rest/v1/rpc/identity_request_mfa_recovery":
+        intakes++;
+        assert.deepEqual(JSON.parse(options.body),{p_actor:uid,p_session:session,p_role:"owner"});
+        assert.ok(options.signal instanceof AbortSignal);
+        if(intakeMode==="stalled")return new Promise((_,reject)=>options.signal.addEventListener("abort",()=>{
+          intakeAborted=true;reject(options.signal.reason);
+        },{once:true}));
+        return Response.json(intakeMode==="confirmed");
       case "/rest/v1/rpc/identity_preview_mfa_recovery_reset":
         previews++;
         assert.deepEqual(JSON.parse(options.body),{p_actor:uid,p_session:session,p_case:caseId});
@@ -96,4 +107,21 @@ test("recovery approval and factor preview require a timely provider response",a
   assert.deepEqual(await inventoryReady.json(),{totpCount:1,otherFactorCount:0,mfaChanged:false,unlockAuthorized:false});
   assert.equal(reads,2);
   assert.equal(previews,3);
+  const intake=()=>originalFetch("http://127.0.0.1:"+server.address().port+"/account/mfa/recovery-request",{
+    method:"POST",headers:{"authorization":"Bearer "+intakeToken,"content-type":"application/json"},body:"{}",
+  });
+  const intakeUnavailable=await intake();
+  assert.equal(intakeUnavailable.status,503);
+  assert.deepEqual(await intakeUnavailable.json(),{error:"recovery_intake_unavailable"});
+  assert.equal(intakeAborted,true);
+  assert.equal(intakes,1);
+  intakeMode="unconfirmed";
+  assert.equal((await intake()).status,503);
+  intakeMode="confirmed";
+  const intakeConfirmed=await intake();
+  assert.equal(intakeConfirmed.status,202);
+  assert.deepEqual(await intakeConfirmed.json(),{
+    requested:true,message:"Recovery request recorded. Access remains protected by MFA.",
+  });
+  assert.equal(intakes,3);
 });

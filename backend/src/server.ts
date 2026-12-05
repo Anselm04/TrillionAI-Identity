@@ -414,10 +414,13 @@ app.post("/account/mfa/recovery-request", limiter, guard("customer", true), wrap
     role:p.role, sessionId:p.sessionId, emailConfirmed:true,
     aal:p.aal, hasVerifiedTotp:Boolean(p.totpFactorId),
   })) { res.status(409).json({error:"mfa_recovery_not_applicable"}); return; }
-  const {data,error} = await admin.rpc("identity_request_mfa_recovery", {
+  const signal = AbortSignal.timeout(4_000);
+  const result = await admin.rpc("identity_request_mfa_recovery", {
     p_actor:p.uid,p_session:p.sessionId,p_role:p.role,
-  });
-  if (error || data !== true) { res.status(503).json({error:"recovery_intake_unavailable"}); return; }
+  }).abortSignal(signal).then(value => value, () => null);
+  if (signal.aborted || !result || result.error || result.data !== true) {
+    res.status(503).json({error:"recovery_intake_unavailable"}); return;
+  }
   res.status(202).json({requested:true,message:"Recovery request recorded. Access remains protected by MFA."});
 }));
 app.get("/me", guard("customer", true), (req, res) => {
