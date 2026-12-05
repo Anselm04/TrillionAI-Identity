@@ -45,7 +45,7 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         res.writeHead(200, { 'content-type': 'application/javascript', 'cache-control': 'no-store' }).end(app.contents);
         return true;
       }
-      if ((req.method === 'POST' && url.pathname === '/auth/passwordless/link') ||
+      if ((req.method === 'POST' && ['/auth/passwordless/link','/auth/logout'].includes(url.pathname)) ||
           (req.method === 'GET' && (url.pathname === '/me' || url.pathname === '/account/recorded-password-sign-ins')) ||
           (['GET','PATCH'].includes(req.method) && url.pathname === '/account/communication-preferences')) {
         const upstream = request({
@@ -185,6 +185,17 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(callback.pathname, '/sign-in/link');
         assert.equal(callback.search, '', 'SDK removes the one-time callback code from navigation');
         assert.equal(callback.hash, '');
+
+        page.once('dialog',dialog=>dialog.accept());
+        const othersReceipt = page.waitForResponse(response =>
+          new URL(response.url()).pathname==='/auth/logout' && response.request().method()==='POST');
+        await page.getByRole('button',{name:'Sign out other devices',exact:true}).click();
+        const providerReceipt = await othersReceipt;
+        assert.deepEqual(providerReceipt.request().postDataJSON(),{scope:'others'});
+        assert.ok(providerReceipt.ok(),'audited Identity API confirms other-session scope');
+        await page.getByText('Other sessions signed out. This session remains active.',{exact:true}).waitFor();
+        assert.equal(await page.getByText('Signed in as '+email,{exact:true}).count(),1);
+        console.log('PASS mounted web sign-out confirms other-session scope through Identity without signing out this tab');
 
         const updates = page.getByRole('checkbox', {name:'Optional account email updates',exact:true});
         const savePreference = page.getByRole('button', {name:'Save communication preference',exact:true});
@@ -422,6 +433,17 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await sharedPrimary.getByRole('button',{name:'Sign out',exact:true}).click();
         await sharedPrimary.locator('#login-email').waitFor();
         console.log('PASS mounted export: scope notice, stale response discarded after cross-tab sign-out, active session downloads once');
+        await signIn(isolated,email,password);
+        isolated.once('dialog',dialog=>dialog.accept());
+        const globalReceipt = isolated.waitForResponse(response =>
+          new URL(response.url()).pathname==='/auth/logout' && response.request().method()==='POST');
+        await isolated.getByRole('button',{name:'Sign out all devices',exact:true}).click();
+        const globalResponse = await globalReceipt;
+        assert.deepEqual(globalResponse.request().postDataJSON(),{scope:'global'});
+        assert.ok(globalResponse.ok(),'audited Identity API confirms all-session scope');
+        assert.equal((await globalResponse.json()).scope,'global');
+        await isolated.locator('#login-email').waitFor();
+        console.log('PASS mounted web sign-out confirms all-session scope and clears this tab');
         assert.equal((await context.cookies()).length,0,'no cookies remain in the reference browser context');
         assert.ok(cookieHeaders.length > 0,'observed live fixture responses');
         assert.ok((await Promise.all(cookieHeaders)).every(count => count === 0),

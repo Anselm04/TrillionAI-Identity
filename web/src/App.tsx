@@ -1,4 +1,5 @@
 import { IdentityStatus } from "./IdentityStatus";
+import { confirmScopedSignOut } from "./confirmed-session-sign-out";
 import { captchaFields, type RequestIdentityCaptcha } from "./captcha";
 import { validateNewPassword } from "./validation";
 import { PasswordField } from "./vendor/supabase/password-field";
@@ -176,11 +177,38 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     catch(e){if(current())setMessage(e instanceof Error?e.message:"Request failed");}
     finally{if(accountOperations.current.finish(ticket))setBusy(false);}
   }
-  async function signOut(scope:"local"|"global"|"others"="local"){await submit(async()=>{
-    const {error}=await supabase.auth.signOut({scope});
-    if(error)throw Error(error.message);
-    if(scope==="others"){setSessionInventoryRevision(n=>n+1);setMessage("Other sessions signed out. This session remains active.");return;}
-    setProfile(null);
+  async function signOut(scope:"local"|"global"|"others"="local"){await submit(async current=>{
+    const started=session;
+    if(scope==="local"){
+      const {error}=await supabase.auth.signOut({scope});
+      if(error)throw Error(error.message);
+      if(current())setProfile(null);
+      return;
+    }
+    if(!started)return;
+    const outcome=await confirmScopedSignOut({
+      scope,isCurrent:current,
+      request:async requested=>{
+        const result=await api("/auth/logout","POST",{scope:requested},started);
+        if(!result.ok)throw Error("The requested sign-out could not be confirmed.");
+        return result.data;
+      },
+      clearLocal:async()=>{
+        const active=await supabase.auth.getSession();
+        if(!current())return;
+        if(active.error)throw active.error;
+        if(!sameClientSession(started,active.data.session))return;
+        const {error}=await supabase.auth.signOut({scope:"local"});
+        if(error)throw error;
+      },
+    });
+    if(!current())return;
+    if(outcome==="others"){
+      setSessionInventoryRevision(n=>n+1);
+      setMessage("Other sessions signed out. This session remains active.");
+    }else if(outcome==="local-unconfirmed"){
+      setMessage("The server ended the sessions, but this browser could not clear local sign-in.");
+    }
   });}
   async function verifyMfa(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
