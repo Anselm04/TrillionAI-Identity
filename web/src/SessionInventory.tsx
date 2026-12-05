@@ -3,7 +3,8 @@ import { api } from "./api";
 import { supabase } from "./supabase";
 import { RequestGeneration } from "./request-generation";
 
-type AccountSession = {id:string;created_at:string;updated_at:string;current_session:boolean};
+type AccountSession = {id:string;created_at:string|null;updated_at:string|null;current_session:boolean;
+  last_refreshed_at?:string|null;session_kind?:"account"|"connected_application"};
 
 /**
  * Only the latest operation may update session rows. Authentication events
@@ -64,8 +65,9 @@ export function SessionInventory(){
     <button disabled={busy} onClick={()=>void run(load)}>View or refresh sessions</button>
     {message&&<p role="status">{message}</p>}
     {rows?.map(row=><div className="box" key={row.id}>
-      <b>{row.current_session?"Current session":"Other session"}</b>
-      <p>Created: {new Date(row.created_at).toLocaleString()}</p>
+      <b>{row.current_session?"Current session":row.session_kind==="connected_application"?"Connected application session":"Other session"}</b>
+      <p>Created: {row.created_at ? new Date(row.created_at).toLocaleString() : "Unavailable"}</p>
+      {row.last_refreshed_at && <p>Last refresh: {new Date(row.last_refreshed_at).toLocaleString()}</p>}
       {!row.current_session&&<button disabled={busy} onClick={()=>{
         if(!window.confirm("Revoke this session?"))return;
         void run(async(ticket)=>{
