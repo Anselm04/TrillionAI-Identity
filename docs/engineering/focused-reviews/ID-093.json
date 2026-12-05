@@ -1,0 +1,136 @@
+{
+  "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "provider-delegated",
+  "provider": "Supabase Auth phone_change verification with existing web and Flutter clients.",
+  "rationale": "Both SDKs initiate a normalized change through a signed-in provider session and verify the provider-confirmed returned account and phone before completion. This does not enable SMS delivery.",
+  "scope": [
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/identity_auth_test.dart",
+    "web/src/identity-auth-client.ts",
+    "web/src/session-continuity.ts",
+    "web/test/identity-auth-client.test.mjs"
+  ],
+  "source": [
+    {
+      "path": "web/src/identity-auth-client.ts",
+      "start": 323,
+      "end": 377,
+      "symbol": "Scoped provider phone change with same-account exact phone confirmation"
+    },
+    {
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 416,
+      "end": 468,
+      "symbol": "Scoped native phone change with pending/confirmed distinction"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/identity-auth-client.test.mjs",
+      "start": 102,
+      "end": 180,
+      "symbol": "Fresh, signed-in phone change, progress and exact target"
+    },
+    {
+      "path": "flutter/test/identity_auth_test.dart",
+      "start": 375,
+      "end": 447,
+      "symbol": "Native signed-in phone change provider fixture"
+    }
+  ],
+  "integration": [
+    {
+      "path": "web/src/identity-auth-client.ts",
+      "start": 344,
+      "end": 373,
+      "symbol": "Provider verification uses phone_change and compares verified destination"
+    },
+    {
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 436,
+      "end": 464,
+      "symbol": "Native Supabase OtpType.phoneChange call and result checks"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "web/src/session-continuity.ts",
+      "start": 1,
+      "end": 24,
+      "symbol": "Provider session identity comparison"
+    },
+    {
+      "path": "flutter/lib/session_continuity.dart",
+      "start": 1,
+      "end": 31,
+      "symbol": "Native provider session identity comparison"
+    }
+  ],
+  "inspected": [
+    [
+      "flutter/lib/session_continuity.dart",
+      1,
+      31
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/test/identity_auth_test.dart",
+      321,
+      480
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      417
+    ],
+    [
+      "web/src/session-continuity.ts",
+      1,
+      24
+    ],
+    [
+      "web/test/identity-auth-client.test.mjs",
+      1,
+      160
+    ],
+    [
+      "web/test/identity-auth-client.test.mjs",
+      161,
+      320
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "phone-change-web",
+      "command": "node --experimental-strip-types --test --test-name-pattern=phone.verification|phone.confirmation web/test/identity-auth-client.test.mjs",
+      "evidence": "Both web phone-change SDK cases passed using synthetic provider responses; no SMS was sent.",
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "pinned-flutter-account-sdk",
+      "command": "flutter test",
+      "evidence": "Exact candidate CI 47557256660 completed the pinned Flutter suite including the screen deadline and signed-in phone-change fixture. Signed-device/hosted coverage remains separate.",
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Configured SMS delivery, hosted provider settings, and signed-device acceptance not tested; no provider was enabled or bought."
+  ]
+}
