@@ -1,0 +1,200 @@
+{
+  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "backend/src/service-credentials.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "backend/test/service-credentials.test.mjs",
+    "flutter/lib/developer_applications.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/service_credentials.dart",
+    "flutter/lib/service_key_receipt.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/test/service_key_receipt_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261120000004_identity_service_credentials.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-service-key-receipt.mjs",
+    "web/src/App.tsx",
+    "web/src/DeveloperApplications.tsx",
+    "web/src/ServiceCredentials.tsx",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/request-generation.ts",
+    "web/src/service-key-receipt.ts",
+    "web/src/session-continuity.ts",
+    "web/src/use-scoped-operation.ts",
+    "web/test/service-key-receipt.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "Identity supports opaque scoped confidential service keys, one-time issuance, verified overlap during rotation, retirement and parent revocation. These are not provider project secrets or product-authority tokens.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 1121,
+      "end": 1178,
+      "symbol": "Scoped service-key issue, list, revoke and active introspection contract"
+    },
+    {
+      "path": "backend/src/service-credentials.ts",
+      "start": 1,
+      "end": 34,
+      "symbol": "Typed opaque service credential, hash and bounded expiry"
+    },
+    {
+      "path": "supabase/migrations/20261120000004_identity_service_credentials.sql",
+      "start": 24,
+      "end": 117,
+      "symbol": "Tenant-owned service key creation, rotation prerequisites and revocation"
+    },
+    {
+      "path": "web/src/service-key-receipt.ts",
+      "start": 1,
+      "end": 16,
+      "symbol": "One-time matching browser receipt"
+    },
+    {
+      "path": "web/src/ServiceCredentials.tsx",
+      "start": 1,
+      "end": 60,
+      "symbol": "Browser release and discard of scoped one-time output"
+    },
+    {
+      "path": "flutter/lib/service_key_receipt.dart",
+      "start": 1,
+      "end": 29,
+      "symbol": "One-time matching native receipt"
+    },
+    {
+      "path": "flutter/lib/service_credentials.dart",
+      "start": 1,
+      "end": 82,
+      "symbol": "Native release and discard of scoped one-time output"
+    },
+    {
+      "path": "flutter/lib/main.dart",
+      "start": 978,
+      "end": 992,
+      "symbol": "Capture current Identity session for developer credentials"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2299,
+      "end": 2402,
+      "symbol": "Disposable issue/introspect/revoke, scoped overlap and audit"
+    },
+    {
+      "path": "web/test/service-key-receipt.test.mjs",
+      "start": 1,
+      "end": 21,
+      "symbol": "Typed one-time key receipt fixture"
+    },
+    {
+      "path": "web/scripts/qualify-service-key-receipt.mjs",
+      "start": 1,
+      "end": 121,
+      "symbol": "Mounted old and late display denial"
+    },
+    {
+      "path": "flutter/test/service_key_receipt_test.dart",
+      "start": 1,
+      "end": 101,
+      "symbol": "Native malformed and stale receipt fixtures"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1121,
+      1280
+    ],
+    [
+      "backend/src/service-credentials.ts",
+      1,
+      34
+    ],
+    [
+      "flutter/lib/main.dart",
+      961,
+      1120
+    ],
+    [
+      "flutter/lib/service_credentials.dart",
+      1,
+      82
+    ],
+    [
+      "flutter/lib/service_key_receipt.dart",
+      1,
+      29
+    ],
+    [
+      "flutter/test/service_key_receipt_test.dart",
+      1,
+      101
+    ],
+    [
+      "supabase/migrations/20261120000004_identity_service_credentials.sql",
+      1,
+      117
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2241,
+      2400
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2401,
+      2560
+    ],
+    [
+      "web/scripts/qualify-service-key-receipt.mjs",
+      1,
+      121
+    ],
+    [
+      "web/src/ServiceCredentials.tsx",
+      1,
+      60
+    ],
+    [
+      "web/src/service-key-receipt.ts",
+      1,
+      16
+    ],
+    [
+      "web/test/service-key-receipt.test.mjs",
+      1,
+      21
+    ]
+  ],
+  "blockers": [
+    "Approved host vault, external consumer cutover, configured entitlements and hosted acceptance remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-service-credentials",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-service-credentials",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "Exact disposable Identity API, PostgreSQL, PostgREST and Auth verified one-time non-cacheable issuance, scoped overlap, retirement, parent-client revocation and matching audit, using no real keys."
+    },
+    {
+      "status": "external pending",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+    }
+  ]
+}
