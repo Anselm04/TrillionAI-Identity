@@ -1,0 +1,114 @@
+{
+  "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/authz.ts",
+    "backend/src/checked-session-inventory.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/mfa.ts",
+    "backend/src/readiness-events.test.ts",
+    "backend/src/readiness-events.ts",
+    "backend/src/readiness.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "backend/src/verified-contact.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "implementation": "partial",
+  "rationale": "Identity provides public liveness and bounded readiness against its actual provider dependencies, plus optional private state-change events.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 137,
+      "end": 162,
+      "symbol": "Liveness, bound dependency proofs and private readiness event wiring"
+    },
+    {
+      "path": "backend/src/readiness.ts",
+      "start": 1,
+      "end": 27,
+      "symbol": "Shared deadline and bounded simultaneous readiness probes"
+    },
+    {
+      "path": "backend/src/readiness-events.ts",
+      "start": 1,
+      "end": 22,
+      "symbol": "Qualified private deduplicated readiness transition event"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 432,
+      "end": 490,
+      "symbol": "Real disposable Auth and role outages and safe log transition checks"
+    },
+    {
+      "path": "backend/src/readiness-events.test.ts",
+      "start": 1,
+      "end": 16,
+      "symbol": "Transition and debounce regression"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/readiness-events.test.ts",
+      1,
+      16
+    ],
+    [
+      "backend/src/readiness-events.ts",
+      1,
+      22
+    ],
+    [
+      "backend/src/readiness.ts",
+      1,
+      27
+    ],
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      481,
+      640
+    ]
+  ],
+  "blockers": [
+    "Monitoring destination and hosted delivery require an approved operating environment."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-privacy-preserving-readiness",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-readiness-events",
+      "evidence": "Actual disposable Auth and role dependency failure/recovery were detected; optional events required two matching checks and never exposed provider or account details.",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06"
+    }
+  ],
+  "gap": "Hosted alert routing and notification delivery are not installed or independently verified."
+}

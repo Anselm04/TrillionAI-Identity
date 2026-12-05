@@ -1,5 +1,5 @@
 {
-  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -56,8 +56,8 @@
     },
     {
       "path": "web/src/App.tsx",
-      "start": 331,
-      "end": 389,
+      "start": 341,
+      "end": 399,
       "symbol": "Browser handles partial remote result and separately checks local sign-out"
     },
     {
@@ -83,7 +83,7 @@
     {
       "path": "web/scripts/qualify-account-mutation-receipts.mjs",
       "start": 1,
-      "end": 202,
+      "end": 206,
       "symbol": "Mounted browser partial outcome and stale-session test"
     },
     {
@@ -128,7 +128,7 @@
     [
       "web/scripts/qualify-account-mutation-receipts.mjs",
       161,
-      202
+      206
     ],
     [
       "web/scripts/qualify-email-change-loopback.mjs",
@@ -147,18 +147,18 @@
       "check_id": "disposable-current-password-change",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-password-change",
       "evidence": "Incorrect current password denied; authorized new password accepted for the same account; old password/refresh denied and one scoped audit.",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06"
     }
   ],
   "blockers": [
     "Configured security notices and actual installed-product/device change and sign-out acceptance remain external."
   ],
-  "prior_review_revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
-  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed scoped current-session inventory and exact revocation-response changes; captured caller and API relationship remain intact; retained dependency scope and reran the requirement-specific suite."
+  "prior_review_revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed precise account-access projection in browser App and verified protected UI and affected dependent flows; shared session and provider scope preserved; retained dependency scope and reran the requirement-specific suite."
 }

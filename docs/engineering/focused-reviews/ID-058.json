@@ -1,5 +1,5 @@
 {
-  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -146,19 +146,19 @@
       "check_id": "disposable-recovery-link-lifecycle",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-recovery-link-lifecycle",
       "evidence": "Expired and previously consumed recovery links returned no credential in disposable Auth.",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06"
     }
   ],
   "blockers": [
     "Hosted real mailbox, installed callback and device acceptance remain external."
   ],
   "provider": "Supabase Auth",
-  "prior_review_revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
-  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed scoped current-session inventory and exact revocation-response changes; captured caller and API relationship remain intact; retained dependency scope and reran the requirement-specific suite."
+  "prior_review_revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed precise account-access projection in browser App and verified protected UI and affected dependent flows; shared session and provider scope preserved; retained dependency scope and reran the requirement-specific suite."
 }

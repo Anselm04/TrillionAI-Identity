@@ -1,0 +1,162 @@
+{
+  "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/authz.ts",
+    "backend/src/checked-session-inventory.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/mfa.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "backend/src/verified-contact.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/session_continuity.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-account-mutation-receipts.mjs",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/src/account-access-receipt.ts",
+    "web/src/api.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/session-continuity.ts",
+    "web/test/account-access-receipt.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "Reference UI requires an actual verified account and server-bound current session before showing protected controls. Provider factor assurance and backend role checks remain the authority.",
+  "source": [
+    {
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "end": 73,
+      "symbol": "Provider-verified user, active session, scoped roles, MFA and privileged network constraints"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 422,
+      "end": 429,
+      "symbol": "Existing account or MFA challenge receipt"
+    },
+    {
+      "path": "web/src/App.tsx",
+      "start": 152,
+      "end": 188,
+      "symbol": "Keep protected controls closed on wrong or invalid profile and verify factor"
+    },
+    {
+      "path": "web/src/account-access-receipt.ts",
+      "start": 1,
+      "end": 24,
+      "symbol": "Current-account strict profile versus MFA challenge projection"
+    },
+    {
+      "path": "flutter/lib/main.dart",
+      "start": 258,
+      "end": 315,
+      "symbol": "Native captured session and exact verified-account role check"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 420,
+      "end": 468,
+      "symbol": "Actual mounted verified protected pages"
+    },
+    {
+      "path": "web/scripts/qualify-account-mutation-receipts.mjs",
+      "start": 1,
+      "end": 206,
+      "symbol": "Mounted synthetic mismatch rejected"
+    },
+    {
+      "path": "web/test/account-access-receipt.test.mjs",
+      "start": 1,
+      "end": 20,
+      "symbol": "Strict browser account receipt tests"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/main.dart",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      161,
+      206
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/src/App.tsx",
+      1,
+      160
+    ],
+    [
+      "web/src/App.tsx",
+      161,
+      320
+    ],
+    [
+      "web/src/account-access-receipt.ts",
+      1,
+      24
+    ],
+    [
+      "web/test/account-access-receipt.test.mjs",
+      1,
+      20
+    ]
+  ],
+  "blockers": [
+    "Installed-product protections and signed-device acceptance remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-mounted-protected-pages",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "evidence": "Actual mounted browser and disposable provider denied password-only access with verified MFA enrollment, opened protected controls only after valid TOTP, and cleared both tabs on sign-out.",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-owner-mfa-role",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-stepup",
+      "evidence": "Actual disposable API rejected no bearer and AAL1; only the synthetic database owner with fresh verified TOTP obtained the scoped owner action.",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06"
+    }
+  ]
+}
