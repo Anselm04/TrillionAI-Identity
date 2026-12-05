@@ -24,12 +24,30 @@ class _PolicyApi extends IdentityApi {
   }
 }
 
-Future<Session> _session(SupabaseClient provider, String sessionId) async {
+// Widget tests own the session synchronously. Provider lifecycle and network
+// timers are intentionally not run inside Flutter's fake frame clock.
+class _FixtureAuth implements GoTrueClient {
+  @override
+  Session? currentSession;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FixtureClient implements SupabaseClient {
+  @override
+  final _FixtureAuth auth = _FixtureAuth();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Session _session(_FixtureClient provider, String sessionId) {
   final payload = base64Url.encode(utf8.encode(jsonEncode({
     'session_id': sessionId,
     'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
   }))).replaceAll('=', '');
-  final result = await provider.auth.recoverSession(jsonEncode({
+  final session = Session.fromJson({
     'access_token': 'e30.$payload.fixture',
     'token_type': 'bearer',
     'refresh_token': 'fixture-only',
@@ -39,16 +57,15 @@ Future<Session> _session(SupabaseClient provider, String sessionId) async {
       'created_at': '2026-12-05T12:00:00Z',
       'app_metadata': <String, dynamic>{},
     },
-  }));
-  return result.session!;
+  })!;
+  provider.auth.currentSession = session;
+  return session;
 }
 
 void main() {
   testWidgets('policy review is hidden by default and explicitly records verified text', (tester) async {
-    final provider = SupabaseClient('https://auth.example.test', 'fixture-public-key',
-      authOptions: const AuthClientOptions(autoRefreshToken: false));
-    addTearDown(provider.dispose);
-    final session = await _session(provider, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+    final provider = _FixtureClient();
+    final session = _session(provider, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
     const content = 'Synthetic policy. <b>Displayed literally</b>';
     final bytes = Uint8List.fromList(utf8.encode(content));
     final digest = sha256.convert(bytes).toString();
@@ -88,10 +105,8 @@ void main() {
   });
 
   testWidgets('separate privacy action discards an earlier session result', (tester) async {
-    final provider = SupabaseClient('https://auth.example.test', 'fixture-public-key',
-      authOptions: const AuthClientOptions(autoRefreshToken: false));
-    addTearDown(provider.dispose);
-    final previous = await _session(provider, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+    final provider = _FixtureClient();
+    final previous = _session(provider, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
     final bytes = Uint8List.fromList(utf8.encode('Synthetic notice.'));
     final digest = sha256.convert(bytes).toString();
     final api = _PolicyApi(provider, {
@@ -110,7 +125,7 @@ void main() {
       'kind': 'privacy_notice', 'version': 'v2', 'document_sha256': digest,
       'action': 'acknowledge_privacy_notice',
     });
-    final next = await _session(provider, 'cccccccc-cccc-4ccc-8ccc-cccccccccccc');
+    final next = _session(provider, 'cccccccc-cccc-4ccc-8ccc-cccccccccccc');
     await tester.pumpWidget(view(next));
     api.recordBarrier!.complete();
     await tester.pumpAndSettle();
