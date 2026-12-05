@@ -1,0 +1,174 @@
+{
+  "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "implemented",
+  "rationale": "Identity implements an optional email preference scoped to the authenticated customer; the default is off and only real transitions are audited.",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "flutter/lib/communication_preferences.dart",
+    "flutter/test/communication_preferences_test.dart",
+    "scripts/test-communication-preferences.sql",
+    "supabase/migrations/20261205000001_identity_communication_preferences.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/CommunicationPreferences.tsx",
+    "web/src/communication-preference.ts",
+    "web/test/communication-preference.test.mjs"
+  ],
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "backend/src/server.ts",
+      481,
+      640
+    ],
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "flutter/lib/communication_preferences.dart",
+      1,
+      103
+    ],
+    [
+      "flutter/test/communication_preferences_test.dart",
+      1,
+      56
+    ],
+    [
+      "scripts/test-communication-preferences.sql",
+      1,
+      65
+    ],
+    [
+      "supabase/migrations/20261205000001_identity_communication_preferences.sql",
+      1,
+      43
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1441,
+      1600
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1601,
+      1760
+    ],
+    [
+      "web/src/CommunicationPreferences.tsx",
+      1,
+      70
+    ],
+    [
+      "web/src/communication-preference.ts",
+      1,
+      4
+    ],
+    [
+      "web/test/communication-preference.test.mjs",
+      1,
+      11
+    ]
+  ],
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 614,
+      "end": 642,
+      "symbol": "Optional preference read and audited account-scoped change"
+    },
+    {
+      "path": "supabase/migrations/20261205000001_identity_communication_preferences.sql",
+      "start": 1,
+      "end": 43,
+      "symbol": "Default-off setting and transactional audit; mandatory mail is not configurable"
+    },
+    {
+      "path": "web/src/CommunicationPreferences.tsx",
+      "start": 1,
+      "end": 70,
+      "symbol": "Reference web preference editor and session guard"
+    },
+    {
+      "path": "flutter/lib/communication_preferences.dart",
+      "start": 1,
+      "end": 103,
+      "symbol": "Native preference editor and session guard"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1506,
+      "end": 1628,
+      "symbol": "Disposable preference, privacy, export and audit qualification"
+    },
+    {
+      "path": "scripts/test-communication-preferences.sql",
+      "start": 1,
+      "end": 65,
+      "symbol": "Scoped opt-in and opt-out with audit"
+    },
+    {
+      "path": "web/test/communication-preference.test.mjs",
+      "start": 1,
+      "end": 11,
+      "symbol": "Exact preference receipt"
+    },
+    {
+      "path": "flutter/test/communication_preferences_test.dart",
+      "start": 1,
+      "end": 56,
+      "symbol": "Native preference receipt and errors"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "end": 73,
+      "symbol": "Verified current account guard"
+    },
+    {
+      "path": "web/src/communication-preference.ts",
+      "start": 1,
+      "end": 4,
+      "symbol": "Exact optional-setting contract"
+    }
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "optional-email-preference-disposable",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-export",
+      "evidence": "Verified opt-in, opt-out, default, unaffected peer, private export and one audit per actual change with real disposable stores.",
+      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "exact-reference-flutter",
+      "command": "flutter test",
+      "evidence": "The exact merged main Flutter validation job 47551318706 completed successfully, including the recorded account-specific regression fixtures.",
+      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Hosted consent installation and downstream mail delivery that consumes the preference were not established."
+  ]
+}
