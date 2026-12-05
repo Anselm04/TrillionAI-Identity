@@ -111,6 +111,7 @@ async function openFixtureIdentityApi() {
       IDENTITY_OWNER_CUSTOMER_LOOKUP: String(process.env.LOCAL_API_OWNER_LOOKUP === 'true'),
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
       IDENTITY_SOCIAL_UNLINK: String(process.env.LOCAL_API_SOCIAL_UNLINK === 'true'),
+      IDENTITY_DOMAIN_JOIN_INTAKE: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
       IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
     });
     const { app } = await import('../../backend/dist/server.js');
@@ -1986,6 +1987,50 @@ async function qualifyApiTenant() {
     const invites = team+'/invitations';
     const members = team+'/members';
     const accept = '/v1/invitations/accept';
+    if (process.env.LOCAL_API_DOMAIN_JOIN === 'true') {
+      step = 'request verified exact-domain joining without exposing or granting membership';
+      const intake = '/v1/domain-join-requests';
+      const request = (account,body) => call(account,intake,'POST',body);
+      const runSql = async (sql) => (await promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL,[
+        '-XwAtq','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432',
+        '-U','postgres','-d','postgres','-c',sql,
+      ],{cwd:process.cwd(),env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+        PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096})).stdout.trim();
+      assertState(/^[0-9a-f-]{36}$/.test(first) && /^[0-9a-f-]{36}$/.test(invitee.uid),'synthetic UUIDs only');
+      const receipts = [];
+      const receive = async (account) => {
+        const answer = await request(account,{});
+        assertState(answer.status===202,'request receives a neutral receipt');
+        receipts.push(await answer.text());
+      };
+      assertState((await request(null,{})).status===401,'no bearer cannot request joining');
+      assertState((await request(invitee,{organisation_id:first})).status===400,'request cannot choose a tenant');
+      await receive(invitee);
+      const seedDomain = (domain) => runSql(
+        `insert into public.identity_organisation_join_domains(organisation_id,domain,verification_sha256,verified_at,expires_at)
+        values ('${first}'::uuid,'${domain}',repeat('a',64),now()-interval '1 hour',now()+interval '1 hour');`);
+      await seedDomain('sub.identity.invalid');
+      await receive(invitee);
+      assertState(await runSql('select count(*) from public.identity_organisation_join_requests')==='0','no record for missing or different domain');
+      await seedDomain('identity.invalid');
+      await receive(owner);
+      await receive(invitee);
+      await receive(invitee);
+      assertState(receipts.every(receipt=>receipt===receipts[0]),'all recognized requests share one neutral receipt');
+      const exact = await runSql(`select (count(*)=1 and bool_and(organisation_id='${first}'::uuid and user_id='${invitee.uid}'::uuid))
+        from public.identity_organisation_join_requests;`);
+      assertState(exact==='t','one request for only the matching account and organisation');
+      const visible = await call(invitee,team);
+      assertState(visible.status===404,'pending request grants no tenant access');
+      const audit = await runSql("select count(*) from public.identity_audit_log where action='organisation_domain_join_requested'");
+      assertState(audit==='1','duplicate requests do not multiply audit events');
+      const runtimeTable = await get(base+'/rest/v1/identity_organisation_join_domains?select=id',{
+        headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+      });
+      assertState(!runtimeTable.ok,'service API cannot inspect or claim domains');
+      console.log('PASS verified-domain intake: exact match, neutral receipt, idempotence and no tenant membership');
+      return;
+    }
     const list = await call(independent,'/v1/organisations');
     const listed = (await list.json()).organisations;
     assertState(list.ok && listed.length===1 && listed[0].id===second,'the independent owner sees only their organisation');
@@ -2036,7 +2081,8 @@ async function qualifyApiTenant() {
     step = 'revoke a pending invitation and verify the audit trail';
     const pending = await issue(independent.email,'customer');
     assertState((await call(owner,invites+'/'+pending.id,'DELETE')).status===204,'owner can revoke a pending invitation');
-    assertState((await call(independent,accept,'POST',{token:pending.token})).status===404,'revoked invitation stays closed for its recipient');
+    const lateAccept = await call(independent,accept,'POST',{token:pending.token});
+    assertState(lateAccept.status===404,`revoked invitation stays closed for its recipient (actual HTTP ${lateAccept.status})`);
     const audit = await get(base+'/rest/v1/identity_audit_log?select=user_id,action&action=in.(invitation_created,invitation_accepted,invitation_revoked,membership_removed)',{
       headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
     });
@@ -3008,7 +3054,9 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_API_LOGOUT_SCOPES !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  // The dedicated tenant fixture needs its own ordinary request budget;
+  // it must not drain or relax the same limiter via a second fixture.
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_TENANT !== 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_API_LOGOUT_SCOPES !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();

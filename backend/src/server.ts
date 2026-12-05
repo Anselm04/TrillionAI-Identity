@@ -842,6 +842,21 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   await audit("account_deleted");
   res.json({ deleted: true });
 }));
+if (config.IDENTITY_DOMAIN_JOIN_INTAKE) {
+  app.post("/v1/domain-join-requests", limiter, guard(), wrap(async (req, res) => {
+    if (!z.strictObject({}).safeParse(req.body ?? {}).success) {
+      res.status(400).json({ error: "invalid_domain_join_request" }); return;
+    }
+    const p = principal(req);
+    if (p.email) {
+      const result = await admin.rpc("identity_request_domain_join", {
+        p_actor: p.uid, p_session: p.sessionId, p_email: p.email.toLowerCase(),
+      }).abortSignal(AbortSignal.timeout(4000));
+      if (result.error) { res.status(503).json({ error: "domain_join_request_unavailable" }); return; }
+    }
+    res.status(202).json({ message: "If eligible, your request will be available for review." });
+  }));
+}
 app.post("/v1/organisations", limiter, guard(), wrap(async (req, res) => {
   const parsed = z.object({ name: z.string().trim().min(1).max(200) }).strict().safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "invalid_organisation_name" }); return; }
