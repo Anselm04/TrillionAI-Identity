@@ -2739,7 +2739,8 @@ async function qualifyIdentityAccessWindows() {
       });
       const auth = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
       const email = `window-${randomUUID()}@identity.invalid`;
-      const signup = await auth.signUp(email,randomUUID()+'T9!');
+      const password = randomUUID()+'T9!';
+      const signup = await auth.signUp(email,password);
       assertState(!signup.error && signup.data.user?.id,'synthetic sign-up accepted');
       const landing = await follow((await localMail([email],'signup')).get(email));
       const confirmed = await auth.exchangeCallbackCode(landing.searchParams.get('code')??'');
@@ -2748,7 +2749,7 @@ async function qualifyIdentityAccessWindows() {
       const claims = JSON.parse(Buffer.from(session.access_token.split('.')[1],'base64url'));
       assertState(/^[0-9a-f-]{36}$/.test(claims.session_id) &&
         claims.exp > Math.floor(Date.now()/1000)+120,'fixture uses a genuinely issued unexpired access token');
-      return {provider, session, id:claims.session_id};
+      return {provider, session, id:claims.session_id, email,password};
     };
     const control = await createAccount();
     const aged = await createAccount();
@@ -2780,6 +2781,23 @@ async function qualifyIdentityAccessWindows() {
     const noPermission=await runSql("select not has_table_privilege('service_role','public.identity_access_session_window','INSERT,UPDATE,DELETE')");
     assertState(noPermission==='t','the runtime cannot configure the access window');
     console.log('PASS optional Identity API access windows: unavailable policy fails closed, idle and absolute expiry deny unexpired access, and absolute expiry withholds renewed credentials');
+
+    const next = await control.provider.auth.signInWithPassword({email:control.email,password:control.password});
+    assertState(!next.error && next.data.session?.user.id===control.session.user.id,
+      'the same synthetic user gets a new provider session');
+    const latest = {session:next.data.session};
+    assertState((await call(control)).ok && (await call(latest)).ok,
+      'both same-user accesses work before an API capacity is configured');
+    await runSql('update public.identity_access_session_window set absolute_seconds=null,idle_seconds=null,max_sessions=1 where singleton');
+    await check(await call(control),401,'session_limit_reached');
+    const older = await get(apiUrl+'/auth/refresh',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({refresh_token:control.session.refresh_token})});
+    await check(older,401,'session_limit_reached');
+    assertState((await call(latest)).ok && (await call(idle)).ok,
+      'newer session and unrelated account remain usable');
+    assertState(!(await control.provider.auth.getUser(control.session.access_token)).error,
+      'the capacity rule is an API boundary, not provider revocation');
+    console.log('PASS optional Identity API session cap: older bearer and renewal withheld; newer and unrelated sessions remain active');
   } finally {
     api.closeAllConnections();
     await new Promise(resolve=>api.close(resolve));

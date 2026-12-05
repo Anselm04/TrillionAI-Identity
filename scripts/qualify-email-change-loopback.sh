@@ -475,7 +475,8 @@ if "$api_session_mode"; then
         "$root/supabase/migrations/20261204000004_identity_recorded_password_signins.sql" \
         "$root/supabase/migrations/20261205000001_identity_communication_preferences.sql"
     if "$api_access_windows_mode"; then
-      cat "$root/supabase/migrations/20261206120014_identity_access_session_windows.sql"
+      cat "$root/supabase/migrations/20261206120014_identity_access_session_windows.sql" \
+          "$root/supabase/migrations/20261206120015_identity_access_session_capacity.sql"
     fi
     if "$policy_receipt_mode" || "$api_export_mode"; then
       cat "$root/supabase/migrations/20261205000002_identity_policy_receipts.sql" \

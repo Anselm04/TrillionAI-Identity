@@ -35,7 +35,7 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
       if (!sessionId) { res.status(401).json({error:"invalid_session"}); return; }
       const decision = await checkedSessionInventory(user.id,sessionId);
       if (decision === "unavailable") { res.status(503).json({error:"session_validation_unavailable"}); return; }
-      if (decision !== "active") { res.status(401).json({error:decision === "expired" ? "session_expired" : "session_revoked"}); return; }
+      if (decision !== "active") { res.status(401).json({error:decision === "expired" ? "session_expired" : decision === "restricted" ? "session_limit_reached" : "session_revoked"}); return; }
       const { data: roleRow, error: roleError } = await admin.from("identity_global_roles").select("role")
         .eq("user_id", user.id).abortSignal(AbortSignal.timeout(4_000)).maybeSingle();
       if (roleError || (roleRow && !["owner","admin"].includes(roleRow.role))) {

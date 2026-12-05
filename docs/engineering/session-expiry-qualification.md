@@ -111,3 +111,19 @@ unexpired bearer is denied by Identity after the optional absolute or
 idle window, absolute age withholds renewed credentials, missing policy
 fails closed, a current session still works and the runtime cannot
 modify the policy.
+
+## Optional Identity API session cap
+
+An independently configured API access policy can also set a maximum from
+1 to 50 eligible first-party sessions per account. The protected API
+accepts the newest eligible sessions, ordered by provider creation time
+with a stable ID tie-breaker. Sessions outside a configured absolute or
+idle window are not counted. An older bearer or post-refresh credential
+outside the cap is withheld as a session limit, not described as
+provider revocation.
+
+The same disposable API-window fixture verifies that an older, otherwise
+valid bearer and its renewal are withheld while the newer same-account
+session and an unrelated account remain usable. The old provider session
+is not deleted. Other products and direct provider access remain outside
+this optional policy until independently configured and verified.
