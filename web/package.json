@@ -26,13 +26,17 @@
   "exports": {
     "./auth": "./src/IdentityAuth.tsx",
     "./client": "./src/identity-auth-client.ts",
-    "./policy-receipts": "./src/policy-receipts.ts"
+    "./policy-receipts": "./src/policy-receipts.ts",
+    "./policy-review": "./src/IdentityPolicyReview.tsx"
   },
   "files": [
     "src/IdentityAuth.tsx",
     "src/identity-auth-client.ts",
     "src/captcha.ts",
     "src/policy-receipts.ts",
+    "src/IdentityPolicyReview.tsx",
+    "src/account-operation-gate.ts",
+    "src/request-generation.ts",
     "src/validation.ts",
     "src/session-continuity.ts",
     "src/login-intent.ts",
