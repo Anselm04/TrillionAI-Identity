@@ -1,5 +1,5 @@
 {
-  "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -101,14 +101,16 @@
       "check_id": "disposable-privacy-preserving-readiness",
       "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-readiness-events",
       "evidence": "Actual disposable Auth and role dependency failure/recovery were detected; optional events required two matching checks and never exposed provider or account details.",
-      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "8e66bed68ff8394e5181b57b220db5902744df06"
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
     }
   ],
-  "gap": "Hosted alert routing and notification delivery are not installed or independently verified."
+  "gap": "Hosted alert routing and notification delivery are not installed or independently verified.",
+  "prior_review_revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
 }

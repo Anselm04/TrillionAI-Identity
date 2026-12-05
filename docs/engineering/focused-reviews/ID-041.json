@@ -1,0 +1,107 @@
+{
+  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/test/browser-origin.test.mjs",
+    "web/src/api.ts",
+    "web/src/identity-api-origin.ts"
+  ],
+  "implementation": "implemented",
+  "rationale": "The Identity bearer API checks browser origins, does not grant credentialed CORS and still independently validates the bearer and session on protected routes.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 45,
+      "end": 54,
+      "symbol": "Exact origin allowlist and CORS with no credentials"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 1575,
+      "end": 1580,
+      "symbol": "Browser-origin rejection returns 403"
+    },
+    {
+      "path": "backend/src/guards.ts",
+      "start": 14,
+      "end": 36,
+      "symbol": "Protected actions begin with a verified bearer binding, not an ambient cookie"
+    },
+    {
+      "path": "backend/src/config.ts",
+      "start": 8,
+      "end": 23,
+      "symbol": "Canonical configured origins"
+    },
+    {
+      "path": "web/src/api.ts",
+      "start": 15,
+      "end": 30,
+      "symbol": "Reference browser attaches the authenticated bearer and rejects redirects"
+    }
+  ],
+  "tests": [
+    {
+      "path": "backend/test/browser-origin.test.mjs",
+      "start": 1,
+      "end": 49,
+      "symbol": "Offline exact-origin and authorization checks"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/config.ts",
+      1,
+      89
+    ],
+    [
+      "backend/src/guards.ts",
+      1,
+      73
+    ],
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/server.ts",
+      1441,
+      1589
+    ],
+    [
+      "backend/test/browser-origin.test.mjs",
+      1,
+      49
+    ],
+    [
+      "web/src/api.ts",
+      1,
+      64
+    ]
+  ],
+  "blockers": [
+    "Hosted and embedded product origins and any alternative cookie-authenticated product flow are not covered by the reference bearer API."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "identity-bearer-http-origin-fixture",
+      "command": "cd backend && node --test test/browser-origin.test.mjs",
+      "evidence": "Actual disposable HTTP API passed the exact configured and unconfigured origin, credential-free preflight and no cookie-only authorization checks.",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+    }
+  ]
+}

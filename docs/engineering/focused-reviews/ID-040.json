@@ -1,0 +1,148 @@
+{
+  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    ".github/workflows/identity-validation.yml",
+    "backend/src/config.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/test/identity_api_transport_test.dart",
+    "web/src/api.ts",
+    "web/src/auth-project-config.ts",
+    "web/src/email-link-transport.ts",
+    "web/src/identity-api-origin.ts",
+    "web/src/supabase.ts",
+    "web/test/email-link-transport.test.mjs",
+    "web/test/identity-api-origin.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "The supplied browser and Flutter API clients require HTTPS outside explicit development and restrict destinations to the configured origin. End-to-end hosted TLS depends on the host.",
+  "source": [
+    {
+      "path": "web/src/identity-api-origin.ts",
+      "start": 1,
+      "end": 29,
+      "symbol": "Explicit HTTPS browser API policy and same-origin target resolution"
+    },
+    {
+      "path": "web/src/api.ts",
+      "start": 1,
+      "end": 29,
+      "symbol": "Browser bearer API validates destination and rejects redirects"
+    },
+    {
+      "path": "web/src/email-link-transport.ts",
+      "start": 1,
+      "end": 10,
+      "symbol": "Opt-in email delivery uses the same validated HTTPS origin"
+    },
+    {
+      "path": "flutter/lib/identity_api.dart",
+      "start": 15,
+      "end": 48,
+      "symbol": "Flutter rejects release cleartext and preserves configured origin"
+    },
+    {
+      "path": "flutter/lib/identity_api.dart",
+      "start": 135,
+      "end": 148,
+      "symbol": "Native authenticated requests use the verified target without redirects"
+    },
+    {
+      "path": "backend/src/config.ts",
+      "start": 76,
+      "end": 89,
+      "symbol": "Production web origins must be HTTPS"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/identity-api-origin.test.mjs",
+      "start": 1,
+      "end": 34,
+      "symbol": "Defensive release versus development validation"
+    },
+    {
+      "path": "web/test/email-link-transport.test.mjs",
+      "start": 1,
+      "end": 29,
+      "symbol": "Exact callback and no credentials on email-link delivery"
+    },
+    {
+      "path": "flutter/test/identity_api_transport_test.dart",
+      "start": 1,
+      "end": 66,
+      "symbol": "Pinned Flutter transport tests"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/config.ts",
+      1,
+      89
+    ],
+    [
+      "flutter/lib/identity_api.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/test/identity_api_transport_test.dart",
+      1,
+      66
+    ],
+    [
+      "web/src/api.ts",
+      1,
+      64
+    ],
+    [
+      "web/src/email-link-transport.ts",
+      1,
+      40
+    ],
+    [
+      "web/src/identity-api-origin.ts",
+      1,
+      29
+    ],
+    [
+      "web/test/email-link-transport.test.mjs",
+      1,
+      29
+    ],
+    [
+      "web/test/identity-api-origin.test.mjs",
+      1,
+      34
+    ]
+  ],
+  "blockers": [
+    "Hosted endpoint TLS, certificate and reverse-proxy operations, signed-device runtime and differently embedded products require separate acceptance."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "web-api-release-https-local",
+      "command": "node --experimental-strip-types --test web/test/identity-api-origin.test.mjs web/test/email-link-transport.test.mjs",
+      "evidence": "Four targeted tests passed at the candidate revision, covering explicit HTTPS release configuration, debug loopback, exact-origin paths, and opt-in email-link routing without sending credentials.",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "native-identity-api-origin-pinned-flutter",
+      "command": "cd flutter && flutter test",
+      "evidence": "Exact Identity PR CI run 47538388068 passed the pinned Flutter 3.50.1 suite, which includes release HTTPS, debug loopback, exact origins and query preservation in identity_api_transport_test.dart.",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+    }
+  ]
+}
