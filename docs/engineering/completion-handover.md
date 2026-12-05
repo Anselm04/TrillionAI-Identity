@@ -10,9 +10,9 @@ closeout areas and the work performed after that checkpoint.
 ## Revision and inventory
 
 The preserved machine-readable checkpoint is pinned to
-`03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e`. It contains 24 implemented,
-32 provider-delegated and 30 partial records, with 49 awaiting a first
-structured review. Zero records had confirmed absence. New migrations and
+`03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e`. It contains 25 implemented,
+37 provider-delegated and 31 partial records, with 42 awaiting a first
+structured review. Seven source reviews were added without replacing earlier records. Zero records had confirmed absence. New migrations and
 shared files trigger conservative refresh flags in the evidence tooling.
 An indexed inventory was regenerated for configuration candidate
 `888fc093428dce52b3127ec028796705e3cd4a20`, covering 426 blobs and 30

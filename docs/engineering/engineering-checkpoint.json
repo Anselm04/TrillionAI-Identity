@@ -218610,6 +218610,145 @@
         }
       ]
     },
+    "ID-032": {
+      "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+      "reviewed_at": "2026-12-05",
+      "reviewer": "Codex",
+      "implementation": "provider-delegated",
+      "rationale": "The embedded clients initiate provider-configured SAML. The TypeScript authorization code SDK binds PKCE state, callback and issuer, with Supabase providing the OAuth/OIDC server.",
+      "scope": [
+        "backend/src/managed-oauth-provider.ts",
+        "flutter/lib/trillionai_identity.dart",
+        "flutter/test/identity_auth_test.dart",
+        "sdk/test/oauth.test.mts",
+        "sdk/typescript/oauth.ts",
+        "web/src/identity-auth-client.ts",
+        "web/test/identity-auth-client.test.mjs"
+      ],
+      "inspected": [
+        [
+          "backend/src/managed-oauth-provider.ts",
+          1,
+          95
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          1,
+          160
+        ],
+        [
+          "flutter/test/identity_auth_test.dart",
+          1,
+          160
+        ],
+        [
+          "sdk/test/oauth.test.mts",
+          1,
+          160
+        ],
+        [
+          "sdk/typescript/oauth.ts",
+          1,
+          160
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ],
+        [
+          "web/test/identity-auth-client.test.mjs",
+          161,
+          309
+        ]
+      ],
+      "source": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 103,
+          "end": 108,
+          "symbol": "samlConfiguration"
+        },
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 140,
+          "end": 146,
+          "symbol": "signInWithSaml"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 92,
+          "end": 100,
+          "symbol": "IdentityAuth.signInWithSaml"
+        },
+        {
+          "path": "sdk/typescript/oauth.ts",
+          "start": 45,
+          "end": 96,
+          "symbol": "issuerUrl and beginAuthorization"
+        }
+      ],
+      "integration": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 140,
+          "end": 146,
+          "symbol": "auth.signInWithSSO"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 92,
+          "end": 100,
+          "symbol": "getSSOSignInUrl"
+        },
+        {
+          "path": "backend/src/managed-oauth-provider.ts",
+          "start": 9,
+          "end": 29,
+          "symbol": "managedOAuthProvider"
+        }
+      ],
+      "tests": [
+        {
+          "path": "web/test/identity-auth-client.test.mjs",
+          "start": 202,
+          "end": 229,
+          "symbol": "configured SAML provider and callback"
+        },
+        {
+          "path": "flutter/test/identity_auth_test.dart",
+          "start": 102,
+          "end": 129,
+          "symbol": "starts SAML"
+        },
+        {
+          "path": "sdk/test/oauth.test.mts",
+          "start": 7,
+          "end": 50,
+          "symbol": "PKCE, exact callback binding and token exchange"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "status": "full offline pass",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "command": "Web npm test and flutter test and the OAuth SDK Node suite",
+          "exit_code": 0,
+          "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47486037956 (web, flutter and oauth-sdk)"
+        },
+        {
+          "status": "external pending",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "evidence": "Actual SAML identity-provider metadata, provider consent, federation and hosted issuer configuration require separate qualification."
+        }
+      ],
+      "blockers": [
+        "Actual SAML identity-provider metadata, provider consent, federation and hosted issuer configuration require separate qualification."
+      ]
+    },
     "ID-034": {
       "implementation": "provider-delegated",
       "inspected": [
@@ -219535,6 +219674,78 @@
           "symbol": "synthetic production credential and environment policy"
         }
       ]
+    },
+    "ID-132": {
+      "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+      "reviewed_at": "2026-12-05",
+      "reviewer": "Codex",
+      "implementation": "implemented",
+      "rationale": "The canonical component uses the configured Supabase project for backend identity, with reusable clients receiving a Supabase Auth client.",
+      "scope": [
+        "backend/src/config.ts",
+        "backend/src/supabase.ts",
+        "flutter/lib/trillionai_identity.dart",
+        "web/src/identity-auth-client.ts"
+      ],
+      "inspected": [
+        [
+          "backend/src/config.ts",
+          1,
+          38
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          1,
+          160
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ]
+      ],
+      "source": [
+        {
+          "path": "backend/src/supabase.ts",
+          "start": 1,
+          "end": 5,
+          "symbol": "Supabase backend clients"
+        },
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 121,
+          "end": 129,
+          "symbol": "createIdentityAuth"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 72,
+          "end": 86,
+          "symbol": "IdentityAuth constructor"
+        }
+      ],
+      "integration": [
+        {
+          "path": "backend/src/supabase.ts",
+          "start": 1,
+          "end": 5,
+          "symbol": "Supabase configured project and separate credentials"
+        }
+      ],
+      "dependencies": [
+        {
+          "path": "backend/src/config.ts",
+          "start": 1,
+          "end": 35,
+          "symbol": "Supabase project and credential settings"
+        }
+      ],
+      "qualification": []
     },
     "ID-133": {
       "implementation": "implemented",
@@ -229994,6 +230205,125 @@
         }
       ]
     },
+    "ID-110": {
+      "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+      "reviewed_at": "2026-12-05",
+      "reviewer": "Codex",
+      "implementation": "partial",
+      "rationale": "Social sign-in delegates provider-owned automatic linking. Connected account views only read provider-owned identity data for the verified caller.",
+      "scope": [
+        "flutter/lib/trillionai_identity.dart",
+        "flutter/test/identity_auth_test.dart",
+        "web/src/identity-auth-client.ts",
+        "web/test/identity-auth-client.test.mjs"
+      ],
+      "inspected": [
+        [
+          "flutter/lib/trillionai_identity.dart",
+          1,
+          160
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/test/identity_auth_test.dart",
+          1,
+          160
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          161,
+          308
+        ],
+        [
+          "web/test/identity-auth-client.test.mjs",
+          161,
+          309
+        ]
+      ],
+      "source": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 110,
+          "end": 139,
+          "symbol": "createIdentityAuth social configuration and signInWithSocial"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 102,
+          "end": 113,
+          "symbol": "IdentityAuth.signInWithSocial"
+        },
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 189,
+          "end": 231,
+          "symbol": "listConnectedAccounts and continuity validation"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 182,
+          "end": 217,
+          "symbol": "IdentityAuth.listConnectedAccounts"
+        }
+      ],
+      "integration": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 131,
+          "end": 139,
+          "symbol": "auth.signInWithOAuth"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 102,
+          "end": 113,
+          "symbol": "getOAuthSignInUrl"
+        }
+      ],
+      "tests": [
+        {
+          "path": "web/test/identity-auth-client.test.mjs",
+          "start": 230,
+          "end": 249,
+          "symbol": "enabled social provider and exact HTTPS callback"
+        },
+        {
+          "path": "flutter/test/identity_auth_test.dart",
+          "start": 76,
+          "end": 100,
+          "symbol": "builds social sign-in URLs only for enabled providers"
+        }
+      ],
+      "gap": "The embedding clients expose no explicit manual account-link operation or callback policy for linking.",
+      "qualification": [
+        {
+          "status": "full offline pass",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "command": "Web npm test and flutter test",
+          "exit_code": 0,
+          "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47486037956 (web and flutter)"
+        },
+        {
+          "status": "external pending",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "evidence": "Manual linking needs approved dependencies and provider acceptance for verified ownership and account collision behavior."
+        }
+      ],
+      "blockers": [
+        "Manual linking needs approved dependencies and provider acceptance for verified ownership and account collision behavior."
+      ]
+    },
     "ID-112": {
       "implementation": "implemented",
       "inspected": [
@@ -234584,6 +234914,77 @@
         }
       ]
     },
+    "ID-126": {
+      "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+      "reviewed_at": "2026-12-05",
+      "reviewer": "Codex",
+      "implementation": "provider-delegated",
+      "rationale": "Identity user references use the canonical Supabase auth.users primary key. Identity-owned profiles store product-neutral metadata separately.",
+      "scope": [
+        "backend/src/guards.ts",
+        "backend/src/supabase.ts",
+        "supabase/migrations/20261113000000_identity_core.sql"
+      ],
+      "inspected": [
+        [
+          "backend/src/guards.ts",
+          1,
+          56
+        ],
+        [
+          "backend/src/supabase.ts",
+          1,
+          5
+        ],
+        [
+          "supabase/migrations/20261113000000_identity_core.sql",
+          1,
+          33
+        ]
+      ],
+      "source": [
+        {
+          "path": "supabase/migrations/20261113000000_identity_core.sql",
+          "start": 1,
+          "end": 31,
+          "symbol": "identity_global_roles and identity_profiles"
+        }
+      ],
+      "integration": [
+        {
+          "path": "backend/src/supabase.ts",
+          "start": 1,
+          "end": 5,
+          "symbol": "Supabase Auth client configuration"
+        },
+        {
+          "path": "supabase/migrations/20261113000000_identity_core.sql",
+          "start": 20,
+          "end": 26,
+          "symbol": "identity_profiles foreign key to auth.users"
+        }
+      ],
+      "dependencies": [
+        {
+          "path": "backend/src/guards.ts",
+          "start": 15,
+          "end": 35,
+          "symbol": "provider account and session validation"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "status": "external pending",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "evidence": "Hosted project schema and account lifecycle evidence require authorized provider qualification."
+        }
+      ],
+      "blockers": [
+        "Hosted project schema and account lifecycle evidence require authorized provider qualification."
+      ]
+    },
     "ID-127": {
       "implementation": "implemented",
       "inspected": [
@@ -234838,6 +235239,219 @@
           "end": 2258,
           "symbol": "Actual Identity API refuses a caller-supplied callback before delivery"
         }
+      ]
+    },
+    "ID-003": {
+      "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+      "reviewed_at": "2026-12-05",
+      "reviewer": "Codex",
+      "implementation": "provider-delegated",
+      "rationale": "The web and Flutter embedding clients call native Supabase phone signup. Identity phone-only API access is opt-in and depends on verified contact.",
+      "scope": [
+        "backend/src/verified-contact.ts",
+        "flutter/lib/trillionai_identity.dart",
+        "flutter/test/identity_auth_test.dart",
+        "web/src/identity-auth-client.ts",
+        "web/test/identity-auth-client.test.mjs"
+      ],
+      "inspected": [
+        [
+          "backend/src/verified-contact.ts",
+          1,
+          10
+        ],
+        [
+          "flutter/lib/trillionai_identity.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/test/identity_auth_test.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/test/identity_auth_test.dart",
+          321,
+          368
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ],
+        [
+          "web/test/identity-auth-client.test.mjs",
+          161,
+          309
+        ]
+      ],
+      "source": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 151,
+          "end": 154,
+          "symbol": "signUpWithPhone"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 170,
+          "end": 174,
+          "symbol": "signUpWithPhone"
+        }
+      ],
+      "integration": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 147,
+          "end": 158,
+          "symbol": "createIdentityAuth phone operations"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 170,
+          "end": 180,
+          "symbol": "IdentityAuth phone operations"
+        }
+      ],
+      "tests": [
+        {
+          "path": "web/test/identity-auth-client.test.mjs",
+          "start": 177,
+          "end": 199,
+          "symbol": "phone signup and sign-in"
+        },
+        {
+          "path": "flutter/test/identity_auth_test.dart",
+          "start": 304,
+          "end": 346,
+          "symbol": "routes phone signup and sign-in"
+        }
+      ],
+      "dependencies": [
+        {
+          "path": "backend/src/verified-contact.ts",
+          "start": 1,
+          "end": 10,
+          "symbol": "verifiedContact"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "status": "full offline pass",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "command": "Web npm test and flutter test",
+          "exit_code": 0,
+          "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47486037956 (web and flutter)"
+        },
+        {
+          "status": "external pending",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "evidence": "Requires an approved configured SMS provider, confirmed-phone Auth settings and applicable client delivery acceptance."
+        }
+      ],
+      "blockers": [
+        "Requires an approved configured SMS provider, confirmed-phone Auth settings and applicable client delivery acceptance."
+      ]
+    },
+    "ID-004": {
+      "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+      "reviewed_at": "2026-12-05",
+      "reviewer": "Codex",
+      "implementation": "provider-delegated",
+      "rationale": "Host allowlists enable only configured Google, Apple or Facebook flows. Supabase owns account creation and identity binding after provider authorization.",
+      "scope": [
+        "flutter/lib/trillionai_identity.dart",
+        "flutter/test/identity_auth_test.dart",
+        "web/src/identity-auth-client.ts",
+        "web/test/identity-auth-client.test.mjs"
+      ],
+      "inspected": [
+        [
+          "flutter/lib/trillionai_identity.dart",
+          1,
+          160
+        ],
+        [
+          "flutter/test/identity_auth_test.dart",
+          1,
+          160
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ],
+        [
+          "web/test/identity-auth-client.test.mjs",
+          161,
+          309
+        ]
+      ],
+      "source": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 110,
+          "end": 139,
+          "symbol": "createIdentityAuth social configuration and signInWithSocial"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 102,
+          "end": 113,
+          "symbol": "IdentityAuth.signInWithSocial"
+        }
+      ],
+      "integration": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 112,
+          "end": 139,
+          "symbol": "authCallback and auth.signInWithOAuth"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 102,
+          "end": 113,
+          "symbol": "getOAuthSignInUrl"
+        }
+      ],
+      "tests": [
+        {
+          "path": "web/test/identity-auth-client.test.mjs",
+          "start": 230,
+          "end": 249,
+          "symbol": "enabled social provider and exact HTTPS callback"
+        },
+        {
+          "path": "flutter/test/identity_auth_test.dart",
+          "start": 76,
+          "end": 100,
+          "symbol": "builds social sign-in URLs only for enabled providers"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "status": "full offline pass",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "command": "Web npm test and flutter test",
+          "exit_code": 0,
+          "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47486037956 (web and flutter)"
+        },
+        {
+          "status": "external pending",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "evidence": "Google, Apple and Facebook credentials, trusted callbacks and end-to-end consent require approved product/provider configuration."
+        }
+      ],
+      "blockers": [
+        "Google, Apple and Facebook credentials, trusted callbacks and end-to-end consent require approved product/provider configuration."
       ]
     },
     "ID-005": {
@@ -235585,6 +236199,108 @@
           "end": 1611,
           "symbol": "Actual disposable one-time issue, overlap and old-key retirement"
         }
+      ]
+    },
+    "ID-019": {
+      "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+      "reviewed_at": "2026-12-05",
+      "reviewer": "Codex",
+      "implementation": "provider-delegated",
+      "rationale": "Requesting an SMS sign-in code disallows account creation. Redemption supplies the provider SMS type against the normalized telephone number.",
+      "scope": [
+        "flutter/lib/trillionai_identity.dart",
+        "flutter/test/identity_auth_test.dart",
+        "web/src/identity-auth-client.ts",
+        "web/test/identity-auth-client.test.mjs"
+      ],
+      "inspected": [
+        [
+          "flutter/lib/trillionai_identity.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/test/identity_auth_test.dart",
+          161,
+          320
+        ],
+        [
+          "flutter/test/identity_auth_test.dart",
+          321,
+          368
+        ],
+        [
+          "web/src/identity-auth-client.ts",
+          1,
+          160
+        ],
+        [
+          "web/test/identity-auth-client.test.mjs",
+          161,
+          309
+        ]
+      ],
+      "source": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 155,
+          "end": 158,
+          "symbol": "requestSmsSignIn and verifySmsCode"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 176,
+          "end": 180,
+          "symbol": "requestSmsSignIn and verifySmsCode"
+        }
+      ],
+      "integration": [
+        {
+          "path": "web/src/identity-auth-client.ts",
+          "start": 151,
+          "end": 158,
+          "symbol": "createIdentityAuth phone operations"
+        },
+        {
+          "path": "flutter/lib/trillionai_identity.dart",
+          "start": 170,
+          "end": 180,
+          "symbol": "IdentityAuth phone operations"
+        }
+      ],
+      "tests": [
+        {
+          "path": "web/test/identity-auth-client.test.mjs",
+          "start": 177,
+          "end": 199,
+          "symbol": "phone signup and sign-in"
+        },
+        {
+          "path": "flutter/test/identity_auth_test.dart",
+          "start": 304,
+          "end": 346,
+          "symbol": "routes phone signup and sign-in"
+        }
+      ],
+      "provider": "Supabase Auth",
+      "qualification": [
+        {
+          "status": "full offline pass",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "command": "Web npm test and flutter test",
+          "exit_code": 0,
+          "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47486037956 (web and flutter)"
+        },
+        {
+          "status": "external pending",
+          "revision": "03dd8190617811a9d9aaa5e4ef7d8fc8d4509d3e",
+          "date": "2026-12-05",
+          "evidence": "Requires an approved configured SMS provider, confirmed-phone Auth settings and applicable client delivery acceptance."
+        }
+      ],
+      "blockers": [
+        "Requires an approved configured SMS provider, confirmed-phone Auth settings and applicable client delivery acceptance."
       ]
     },
     "ID-020": {
