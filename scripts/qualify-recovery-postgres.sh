@@ -74,6 +74,8 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120000_identity_owner_
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-factor-replacement.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120001_identity_owner_customer_lookup.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-customer-lookup.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120002_identity_signup_admission.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-signup-admission.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000002_identity_audit_capture.sql
 bash scripts/qualify-audit-capture.sh
