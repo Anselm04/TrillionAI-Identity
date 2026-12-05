@@ -1,13 +1,14 @@
 // Derived from Supabase ForgotPasswordForm (Apache-2.0). See NOTICE.md.
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type Ref } from 'react'
 import type { createIdentityAuth } from '../../identity-auth-client'
 
 type Props = {
   auth: ReturnType<typeof createIdentityAuth>
   mode: 'forgot' | 'resend'
+  headingRef?: Ref<HTMLHeadingElement>
 }
 
-export function RecoveryEmailForm({ auth, mode }: Props) {
+export function RecoveryEmailForm({ auth, mode, headingRef }: Props) {
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -34,6 +35,9 @@ export function RecoveryEmailForm({ auth, mode }: Props) {
 
   return (
     <form onSubmit={handleForgotPassword}>
+      <h2 ref={headingRef} tabIndex={-1}>
+        {mode === 'forgot' ? 'Reset your password' : 'Resend verification email'}
+      </h2>
       <label>Email
         <input type="email" autoComplete="email" required maxLength={254}
           value={email} onChange={event => setEmail(event.target.value)}/>

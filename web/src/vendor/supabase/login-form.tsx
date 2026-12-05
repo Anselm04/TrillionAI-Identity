@@ -1,11 +1,11 @@
 // Derived from Supabase LoginForm, Apache-2.0. Modified for shared client, native markup and server-gated navigation.
-import { useState } from 'react'
+import { useState, type Ref } from 'react'
 import { useLoginIntent } from '../../login-intent'
 import { PasswordField } from './password-field'
 
 import { passwordSignInMessage, type createIdentityAuth } from '../../identity-auth-client'
 
-export function LoginForm({ auth, onForgot, onSignUp }: { auth: ReturnType<typeof createIdentityAuth>; onForgot: () => void; onSignUp: () => void }) {
+export function LoginForm({ auth, onForgot, onSignUp, headingRef }: { auth: ReturnType<typeof createIdentityAuth>; onForgot: () => void; onSignUp: () => void; headingRef?: Ref<HTMLHeadingElement> }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -38,7 +38,7 @@ export function LoginForm({ auth, onForgot, onSignUp }: { auth: ReturnType<typeo
 
   return (
     <form onSubmit={handleLogin}>
-      <h2>Sign in</h2>
+      <h2 ref={headingRef} tabIndex={-1}>Sign in</h2>
       <label htmlFor="login-email">Email</label>
       <input id="login-email" type="email" autoComplete="username" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
       <PasswordField label="Password" autoComplete="current-password" required maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />

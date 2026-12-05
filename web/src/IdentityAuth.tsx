@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { LoginIntentContext, useLoginIntentProvider } from "./login-intent";
 import { passkeyBrowserEnabled, signInWithConfiguredPasskey } from "./passkey-context";
@@ -24,6 +24,18 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
   browserSessionPreference?: ReactNode;
 }) {
   const [page, setPage] = useState<keyof typeof labels>("login");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const restoreHeadingFocus = useRef(false);
+  useEffect(() => {
+    if (!restoreHeadingFocus.current) return;
+    restoreHeadingFocus.current = false;
+    heading.current?.focus();
+  }, [page]);
+  function selectPage(next: keyof typeof labels, replaceFocusedControl = false) {
+    if (next === page) return;
+    restoreHeadingFocus.current = replaceFocusedControl;
+    setPage(next);
+  }
   const auth = createIdentityAuth({ supabase, verificationUrl, recoveryUrl });
 
   const intent = useLoginIntentProvider();
@@ -57,14 +69,14 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
     <nav className="tabs" aria-label="Account authentication">
       {(Object.keys(labels) as Array<keyof typeof labels>).map(key =>
         <button type="button" key={key} disabled={intent.active !== null} aria-pressed={page === key}
-          className={page === key ? "" : "secondary"} onClick={() => setPage(key)}>
+          className={page === key ? "" : "secondary"} onClick={() => selectPage(key)}>
           {labels[key]}
         </button>
       )}
     </nav>
     {page === "login" ? <>
       {browserSessionPreference}
-      <LoginForm auth={auth} onForgot={() => setPage("forgot")} onSignUp={() => setPage("signup")}/>
+      <LoginForm auth={auth} headingRef={heading} onForgot={() => selectPage("forgot", true)} onSignUp={() => selectPage("signup", true)}/>
       {passkeysAllowed && <section aria-label="Passkey sign-in">
         <button type="button" disabled={intent.active !== null} onClick={() => void signInWithPasskey()}>Sign in with a passkey</button>
         {intent.active === "passkey" && <button type="button" onClick={intent.cancelPasskey}>Cancel passkey prompt</button>}
@@ -72,7 +84,7 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
       </section>}
       {passwordless}
     </> : page === "signup" ?
-      <SignUpForm auth={auth} onSignIn={() => setPage("login")}/> :
-      <RecoveryEmailForm key={page} mode={page} auth={auth}/>}
+      <SignUpForm auth={auth} headingRef={heading} onSignIn={() => selectPage("login", true)}/> :
+      <RecoveryEmailForm key={page} mode={page} auth={auth} headingRef={heading}/>}
   </LoginIntentContext.Provider>;
 }

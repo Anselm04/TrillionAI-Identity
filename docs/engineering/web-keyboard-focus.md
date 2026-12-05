@@ -27,3 +27,37 @@ panel and inset-box surfaces. It failed on the previous white-surface
 contrast and passes on this change. This is a specific stylesheet
 check, not full keyboard navigation, forced-colours, screen-reader,
 Flutter, product-embedder or WCAG conformance evidence. No deployment.
+
+## Mounted form transitions
+
+Before this change the form-local “Forgot your password?” trigger left
+the document on a new form with no heading, while the focused trigger
+was removed. The reference auth component now focuses the replacement
+heading for form-local changes among sign-in, recovery and signup. Its
+persistent account navigation buttons instead retain focus when used.
+A heading is not an extra Tab stop; from it, the next Tab reaches the
+new email field. Recovery and resend get distinct headings without
+changing requests, validation, callback paths or provider behavior.
+
+Rechecked the exact Primer source linked above for keyboard-visible
+native focus and the [W3C focus-order explanation](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)
+for logical focus through changed content. The heading and component
+wiring are original Identity code atop the existing attributed forms;
+no upstream code or dependency was added.
+
+The mounted loopback Chromium command failed against the unmodified
+app because recovery lacked its own heading. It then passed with the
+new code: Tab moved through sign-in fields and controls, Enter opened
+recovery, and the next Tab reached the recovery email field. Switching
+back using persistent navigation retained its button's focus. The
+form-local signup and sign-in return transitions focused their new
+headings. Existing mounted signup, email sign-in, preferences, history,
+and shared/private tab regressions also passed against the disposable
+provider.
+
+```sh
+bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link
+```
+
+Screen-reader announcements, other input modes, native and installed
+product behavior, and broad accessibility conformance remain unverified.
