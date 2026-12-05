@@ -1,5 +1,6 @@
 import 'developer_applications.dart';
 import 'domain_join.dart';
+import 'customer_support_view.dart';
 import 'team_administration.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -31,6 +32,7 @@ import 'password_grant_http_client.dart';
 import 'validation.dart';
 import 'recovery_approval.dart';
 
+const nativeSupportView = bool.fromEnvironment('IDENTITY_CUSTOMER_SUPPORT_VIEW');
 const nativeDomainJoinIntake = bool.fromEnvironment('IDENTITY_DOMAIN_JOIN_INTAKE');
 const nativeDomainJoinReview = bool.fromEnvironment('IDENTITY_DOMAIN_JOIN_REVIEW');
 
@@ -801,6 +803,22 @@ class _IdentityScreenState extends State<IdentityScreen> {
     return api.request(method,path,data);
   }
 
+  Widget supportView() {
+    final session = supabase.auth.currentSession;
+    final id = session == null ? null : clientSessionId(session.accessToken);
+    if (!nativeSupportView || session == null || id == null) return const SizedBox.shrink();
+    if (accountRole == 'customer') {
+      return CustomerSupportConsent(key:ValueKey(('consent',session.user.id,id)),
+        open:()=>requestForSession(session,'POST','/account/support-view',{'confirmation':'ALLOW_READ_ONLY_SUPPORT'}),
+        revoke:() async { await requestForSession(session,'DELETE','/account/support-view'); });
+    }
+    if (accountRole == 'owner' && auth.assurance.currentLevel == AuthenticatorAssuranceLevels.aal2) {
+      return OwnerSupportView(key:ValueKey(('review',session.user.id,id)),
+        load:(grantId)=>requestForSession(session,'POST','/owner/support-view/read',{'grant_id':grantId}));
+    }
+    return const SizedBox.shrink();
+  }
+
   Widget domainJoinIntake() {
     final session = supabase.auth.currentSession;
     final id = session == null ? null : clientSessionId(session.accessToken);
@@ -827,6 +845,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     ),
     const Divider(),
     domainJoinIntake(),
+    supportView(),
     teamAdministration(),
     DeveloperApplications(key: ValueKey('clients:'+ (supabase.auth.currentUser?.id ?? '')), api: api),
     const Divider(),
