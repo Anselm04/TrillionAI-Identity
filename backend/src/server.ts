@@ -1,3 +1,4 @@
+import { checkFreshAuthenticator } from "./authz.js";
 import { createPasswordDenialSignal } from "./password-denial-signal.js";
 import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
@@ -842,6 +843,32 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   await audit("account_deleted");
   res.json({ deleted: true });
 }));
+if (config.IDENTITY_DOMAIN_JOIN_REVIEW) {
+  app.get("/v1/organisations/:id/domain-join-requests", limiter, guard(), wrap(async (req, res) => {
+    const org = z.string().uuid().safeParse(req.params.id);
+    const input = z.strictObject({
+      after: z.string().uuid().optional(),
+      limit: z.string().regex(/^(?:[1-9]|1[0-9]|2[0-5])$/).transform(Number).optional(),
+    }).safeParse(req.query);
+    if (!org.success || !input.success) { res.status(400).json({ error: "invalid_query" }); return; }
+    const p = principal(req);
+    const proof = checkFreshAuthenticator({ aal:p.aal, mfaEnrolled:Boolean(p.totpFactorId), recentMfaAt:p.recentMfaAt });
+    if (!proof.ok) { res.status(proof.status).json({ error:proof.code }); return; }
+    const size = input.data.limit ?? 25;
+    const result = await admin.rpc("identity_review_domain_join_requests", {
+      p_actor:p.uid, p_session:p.sessionId, p_organisation:org.data,
+      p_after:input.data.after ?? null, p_limit:size,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error) { res.status(503).json({ error:"domain_join_review_unavailable" }); return; }
+    if (result.data === null) { res.status(404).json({ error:"not_found" }); return; }
+    const rows = z.array(z.object({
+      request_id:z.string().uuid(), email:z.string().email().max(254),
+      requested_at:z.string().datetime({ offset:true }),
+    })).max(size).safeParse(result.data);
+    if (!rows.success) { res.status(503).json({ error:"domain_join_review_unavailable" }); return; }
+    res.json({ requests:rows.data, next:rows.data.length===size ? rows.data.at(-1)?.request_id ?? null : null });
+  }));
+}
 if (config.IDENTITY_DOMAIN_JOIN_INTAKE) {
   app.post("/v1/domain-join-requests", limiter, guard(), wrap(async (req, res) => {
     if (!z.strictObject({}).safeParse(req.body ?? {}).success) {
