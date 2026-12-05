@@ -1,4 +1,29 @@
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+
+/** Only this read uses the caller's remaining preview deadline. */
+export async function loadRecoveryFactorPreview(
+  providerUrl: string, serviceKey: string, userId: string, signal: AbortSignal,
+) {
+  signal.throwIfAborted();
+  const timedOut = () => Response.json({ message: "Provider deadline elapsed" }, { status: 408 });
+  const client = createClient(providerUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: async (input, init) => {
+      if (signal.aborted) return timedOut();
+      try {
+        return await fetch(input, { ...init, redirect: "error", signal });
+      } catch (error) {
+        if (signal.aborted) return timedOut();
+        throw error;
+      }
+    } },
+  });
+  const inventory = await client.auth.admin.mfa.listFactors({ userId });
+  signal.throwIfAborted();
+  if (inventory.error) throw inventory.error;
+  return recoveryFactorPreview(inventory.data.factors);
+}
 
 const factorsResponse = z.array(z.object({
   id: z.string().uuid(),

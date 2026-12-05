@@ -38,7 +38,7 @@ import { recoveryQueueQuery, readRecoveryQueueRows } from "./mfa-recovery-queue.
 import { recoveryReviewInput, mayAttestRecoveryReview } from "./mfa-recovery-review.js";
 import { assessmentCaseId, assessRecoveryEvidence } from "./mfa-recovery-assessment.js";
 import { mayRejectRecovery, recoveryRejectionInput, recoveryRejectionCaseId } from "./mfa-recovery-rejection.js";
-import { recoveryFactorPreview } from "./mfa-recovery-reset-preview.js";
+import { loadRecoveryFactorPreview } from "./mfa-recovery-reset-preview.js";
 
 class BrowserOriginDenied extends Error {}
 
@@ -1312,13 +1312,15 @@ app.get("/owner/mfa-recovery/requests/:caseId/reset-preview", limiter, guard("ow
     return;
   }
   const actor = principal(req);
-  const { data: claimant, error } = await admin.rpc("identity_preview_mfa_recovery_reset", {
+  const signal = AbortSignal.timeout(4_000);
+  const result = await admin.rpc("identity_preview_mfa_recovery_reset", {
     p_actor: actor.uid, p_session: actor.sessionId, p_case: caseId.data,
-  });
-  if (error) {
+  }).abortSignal(signal).then(value => value, () => null);
+  if (signal.aborted || !result || result.error) {
     res.status(503).json({error: "recovery_reset_preview_unavailable"});
     return;
   }
+  const claimant = result.data;
   if (claimant === null) {
     res.status(409).json({error: "recovery_reset_preview_ineligible"});
     return;
@@ -1329,9 +1331,10 @@ app.get("/owner/mfa-recovery/requests/:caseId/reset-preview", limiter, guard("ow
     return;
   }
   try {
-    const inventory = await admin.auth.admin.mfa.listFactors({ userId: subject.data });
-    if (inventory.error) throw inventory.error;
-    res.json(recoveryFactorPreview(inventory.data.factors));
+    const preview = await loadRecoveryFactorPreview(
+      config.SUPABASE_URL, config.SUPABASE_SERVICE_ROLE_KEY, subject.data, signal,
+    );
+    res.json(preview);
   } catch {
     res.status(503).json({error: "recovery_reset_preview_unavailable"});
   }
