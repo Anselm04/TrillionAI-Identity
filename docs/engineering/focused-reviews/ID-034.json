@@ -1,5 +1,5 @@
 {
-  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -81,14 +81,16 @@
       "status": "targeted pass",
       "check_id": "disposable-session-metadata",
       "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-session-metadata",
-      "exit_code": 0,
+      "evidence": "Actual disposable Auth and PostgREST verified exact privacy-minimized metadata, same-account last refresh and exclusion of a peer account.",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
       "date": "2026-12-05",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
-      "evidence": "Exact real disposable Auth and PostgREST returned only own sessions and scoped last refresh, with the precise option-dependent field projection. The unrelated synthetic account was excluded."
+      "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
     }
-  ]
+  ],
+  "prior_review_revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed related profile-independent auth UI notice/session-cleanup changes and the separate disposable-only link mode; retained dependency scope and reran the requirement-specific suite."
 }

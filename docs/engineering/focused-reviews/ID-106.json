@@ -1,5 +1,5 @@
 {
-  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -102,23 +102,25 @@
       "status": "targeted pass",
       "check_id": "disposable-owner-logout",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
-      "exit_code": 0,
+      "evidence": "Fresh actual owner MFA, both selected customer sessions ended, other customer and owner preserved, one scoped audit.",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
       "date": "2026-12-05",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
-      "evidence": "Fresh actual TOTP required; both selected customer sessions ended, owner and other customer stayed active, and one scoped audit was recorded."
+      "exit_code": 0
     },
     {
       "status": "targeted pass",
       "check_id": "disposable-owner-assisted-recovery",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
-      "exit_code": 0,
+      "evidence": "Fresh actual owner MFA, verified inbox only, passive GET preserved redemption and the same customer reset the password. One authorization audit.",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
       "date": "2026-12-05",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
-      "evidence": "Fresh owner MFA required, only verified synthetic mailbox received the request, passive GET did not spend the link, same customer set the password, and one authorization audit was recorded."
+      "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
     }
-  ]
+  ],
+  "prior_review_revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed related profile-independent auth UI notice/session-cleanup changes and the separate disposable-only link mode; retained dependency scope and reran the requirement-specific suite."
 }
