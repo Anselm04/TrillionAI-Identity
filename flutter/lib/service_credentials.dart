@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'service_key_receipt.dart';
 
 class ServiceCredentials extends StatefulWidget {
- const ServiceCredentials({super.key,required this.request,
+ const ServiceCredentials({super.key,required this.request,required this.requestMutation,
    required this.isCurrentSession,required this.organisationId,required this.clientId});
  final Future<Map<String,dynamic>> Function(String,String,Object?) request;
+ final Future<Map<String,dynamic>> Function(String,String,int,Object?) requestMutation;
  final bool Function() isCurrentSession;
  final String organisationId,clientId;
  @override State<ServiceCredentials> createState()=>_ServiceCredentialsState();
@@ -26,16 +27,24 @@ class _ServiceCredentialsState extends State<ServiceCredentials> {
   finally{if(current)setState(()=>busy=false);}
  }
  Future<void> load({String? after}) async {
-  final data=await widget.request('GET',path+(after==null?'':'?after=${Uri.encodeComponent(after)}'),null);
+  ({List<Map<String,dynamic>> credentials,String? cursor})? page;
+  try {
+   final data=await widget.request('GET',path+(after==null?'':'?after=${Uri.encodeComponent(after)}'),null);
+   page=readServiceCredentialPage(data,after);
+  } catch (_) { page=null; }
   if(!current)return;
-  final rows=(data['credentials'] as List).map((v)=>Map<String,dynamic>.from(v as Map)).toList();
-  setState((){credentials=after==null?rows:[...credentials,...rows];cursor=data['next_cursor'] as String?;});
+  final confirmed=page;
+  if(confirmed==null) {
+   setState((){credentials=[];cursor=null;});
+   throw StateError('Credential inventory could not be verified. Reload before trying again.');
+  }
+  setState((){credentials=after==null?confirmed.credentials:[...credentials,...confirmed.credentials];cursor=confirmed.cursor;});
  }
  Future<void> create() async {
   final title=name.text.trim();
   if(title.isEmpty)throw StateError('Enter a credential name.');
   setState(()=>oneTimeSecret=null);
-  final data=await widget.request('POST',path,{'name':title,'expires_in_days':days,'scopes':['identity:service:read']});
+  final data=await widget.requestMutation('POST',path,201,{'name':title,'expires_in_days':days,'scopes':['identity:service:read']});
   if(!current)return;
   final secret=parseOneTimeServiceKey(data,title);
   if(secret==null)throw StateError('Credential creation status is unknown. Check the credential list before trying again.');
@@ -44,9 +53,9 @@ class _ServiceCredentialsState extends State<ServiceCredentials> {
   await load();
  }
  Future<void> revoke(String id) async {
-  await widget.request('DELETE','$path/${Uri.encodeComponent(id)}',null);
+  setState((){oneTimeSecret=null;credentials=[];cursor=null;});
+  await widget.requestMutation('DELETE','$path/${Uri.encodeComponent(id)}',204,null);
   if(!current)return;
-  setState(()=>oneTimeSecret=null);
   await load();
  }
  @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.all(12),child:Column(

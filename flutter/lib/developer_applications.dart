@@ -97,7 +97,7 @@ class _DeveloperApplicationsState extends State<DeveloperApplications> {
       for(final c in clients) Card(child:ListTile(title:Text(c['name'].toString()),subtitle:Text('${c['id']}\n${c['client_type']} — ${c['revoked_at']==null?'Registered':'Revoked'}\n${(c['redirect_uris'] as List).join('\n')}'),trailing:c['revoked_at']!=null?null:TextButton(onPressed:busy?null:()async {final id=org;final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Revoke registration?'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),TextButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Revoke'))]));if(ok==true&&current&&id!=null&&org==id)await run(()=>revoke(id,c['id'] as String));},child:const Text('Revoke')))),
       for(final c in clients)
         if(c['client_type']=='confidential'&&c['revoked_at']==null)
-          ServiceCredentials(key:ValueKey('service:${org!}:${c['id']}'),request:widget.request,isCurrentSession:widget.isCurrentSession,organisationId:org!,clientId:c['id'] as String),
+          ServiceCredentials(key:ValueKey('service:${org!}:${c['id']}'),request:widget.request,requestMutation:widget.requestMutation,isCurrentSession:widget.isCurrentSession,organisationId:org!,clientId:c['id'] as String),
       if(cursor!=null) OutlinedButton(onPressed:busy?null:()=>run(()=>load(org!,after:cursor)),child:const Text('Load more')),
     ],
     if(message.isNotEmpty) Text(message),
