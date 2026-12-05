@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'session_continuity.dart';
 import 'session_inventory_receipt.dart';
 import 'developer_client_receipt.dart';
+import 'team_administration_receipt.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
     defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
@@ -131,9 +132,18 @@ class IdentityApi {
     return _request(method, path, body: body, developerReceiptStatus: expectedStatus);
   }
 
+  Future<Map<String, dynamic>> requestTeamMutation(
+      String method, String path, int expectedStatus, [Object? body]) {
+    if (!((method == 'POST' && expectedStatus == 201) ||
+          ((method == 'PATCH' || method == 'DELETE') && expectedStatus == 204))) {
+      throw ArgumentError('Unsupported team administration receipt status.');
+    }
+    return _request(method, path, body: body, teamReceiptStatus: expectedStatus);
+  }
+
   Future<Map<String, dynamic>> _request(String method, String path,
       {Object? body, bool requireRevocationReceipt = false,
-       int? developerReceiptStatus}) async {
+       int? developerReceiptStatus, int? teamReceiptStatus}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -155,6 +165,10 @@ class IdentityApi {
     if (developerReceiptStatus != null && !developerMutationReceiptConfirmed(
         developerReceiptStatus, response.statusCode, response.body)) {
       throw StateError('The application registry response could not be verified.');
+    }
+    if (teamReceiptStatus != null && !confirmedTeamMutation(
+        teamReceiptStatus, response.statusCode, response.body)) {
+      throw StateError('The team change could not be confirmed. Refresh before trying again.');
     }
     final decoded = response.statusCode == 204 && response.body.trim().isEmpty ? <String,dynamic>{} : jsonDecode(response.body);
     final data = decoded is Map<String, dynamic>
