@@ -146,3 +146,8 @@ pattern without copying source or duplicating the verifier. Baseline:
 `c3ce67ed708d67fb304806b56d485fcc481cde06`. Web and Flutter fixtures test
 the observed account boundary; configured-provider MFA, callback and
 collision acceptance remain separate. No hosted configuration is changed.
+
+The offline unlink contract additionally checks provider outage during
+password proof and requires confirmed temporary-session sign-out before
+removal. Unlink completion still depends on checking the remaining
+fallback identity and confirming sign-out of prior sessions.

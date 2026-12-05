@@ -465,8 +465,7 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
     }
 
     const authUrl = `${config.SUPABASE_URL}/auth/v1`;
-    const auth = publicAuthClient().auth;
-    const verified = await auth.getUser(p.token);
+    const verified = await publicAuthClient(boundedAuthProviderFetch()).auth.getUser(p.token);
     const user = verified.data.user;
     if (verified.error || user?.id !== p.uid || !Array.isArray(user.identities)) {
       res.status(503).json({ error: "connected_identities_unavailable" }); return;
@@ -478,21 +477,22 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
       res.status(409).json({ error: "identity_unlink_unavailable" }); return;
     }
 
-    const proof = await auth.signInWithPassword({
+    const proof = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
       email: p.email, password: input.data.current_password,
       options: { captchaToken: input.data.captchaToken },
     });
+    if (isAuthRetryableFetchError(proof.error) || (proof.error && (proof.error.status ?? 0) >= 500)) {
+      res.status(503).json({ error: "reauthentication_unavailable" }); return;
+    }
     if (proof.error || !proof.data.session?.access_token || proof.data.user?.id !== p.uid) {
       res.status(401).json({ error: "current_password_invalid" }); return;
     }
     const headers = (token: string) => ({
       apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`,
     });
-    const cleaned = await fetch(`${authUrl}/logout?scope=local`, {
-      method: "POST", headers: headers(proof.data.session.access_token),
-      redirect: "error", signal: AbortSignal.timeout(8000),
-    }).catch(() => null);
-    if (!cleaned?.ok) { res.status(502).json({ error: "reauthentication_cleanup_failed" }); return; }
+    if (!await confirmProviderLogout("local", proof.data.session.access_token)) {
+      res.status(502).json({ error: "reauthentication_cleanup_failed" }); return;
+    }
 
     const removed = await fetch(`${authUrl}/user/identities/${id.data}`, {
       method: "DELETE", headers: headers(p.token), redirect: "error", signal: AbortSignal.timeout(8000),
@@ -531,10 +531,7 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
         await fresh.body?.cancel();
       }
     } catch { /* Leave the account state unconfirmed and still revoke sessions. */ }
-    const revoked = await fetch(`${authUrl}/logout?scope=global`, {
-      method: "POST", headers: headers(p.token), redirect: "error", signal: AbortSignal.timeout(8000),
-    }).catch(() => null);
-    let signedOut = revoked?.ok === true;
+    let signedOut = await confirmProviderLogout("global", p.token);
     if (!signedOut) {
       try {
         const result = await admin.rpc("identity_confirm_no_sessions", { p_user: p.uid })
@@ -779,20 +776,19 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const v = z.object({ password: z.string().min(1).max(128), confirm: z.literal("DELETE"),
     acknowledge_store_subscriptions: z.boolean().default(false), captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Confirmation and password required" }); return; }
-  const { data: reauth, error: passwordError } = await publicAuthClient().auth.signInWithPassword({
+  const { data: reauth, error: passwordError } = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
     ...p.contact, password: v.data.password, options: { captchaToken: v.data.captchaToken },
   });
+  if (isAuthRetryableFetchError(passwordError) || (passwordError && (passwordError.status ?? 0) >= 500)) {
+    res.status(503).json({ error: "reauthentication_unavailable" }); return;
+  }
   if (passwordError || !reauth.session?.access_token || reauth.user.id !== p.uid) {
     res.status(401).json({ error: "reauthentication_failed" }); return;
   }
   // Revoke the short-lived password-check session so it cannot remain active.
-  const revoke = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=local`, {
-    method: "POST",
-    headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${reauth.session.access_token}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!revoke.ok) { res.status(502).json({ error: "reauthentication_cleanup_failed" }); return; }
+  if (!await confirmProviderLogout("local", reauth.session.access_token)) {
+    res.status(502).json({ error: "reauthentication_cleanup_failed" }); return;
+  }
   const {data: conflicts,error: conflictError}=await admin.rpc("identity_deletion_conflicts",{p_user:p.uid});
   if(conflictError || !Array.isArray(conflicts)){res.status(503).json({error:"ownership_check_unavailable"});return;}
   if(conflicts.length){res.status(409).json({error:"transfer_organisation_ownership",organisations:conflicts});return;}

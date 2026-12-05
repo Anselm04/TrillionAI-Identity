@@ -62,3 +62,7 @@ prevents deletion, and a separately eligible account still follows the
 audited deletion path. The provider, TestLab and other product repositories
 are unchanged. This does not establish the completeness of any live
 product's mapping export.
+
+Offline HTTP tests also verify that provider outage during password proof,
+or a temporary-session logout that lacks the provider's 204 confirmation,
+stops before the erasure check and any subscription or deletion action.

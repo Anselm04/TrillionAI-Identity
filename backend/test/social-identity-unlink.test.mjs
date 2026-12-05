@@ -31,6 +31,8 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
   const calls = [];
   let activeUser = user;
   let revoke = false;
+  let proofUnavailable = false;
+  let cleanupStatus = 204;
   let postRemovalMode = "confirmed";
   const auditActions = [];
   globalThis.fetch = async (input, init = {}) => {
@@ -49,6 +51,9 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
         assert.equal(body.email, email);
         assert.equal(body.gotrue_meta_security.captcha_token, "fixture-captcha");
         calls.push("password");
+        assert.equal(init.redirect,"error");
+        assert.ok(init.signal instanceof AbortSignal);
+        if (proofUnavailable) return Response.json({message:"private diagnostic"}, {status:503});
         return body.password === "valid-password" ? Response.json({
           access_token: "temporary", refresh_token: "temporary-refresh", expires_in: 300, user: activeUser,
         }) : Response.json({ error_code: "invalid_credentials" }, { status: 401 });
@@ -57,7 +62,7 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
         if (url.searchParams.get("scope") === "local") {
           assert.equal(auth, "Bearer temporary");
           calls.push("local");
-          return new Response(null, { status: 204 });
+          return new Response(null, { status: cleanupStatus });
         }
         assert.equal(auth, "Bearer " + bearer);
         assert.equal(url.searchParams.get("scope"), "global");
@@ -101,6 +106,20 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
   activeUser = user;
   assert.equal((await remove(socialId, "wrong")).status, 401);
   assert.deepEqual(calls, ["password"]);
+  calls.length = 0;
+  proofUnavailable = true;
+  const offline = await remove();
+  proofUnavailable = false;
+  assert.equal(offline.status, 503);
+  assert.deepEqual(await offline.json(), {error:"reauthentication_unavailable"});
+  assert.deepEqual(calls, ["password"]);
+  calls.length = 0;
+  cleanupStatus = 200;
+  const unclean = await remove();
+  cleanupStatus = 204;
+  assert.equal(unclean.status, 502);
+  assert.deepEqual(await unclean.json(), {error:"reauthentication_cleanup_failed"});
+  assert.deepEqual(calls, ["password","local"]);
   calls.length = 0;
   const uncertain = await remove();
   assert.equal(uncertain.status, 502);
