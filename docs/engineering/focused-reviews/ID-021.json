@@ -1,5 +1,5 @@
 {
-  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -128,24 +128,26 @@
       "status": "targeted pass",
       "check_id": "disposable-registration-duplicate-neutrality",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-registration-neutral-error",
-      "evidence": "Actual disposable provider duplicate error maps to the public neutral reply; duplicate credentials do not change the original verified synthetic account.",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "evidence": "Actual disposable provider duplicate error maps to the public neutral reply; the original verified account stayed unchanged.",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "targeted pass",
-      "check_id": "disposable-confirmed-registration",
+      "check_id": "disposable-registration-resend",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
-      "evidence": "Exact disposable Identity and Auth deny an unconfirmed signup without a token, verify the same original account with fresh email, allow authenticated login after confirmation, and preserve the original principal on duplicate.",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06"
     }
   ],
-  "provider": "Supabase Auth"
+  "provider": "Supabase Auth",
+  "prior_review_revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed precise account-access projection in browser App and verified protected UI and affected dependent flows; shared session and provider scope preserved; retained dependency scope and reran the requirement-specific suite."
 }
