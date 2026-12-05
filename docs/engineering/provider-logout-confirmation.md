@@ -33,3 +33,18 @@ all remaining sessions for that account. A different account stays usable
 throughout. The tests check the provider's ability to refresh as well
 as Identity's success response. The direct-provider scope fixture is
 preserved separately. No hosted users or configuration are involved.
+
+## Reference web scoped confirmation
+
+The reference web app uses the audited API for other-device and
+all-device sign-out and checks its exact scope receipt. Other-device
+sign-out leaves the initiating session active. Global sign-out attempts
+a local storage clear only for the same login, and a late response
+cannot clear a replacement login. Existing direct local sign-out
+remains available if the provider has already revoked the session.
+
+The mounted disposable browser sends the other-device action to Identity
+and verifies that the same tab stays signed in. A separate all-device
+action checks the global receipt and returns its tab to the sign-in view.
+Focused coordinator tests cover late responses, wrong scope, and local
+storage failure. This is not hosted cross-device qualification.
