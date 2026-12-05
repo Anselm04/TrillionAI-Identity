@@ -37,6 +37,7 @@ test("account HTTP routes enforce session scope, security headers and password p
   let role;
   let active = true;
   let localLogoutAllowed = true;
+  let otherLogoutStatus = 204;
   let passwordUpdatePolicy = null;
   let returnedPasswordUser = uid;
   let globalLogoutAllowed = true;
@@ -103,6 +104,13 @@ test("account HTTP routes enforce session scope, security headers and password p
           expires_in: 300, token_type: "bearer", user,
         });
       case "/auth/v1/logout":
+        assert.equal(options.redirect, "error");
+        assert.ok(options.signal instanceof AbortSignal);
+        if (url.searchParams.get("scope") === "others") {
+          assert.equal(authorization, "Bearer " + bearer);
+          if (otherLogoutStatus === 0) throw new TypeError("synthetic logout transport interruption");
+          return new Response(null, { status: otherLogoutStatus });
+        }
         if (url.searchParams.get("scope") === "local") {
           assert.equal(authorization, "Bearer " + temporaryBearer);
           return new Response(null, { status: localLogoutAllowed ? 204 : 503 });
@@ -127,7 +135,7 @@ test("account HTTP routes enforce session scope, security headers and password p
         return Response.json([]);
       case "/rest/v1/identity_audit_log":
         assert.equal(body.user_id, uid);
-        assert.ok(["password_changed", "login", "data_exported"].includes(body.action));
+        assert.ok(["password_changed", "login", "data_exported", "logout"].includes(body.action));
         if (auditState === "unavailable") {
           return Response.json({ message: "private provider diagnostic" }, { status: 503 });
         }
@@ -186,6 +194,26 @@ test("account HTTP routes enforce session scope, security headers and password p
   assert.equal(saved.status, 200);
   assert.deepEqual(calls.find(call => call.path === "/rest/v1/identity_profiles" && call.method === "POST")?.body,
     { user_id: uid, display_name: "New name" });
+
+  await t.test("logout only reports the provider's exact confirmation and never follows redirects", async subtest=>{
+    subtest.after(()=>{otherLogoutStatus=204;});
+    const logout=()=>request("/auth/logout",{method:"POST",body:{scope:"others"}});
+    const since=calls.length;
+    for(const notConfirmed of [302,200,0]){
+      otherLogoutStatus=notConfirmed;
+      const unavailable=await logout();
+      assert.equal(unavailable.status,502);
+      assert.deepEqual(await unavailable.json(),{error:"logout_not_confirmed"});
+    }
+    assert.equal(calls.slice(since).filter(item=>item.path==="/rest/v1/identity_audit_log").length,0);
+    otherLogoutStatus=204;
+    const confirmed=await logout();
+    assert.equal(confirmed.status,200);
+    assert.deepEqual(await confirmed.json(),{message:"Other sessions signed out",scope:"others"});
+    const audit=calls.slice(since).filter(item=>item.path==="/rest/v1/identity_audit_log");
+    assert.equal(audit.length,1);
+    assert.equal(audit[0].body.action,"logout");
+  });
 
   const update = (current_password, listener = server, captchaToken) => request("/auth/change-password", {
     method: "POST", listener, body: { current_password, new_password: "replacement password", captchaToken },

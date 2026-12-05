@@ -300,14 +300,25 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   res.json({ access_token:refreshedToken, refresh_token:data.session.refresh_token,
     expires_at:data.session.expires_at });
 }));
+async function confirmProviderLogout(scope: "local" | "global" | "others", token: string): Promise<boolean> {
+  try {
+    const reply = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=${scope}`, {
+      method: "POST",
+      headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (reply.status === 204) return true;
+    await reply.body?.cancel();
+  } catch { /* A failed request or redirect cannot confirm provider logout. */ }
+  return false;
+}
 app.post("/auth/logout", guard("customer", true), wrap(async (req, res) => {
   const parsed = z.object({ scope: z.enum(["local", "global", "others"]).default("local") }).safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "invalid_logout_scope" }); return; }
-  const response = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=${parsed.data.scope}`, {
-    method: "POST", headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${principal(req).token}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) { res.status(502).json({ error: "logout_not_confirmed" }); return; }
+  if (!await confirmProviderLogout(parsed.data.scope,principal(req).token)) {
+    res.status(502).json({ error: "logout_not_confirmed" }); return;
+  }
   await audit("logout", principal(req).uid);
   res.json({ message: parsed.data.scope === "others" ? "Other sessions signed out" : "Signed out", scope: parsed.data.scope });
 }));
@@ -325,13 +336,9 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
     res.status(401).json({ error: "current_password_invalid" }); return;
   }
   // Terminate the authentication session created solely to check the current password.
-  const tempLogout = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=local`, {
-    method: "POST",
-    headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${temporary.data.session.access_token}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!tempLogout.ok) { res.status(502).json({ error: "reauthentication_cleanup_failed" }); return; }
+  if (!await confirmProviderLogout("local",temporary.data.session.access_token)) {
+    res.status(502).json({ error: "reauthentication_cleanup_failed" }); return;
+  }
   // Use the guarded original session, never the short-lived password-proof
   // session or an admin key. Auth owns its own MFA/reauthentication policy and
   // can emit its configured password-change notice on this self-service path.
@@ -368,13 +375,7 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
   if (!owner.success || owner.data.id !== p.uid) {
     res.status(502).json({ error: "password_update_unconfirmed" }); return;
   }
-  const logout = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=global`, {
-    method: "POST",
-    headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${p.token}` },
-    signal: AbortSignal.timeout(8000),
-  }).catch(() => null);
-  let signedOut = logout?.ok === true;
+  let signedOut = await confirmProviderLogout("global",p.token);
   if (!signedOut) {
     // The provider may already have revoked the sessions. A refused
     // logout with the former bearer proves nothing by itself.
