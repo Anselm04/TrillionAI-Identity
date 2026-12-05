@@ -33,6 +33,7 @@ import 'password_grant_http_client.dart';
 import 'validation.dart';
 import 'recovery_approval.dart';
 import 'recovery_email_receipt.dart';
+import 'observe_native_auth.dart';
 
 const nativeSupportView = bool.fromEnvironment('IDENTITY_CUSTOMER_SUPPORT_VIEW');
 const nativeDomainJoinIntake = bool.fromEnvironment('IDENTITY_DOMAIN_JOIN_INTAKE');
@@ -132,7 +133,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
   void initState() {
     super.initState();
     final presentation = AccountPresentationBoundary(supabase.auth.currentSession?.user.id);
-    changes = supabase.auth.onAuthStateChange.listen((state) {
+    changes = observeNativeAuth(supabase.auth.onAuthStateChange, onData: (state) {
       if (!mounted) return;
       // Read the active SDK session rather than relying on a delayed event's
       // payload to identify which account may be shown.
@@ -195,6 +196,24 @@ class _IdentityScreenState extends State<IdentityScreen> {
       if (active != null && (changedAccount || signedIn || refreshed)) {
         unawaited(checkMfa());
       }
+    }, onUnavailable: () {
+      if (!mounted) return;
+      // A failed SDK refresh is not a sign-out. Hide ordinary account
+      // controls until the active session is verified again.
+      mfaChecks.invalidate();
+      setState(() {
+        accountRole = null;
+        needsMfa = false;
+        factorId = null;
+        verifiedFactorIds = [];
+        accountSessions = null;
+        subscriptions = null;
+        enrollId = null;
+        qr = null;
+        secret = null;
+        code.clear();
+        message = 'Account access could not be checked. Please retry.';
+      });
     });
     unawaited(checkMfa());
   }
