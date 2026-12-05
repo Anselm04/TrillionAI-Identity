@@ -1,3 +1,5 @@
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { boundedAuthProviderFetch } from "./auth-provider-fetch.js";
 import { config } from "./config.js";
 import { verifiedContact } from "./verified-contact.js";
 import { authenticatedIdentityTokenAudience, authenticatedSessionId, authenticatedSessionAssurance } from "./session-id.js";
@@ -14,17 +16,25 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
     if (!match) { res.status(401).json({ error: "unauthenticated" }); return; }
     const token = match[1]!;
     try {
-      const authClient = publicAuthClient();
+      const authClient = publicAuthClient(boundedAuthProviderFetch());
       const { data: userData, error: authError } = await authClient.auth.getUser(token);
+      if (authError?.status === 429) {
+        res.status(429).json({ error: "too_many_requests" }); return;
+      }
+      if (isAuthRetryableFetchError(authError) || (authError && (authError.status ?? 0) >= 500)) {
+        res.status(503).json({ error: "authentication_unavailable" }); return;
+      }
       if (authError || !userData.user) { res.status(401).json({ error: "unauthenticated" }); return; }
       const user = userData.user;
       if (!authenticatedIdentityTokenAudience(token, user.id)) { res.status(403).json({ error: "oauth_client_token_forbidden" }); return; }
       const sessionId = authenticatedSessionId(token,user.id);
       if (!sessionId) { res.status(401).json({error:"invalid_session"}); return; }
-      const {data: active,error: sessionError} = await admin.rpc("identity_session_active",{p_user:user.id,p_session:sessionId});
+      const {data: active,error: sessionError} = await admin.rpc("identity_session_active",{p_user:user.id,p_session:sessionId})
+        .abortSignal(AbortSignal.timeout(4_000));
       if (sessionError || typeof active !== "boolean") { res.status(503).json({error:"session_validation_unavailable"}); return; }
       if (!active) { res.status(401).json({error:"session_revoked"}); return; }
-      const { data: roleRow, error: roleError } = await admin.from("identity_global_roles").select("role").eq("user_id", user.id).maybeSingle();
+      const { data: roleRow, error: roleError } = await admin.from("identity_global_roles").select("role")
+        .eq("user_id", user.id).abortSignal(AbortSignal.timeout(4_000)).maybeSingle();
       if (roleError || (roleRow && !["owner","admin"].includes(roleRow.role))) {
         res.status(503).json({ error: "authorization_unavailable" }); return;
       }
