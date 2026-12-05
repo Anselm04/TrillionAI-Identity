@@ -144,3 +144,37 @@ the exact checklist revision, row location and current lead beside the
 historical review and affected paths. A specific ID can be looked up
 even when its review is current. No uncommitted checklist text is used,
 and the row is not interpreted as an automated qualification result.
+
+### Commit a focused review without rewriting the historical index
+
+The historical checkpoint is nearly 10 MB. Advancing one verified
+requirement should not require rewriting it or invalidating/re-labelling
+unrelated reviews. Put a single complete review record at
+`docs/engineering/focused-reviews/<requirement-ID>.json`. The filename
+must be a registered ID. Use the existing review fields described above,
+including exact Git SHA, scope, inspected chunks, citations, review status
+and independently attributable qualification. This is an alternative
+storage location, not a lower standard or an instructions file.
+
+`validate`, `status` and `queue` read these records from the selected
+committed Git tree, not the worktree. Each record must pin an ancestor of
+that tree and cannot predate a prior reviewed revision. It passes the
+same structural and exact Git source validation as a legacy review.
+The gate still reopens it on any affected path. Wrong IDs, symbolic
+links, invalid citations, a non-ancestor revision and unsupported
+qualification claims stop validation. The legacy review and historical
+qualification remain unchanged; `current_implementation`,
+`current_qualification` and the queue use the applicable focused evidence.
+`focused_review_revisions` and the queue identify exactly which records
+are active. To try the exact record before publishing, commit it in a
+local disposable branch and run the existing validation commands there.
+
+The pinned MIT GitHub Actions setup-node reference
+`49933ea5288caeca8642d1e84afbd3f7d6820020`, `src/cache-restore.ts`
+blob `af12ad83c205c6a94ec01c302e2e4e7b4fd08280`, keys a cache from
+declared input files. Identity similarly ties an increment to its reviewed
+input revision instead of automatically reusing an older result. No code
+was copied. Synthetic Git tests exercise committed vs working-tree
+evidence, an unrelated change, scoped drift, invalid citations and
+unrelated Git histories. This workflow does not mark any requirement
+complete by itself.

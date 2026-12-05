@@ -14,6 +14,7 @@ from pathlib import Path
 
 REGISTER = "docs/engineering/current-requirements.json"
 CHECKPOINT = "docs/engineering/engineering-checkpoint.json"
+FOCUSED_REVIEWS = "docs/engineering/focused-reviews"
 HISTORY = "docs/engineering/requirements-135-evidence-ledger.csv"
 CHECKLIST = "docs/engineering/identity-closeout-checklist.md"
 BASELINE_IDS = set(range(1, 136))
@@ -368,34 +369,81 @@ def engineering_blockers(ids, reviews):
     return blockers
 
 
-def review_drift(checkpoint, head):
-    pinned = checkpoint["revision"]
-    if pinned == head:
-        return {}
-    # Compare tracked path changes, including both sides of a rename. This
-    # flags newer evidence needs without rereading every blob or erasing reviews.
-    changed = {
-        os.fsdecode(path) for path in git(
-            "diff", "--no-ext-diff", "--no-renames", "--ignore-submodules=none",
-            "--name-only", "-z", pinned, head, "--"
-        ).split(b"\0") if path
-    }
-    return {
-        requirement: matches
-        for requirement, review in sorted(checkpoint["reviews"].items())
-        if (matches := sorted(path for path in changed if in_scope(path, review["scope"])))
-    }
+def ancestor(base, head):
+    result = subprocess.run(["git", "merge-base", "--is-ancestor", base, head],
+                            stdout=subprocess.DEVNULL, check=False)
+    if result.returncode not in (0, 1):
+        raise subprocess.CalledProcessError(result.returncode, result.args)
+    return result.returncode == 0
 
 
-def summary(checkpoint, ids):
-    reviews = checkpoint["reviews"]
+def focused_reviews(head, ids, prior):
+    """Read committed per-ID reviews without rewriting the historical index."""
+    reviews = {}
+    review_indexes = {}
+    prefix = FOCUSED_REVIEWS + "/"
+    raw = git("ls-tree", "-r", "-z", "--full-tree", head, "--", FOCUSED_REVIEWS)
+    for entry in raw.split(b"\0"):
+        if not entry:
+            continue
+        header, raw_path = entry.split(b"\t", 1)
+        mode, kind, oid = header.decode().split()
+        path = os.fsdecode(raw_path)
+        require(path.startswith(prefix) and path.endswith(".json"), f"Invalid focused review path: {path}")
+        requirement = path[len(prefix):-5]
+        require(requirement in ids and kind == "blob" and mode == "100644",
+                f"Unknown or non-regular focused review: {path}")
+        review = json.loads(git("cat-file", "blob", oid))
+        base = review["revision"]
+        require(revision(base) == base and ancestor(base, head),
+                f"Focused review must pin an ancestor of the selected commit: {requirement}")
+        if requirement in prior:
+            require(ancestor(prior[requirement]["revision"], base),
+                    f"Focused review predates the existing review: {requirement}")
+        if base not in review_indexes:
+            review_indexes[base] = index(base)
+        validate_records({**review_indexes[base], "reviews": {requirement: review}}, ids)
+        reviews[requirement] = review
+    return reviews
+
+
+def review_drift(checkpoint, head, focused=None):
+    # Compare tracked path changes, including both sides of a rename. Legacy
+    # reviews keep the historical index baseline; focused reviews use their
+    # own exact inspected revision, even when it differs from the index.
+    focused = focused or {}
+    legacy = checkpoint["revision"]
+    changed_by_base = {head: set()}
+    effective = {**checkpoint["reviews"], **focused}
+    drift = {}
+    for requirement, review in sorted(effective.items()):
+        base = review["revision"] if requirement in focused else legacy
+        if base not in changed_by_base:
+            changed_by_base[base] = {
+                os.fsdecode(path) for path in git(
+                    "diff", "--no-ext-diff", "--no-renames", "--ignore-submodules=none",
+                    "--name-only", "-z", base, head, "--"
+                ).split(b"\0") if path
+            }
+        changed = sorted(path for path in changed_by_base[base] if in_scope(path, review["scope"]))
+        if changed:
+            drift[requirement] = changed
+    return drift
+
+
+def summary(checkpoint, ids, *, focused=None):
+    focused = focused or {}
+    reviews = {**checkpoint["reviews"], **focused}
     head = revision("HEAD")
-    unrefreshed = review_drift(checkpoint, head)
-    by_status = {
-        status: sorted(requirement for requirement in ids
-                       if reviews.get(requirement, {}).get("implementation", "uninspected") == status)
-        for status in sorted(IMPLEMENTATION)
-    }
+    unrefreshed = review_drift(checkpoint, head, focused)
+    def by_state(records):
+        return {
+            status: sorted(requirement for requirement in ids
+                           if records.get(requirement, {}).get("implementation", "uninspected") == status)
+            for status in sorted(IMPLEMENTATION)
+        }
+
+    by_status = by_state(reviews)
     covered = {tuple(chunk) for review in reviews.values() for chunk in review.get("inspected", [])}
     blockers = engineering_blockers(ids, reviews)
     blockers.update({requirement: "checkpoint refresh required" for requirement in unrefreshed})
@@ -407,6 +455,7 @@ def summary(checkpoint, ids):
         "revision": checkpoint["revision"],
         "head_revision": head,
         "reviews_needing_refresh": unrefreshed,
+        "focused_review_revisions": {key: row["revision"] for key, row in sorted(focused.items())},
         "engineering_gate": {
             "status": "open" if blockers else "complete",
             "blockers": blockers,
@@ -421,7 +470,7 @@ def summary(checkpoint, ids):
         "inspected_chunks": len(covered),
         # Retain the pinned historical view for existing callers. Today's
         # work queue must not promote an affected old finding into a build task.
-        "implementation": by_status,
+        "implementation": by_state(checkpoint["reviews"]),
         "current_implementation": {
             **{status: [item for item in rows if item not in unrefreshed]
                for status, rows in by_status.items()},
@@ -437,7 +486,10 @@ def summary(checkpoint, ids):
         },
         # Keep historical qualification for existing consumers and expose a
         # separate HEAD-aware view. A stale pass is not a new failed test.
-        "qualification": qualification,
+        "qualification": {
+            requirement: checkpoint["reviews"].get(requirement, {}).get("qualification") or [{"status": "not run"}]
+            for requirement in sorted(ids)
+        },
         "current_qualification": {
             requirement: ([{"status": "refresh required", "changed_paths": unrefreshed[requirement]}]
                           if requirement in unrefreshed else evidence)
@@ -446,15 +498,16 @@ def summary(checkpoint, ids):
     }
 
 
-def trace_queue(checkpoint, register, selected=None, *, head=None, closeout=None):
+def trace_queue(checkpoint, register, selected=None, *, head=None, closeout=None, focused=None):
     if selected is not None:
         require(any(row["id"] == selected for row in register["requirements"]),
                 "Unknown requirement ID: " + selected)
     files = checkpoint["files"]
-    reviews = checkpoint["reviews"]
+    focused = focused or {}
+    reviews = {**checkpoint["reviews"], **focused}
     queue = {}
     head = head or revision("HEAD")
-    drift = review_drift(checkpoint, head)
+    drift = review_drift(checkpoint, head, focused)
     for row in register["requirements"]:
         requirement = row["id"]
         if selected is not None and requirement != selected:
@@ -485,6 +538,11 @@ def trace_queue(checkpoint, register, selected=None, *, head=None, closeout=None
             "unresolved_historical_paths": [reference for reference, path in paths.items() if path not in files],
             "saved_searches": reviews.get(requirement, {}).get("searches", []),
         }
+        if requirement in focused:
+            queue[requirement]["focused_review"] = {
+                "path": f"{FOCUSED_REVIEWS}/{requirement}.json",
+                "revision": focused[requirement]["revision"],
+            }
         if closeout is not None:
             queue[requirement]["committed_checklist"] = {
                 "revision": head,
@@ -531,11 +589,14 @@ def main():
     else:
         require(checkpoint is not None, "Run refresh to initialize the checkpoint")
         if args.command == "status":
-            print(json.dumps(summary(checkpoint, ids), indent=2))
+            head = revision("HEAD")
+            focused = focused_reviews(head, ids, checkpoint["reviews"])
+            print(json.dumps(summary(checkpoint, ids, focused=focused), indent=2))
         elif args.command == "queue":
             head = revision(args.at or "HEAD")
+            focused = focused_reviews(head, ids, checkpoint["reviews"])
             print(json.dumps(trace_queue(
-                checkpoint, register, args.value, head=head, closeout=tracked_closeout_at(head),
+                checkpoint, register, args.value, head=head, closeout=tracked_closeout_at(head), focused=focused,
             ), indent=2))
         elif args.command == "search":
             require(args.value, "Supply a search expression")
@@ -543,7 +604,9 @@ def main():
                 checkpoint, args.value, args.paths, args.at,
             )))
         else:
-            print(f"Validated {len(ids)} requirement IDs at {checkpoint['revision']}")
+            focused = focused_reviews(revision("HEAD"), ids, checkpoint["reviews"])
+            print(f"Validated {len(ids)} requirement IDs at {checkpoint['revision']}"
+                  f" ({len(focused)} committed focused reviews)")
 
 
 if __name__ == "__main__":

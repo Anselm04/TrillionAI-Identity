@@ -1,0 +1,225 @@
+{
+  "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/account-export-reader.ts",
+    "backend/src/account-lifecycle.ts",
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/hooks.ts",
+    "backend/src/pagination.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/account_export_receipt.dart",
+    "flutter/lib/account_operation_generation.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/private_export_copy.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/test/account_export_receipt_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-policy-receipts.sql",
+    "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+    "supabase/migrations/20261205000004_identity_policy_receipt_export.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/src/account-export-receipt.ts",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/communication-preference.ts",
+    "web/src/request-generation.ts",
+    "web/src/session-continuity.ts",
+    "web/test/account-export-receipt.test.mjs"
+  ],
+  "implementation": "implemented",
+  "rationale": "Within Identity-owned scope, the API exports the verified account and scoped records, withholds incomplete collection and audits success. Both reference handoffs compare the returned subject with the captured session account. The export explicitly disclaims comprehensive host coverage.",
+  "inspection_note": "The checklist still lists the full business requirement as partial because hosted operation, product-specific data, retention and related release acceptance are separate.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 49,
+      "end": 49,
+      "symbol": "Global no-store on Identity API"
+    },
+    {
+      "path": "backend/src/server.ts",
+      "start": 761,
+      "end": 834,
+      "symbol": "Session-bound policy pages, authenticated export, audit and attachment response"
+    },
+    {
+      "path": "backend/src/account-lifecycle.ts",
+      "start": 6,
+      "end": 13,
+      "symbol": "Identity-owned billing adapter for caller only"
+    },
+    {
+      "path": "backend/src/account-export-reader.ts",
+      "start": 2,
+      "end": 35,
+      "symbol": "Bound optional adapter and check serialized shape"
+    },
+    {
+      "path": "backend/src/pagination.ts",
+      "start": 2,
+      "end": 15,
+      "symbol": "Bounded membership and receipt pagination"
+    },
+    {
+      "path": "web/src/App.tsx",
+      "start": 382,
+      "end": 395,
+      "symbol": "Captured-session download and current-account receipt"
+    },
+    {
+      "path": "web/src/account-export-receipt.ts",
+      "start": 3,
+      "end": 16,
+      "symbol": "Required own-account and Identity scope fields"
+    },
+    {
+      "path": "flutter/lib/main.dart",
+      "start": 613,
+      "end": 640,
+      "symbol": "Explicit consent, bound request, validated data and guarded clipboard handoff"
+    },
+    {
+      "path": "flutter/lib/account_export_receipt.dart",
+      "start": 2,
+      "end": 19,
+      "symbol": "Required own-account and Identity scope fields"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1506,
+      "end": 1605,
+      "symbol": "Real disposable account export, 205 scoped memberships, explicit coverage and audit"
+    },
+    {
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 469,
+      "end": 522,
+      "symbol": "No malformed, wrong-subject or stale download; one correct download"
+    },
+    {
+      "path": "web/test/account-export-receipt.test.mjs",
+      "start": 10,
+      "end": 23,
+      "symbol": "Empty, malformed and other-account receipt rejection"
+    },
+    {
+      "path": "flutter/test/account_export_receipt_test.dart",
+      "start": 4,
+      "end": 40,
+      "symbol": "Exact native receipt cases"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/account-export-reader.ts",
+      1,
+      35
+    ],
+    [
+      "backend/src/account-lifecycle.ts",
+      1,
+      20
+    ],
+    [
+      "backend/src/pagination.ts",
+      1,
+      15
+    ],
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "flutter/lib/account_export_receipt.dart",
+      1,
+      19
+    ],
+    [
+      "flutter/lib/main.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/test/account_export_receipt_test.dart",
+      1,
+      40
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1441,
+      1600
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1601,
+      1760
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      481,
+      609
+    ],
+    [
+      "web/src/App.tsx",
+      321,
+      480
+    ],
+    [
+      "web/src/account-export-receipt.ts",
+      1,
+      16
+    ],
+    [
+      "web/test/account-export-receipt.test.mjs",
+      1,
+      23
+    ]
+  ],
+  "blockers": [
+    "Hosted acceptance, authorised product-owned data and retention/export evidence remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-identity-export",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-export",
+      "exit_code": 0,
+      "date": "2026-12-05",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "evidence": "Pinned disposable Auth, PostgreSQL, PostgREST and repository backend: 205 scoped memberships across multiple pages, no peer data, no-store attachment, truthful scope and one audit per successful export. Synthetic accounts only."
+    },
+    {
+      "status": "external pending",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9"
+    }
+  ]
+}

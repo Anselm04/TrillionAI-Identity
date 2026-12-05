@@ -285,6 +285,60 @@ class EngineeringEvidence(unittest.TestCase):
         self.assertEqual(self.old["reviews"]["ID-001"], self.review)
         self.assertEqual(tool["summary"](self.old, self.ids)["current_qualification"]["ID-001"], [{"status": "not run"}])
 
+    def write_focused_review(self, requirement, review):
+        folder = Path(tool["FOCUSED_REVIEWS"])
+        folder.mkdir(parents=True, exist_ok=True)
+        tool["write"](folder / (requirement + ".json"), review)
+
+    def test_committed_focused_review_updates_only_its_requirement_and_can_go_stale(self):
+        Path("src/a.ts").write_text("export const a = 3;\n")
+        current = self.commit()["revision"]
+        record = {
+            **self.review, "revision": current, "inspected": [["src/a.ts", 1, 1]],
+            "tests": [{"path": "src/a.ts", "start": 1, "end": 1, "symbol": "fixture value"}],
+            "qualification": [{
+                "status": "targeted pass", "command": "git show fixture:src/a.ts",
+                "evidence": "Synthetic Git fixture, not a product result.",
+                "date": "2026-12-05", "revision": current, "exit_code": 0,
+            }],
+        }
+        self.write_focused_review("ID-001",record)
+        # A worktree edit is not evidence and a past selection cannot see it.
+        self.assertEqual(tool["focused_reviews"](current,self.ids,self.old["reviews"]),{})
+        with_record = self.commit()["revision"]
+        records = tool["focused_reviews"](with_record,self.ids,self.old["reviews"])
+        report = tool["summary"](self.old,self.ids,focused=records)
+        self.assertEqual(report["focused_review_revisions"],{"ID-001":current})
+        self.assertIn("ID-001",report["current_implementation"]["implemented"])
+        self.assertEqual(report["qualification"]["ID-001"],[{"status":"not run"}])
+        self.assertEqual(report["current_qualification"]["ID-001"][0]["status"],"targeted pass")
+        self.assertEqual(report["engineering_gate"]["blockers"],{"ID-002":"uninspected"})
+
+        Path("src/b.ts").write_text("export const b = 4;\n")
+        changed_other = self.commit()["revision"]
+        self.assertEqual(tool["review_drift"](self.old,changed_other,records),{})
+        Path("src/a.ts").write_text("export const a = 5;\n")
+        changed_own = self.commit()["revision"]
+        self.assertEqual(tool["review_drift"](self.old,changed_own,records),{"ID-001":["src/a.ts"]})
+        report = tool["summary"](self.old,self.ids,focused=records)
+        self.assertEqual(report["current_qualification"]["ID-001"][0]["status"],"refresh required")
+        self.assertEqual(report["engineering_gate"]["blockers"]["ID-001"],"checkpoint refresh required")
+
+    def test_focused_review_rejects_invalid_citation_and_nonancestor_revision(self):
+        broken = {**self.review,"source":[{"path":"src/a.ts","start":333,"end":333,"symbol":"missing"}]}
+        self.write_focused_review("ID-001",broken)
+        bad_head = self.commit()["revision"]
+        with self.assertRaisesRegex(ValueError,"Invalid citation"):
+            tool["focused_reviews"](bad_head,self.ids,self.old["reviews"])
+        subprocess.run(["git","checkout","--detach",self.old["revision"]],check=True,capture_output=True)
+        Path("src/b.ts").write_text("export const b = 9;\n")
+        unrelated = self.commit()["revision"]
+        subprocess.run(["git","checkout","--detach",bad_head],check=True,capture_output=True)
+        self.write_focused_review("ID-001",{**self.review,"revision":unrelated})
+        other_head = self.commit()["revision"]
+        with self.assertRaisesRegex(ValueError,"must pin an ancestor"):
+            tool["focused_reviews"](other_head,self.ids,self.old["reviews"])
+
     def test_manifest_and_qualification_validation(self):
         self.review["qualification"] = [{"status": "targeted pass"}]
         with self.assertRaisesRegex(ValueError, "Unsubstantiated qualification"):
