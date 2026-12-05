@@ -32,6 +32,7 @@ api_owner_waitlist_mode=false
 api_assisted_mode=false
 session_expiry_mode=none
 api_tenant_mode=false
+api_domain_join_mode=false
 api_readiness_mode=false
 api_account_state_mode=false
 api_social_unlink_mode=false
@@ -88,6 +89,7 @@ for option in "$@"; do
     --qualify-api-account-state) api_session_mode=true; api_account_state_mode=true ;;
     --qualify-api-readiness) api_session_mode=true; api_readiness_mode=true ;;
     --include-api-tenant) api_session_mode=true; api_tenant_mode=true ;;
+    --qualify-api-domain-join) api_session_mode=true; api_tenant_mode=true; api_domain_join_mode=true ;;
     --include-api-assisted-email) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true ;;
     --include-assisted-recovery-notice) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true; security_notification_mode=true; assisted_notice_mode=true ;;
     --qualify-session-timebox) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=timebox ;;
@@ -522,6 +524,9 @@ SQL
       cat "$root/supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql" \
           "$root/supabase/migrations/20261128000001_identity_invitation_audit.sql"
     fi
+    if "$api_domain_join_mode"; then
+      cat "$root/supabase/migrations/20261206120011_identity_domain_join_requests.sql"
+    fi
     if "$api_deletion_mode"; then
       cat "$root/supabase/migrations/20261130000002_identity_product_erasure_barrier.sql" \
           "$root/supabase/migrations/20261130000004_identity_product_account_mapping.sql" \
@@ -563,7 +568,7 @@ if "$user_database_restore_mode"; then
   restore_account_env=(LOCAL_RESTORE_ACCOUNT_FILE="$run/restore-account.json"
     LOCAL_RESTORE_FIXTURE_PASSWORD="$restore_fixture_password")
 fi
-env -i PATH="$PATH" HOME="$run" "${restore_account_env[@]}" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_LOGOUT_SCOPES="$api_logout_scopes_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_PRIVILEGED_NETWORKS="$api_privileged_network_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_API_SOCIAL_UNLINK="$api_social_unlink_mode" LOCAL_PROVIDER_CAPTCHA_REQUIRED="$provider_captcha_mode" LOCAL_API_DENIAL_SIGNAL="$api_denial_signal_mode" LOCAL_API_GUEST_BOUNDARY="$api_guest_boundary_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" "${restore_account_env[@]}" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_LOGOUT_SCOPES="$api_logout_scopes_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_PRIVILEGED_NETWORKS="$api_privileged_network_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_DOMAIN_JOIN="$api_domain_join_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_API_SOCIAL_UNLINK="$api_social_unlink_mode" LOCAL_PROVIDER_CAPTCHA_REQUIRED="$provider_captcha_mode" LOCAL_API_DENIAL_SIGNAL="$api_denial_signal_mode" LOCAL_API_GUEST_BOUNDARY="$api_guest_boundary_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_REGISTRATION_PASSWORD_POLICY="$registration_password_policy_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
   LOCAL_API_OWNER_SUSPENSION="$api_owner_suspension_mode" LOCAL_API_OWNER_WAITLIST="$api_owner_waitlist_mode" LOCAL_WAITLIST_PSQL="${PSQL_BIN:-}" LOCAL_EVIDENCE_PSQL="${PSQL_BIN:-}" \
   "${recovery_audit_env[@]}" timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"

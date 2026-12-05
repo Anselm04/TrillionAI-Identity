@@ -28,6 +28,7 @@ export const config = z.object({
       return z.NEVER;
     }
   }),
+  IDENTITY_DOMAIN_JOIN_INTAKE: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_SOCIAL_UNLINK: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_SIGNUP_WAITLIST: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
