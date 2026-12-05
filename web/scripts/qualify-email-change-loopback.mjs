@@ -88,6 +88,7 @@ async function openFixtureIdentityApi() {
       IDENTITY_RATE_MODE: 'local', TRUST_PROXY_HOPS: '0',
       IDENTITY_OWNER_EMAIL_RECOVERY: String(process.env.LOCAL_API_ASSISTED === 'true'),
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
+      IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
     });
     const { app } = await import('../../backend/dist/server.js');
     let api;
@@ -998,6 +999,88 @@ async function qualifyApiPasswordChange() {
   } finally {
     api?.closeAllConnections();
     if(api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
+async function qualifyPolicyReceipts() {
+  let api;
+  let step = 'create two synthetic, provider-confirmed accounts';
+  try {
+    api = await openFixtureIdentityApi();
+    const endpoint = `http://127.0.0.1:${api.address().port}/account/policy-receipts`;
+    const createAccount = async () => {
+      const provider = createClient(base, 'synthetic-local-publishable-key', {
+        auth: {flowType:'pkce', detectSessionInUrl:false, persistSession:false, autoRefreshToken:false},
+      });
+      const flow = createIdentityAuth({supabase:provider, verificationUrl:callback, recoveryUrl:base+'/reset'});
+      const email = `policy-${randomUUID()}@identity.invalid`;
+      const result = await flow.signUp(email, randomUUID()+'R7!');
+      const uid = result.data?.user?.id;
+      assertState(!result.error && uid, 'synthetic signup succeeded');
+      const landing = await follow((await localMail([email], 'signup')).get(email));
+      const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===uid, 'synthetic account confirmed');
+      return {uid, token:confirmed.data.session.access_token, flow};
+    };
+    const caller = await createAccount();
+    const peer = await createAccount();
+    const request = (account, body) => get(endpoint, {
+      headers: {...(account ? {authorization:'Bearer '+account.token} : {}),
+        ...(body ? {'content-type':'application/json'} : {})},
+      ...(body ? {method:'POST',body:JSON.stringify(body)} : {}),
+    });
+    step = 'read exact current publication and reject stale or confused actions';
+    assertState((await request(null)).status===401, 'unsigned account cannot request status');
+    const read = async account => {
+      const result = await request(account);
+      assertState(result.ok && result.headers.get('cache-control')==='no-store', 'status is private and uncached');
+      return (await result.json()).documents;
+    };
+    const first = await read(caller);
+    const terms = {kind:'terms',version:'fixture-v2',document_sha256:'b'.repeat(64)};
+    const notice = {kind:'privacy_notice',version:'fixture-v1',document_sha256:'c'.repeat(64)};
+    assert.deepEqual(first,[{...notice,recorded_at:null},{...terms,recorded_at:null}]);
+    const acceptance = {...terms,action:'accept_terms'};
+    const acknowledgement = {...notice,action:'acknowledge_privacy_notice'};
+    assertState((await request(caller,{...acceptance,version:'fixture-v1',document_sha256:'a'.repeat(64)})).status===409,
+      'superseded exact version does not acquire a receipt');
+    assertState((await request(caller,{...acceptance,document_sha256:'d'.repeat(64)})).status===409,
+      'changed bytes cannot acquire a receipt');
+    assertState((await request(caller,{...notice,action:'accept_terms'})).status===400, 'notice cannot use the terms action');
+    assertState((await request(caller,{...acceptance,user_id:peer.uid})).status===400, 'caller cannot name a different subject');
+
+    step = 'confirm repeat is stable and remains private';
+    const write = async input => {
+      const result = await request(caller,input);
+      assertState(result.ok, 'exact explicit action receives a confirmation');
+      const value = await result.json();
+      assertState(Number.isFinite(Date.parse(value.recorded_at)), 'database supplies receipt timestamp');
+      return value;
+    };
+    const stamped = await write(acceptance);
+    assert.deepEqual(stamped,await write(acceptance));
+    assert.deepEqual(await read(caller),[{...notice,recorded_at:null},stamped]);
+    const noted = await write(acknowledgement);
+    assert.deepEqual(await read(caller),[noted,stamped]);
+    assert.deepEqual(await read(peer),first);
+
+    step = 'audit once and revoke the synthetic caller session';
+    const audit = await get(base+'/rest/v1/identity_audit_log?select=action&user_id=eq.'+caller.uid,
+      {headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY}});
+    assertState(audit.ok, 'disposable audit is available');
+    const actions = (await audit.json()).map(row=>row.action).filter(x=>x.startsWith('identity_')).sort();
+    assert.deepEqual(actions,['identity_privacy_notice_acknowledged','identity_terms_accepted']);
+    const logout = await caller.flow.signOut('local');
+    assertState(!logout.error && (await request(caller)).status===401 &&
+      (await request(caller, acceptance)).status===401,'revoked caller cannot read or write');
+    assert.deepEqual(await read(peer),first);
+    console.log('PASS policy receipts: real Auth and PostgreSQL, caller isolation, exact version and digest, distinct actions, stable repeat, audit and revoked-session refusal');
+  } catch (error) {
+    console.error(`FAIL policy receipts at ${step}: ${error instanceof assert.AssertionError ? 'fixture assertion failed' : 'request failed'}`);
+    process.exitCode = 1;
+  } finally {
+    api?.closeAllConnections();
+    if (api) await new Promise(resolve => api.close(resolve));
   }
 }
 
@@ -2310,8 +2393,9 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
+  if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();
   if (process.env.LOCAL_API_TENANT === 'true') await qualifyApiTenant();
