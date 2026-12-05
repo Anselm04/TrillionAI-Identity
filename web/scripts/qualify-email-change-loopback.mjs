@@ -100,6 +100,7 @@ async function openFixtureIdentityApi() {
       IDENTITY_OWNER_CUSTOMER_SUSPENSION: String(process.env.LOCAL_API_OWNER_SUSPENSION === 'true'),
       IDENTITY_OWNER_CUSTOMER_LOOKUP: String(process.env.LOCAL_API_OWNER_LOOKUP === 'true'),
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
+      IDENTITY_SOCIAL_UNLINK: String(process.env.LOCAL_API_SOCIAL_UNLINK === 'true'),
       IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
     });
     const { app } = await import('../../backend/dist/server.js');
@@ -108,6 +109,93 @@ async function openFixtureIdentityApi() {
       api = app.listen(0, '127.0.0.1', resolve).once('error', reject);
     });
     return api;
+}
+
+async function qualifyApiSocialUnlink() {
+  const api = await openFixtureIdentityApi();
+  const apiUrl = `http://127.0.0.1:${api.address().port}`;
+  const publicClient = () => createClient(base, 'synthetic-local-publishable-key', {
+    auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+  });
+  const headers = token => ({authorization:'Bearer '+token,'content-type':'application/json'});
+  const db = async sql => (await promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL, [
+    '-XwAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432','-U','postgres','-d','postgres','-c',sql,
+  ], {env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+    PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096})).stdout.trim();
+  let step = 'create and verify disposable accounts';
+  try {
+    const makeAccount = async () => {
+      const provider = publicClient();
+      const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `unlink-${randomUUID()}@identity.invalid`;
+      const password = randomUUID()+'A8!';
+      const signup = await flow.signUp(email,password);
+      const uid = signup.data.user?.id;
+      assertState(!signup.error && /^[0-9a-f-]{36}$/.test(uid),'synthetic account was provisioned');
+      const landing = await follow((await localMail([email],'signup')).get(email));
+      const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===uid,'synthetic mailbox confirms the same account');
+      const identityId = randomUUID();
+      // Seed only the post-link state in this disposable database; no contact
+      // with a social provider and no bypass in the Identity unlink entry point.
+      await db(`insert into auth.identities(id,provider_id,user_id,identity_data,provider,created_at,updated_at)
+        select '${identityId}'::uuid, '${identityId}',id,
+          jsonb_build_object('sub','${identityId}','email',email,'email_verified',true),
+          'google',now(),now() from auth.users where id='${uid}'::uuid`);
+      const user = await provider.auth.getUser(confirmed.data.session.access_token);
+      const emailIdentity = user.data.user?.identities?.find(x=>x.provider==='email')?.identity_id;
+      assertState(!user.error && emailIdentity &&
+        user.data.user.identities.some(x=>x.identity_id===identityId),'provider sees both expected identities');
+      return {provider,flow,email,password,uid,identityId,emailIdentity,session:confirmed.data.session};
+    };
+    const subject = await makeAccount(), peer = await makeAccount();
+    const remove = (token, identity, password) => get(apiUrl+'/account/connected-identities/'+identity,{
+      method:'DELETE',headers:headers(token),body:JSON.stringify({current_password:password}),
+    });
+    const check = async (response,status,code) => {
+      assertState(response.status===status && (await response.json()).error===code,
+        'safe-unlink denied the synthetic request at the expected boundary: '+code);
+    };
+    step = 'verify provider MFA and exact identity selection';
+    const factor = await subject.flow.mfa.enrollTotp('Disposable unlink authenticator');
+    assertState(!factor.error && factor.data?.type==='totp','test authenticator is enrolled');
+    const verified = await subject.flow.mfa.verifyTotp(factor.data.id,
+      fixtureAuthenticatorCode(factor.data.totp.secret,Math.floor(Date.now()/30_000)));
+    assertState(!verified.error,'provider accepts the subject’s authenticator');
+    const session = (await subject.flow.getSession()).data.session;
+    const token = session.access_token;
+    const withoutMfa = await remove(subject.session.access_token,subject.identityId,subject.password);
+    assertState(withoutMfa.status===401 || withoutMfa.status===403,'password-only session cannot unlink');
+    await check(await remove(token,subject.emailIdentity,subject.password),409,'identity_unlink_unavailable');
+    await check(await remove(token,peer.identityId,subject.password),409,'identity_unlink_unavailable');
+    await check(await remove(token,subject.identityId,randomUUID()),401,'current_password_invalid');
+    const pre = await subject.provider.auth.getUser(token);
+    assertState(pre.data.user?.identities?.some(x=>x.identity_id===subject.identityId),'all denials leave the target identity attached');
+    step = 'remove only the selected link and revoke old target sessions';
+    const removed = await remove(token,subject.identityId,subject.password);
+    assertState(removed.ok,'Identity confirms provider removal and global sign-out (HTTP '+removed.status+')');
+    const result = await removed.json();
+    assertState(result.unlinked===true && result.signedOut===true,'API confirms both postconditions');
+    const old = await get(apiUrl+'/account/sessions',{headers:headers(token)});
+    const refresh = await get(apiUrl+'/auth/refresh',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({refresh_token:session.refresh_token})});
+    assertState(old.status===401 && refresh.status===401,'previous target access and refresh no longer work');
+    const peerUser = await peer.provider.auth.getUser(peer.session.access_token);
+    assertState(!peerUser.error && peerUser.data.user?.identities?.some(x=>x.identity_id===peer.identityId),
+      'unrelated account and its social link are unchanged');
+    step = 'verify the same account can still use its original email and password';
+    const fresh = await publicClient().auth.signInWithPassword({email:subject.email,password:subject.password});
+    const user = fresh.data.user;
+    assertState(!fresh.error && user?.id===subject.uid && user.identities?.some(x=>x.identity_id===subject.emailIdentity)
+      && !user.identities.some(x=>x.identity_id===subject.identityId),'same-account fallback survives and removed link stays absent');
+    const audit = await db(`select exists(select 1 from auth.audit_log_entries
+      where payload->>'action'='identity_unlinked' and payload->'traits'->>'identity_id'='${subject.identityId}')
+      and exists(select 1 from public.identity_audit_log where user_id='${subject.uid}'::uuid and action='social_identity_unlinked')`);
+    assertState(audit==='t','provider and Identity recorded the successful scoped action');
+    console.log('PASS disposable Auth safe unlink: exact social link only, password and MFA gates, old sessions revoked, email fallback and peer unaffected, both audit records present');
+  } catch (error) {
+    throw new Error('Disposable social unlink failed at '+step+': '+error.message);
+  } finally { await new Promise(resolve=>api.close(resolve)); }
 }
 
 async function qualifyApiAccountState() {
@@ -2642,6 +2730,8 @@ try {
     await qualifyBrowserPasskey();
   } else if (process.env.LOCAL_SIGNUP_LINK_LIFECYCLE === 'true') {
     await qualifySignupLinkLifecycle();
+  } else if (process.env.LOCAL_API_SOCIAL_UNLINK === 'true') {
+    await qualifyApiSocialUnlink();
   } else if (process.env.LOCAL_API_ACCOUNT_STATE === 'true') {
     await qualifyApiAccountState();
   } else if (process.env.LOCAL_API_READINESS === 'true') {
@@ -2662,7 +2752,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
