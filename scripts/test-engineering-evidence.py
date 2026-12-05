@@ -214,6 +214,24 @@ class EngineeringEvidence(unittest.TestCase):
         self.assertEqual(queue["ID-001"]["queue_reason"], "refresh required")
         self.assertEqual(queue["ID-001"]["changed_since_checkpoint"], ["src/a.ts"])
 
+    def test_scope_one_refresh_and_search_head_without_touching_pinned_evidence(self):
+        Path("src/a.ts").write_text("export const newer = 9;\n")
+        latest = self.commit()
+        register = {"requirements": [{"id": key, "title": key} for key in sorted(self.ids)]}
+        queue = tool["trace_queue"](self.old, register, "ID-001")
+        self.assertEqual(list(queue), ["ID-001"])
+        self.assertEqual(queue["ID-001"]["changed_since_checkpoint"], ["src/a.ts"])
+        with self.assertRaises(ValueError):
+            tool["trace_queue"](self.old, register, "ID-999")
+
+        pinned = tool["search_arguments"](self.old, "newer", ["src/a.ts"])
+        current = tool["search_arguments"](self.old, "newer", ["src/a.ts"], "HEAD")
+        self.assertIn(self.old["revision"], pinned)
+        self.assertIn(latest["revision"], current)
+        self.assertEqual(subprocess.run(pinned, capture_output=True).returncode, 1)
+        self.assertIn(b"src/a.ts:1:export const newer", subprocess.check_output(current))
+        self.assertEqual(self.old["reviews"], {"ID-001": self.review})
+
     def test_trace_queue_resolves_historical_path_and_line(self):
         register = {"requirements": [
             {"id": "ID-001", "title": "Reviewed"},
