@@ -31,6 +31,8 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
   const calls = [];
   let activeUser = user;
   let revoke = false;
+  let postRemovalMode = "confirmed";
+  const auditActions = [];
   globalThis.fetch = async (input, init = {}) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://provider.invalid");
@@ -68,9 +70,13 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
         assert.equal(init.redirect, "error");
         assert.equal(auth, "Bearer " + bearer);
         calls.push("unlink");
+        if (postRemovalMode === "confirmed") activeUser = { ...user, identities: [user.identities[0]] };
+        if (postRemovalMode === "fallback-missing") activeUser = { ...user, identities: [] };
         return Response.json({});
       case "/rest/v1/identity_audit_log":
-        assert.deepEqual(JSON.parse(init.body), { user_id: accountId, action: "social_identity_unlinked" });
+        const entry = JSON.parse(init.body);
+        assert.equal(entry.user_id, accountId);
+        auditActions.push(entry.action);
         calls.push("audit");
         return new Response(null, { status: 201 });
       default:
@@ -102,6 +108,23 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
   assert.deepEqual(calls, ["password", "local", "unlink", "global", "audit"]);
   calls.length = 0;
   revoke = true;
+  for (const state of ["still-linked", "fallback-missing"]) {
+    postRemovalMode = state;
+    activeUser = user;
+    const unconfirmed = await remove();
+    assert.equal(unconfirmed.status, 502);
+    assert.deepEqual(await unconfirmed.json(), { error: "identity_unlink_postcondition_unconfirmed" });
+    assert.deepEqual(calls, ["password", "local", "unlink", "global", "audit"]);
+    calls.length = 0;
+  }
+  postRemovalMode = "confirmed";
+  activeUser = user;
   assert.deepEqual(await (await remove()).json(), { unlinked: true, signedOut: true });
   assert.deepEqual(calls, ["password", "local", "unlink", "global", "audit"]);
+  assert.deepEqual(auditActions, [
+    "social_identity_unlinked",
+    "social_identity_unlink_unconfirmed",
+    "social_identity_unlink_unconfirmed",
+    "social_identity_unlinked",
+  ]);
 });

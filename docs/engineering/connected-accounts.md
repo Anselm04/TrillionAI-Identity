@@ -76,3 +76,23 @@ re-authentication before offering a retry. The provider owns the
 atomic identity mutation. Qualify concurrent interactions with
 direct-provider unlink and email changes on the deployed project before
 activation. The Identity path cannot unlink an email or phone identity.
+
+An accepted provider response alone is not reported as completion. Before
+revoking sessions, Identity reads the provider account again and requires
+the exact removed identity to be absent and the original verified email
+and matching email identity to remain. If the account state cannot be
+confirmed, it still attempts global sign-out, records an unconfirmed
+result, and requires a fresh sign-in and account review before any retry.
+
+Reference: pinned Supabase Auth MIT source at
+`de07a71a7245e11076c5cc385afd6cd55b71ef76`: `internal/api/identity.go`
+(`40136a8fbbb90451eca9acf14aaa51264d3b80da`) owns credential membership;
+`internal/api/user.go` (`f96b174ef7fcc1df90660aed9eb7ada6858840f8`) and
+`internal/models/identity.go` (`1f5ee5f853828e7dde741b308167b53c15d17f57`)
+define the authenticated account and provider identity ID response;
+`internal/api/logout.go` (`310b7c0d60688fff3d62ca73b2c71b616c88b882`)
+defines transaction-backed logout. The original change is based on
+`f24f03169085bf991c791170b8e8f175eb45471e`. Synthetic HTTP tests check both
+unconfirmed removal responses and session revocation. The post-check
+does not make two provider calls atomic or establish production MFA
+enforcement, which remains a separate prerequisite for activation.

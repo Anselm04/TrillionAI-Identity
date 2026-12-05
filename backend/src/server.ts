@@ -431,7 +431,7 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
       res.status(503).json({ error: "connected_identities_unavailable" }); return;
     }
     const target = user.identities.find(row => row.identity_id === id.data && row.user_id === p.uid);
-    const fallback = user.identities.some(row => row.user_id === p.uid && row.provider === "email" &&
+    const fallback = user.identities.find(row => row.user_id === p.uid && row.provider === "email" &&
       typeof row.identity_data?.email === "string" && row.identity_data.email.toLowerCase() === p.email.toLowerCase());
     if (!target || !["google", "apple", "facebook"].includes(target.provider) || !fallback) {
       res.status(409).json({ error: "identity_unlink_unavailable" }); return;
@@ -458,6 +458,38 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
     }).catch(() => null);
     if (!removed?.ok) { res.status(502).json({ error: "identity_unlink_unconfirmed" }); return; }
     await removed.body?.cancel();
+
+    // A successful transport response alone does not prove the account's
+    // final state. Inspect the exact target and previously verified fallback
+    // while the caller token is still active; revoke sessions even if the
+    // postcondition cannot be confirmed.
+    let confirmed = false;
+    try {
+      const fresh = await fetch(`${authUrl}/user`, {
+        headers: headers(p.token), cache: "no-store", redirect: "error",
+        signal: AbortSignal.timeout(4000),
+      });
+      if (fresh.ok) {
+        const state = z.object({
+          id: z.string().uuid(),
+          email: z.string(),
+          email_confirmed_at: z.string().min(1),
+          identities: z.array(z.object({
+            identity_id: z.string().uuid(), user_id: z.string().uuid(),
+            provider: z.string(), identity_data: z.object({ email: z.string().optional() }).nullish(),
+          })).max(100),
+        }).safeParse(await fresh.json());
+        const expectedEmail = p.email.toLowerCase();
+        if (state.success && state.data.id === p.uid && state.data.email.toLowerCase() === expectedEmail) {
+          confirmed = !state.data.identities.some(row => row.identity_id === id.data) &&
+            state.data.identities.some(row => row.identity_id === fallback.identity_id &&
+              row.user_id === p.uid && row.provider === "email" &&
+              row.identity_data?.email?.toLowerCase() === expectedEmail);
+        }
+      } else {
+        await fresh.body?.cancel();
+      }
+    } catch { /* Leave the account state unconfirmed and still revoke sessions. */ }
     const revoked = await fetch(`${authUrl}/logout?scope=global`, {
       method: "POST", headers: headers(p.token), redirect: "error", signal: AbortSignal.timeout(8000),
     }).catch(() => null);
@@ -469,7 +501,8 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
         signedOut = !result.error && result.data === true;
       } catch { /* Do not report confirmed revocation. */ }
     }
-    await audit("social_identity_unlinked", p.uid);
+    await audit(confirmed ? "social_identity_unlinked" : "social_identity_unlink_unconfirmed", p.uid);
+    if (!confirmed) { res.status(502).json({ error: "identity_unlink_postcondition_unconfirmed" }); return; }
     if (!signedOut) { res.status(502).json({ error: "identity_unlinked_session_revoke_unconfirmed" }); return; }
     res.json({ unlinked: true, signedOut: true });
   }));
