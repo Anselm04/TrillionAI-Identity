@@ -186,3 +186,27 @@ The pinned Flutter SDK regression uses a synthetic stalled response body
 to verify cancellation, one request per action, and no resulting session.
 This does not qualify hosted SMTP, signed-device callbacks, or release
 environment behavior.
+
+### Passwordless sign-in email link lifetime
+
+The disposable harness now covers the passwordless sign-in email as
+well as the signup and recovery link classes. Run
+`bash scripts/qualify-email-change-loopback.sh --include-magic-link-lifecycle`
+after building the local API. The fixture waits only for the configured
+15-second disposable lifetime. It verifies that a previously consumed
+link cannot issue another credential inside its lifetime, and that a
+distinct verified synthetic account's unused expired link produces
+no code, access or refresh token, or new session at its exact callback.
+
+Reference-first: Supabase Auth MIT
+`de07a71a7245e11076c5cc385afd6cd55b71ef76`, `internal/api/verify.go`
+blob `90708b9efd374de55dca7c11c6e0727f8bd12afd` checks the provider
+send time and configured lifetime. The Identity provider remains
+responsible for issuance and use-once semantics; no provider code was
+copied, no runtime or compatibility settings changed. Baseline had
+no disposable test mode for the unused magic-link expiry.
+
+The new mode, `--include-signup-link-lifecycle` and
+`--include-recovery-link-lifecycle` all passed against actual disposable
+Auth and synthetic email. This does not attest any hosted expiry policy
+or product/device rollout.
