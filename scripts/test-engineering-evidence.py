@@ -339,6 +339,28 @@ class EngineeringEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"must pin an ancestor"):
             tool["focused_reviews"](other_head,self.ids,self.old["reviews"])
 
+    def test_focused_inventory_reads_only_literal_exact_cited_files(self):
+        unusual = "src/a[1].ts"
+        Path(unusual).write_text("export const scoped = true;\n")
+        Path("src/a1.ts").write_text("export const separate = true;\n")
+        base = self.commit()
+        selected = tool["index"](base["revision"], {unusual})
+        self.assertEqual(selected["files"], {unusual: base["files"][unusual]})
+        self.assertEqual(tool["index"](base["revision"], set())["files"], {})
+
+    def test_focused_absence_still_requires_uncited_files_in_its_scope(self):
+        missing = {
+            **self.review, "implementation": "confirmed missing", "scope": ["src/*.ts"],
+            "inspected": [["src/a.ts",1,160], ["src/a.ts",161,161]],
+            "searches": ["synthetic scoped search"],
+            "aliases": ["syntheticAlias"], "provider_search": ["synthetic provider"],
+            "prior_pr_search": ["synthetic history"],
+        }
+        self.write_focused_review("ID-001", missing)
+        head = self.commit()["revision"]
+        with self.assertRaisesRegex(ValueError, "Uninspected or excluded scope"):
+            tool["focused_reviews"](head, self.ids, self.old["reviews"])
+
     def test_focused_review_never_reads_a_symbolic_link(self):
         path = Path(tool["FOCUSED_REVIEWS"]) / "ID-001.json"
         path.parent.mkdir(parents=True)

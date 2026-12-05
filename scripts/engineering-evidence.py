@@ -62,10 +62,18 @@ def revision(ref):
     return git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
 
 
-def index(commit):
+def index(commit, selected=None):
     files = {}
     blobs = {}
-    for entry in git("ls-tree", "-rz", "-t", "--full-tree", commit).split(b"\0"):
+    if selected is None:
+        tree = git("ls-tree", "-rz", "-t", "--full-tree", commit)
+    elif selected:
+        # Exact paths from citations, not Git pattern expressions.
+        tree = git("--literal-pathspecs", "ls-tree", "-rz", "--full-tree",
+                   commit, "--", *sorted(set(selected)))
+    else:
+        tree = b""
+    for entry in tree.split(b"\0"):
         if not entry:
             continue
         header, path = entry.split(b"\t", 1)
@@ -380,7 +388,7 @@ def ancestor(base, head):
 def focused_reviews(head, ids, prior):
     """Read committed per-ID reviews without rewriting the historical index."""
     reviews = {}
-    review_indexes = {}
+    by_revision = {}
     prefix = FOCUSED_REVIEWS + "/"
     raw = git("ls-tree", "-r", "-z", "--full-tree", head, "--", FOCUSED_REVIEWS)
     for entry in raw.split(b"\0"):
@@ -400,10 +408,21 @@ def focused_reviews(head, ids, prior):
         if requirement in prior:
             require(ancestor(prior[requirement]["revision"], base),
                     f"Focused review predates the existing review: {requirement}")
-        if base not in review_indexes:
-            review_indexes[base] = index(base)
-        validate_records({**review_indexes[base], "reviews": {requirement: review}}, ids)
+        by_revision.setdefault(base, {})[requirement] = review
         reviews[requirement] = review
+
+    for base, batch in by_revision.items():
+        # Absence must still inspect the entire scoped tree, not just the
+        # paths a review happens to cite. Positive reviews keep all of
+        # their existing structural checks using exact cited/inspected blobs.
+        needs_full_inventory = any(row["implementation"] == "confirmed missing"
+                                   for row in batch.values())
+        selected = None if needs_full_inventory else {
+            entry["path"] for row in batch.values()
+            for key in ("source", "tests", "integration", "dependencies")
+            for entry in row.get(key, [])
+        } | {chunk[0] for row in batch.values() for chunk in row.get("inspected", [])}
+        validate_records({**index(base, selected), "reviews": batch}, ids)
     return reviews
 
 
