@@ -8,7 +8,7 @@ import { build } from 'esbuild';
 
 const SITE = 'https://127.0.0.1:38444';
 
-export async function createMountedEmailLinkFixture(identityApiPort) {
+export async function createMountedEmailLinkFixture(identityApiPort, { verifyMountedOwner = false } = {}) {
   assert.ok(Number.isInteger(identityApiPort) && identityApiPort > 0 && identityApiPort <= 65535);
   const tools = process.env.PLAYWRIGHT_CORE_DIR ?? '';
   const executablePath = process.env.CHROME_BIN ?? '';
@@ -46,7 +46,8 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         return true;
       }
       if ((req.method === 'POST' && ['/auth/passwordless/link','/auth/logout'].includes(url.pathname)) ||
-          (req.method === 'GET' && (url.pathname === '/me' || url.pathname === '/account/recorded-password-sign-ins')) ||
+          (req.method === 'GET' && (url.pathname === '/me' || url.pathname === '/account/recorded-password-sign-ins' ||
+            (verifyMountedOwner && url.pathname === '/owner/ping'))) ||
           (['GET','PATCH'].includes(req.method) && ['/account/communication-preferences','/account/profile'].includes(url.pathname))) {
         const upstream = request({
           hostname: '127.0.0.1', port: identityApiPort, path: url.pathname,
@@ -454,11 +455,31 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(await privateControl(sharedPeer).count(),0,'password-only peer hides private controls');
         assert.equal(await signedInAs(sharedPrimary,registration.email).count(),0);
         await new Promise(resolve=>setTimeout(resolve,Math.max(0,(initialPeriod+1)*30_000-Date.now()+300)));
+        const verifiedPeriod = Math.floor(Date.now()/30_000);
         await sharedPrimary.getByLabel('Six-digit authenticator code',{exact:true})
-          .fill(authenticatorCode(secret,Math.floor(Date.now()/30_000)));
+          .fill(authenticatorCode(secret,verifiedPeriod));
         await sharedPrimary.getByRole('button',{name:'Verify',exact:true}).click();
         await privateControl(sharedPrimary).waitFor();
         await signedInAs(sharedPrimary,registration.email).waitFor();
+        if (verifyMountedOwner) {
+          const ownerHeading = sharedPrimary.getByRole('heading',{name:'Private owner verification',exact:true});
+          assert.equal(await ownerHeading.count(),0,'a verified customer does not see the owner form');
+          assert.equal(typeof registration.grantSyntheticOwner,'function');
+          await registration.grantSyntheticOwner();
+          await sharedPrimary.reload();
+          await ownerHeading.waitFor();
+          await new Promise(resolve=>setTimeout(resolve,Math.max(0,(verifiedPeriod+1)*30_000-Date.now()+300)));
+          await sharedPrimary.getByLabel('Fresh six-digit code',{exact:true})
+            .fill(authenticatorCode(secret,Math.floor(Date.now()/30_000)));
+          const ownerReply = sharedPrimary.waitForResponse(response =>
+            response.url()===SITE+'/owner/ping' && response.request().method()==='GET');
+          await sharedPrimary.getByRole('button',{name:'Verify private owner access',exact:true}).click();
+          const confirmed = await ownerReply;
+          assert.equal(confirmed.status(),200);
+          assert.deepEqual(await confirmed.json(),{ok:true});
+          await sharedPrimary.getByText('Owner MFA verified. Server-side privileged access is active for this session.',{exact:true}).waitFor();
+          console.log('PASS mounted owner confirmation: genuine fresh TOTP, exact server receipt, and no owner form for ordinary customer');
+        }
         await sharedPrimary.getByRole('button',{name:'Sign out',exact:true}).click();
         await sharedPrimary.locator('#login-email').waitFor();
         await sharedPeer.locator('#login-email').waitFor();
