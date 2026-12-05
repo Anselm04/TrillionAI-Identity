@@ -59,6 +59,7 @@ test("account HTTP routes enforce session scope, security headers and password p
   let discoveryMetadata = null;
   let discoverySignals = null;
   let detailReply = null;
+  let tenantListReply = null;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://supabase.invalid");
@@ -184,6 +185,11 @@ test("account HTTP routes enforce session scope, security headers and password p
           return Response.json(syntheticMembershipPages.shift());
         }
         return Response.json([]);
+      case "/rest/v1/rpc/identity_list_members":
+      case "/rest/v1/rpc/identity_list_invitations":
+        assert.deepEqual(body,{p_actor:uid,p_org:unrelated,p_after:null});
+        assert.ok(options.signal instanceof AbortSignal);
+        return Response.json(tenantListReply);
       case "/rest/v1/rpc/identity_organisation_detail":
         assert.deepEqual(body,{p_actor:uid,p_current:session,p_organisation:unrelated});
         assert.equal(authorization,"Bearer offline-service-role-key");
@@ -483,6 +489,25 @@ test("account HTTP routes enforce session scope, security headers and password p
     assert.deepEqual((await response.json()).policy_receipts, [historicalPolicyReceipt]);
     assert.deepEqual(calls.slice(since).filter(item => item.path.endsWith("/identity_export_policy_receipt_page"))
       .map(item => [item.body.p_kind, item.body.p_after]), [["terms", null], ["terms", "older-v1"], ["privacy_notice", null]]);
+  });
+
+  await t.test("tenant list API refuses out-of-contract private provider fields", async subtest => {
+    subtest.after(()=>{tenantListReply=null;});
+    const path = "/v1/organisations/"+unrelated;
+    tenantListReply={members:[],next_cursor:null};
+    const empty=await request(path+"/members");
+    assert.equal(empty.status,200);
+    assert.deepEqual(await empty.json(),tenantListReply);
+    tenantListReply={denied:true};
+    const denied=await request(path+"/invitations");
+    assert.equal(denied.status,404);
+    assert.deepEqual(await denied.json(),{error:"not_found"});
+    const stamp="2026-01-01T00:00:00Z";
+    tenantListReply={invitations:[{id:uid,recipient_email:"synthetic@identity.invalid",role:"staff",
+      created_at:stamp,expires_at:stamp,accepted_at:null,revoked_at:null,token_digest:"fixture-private"}],next_cursor:null};
+    const rejected=await request(path+"/invitations");
+    assert.equal(rejected.status,503);
+    assert.deepEqual(await rejected.json(),{error:"invitations_unavailable"});
   });
 
   await t.test("organisation detail uses one caller/session/tenant-bound projection", async subtest => {
