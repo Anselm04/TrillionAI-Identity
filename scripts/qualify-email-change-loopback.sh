@@ -36,6 +36,7 @@ browser_passkey_transport=internal
 magic_link_mode=false
 mounted_magic_link_mode=false
 security_notification_mode=false
+recovery_notice_mode=false
 for option in "$@"; do
   case "$option" in
     --include-email-templates) email_templates_mode=true; otp_mode=true; recovery_mode=true ;;
@@ -48,6 +49,7 @@ for option in "$@"; do
     --include-backup-totp) totp_mode=true ;;
     --include-password-recovery) recovery_mode=true ;;
     --include-recovery-link-lifecycle) recovery_mode=true; email_link_ttl=10 ;;
+    --include-recovery-notice) recovery_mode=true; email_link_ttl=10; security_notification_mode=true; recovery_notice_mode=true ;;
     --include-signup-link-lifecycle) signup_link_mode=true; email_link_ttl=15 ;;
     --include-signup-domains) domain_mode=true ;;
     --include-session-scopes) scope_mode=true ;;
@@ -78,6 +80,10 @@ for option in "$@"; do
     *) exit 2 ;;
   esac
 done
+if "$recovery_notice_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run disposable recovery-notice qualification separately.' >&2
+  exit 2
+fi
 if "$magic_link_mode" && [[ "$#" != 1 ]]; then
   echo 'Run disposable magic-link qualification separately.' >&2
   exit 2
@@ -237,6 +243,7 @@ const tracked = new Map([
   ['/email-change', 'email-address-change.html'],
   ['/password-changed', 'password-changed-notification.html'],
   ['/authenticator-added', 'authenticator-added-notification.html'],
+  ['/authenticator-removed', 'authenticator-removed-notification.html'],
 ].map(([path, file]) => [path, readFileSync(join(process.env.IDENTITY_TEMPLATE_DIRECTORY, file), 'utf8')]));
 createServer((req, res) => {
   if (req.method !== 'GET' || !(tracked.has(req.url) || req.url === '/owner-assisted' || req.url === '/passwordless-routing')) {
@@ -269,10 +276,12 @@ JS
   if "$security_notification_mode"; then
     template_config+=(GOTRUE_MAILER_NOTIFICATIONS_PASSWORD_CHANGED_ENABLED=true
       GOTRUE_MAILER_NOTIFICATIONS_MFA_FACTOR_ENROLLED_ENABLED=true
+      GOTRUE_MAILER_NOTIFICATIONS_MFA_FACTOR_UNENROLLED_ENABLED=true
       GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD=true
       GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_REAUTHENTICATION=true
       GOTRUE_MAILER_TEMPLATES_PASSWORD_CHANGED_NOTIFICATION=http://127.0.0.1:38020/password-changed
-      GOTRUE_MAILER_TEMPLATES_MFA_FACTOR_ENROLLED_NOTIFICATION=http://127.0.0.1:38020/authenticator-added)
+      GOTRUE_MAILER_TEMPLATES_MFA_FACTOR_ENROLLED_NOTIFICATION=http://127.0.0.1:38020/authenticator-added
+      GOTRUE_MAILER_TEMPLATES_MFA_FACTOR_UNENROLLED_NOTIFICATION=http://127.0.0.1:38020/authenticator-removed)
   fi
 fi
 allow_redirects=https://127.0.0.1:38444/verified,https://127.0.0.1:38444/reset

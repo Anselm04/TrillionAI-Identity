@@ -419,6 +419,7 @@ async function qualifyBackupTotp() {
     await assert.rejects(fresh.mfa.unenrollFactor(primary.id),
       error => error?.code === 'insufficient_aal',
       'provider also requires AAL2 to remove an existing verified factor');
+    if (notificationAssertions) await expectSecurityNotices('security-authenticator-removed', email, 0, [], true);
     const factors = await fresh.mfa.listFactors();
     assertState(!factors.error && factors.data.totp.length === 2 &&
       factors.data.totp.some(item => item.id === primary.id) &&
@@ -439,6 +440,11 @@ async function qualifyBackupTotp() {
       !Object.hasOwn(codePolicy,'codes'),'no recovery codes are issued by this disposable configuration');
     step = 'remove primary after backup step-up';
     await fresh.mfa.unenrollFactor(primary.id);
+    if (notificationAssertions) {
+      await expectSecurityNotices('security-authenticator-removed', email, 1,
+        [primary.id, primary.secret, backup.secret], true);
+      console.log('PASS authenticator-removed notice: denied removal sends none; authorized removal sends one safe notice to the same account');
+    }
     const remaining = await fresh.mfa.listFactors();
     assertState(!remaining.error && remaining.data.totp.length === 1 &&
       remaining.data.totp[0].id === backup.id, 'only the verified backup remains');
@@ -581,6 +587,10 @@ async function qualifyPasswordRecovery() {
     const email = `recovery-${randomUUID()}@identity.invalid`;
     const originalPassword = randomUUID() + 'D3!';
     const newPassword = randomUUID() + 'L9!';
+    const expectRecoveryNoticeCount = async (count, quiet = true) => {
+      if (notificationAssertions) await expectSecurityNotices('security-password-changed',
+        email, count, [originalPassword, newPassword], quiet);
+    };
     const signup = await initial.flow.signUp(email, originalPassword);
     const uid = signup.data?.user?.id;
     assertState(!signup.error && uid, 'synthetic registration succeeds');
@@ -614,11 +624,13 @@ async function qualifyPasswordRecovery() {
       await sleep(ttl * 1000 + 250);
       await verifyDeniedRecoveryLink(timedMail.get(timedEmail));
       assertState(!(await timed.flow.getSession()).data.session,'expired recovery creates no session');
+      await expectRecoveryNoticeCount(0);
     }
 
     step = 'request and redeem recovery through the exact local HTTPS callback';
     const requested = await recovery.flow.requestRecovery(email);
     assertState(!requested.error && !(await recovery.flow.getSession()).data.session, 'request alone does not create a recovery session');
+    await expectRecoveryNoticeCount(0);
     const recoveryMail = await localMail([email], 'recovery', recoveryUrl);
     const resumed = await follow(recoveryMail.get(email), recoveryUrl);
     const exchanged = await recovery.flow.exchangeCallbackCode(resumed.searchParams.get('code') ?? '');
@@ -631,7 +643,16 @@ async function qualifyPasswordRecovery() {
     }
     step = 'update password and sign out globally';
     const operation = createPasswordRecovery(recovery.provider, exchanged.data.session);
+    if (notificationAssertions) {
+      step = 'verify an unchanged password is rejected with no notice';
+      await assert.rejects(operation.updatePassword(originalPassword, originalPassword),
+        error => error?.code === 'same_password',
+        'provider rejects a reset to the existing password');
+      await expectRecoveryNoticeCount(0);
+      step = 'verify a completed password reset sends the tracked notice';
+    }
     await operation.updatePassword(newPassword, newPassword);
+    await expectRecoveryNoticeCount(1, false);
     await operation.revokeSessions();
     assertState(!(await recovery.flow.getSession()).data.session, 'the recovery session clears locally');
     const previousRefresh = await other.provider.auth.refreshSession(prior.data.session);
@@ -644,6 +665,10 @@ async function qualifyPasswordRecovery() {
     const newLogin = await verifier.flow.signIn(email, newPassword);
     assertState(!newLogin.error && newLogin.data.session?.user.id === uid, 'new password signs in the same account');
     console.log('PASS standard password recovery: same account on HTTPS callback, new password works, old password and prior session refresh are denied');
+    if (notificationAssertions) {
+      await expectRecoveryNoticeCount(1);
+      console.log('PASS password-reset notice: one secret-free notice to the verified account after a completed reset; none from a request, unavailable link, or unchanged password');
+    }
   } catch (error) {
     console.error(`FAIL standard password recovery at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
