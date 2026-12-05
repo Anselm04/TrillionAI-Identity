@@ -1,5 +1,5 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -185,17 +185,17 @@
       "status": "targeted pass",
       "check_id": "mounted-developer-registry-receipts",
       "command": "node web/scripts/qualify-developer-client-receipts.mjs",
-      "evidence": "Mounted browser rejected mismatched registration and ambiguous revocation, and confirmed exact receipts. Flutter registry receipt suite passed in exact PR 47538388068.",
+      "evidence": "Exact mounted reference rejected mismatched application creation and ambiguous revocation and accepted exact receipts. Exact pinned Flutter runtime fixture workflow 47544597697 also passed; no signed-device or hosted callback acceptance.",
       "date": "2026-12-05",
       "exit_code": 0,
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b"
     },
     {
       "status": "targeted pass",
       "check_id": "oauth-sdk-negative-boundaries",
       "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
       "evidence": "All 52 pinned OAuth SDK tests passed, including state, trusted issuer, callback and replay controls.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -204,15 +204,15 @@
       "check_id": "native-callback-association-fixtures",
       "command": "python3 scripts/test-native-auth-associations.py",
       "evidence": "All three native callback-association artifact checks passed offline. No signed or hosted association claimed.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b"
     }
   ],
-  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "dependency_review": "Previously cited lines were checked unchanged. Only adjacent Flutter Identity API work changed within scope. Re-exercised exact mounted application registration, OAuth SDK and available disposable provider or native callback-association checks."
 }
