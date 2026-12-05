@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'identity_operation_status.dart';
+
 class RecordedPasswordSignIns extends StatefulWidget {
   const RecordedPasswordSignIns({super.key, required this.load});
 
@@ -47,6 +49,12 @@ class _RecordedPasswordSignInsState extends State<RecordedPasswordSignIns> {
   Widget build(BuildContext context) {
     final current = dates;
     final format = MaterialLocalizations.of(context);
+    final status = loading ? 'Loading recorded sign-ins.'
+        : unavailable ? 'Recorded sign-ins couldn’t be loaded. Try again.'
+        : current == null ? ''
+        : current.isEmpty ? 'No sign-ins were recorded from this source in the last 30 days.'
+        : current.length == 1 ? '1 recorded sign-in loaded.'
+        : '${current.length} recorded sign-ins loaded.';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Recorded password sign-ins',
           style: Theme.of(context).textTheme.titleMedium),
@@ -56,10 +64,7 @@ class _RecordedPasswordSignInsState extends State<RecordedPasswordSignIns> {
         onPressed: loading ? null : refresh,
         child: Text(loading ? 'Loading…' : 'View recorded sign-ins'),
       ),
-      if (unavailable)
-        const Text('Recorded sign-ins couldn’t be loaded. Try again.'),
-      if (current != null && current.isEmpty)
-        const Text('No sign-ins were recorded from this source in the last 30 days.'),
+      IdentityOperationStatus(message: status),
       if (current != null)
         for (final stamp in current)
           Text('${format.formatMediumDate(stamp)} · '

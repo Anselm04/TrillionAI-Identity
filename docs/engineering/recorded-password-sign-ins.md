@@ -48,3 +48,14 @@ documented in the project.
   hides the data on sign-out.
 - The Flutter GitHub job executes a network-free refresh/same-session widget
   regression. No signed device, provider log retention, or deployment tested.
+
+### Accessible refresh feedback
+
+The existing reference status components remain mounted within this
+panel before its first request. They present loading, unavailable,
+empty or loaded-count feedback without moving focus or placing sign-in
+timestamps in the announcement. The mounted Chromium check confirms
+the original status region survives empty, populated and failed
+refreshes. The Flutter widget regression checks the stable status
+widget and preserves replacement-session behavior. This is DOM and
+Flutter widget evidence, not a physical screen-reader qualification.
