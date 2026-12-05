@@ -4,7 +4,8 @@ insert into auth.users(id) values
  ('75200000-0000-4000-8000-000000000001'), ('75200000-0000-4000-8000-000000000002');
 insert into auth.sessions(id,user_id,not_after) values
  ('75200000-0000-4000-8001-000000000001','75200000-0000-4000-8000-000000000001',null),
- ('75200000-0000-4000-8001-000000000002','75200000-0000-4000-8000-000000000002',now()-interval '1 day');
+ ('75200000-0000-4000-8001-000000000002','75200000-0000-4000-8000-000000000002',now()-interval '1 day'),
+ ('75200000-0000-4000-8001-000000000003','75200000-0000-4000-8000-000000000002',null);
 
 do $test$
 declare
@@ -12,6 +13,7 @@ declare
   other constant uuid := '75200000-0000-4000-8000-000000000002';
   active_session constant uuid := '75200000-0000-4000-8001-000000000001';
   expired_session constant uuid := '75200000-0000-4000-8001-000000000002';
+  other_session constant uuid := '75200000-0000-4000-8001-000000000003';
   v1 constant text := repeat('a',64);
   v2 constant text := repeat('b',64);
   notice constant text := repeat('c',64);
@@ -19,6 +21,7 @@ declare
   receipt_table constant text := 'public.identity_policy_receipts';
   doc_table constant text := 'public.identity_policy_documents';
   saved timestamptz;
+  docs jsonb;
 begin
   if has_function_privilege('anon',proc,'execute')
      or has_function_privilege('authenticated',proc,'execute')
@@ -29,6 +32,13 @@ begin
      or has_table_privilege('service_role',doc_table,'insert')
      or has_table_privilege('service_role',doc_table,'update') then
     raise exception 'policy privilege boundary failed';
+  end if;
+  if has_function_privilege('authenticated','public.identity_list_current_policy_receipts(uuid,uuid)','execute')
+     or not has_function_privilege('service_role','public.identity_list_current_policy_receipts(uuid,uuid)','execute')
+     or public.identity_list_current_policy_receipts(person,active_session) is distinct from '[]'::jsonb
+     or public.identity_list_current_policy_receipts(other,active_session) is not null
+     or public.identity_list_current_policy_receipts(other,expired_session) is not null then
+    raise exception 'policy list empty state, session or ACL failed';
   end if;
   if exists(select 1 from public.identity_policy_documents)
      or public.identity_record_policy_receipt(person,active_session,'terms','v1',v1,'accept_terms') is not null then
@@ -51,6 +61,21 @@ begin
      or (select count(*) from public.identity_policy_receipts where user_id=person) <> 1
      or (select count(*) from public.identity_audit_log where user_id=person and action='identity_terms_accepted') <> 1 then
     raise exception 'policy receipt was not stored once';
+  end if;
+
+  docs := public.identity_list_current_policy_receipts(person,active_session);
+  if jsonb_array_length(docs) <> 2
+     or docs #>> '{0,kind}' is distinct from 'privacy_notice'
+     or docs #>> '{0,recorded_at}' is not null
+     or docs #>> '{1,kind}' is distinct from 'terms'
+     or (docs #>> '{1,recorded_at}')::timestamptz is distinct from saved then
+    raise exception 'current policy status did not show only its own exact receipt';
+  end if;
+
+  docs := public.identity_list_current_policy_receipts(other,other_session);
+  if jsonb_array_length(docs) <> 2 or docs #>> '{1,kind}' is distinct from 'terms'
+     or docs #>> '{1,recorded_at}' is not null then
+    raise exception 'another active account saw the caller receipt';
   end if;
 
   -- Audit refusal must roll back the new receipt; notice is not terms consent.
@@ -77,6 +102,10 @@ begin
   if public.identity_record_policy_receipt(person,active_session,'terms','v1',v1,'accept_terms') is not null
      or exists(select 1 from public.identity_policy_receipts where user_id=person and kind='terms' and version='v2') then
     raise exception 'new version inherited acceptance or stale version was accepted';
+  end if;
+  docs := public.identity_list_current_policy_receipts(person,active_session);
+  if docs #>> '{1,version}' is distinct from 'v2' or docs #>> '{1,recorded_at}' is not null then
+    raise exception 'current policy status inherited an old receipt';
   end if;
   if public.identity_record_policy_receipt(person,active_session,'terms','v2',v2,'accept_terms') is null then
     raise exception 'current version was refused';

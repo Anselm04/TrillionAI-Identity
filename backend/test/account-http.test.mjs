@@ -23,6 +23,7 @@ test("account HTTP routes enforce session scope, security headers and password p
     IDENTITY_RATE_MODE: "local",
     IDENTITY_ALLOW_PHONE_ONLY: "true",
     IDENTITY_OWNER_EMAIL_RECOVERY: "true",
+    IDENTITY_POLICY_RECEIPTS: "false",
   });
 
   const loopbackFetch = globalThis.fetch;
@@ -155,6 +156,9 @@ test("account HTTP routes enforce session scope, security headers and password p
   assert.match(missing.headers.get("content-security-policy"), /default-src 'self'/);
   assert.ok(missing.headers.get("strict-transport-security"));
   assert.equal(calls.length, 0);
+  assert.equal((await request("/account/policy-receipts")).status, 404);
+  assert.equal((await request("/account/policy-receipts", { method: "POST", body: {} })).status, 404);
+  assert.equal(calls.length, 0, "disabled receipts never contact the provider");
 
   active = false;
   const revoked = await request("/account/profile");
