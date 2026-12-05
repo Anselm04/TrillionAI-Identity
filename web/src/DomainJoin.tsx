@@ -14,7 +14,7 @@ export function DomainJoinIntake({ submit }: { submit:() => Promise<ApiResult> }
       let response:ApiResult|null = null;
       try { response = await submit(); } catch { /* no provider message is displayed */ }
       if (!operation.current(ticket)) return;
-      if (response?.ok && typeof response.data === "object" && response.data !== null &&
+      if (response?.ok && response.status===202 && typeof response.data === "object" && response.data !== null &&
           Object.keys(response.data).length === 1 && "message" in response.data &&
           response.data.message === neutralReceipt) {
         operation.setMessage(neutralReceipt);
@@ -44,7 +44,7 @@ export function DomainJoinReview({ load }: { load:(after:string|null) => Promise
       let response:ApiResult|null = null;
       try { response = await load(after); } catch { /* no provider message is displayed */ }
       if (!operation.current(ticket)) return;
-      const page = response?.ok ? validatedDomainJoinPage(response.data) : null;
+      const page = response?.ok && response.status===200 ? validatedDomainJoinPage(response.data,after) : null;
       if (!page) {
         operation.setMessage(response && !response.ok && response.status === 401
           ? "Verify your authenticator again before reviewing requests."

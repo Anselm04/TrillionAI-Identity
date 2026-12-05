@@ -7,19 +7,20 @@ const fields = (value:unknown, keys:readonly string[]): value is Record<string,u
 
 export const domainJoinPageSize = 20;
 export type DomainJoinRequest = { request_id: string; email: string; requested_at: string };
-export function validatedDomainJoinPage(data:unknown): { requests:DomainJoinRequest[]; next:string|null } | null {
+export function validatedDomainJoinPage(data:unknown,after:string|null=null): { requests:DomainJoinRequest[]; next:string|null } | null {
   if (!fields(data,["requests","next"]) || !Array.isArray(data.requests) ||
       data.requests.length > domainJoinPageSize) return null;
   const requests:DomainJoinRequest[] = [];
-  const seen = new Set<string>();
+  if (after!==null&&!uuid.test(after))return null;
+  let previous=after?.toLowerCase()??"";
   for (const row of data.requests) {
     if (!fields(row,["request_id","email","requested_at"]) ||
         typeof row.request_id !== "string" || !uuid.test(row.request_id) ||
-        seen.has(row.request_id.toLowerCase()) ||
+        row.request_id.toLowerCase()<=previous ||
         typeof row.email !== "string" || row.email.length > 254 || !email.test(row.email) ||
         typeof row.requested_at !== "string" || !instant.test(row.requested_at) ||
         !Number.isFinite(Date.parse(row.requested_at))) return null;
-    seen.add(row.request_id.toLowerCase());
+    previous=row.request_id.toLowerCase();
     requests.push({request_id:row.request_id,email:row.email,requested_at:row.requested_at});
   }
   const last = requests.at(-1);
