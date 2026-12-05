@@ -113,6 +113,7 @@ async function openFixtureIdentityApi() {
       IDENTITY_SOCIAL_UNLINK: String(process.env.LOCAL_API_SOCIAL_UNLINK === 'true'),
       IDENTITY_DOMAIN_JOIN_INTAKE: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
       IDENTITY_DATABASE_ACCESS_WINDOWS: String(process.env.LOCAL_API_ACCESS_WINDOWS === 'true'),
+      IDENTITY_SESSION_INVENTORY_METADATA: String(process.env.LOCAL_API_SESSION_METADATA === 'true'),
       IDENTITY_DOMAIN_JOIN_REVIEW: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
       IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
     });
@@ -1196,7 +1197,9 @@ async function qualifyApiSessions() {
     const calling = await inventory(caller);
     const targetId = sessionId(await inventory(intended));
     const foreignId = sessionId(await inventory(foreign));
-    const anonymousRpc = await get(base+'/rest/v1/rpc/identity_list_sessions', {
+    const metadata = process.env.LOCAL_API_SESSION_METADATA === 'true';
+    const inventoryRpc = metadata ? 'identity_list_session_metadata' : 'identity_list_sessions';
+    const anonymousRpc = await get(base+'/rest/v1/rpc/'+inventoryRpc, {
       method: 'POST', headers: {'content-type':'application/json'},
       body: JSON.stringify({p_user:subject.uid,p_current:sessionId(calling)}),
     });
@@ -1204,6 +1207,18 @@ async function qualifyApiSessions() {
       'the anonymous database role cannot call the session inventory RPC');
     assertState(calling.some(row=>row.id===targetId) && !calling.some(row=>row.id===foreignId),
       'the first account lists its own other session but not another account');
+    if (metadata) {
+      assertState(calling.every(row=>row.session_kind==='account' &&
+        Object.keys(row).sort().join(',')==='created_at,current_session,id,last_refreshed_at,session_kind,updated_at'),
+        'metadata exposes only approved session fields');
+      const rotated = await intended.provider.auth.refreshSession(intended.session);
+      assertState(!rotated.error && rotated.data.session?.user.id===subject.uid,'provider refreshes only the same subject');
+      intended.session = rotated.data.session;
+      const refreshed = (await inventory(caller)).find(row=>row.id===targetId);
+      assertState(typeof refreshed?.last_refreshed_at==='string' &&
+        Number.isFinite(Date.parse(refreshed.last_refreshed_at)),'scope-limited inventory records the provider refresh time');
+      console.log('PASS private session metadata: exact field projection, same-account last refresh, and peer exclusion');
+    }
     step = 'verify own recorded sign-in dates without treating provider-only sessions as history';
     const path = '/account/recorded-password-sign-ins';
     const recorded = async (client, expected) => {

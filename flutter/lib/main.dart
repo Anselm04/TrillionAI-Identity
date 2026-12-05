@@ -838,8 +838,13 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (accountSessions != null)
       for (final row in accountSessions!)
         ListTile(
-          title: Text(row['current_session'] == true ? 'Current session' : 'Other session'),
-          subtitle: Text(DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal().toString() ?? 'Creation time unavailable'),
+          title: Text(row['current_session'] == true ? 'Current session'
+            : row['session_kind'] == 'connected_application' ? 'Connected application session' : 'Other session'),
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal().toString() ?? 'Creation time unavailable'),
+            if (DateTime.tryParse(row['last_refreshed_at']?.toString() ?? '') case final DateTime refreshed)
+              Text('Last refresh: ${refreshed.toLocal()}'),
+          ]),
           trailing: row['current_session'] == true || row['id'] is! String ? null :
             TextButton(onPressed: busy ? null : () => revokeAccountSession(row['id'] as String), child: const Text('Revoke')),
         ),

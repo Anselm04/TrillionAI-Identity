@@ -422,13 +422,29 @@ app.get("/me", guard("customer", true), (req, res) => {
   }
   res.json({ id: p.uid, email: p.email, role: p.role, mfa_enabled: Boolean(p.totpFactorId) });
 });
+const accountSessionRow = z.object({
+  id:z.string().uuid(), created_at:z.iso.datetime({offset:true}).nullable(),
+  updated_at:z.iso.datetime({offset:true}).nullable(), current_session:z.boolean(),
+});
+const accountSessionMetadata = accountSessionRow.extend({
+  last_refreshed_at:z.iso.datetime({offset:true}).nullable(),
+  session_kind:z.enum(["account","connected_application"]),
+});
 app.get("/account/sessions", guard(), wrap(async (req, res) => {
   const current = principal(req).sessionId;
   if (!current) { res.status(401).json({error:"invalid_session"}); return; }
-  const {data,error} = await admin.rpc("identity_list_sessions", {p_user:principal(req).uid,p_current:current});
-  if (error || !Array.isArray(data)) { res.status(503).json({error:"sessions_unavailable"}); return; }
-  if (!data.some(row => row.current_session === true)) { res.status(401).json({error:"session_revoked"}); return; }
-  res.json({sessions:data});
+  const metadata = config.IDENTITY_SESSION_INVENTORY_METADATA;
+  const {data,error} = await admin.rpc(metadata ? "identity_list_session_metadata" : "identity_list_sessions",
+    {p_user:principal(req).uid,p_current:current}).abortSignal(AbortSignal.timeout(4000));
+  const rows = z.array(metadata ? accountSessionMetadata : accountSessionRow).safeParse(data);
+  if (error || !rows.success) { res.status(503).json({error:"sessions_unavailable"}); return; }
+  const currentRows = rows.data.filter(row=>row.current_session);
+  if (!currentRows.length) { res.status(401).json({error:"session_revoked"}); return; }
+  if (currentRows.length !== 1 || currentRows[0]?.id !== current ||
+      new Set(rows.data.map(row=>row.id)).size !== rows.data.length) {
+    res.status(503).json({error:"sessions_unavailable"}); return;
+  }
+  res.json({sessions:rows.data});
 }));
 // This scoped view deliberately excludes direct provider sign-ins and raw audit metadata.
 const recordedPasswordSignIns = z.array(z.strictObject({

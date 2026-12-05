@@ -37,3 +37,20 @@ Only synthetic accounts and locally generated fixture credentials are used.
 This tests the actual API, provider, REST layer and database on loopback,
 not production gateway policy, live devices, or existing JWT behavior in
 other products.
+
+## Optional private session details
+
+With `IDENTITY_SESSION_INVENTORY_METADATA` enabled after installing the
+migration, the reference inventory can distinguish an account session
+from a connected application and show the provider-recorded last refresh
+when present. The label does not identify an application or establish a
+trusted device. A refresh timestamp is not a last-used or location claim.
+The API projects only approved fields and checks that exactly one current
+row matches the authenticated session. IP addresses, user-agent strings
+and OAuth client identifiers are never returned.
+
+Run `bash scripts/qualify-email-change-loopback.sh --qualify-api-session-metadata`
+to exercise exact output fields, caller scope and an actual provider
+refresh using only synthetic accounts. The default inventory is separately
+checked with the existing fixture. Hosting, signed devices and production
+activation remain open.
