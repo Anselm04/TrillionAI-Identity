@@ -42,6 +42,7 @@ import { readRecoveryCallback } from "./recovery-callback";
 import { createPasskeyEnrollment, passkeyBrowserEnabled } from "./passkey-context";
 import {createPasskeyInventory, type PasskeyRow} from "./passkey-inventory";
 import { AccountOperationGate } from "./account-operation-gate";
+import { confirmedAccountMutation, confirmedSubscriptionAccess } from "./account-mutation-receipt";
 import { safeNextPath } from "./vendor/supabase/safe-next-path";
 const verificationUrl = new URL("/verified", window.location.origin).href;
 const recoveryUrl = new URL("/reset", window.location.origin).href;
@@ -348,16 +349,25 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         }
         throw Error(r.error);
       }
+      if (!current()) return;
+      if (!confirmedAccountMutation("password", r.data)) {
+        throw Error("Password change status is unknown. Check which password works before trying again.");
+      }
       await supabase.auth.signOut({scope:"local"});
     }
     setCurrentPassword("");setMode("normal");setPassword("");setConfirm("");
     setMessage("Password updated. Sign in again with the new password.");
   });}
   async function cancelSubscription(s:Subscription){
-    await submit(async()=>{
-      const r=await api<{cancelled:boolean;accessUntil:string|null}>(`/account/subscriptions/${encodeURIComponent(s.id)}/cancel`,"POST");
+    await submit(async current=>{
+      const expected = session;
+      if (!expected || !current()) return;
+      const r=await api(`/account/subscriptions/${encodeURIComponent(s.id)}/cancel`,"POST",undefined,expected);
+      if (!current()) return;
       if(!r.ok)throw Error(r.error);
-      setMessage("Cancellation confirmed. Access until "+(r.data.accessUntil??"end of current period"));
+      const access = confirmedSubscriptionAccess(r.data);
+      if (!access) throw Error("Cancellation status is unknown. Review your subscription before trying again.");
+      setMessage("Cancellation confirmed. Access until "+(access.accessUntil??"end of current period"));
       await loadSubscriptions();
     });
   }
@@ -394,6 +404,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         },session);
       };
       let r=await remove();
+      if (!current()) return;
       if(!r.ok && r.status===409 && r.error==="store_subscription_needs_cancellation"){
         const detail=r.data as {manageUrls?:string[]}|undefined;
         const urls=(detail?.manageUrls??[]).filter(Boolean).join("\\n");
@@ -401,7 +412,11 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         if(!acknowledged)return;
         r=await remove(true);
       }
+      if (!current()) return;
       if(!r.ok)throw Error(r.error);
+      if (!confirmedAccountMutation("delete", r.data)) {
+        throw Error("Account deletion status is unknown. Check your account status before trying again.");
+      }
       await supabase.auth.signOut({scope:"local"});
       setProfile(null);setMessage("Account deletion confirmed.");
     });
@@ -467,9 +482,14 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       <AuthenticatorCodeInput label="Six-digit authenticator code" busy={busy}/>
       <button disabled={busy}>Verify</button></form>
       <p className="muted">Use a backup authenticator if your primary device is unavailable. Password recovery does not disable MFA.</p>
-      <button disabled={busy} className="secondary" onClick={()=>void submit(async()=>{
-        const result=await api<{requested:boolean}>("/account/mfa/recovery-request","POST",{});
+      <button disabled={busy} className="secondary" onClick={()=>void submit(async current=>{
+        if (!session || !current()) return;
+        const result=await api("/account/mfa/recovery-request","POST",{},session);
+        if (!current()) return;
         if(!result.ok)throw Error(result.error);
+        if (!confirmedAccountMutation("recovery", result.data)) {
+          throw Error("Lost-factor request status is unknown. Your account remains protected.");
+        }
         setMessage("Lost-factor request recorded. Your account remains protected. No MFA reset has been approved.");
       })}>I lost access to every authenticator</button>
       <p className="muted">This records a security review request only. It cannot unlock the account or reset an owner's MFA.</p>
