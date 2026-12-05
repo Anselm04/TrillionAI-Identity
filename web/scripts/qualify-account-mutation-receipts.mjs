@@ -33,7 +33,7 @@ const { outputFiles: [script] } = await build({
           access_token: "fixture." + btoa(JSON.stringify({session_id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"})).replaceAll("=","") + ".unsigned",
           user: {id,email:"synthetic@example.invalid",identities:[]}
         };
-        const fixture = globalThis.fixture = { calls: [], clear: 0, receipt: {}, responseStatus: 200, localOutcome: "untouched", mfa: false, session: initial };
+        const fixture = globalThis.fixture = { calls: [], clear: 0, receipt: {}, responseStatus: 200, localOutcome: "untouched", accessAccount: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", mfa: false, session: initial };
         const listeners = new Set();
         fixture.restore = () => {
           fixture.session = initial;
@@ -77,7 +77,7 @@ const { outputFiles: [script] } = await build({
         globalThis.fetch = async (target, options) => {
           const route = new URL(target).pathname;
           const method = options.method;
-          if (route === "/me") return Response.json({id,email:initial.user.email,role:"customer",mfa_enabled:false});
+          if (route === "/me") return Response.json({id:fixture.accessAccount,email:initial.user.email,role:"customer",mfa_enabled:false});
           if (route === "/account/subscriptions" && method === "GET") {
             return Response.json({subscriptions:[{id:"synthetic",plan:"Fixture",amountLabel:"Fixture",status:"active",store:"direct"}]});
           }
@@ -122,6 +122,10 @@ try {
   page.setDefaultTimeout(10000);
   await page.goto(origin);
   const found = (pattern) => page.getByText(pattern).waitFor();
+  await page.getByText("Account access could not be verified. Please retry.",{exact:true}).waitFor({timeout:2500});
+  assert.equal(await page.getByRole("button",{name:"Delete my account"}).count(),0);
+  await page.evaluate(()=>{fixture.accessAccount="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";});
+  await page.getByRole("button",{name:"Retry",exact:true}).click();
   await found(/Signed in as synthetic/);
   await page.evaluate(() => {
     window.confirm = () => true;
