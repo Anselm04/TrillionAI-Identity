@@ -1,3 +1,4 @@
+import { IdentityStatus } from "./IdentityStatus";
 import { captchaFields, type RequestIdentityCaptcha } from "./captcha";
 import {useState,useRef} from "react";
 import {useLoginIntent} from "./login-intent";
@@ -39,5 +40,5 @@ export function PasswordlessSignIn({requestCaptcha}: {requestCaptcha?: RequestId
    setToken("");setSent(null);
   }finally{running.current=false;setBusy(false)}
  }
- return <section><h2>Passwordless sign-in</h2><form onSubmit={e=>{e.preventDefault();void request()}}><label>Email<input type="email" autoComplete="email" required maxLength={254} disabled={disabled} value={email} onChange={e=>{setEmail(e.target.value);setSent(null);setToken("");}}/></label><button disabled={disabled}>Send sign-in email</button></form>{sent&&<form onSubmit={e=>{e.preventDefault();void verify()}}><label>Email code (if included in your email)<input value={token} onChange={e=>setToken(e.target.value)} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" required disabled={disabled}/></label><button disabled={disabled}>Verify email code</button></form>}{message&&<p role="status">{message}</p>}</section>
+ return <section><h2>Passwordless sign-in</h2><form onSubmit={e=>{e.preventDefault();void request()}}><label>Email<input type="email" autoComplete="email" required maxLength={254} disabled={disabled} value={email} onChange={e=>{setEmail(e.target.value);setSent(null);setToken("");}}/></label><button disabled={disabled}>Send sign-in email</button></form>{sent&&<form onSubmit={e=>{e.preventDefault();void verify()}}><label>Email code (if included in your email)<input value={token} onChange={e=>setToken(e.target.value)} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" required disabled={disabled}/></label><button disabled={disabled}>Verify email code</button></form>}<IdentityStatus message={message}/></section>
 }

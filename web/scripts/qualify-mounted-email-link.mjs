@@ -152,9 +152,18 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await reloaded;
         await preference.waitFor();
         assert.equal(await preference.isChecked(), false, 'explicit tab preference survives settings reload');
+        const linkStatus = page.getByRole('region', {name:'Email link sign-in',exact:true}).getByRole('status');
+        await linkStatus.waitFor({state:'attached'});
+        const initialStatusNode = await linkStatus.elementHandle();
+        assert.equal(await linkStatus.textContent(), '', 'the status region exists before submission');
+        assert.equal(await linkStatus.getAttribute('aria-atomic'), 'true');
         await page.getByLabel('Email for sign-in link', { exact: true }).fill(email);
         await page.getByRole('button', { name: 'Send sign-in link', exact: true }).click();
-        await page.getByText('If eligible, check your email. Open the link in this same browser.', { exact: true }).waitFor();
+        await linkStatus.getByText('If eligible, check your email. Open the link in this same browser.', { exact: true }).waitFor();
+        assert.ok(await linkStatus.evaluate((node, before) => node === before, initialStatusNode),
+          'the original live region receives the update');
+        await initialStatusNode.dispose();
+        console.log('PASS mounted Identity live region is present before the email-link receipt and updated in place');
         const link = await capture();
         assert.ok(link instanceof URL && link.origin === SITE && link.pathname === '/auth/v1/verify');
         try { await page.goto(link.href); }

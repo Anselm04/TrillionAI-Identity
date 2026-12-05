@@ -1,3 +1,4 @@
+import { IdentityStatus } from "./IdentityStatus";
 import { captchaFields, type RequestIdentityCaptcha } from "./captcha";
 import { validateNewPassword } from "./validation";
 import { PasswordField } from "./vendor/supabase/password-field";
@@ -408,7 +409,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   return <main>
     <h1>TrillionAI Identity</h1>
     <p className="muted">Secure account registration, verification and management</p>
-    {message && <p role="status" className={message.includes("confirmed")?"good":"error"}>{message}</p>}
+    <IdentityStatus message={message} className={message.includes("confirmed")?"good":"error"}/>
     {mode==="recover" && session && recovery ? <IdentityPasswordRecovery recovery={recovery} onComplete={()=>{setMode("normal");setMessage("Password updated. Sign in again with your new password.");}}/>:
     !session?<IdentityAuth supabase={supabase}
       verificationUrl={verificationUrl}

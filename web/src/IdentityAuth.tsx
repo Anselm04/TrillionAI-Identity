@@ -1,3 +1,4 @@
+import { IdentityStatus } from "./IdentityStatus";
 import type { RequestIdentityCaptcha } from "./captcha";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
@@ -84,7 +85,7 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
       {passkeysAllowed && <section aria-label="Passkey sign-in">
         <button type="button" disabled={intent.active !== null} onClick={() => void signInWithPasskey()}>Sign in with a passkey</button>
         {intent.active === "passkey" && <button type="button" onClick={intent.cancelPasskey}>Cancel passkey prompt</button>}
-        {passkeyMessage && <p role="status">{passkeyMessage}</p>}
+        <IdentityStatus message={passkeyMessage}/>
       </section>}
       {passwordless}
     </> : page === "signup" ?
