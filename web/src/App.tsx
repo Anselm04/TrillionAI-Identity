@@ -522,7 +522,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
           ? org => <DomainJoinReview key={org} load={after => api(domainJoinPagePath(org,after),"GET",undefined,session)}/>
           : undefined}/>
       <DeveloperApplications key={"clients:"+session.user.id}/>
-      <OrganisationInvitations key={session.user.id}/>
+      {connectedAccountKey && <OrganisationInvitations key={session.user.id+":"+connectedAccountKey} session={session}/>}
       <section id="account-security"><h2>Account security</h2><p>Role: {profile?.role ?? "customer"}</p>
         {passkeysAllowed && profile.role === "customer" && <>
           <button type="button" disabled={busy} onClick={() => void addPasskey()}>Add a passkey</button>
