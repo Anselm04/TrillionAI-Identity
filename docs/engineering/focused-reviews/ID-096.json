@@ -1,0 +1,222 @@
+{
+  "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "implementation": "provider-delegated",
+  "provider": "Supabase Auth verified current user and provider identity list; optional provider social configuration remains off until qualified.",
+  "rationale": "The reference clients use the captured session to display only fixed identity-provider labels. The bounded screen wait does not change provider transport, session or mutation behavior.",
+  "scope": [
+    "flutter/lib/connected_accounts.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/connected_accounts_test.dart",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/ConnectedAccounts.tsx",
+    "web/src/connected-account-load.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/session-continuity.ts",
+    "web/test/connected-account-load.test.mjs",
+    "web/test/connected-accounts.test.mjs"
+  ],
+  "source": [
+    {
+      "path": "web/src/identity-auth-client.ts",
+      "start": 296,
+      "end": 322,
+      "symbol": "Respond only with bounded fixed provider labels for the verified current session"
+    },
+    {
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 331,
+      "end": 378,
+      "symbol": "Signed-in provider list, verified ownership and fixed categorization"
+    },
+    {
+      "path": "web/src/ConnectedAccounts.tsx",
+      "start": 1,
+      "end": 29,
+      "symbol": "Reference web view reports unavailable and supports manual refresh"
+    },
+    {
+      "path": "web/src/connected-account-load.ts",
+      "start": 1,
+      "end": 27,
+      "symbol": "Eight-second view limit, no automatic retry, ignore disposed or late results"
+    },
+    {
+      "path": "flutter/lib/connected_accounts.dart",
+      "start": 1,
+      "end": 65,
+      "symbol": "Native view deadline with explicit retry"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/connected-accounts.test.mjs",
+      "start": 1,
+      "end": 73,
+      "symbol": "Pinned SDK fixtures validate current ownership, empty vs unavailable and caller continuity"
+    },
+    {
+      "path": "web/test/connected-account-load.test.mjs",
+      "start": 1,
+      "end": 40,
+      "symbol": "Web bounded wait, late and disposed response rejection"
+    },
+    {
+      "path": "flutter/test/connected_accounts_test.dart",
+      "start": 1,
+      "end": 111,
+      "symbol": "Mobile scoped list and after-timeout label regression"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 274,
+      "end": 358,
+      "symbol": "Disposable provider separately confirms scoped unlink and verified email fallback"
+    }
+  ],
+  "integration": [
+    {
+      "path": "web/src/App.tsx",
+      "start": 73,
+      "end": 81,
+      "symbol": "Reference view accesses same-session provider SDK method"
+    },
+    {
+      "path": "flutter/lib/main.dart",
+      "start": 582,
+      "end": 594,
+      "symbol": "Flutter binds current provider session"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "web/src/session-continuity.ts",
+      "start": 1,
+      "end": 24,
+      "symbol": "Session continuity, allowing same-session token rotation"
+    },
+    {
+      "path": "flutter/lib/session_continuity.dart",
+      "start": 1,
+      "end": 31,
+      "symbol": "Native session continuity"
+    }
+  ],
+  "inspected": [
+    [
+      "flutter/lib/connected_accounts.dart",
+      1,
+      65
+    ],
+    [
+      "flutter/lib/main.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/lib/session_continuity.dart",
+      1,
+      31
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/test/connected_accounts_test.dart",
+      1,
+      111
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      321,
+      480
+    ],
+    [
+      "web/src/App.tsx",
+      1,
+      160
+    ],
+    [
+      "web/src/ConnectedAccounts.tsx",
+      1,
+      29
+    ],
+    [
+      "web/src/connected-account-load.ts",
+      1,
+      27
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      161,
+      320
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      417
+    ],
+    [
+      "web/src/session-continuity.ts",
+      1,
+      24
+    ],
+    [
+      "web/test/connected-account-load.test.mjs",
+      1,
+      40
+    ],
+    [
+      "web/test/connected-accounts.test.mjs",
+      1,
+      73
+    ]
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "connected-accounts-web",
+      "command": "node --experimental-strip-types --test web/test/connected-account-load.test.mjs web/test/connected-accounts.test.mjs",
+      "evidence": "Eight exact web provider/timeout tests passed.",
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "connected-accounts-disposable-unlink",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-social-unlink",
+      "evidence": "Real isolated Auth removed only the authorized synthetic identity, preserved email fallback and peer, revoked old sessions, and recorded two audit entries.",
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "pinned-flutter-account-sdk",
+      "command": "flutter test",
+      "evidence": "Exact candidate CI 47557256660 completed the pinned Flutter suite including the screen deadline and signed-in phone-change fixture. Signed-device/hosted coverage remains separate.",
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "status": "external pending"
+    }
+  ],
+  "blockers": [
+    "Hosted third-party consent, configured direct-provider assurance and signed mobile behavior remain unverified."
+  ]
+}
