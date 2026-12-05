@@ -1,0 +1,109 @@
+{
+  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/config.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/server.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/password_grant_http_client.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/lib/validation.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/templates/signup-confirmation.html",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/IdentityAuth.tsx",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "web/src/validation.ts"
+  ],
+  "implementation": "provider-delegated",
+  "rationale": "Identity validates email/password registration and delegates the verified signup to the approved Supabase provider. It does not issue an authenticated session solely from public registration.",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 163,
+      "end": 181,
+      "symbol": "Bound provider registration, neutral response and validation"
+    },
+    {
+      "path": "web/src/identity-auth-client.ts",
+      "start": 250,
+      "end": 255,
+      "symbol": "Embedded web email and password registration"
+    },
+    {
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 280,
+      "end": 316,
+      "symbol": "Native validation and provider registration with exact verified callback"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2412,
+      "end": 2512,
+      "symbol": "Actual signup, confirmation, neutral duplicate and verified login"
+    }
+  ],
+  "integration": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 163,
+      "end": 181,
+      "symbol": "Canonical provider signup with controlled callback"
+    }
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2401,
+      2560
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      161,
+      320
+    ]
+  ],
+  "blockers": [
+    "Hosted SMTP signup and real installed device flows remain external."
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-confirmed-registration",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "evidence": "Exact disposable Identity and Auth deny an unconfirmed signup without a token, verify the same original account with fresh email, allow authenticated login after confirmation, and preserve the original principal on duplicate.",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
+    }
+  ],
+  "provider": "Supabase Auth"
+}

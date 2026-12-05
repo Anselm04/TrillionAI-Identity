@@ -1,5 +1,5 @@
 {
-  "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+  "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -14,18 +14,22 @@
     "flutter/lib/identity_api.dart",
     "flutter/lib/main.dart",
     "flutter/lib/session_continuity.dart",
+    "flutter/lib/session_inventory_receipt.dart",
+    "flutter/test/session_inventory_receipt_test.dart",
     "scripts/qualify-email-change-loopback.sh",
     "supabase/migrations/20261120000002_identity_session_inventory.sql",
     "supabase/migrations/20261123000005_identity_session_inventory_hardening.sql",
     "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
     "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
     "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-session-inventory-receipts.mjs",
     "web/src/SessionInventory.tsx",
     "web/src/account-operation-gate.ts",
     "web/src/api-deadline.ts",
     "web/src/api.ts",
     "web/src/request-generation.ts",
-    "web/src/session-continuity.ts"
+    "web/src/session-continuity.ts",
+    "web/src/session-inventory-receipt.ts"
   ],
   "implementation": "implemented",
   "rationale": "Identity exposes scoped stored session records and optional privacy-minimized metadata with the active caller session identified once.",
@@ -41,6 +45,18 @@
       "start": 1,
       "end": 25,
       "symbol": "Caller-bound private metadata"
+    },
+    {
+      "path": "web/src/session-inventory-receipt.ts",
+      "start": 1,
+      "end": 40,
+      "symbol": "Exact private projection and matching browser session"
+    },
+    {
+      "path": "flutter/lib/session_inventory_receipt.dart",
+      "start": 1,
+      "end": 56,
+      "symbol": "Exact private projection and bodyless native acknowledgement"
     }
   ],
   "tests": [
@@ -49,6 +65,18 @@
       "start": 1172,
       "end": 1288,
       "symbol": "Actual disposable caller-owned records, metadata, isolation and revocation"
+    },
+    {
+      "path": "web/scripts/qualify-session-inventory-receipts.mjs",
+      "start": 1,
+      "end": 124,
+      "symbol": "Mounted mismatched/ambiguous responses, exact current session, and cleared view"
+    },
+    {
+      "path": "flutter/test/session_inventory_receipt_test.dart",
+      "start": 1,
+      "end": 60,
+      "symbol": "Native strict inventory and 204 receipt"
     }
   ],
   "inspected": [
@@ -56,6 +84,16 @@
       "backend/src/server.ts",
       321,
       480
+    ],
+    [
+      "flutter/lib/session_inventory_receipt.dart",
+      1,
+      56
+    ],
+    [
+      "flutter/test/session_inventory_receipt_test.dart",
+      1,
+      60
     ],
     [
       "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
@@ -71,6 +109,16 @@
       "web/scripts/qualify-email-change-loopback.mjs",
       1281,
       1440
+    ],
+    [
+      "web/scripts/qualify-session-inventory-receipts.mjs",
+      1,
+      124
+    ],
+    [
+      "web/src/session-inventory-receipt.ts",
+      1,
+      40
     ]
   ],
   "blockers": [
@@ -82,15 +130,24 @@
       "check_id": "disposable-session-metadata",
       "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-session-metadata",
       "evidence": "Actual disposable Auth and PostgREST verified exact privacy-minimized metadata, same-account last refresh and exclusion of a peer account.",
-      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "mounted-session-inventory-receipt",
+      "command": "node web/scripts/qualify-session-inventory-receipts.mjs",
+      "evidence": "Mounted actual API decoder and synthetic session UI denied wrong-session inventory and ambiguous 200, confirmed exact 204 and cleared rows after changing session.",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a"
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247"
     }
   ],
-  "prior_review_revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
-  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed related profile-independent auth UI notice/session-cleanup changes and the separate disposable-only link mode; retained dependency scope and reran the requirement-specific suite."
+  "prior_review_revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+  "dependency_review": "Exact cited source was retained or shifted without changing its text. Reviewed scoped current-session inventory and exact revocation-response changes; captured caller and API relationship remain intact; retained dependency scope and reran the requirement-specific suite."
 }
