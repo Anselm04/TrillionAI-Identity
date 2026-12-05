@@ -4,7 +4,7 @@ import { api } from "./api";
 import { RequestGeneration } from "./request-generation";
 import { IdentityStatus } from "./IdentityStatus";
 
-type RecordedSignIns = { source: string; days: number; entries: { signed_in_at: string }[] };
+import { confirmedRecordedPasswordSignIns } from "./recorded-password-sign-ins-receipt";
 
 export function RecordedPasswordSignIns({ session }: { session: Session }) {
   const operations = useRef(new RequestGeneration());
@@ -25,19 +25,16 @@ export function RecordedPasswordSignIns({ session }: { session: Session }) {
     setBusy(true);
     setDates(null);
     setUnavailable(false);
-    const response = await api<RecordedSignIns>("/account/recorded-password-sign-ins", "GET", undefined, session);
+    const response = await api("/account/recorded-password-sign-ins", "GET", undefined, session);
     if (!operations.current.isCurrent(ticket)) return;
     running.current = false;
     setBusy(false);
-    const data = response.ok ? response.data : null;
-    if (!data || data.source !== "identity_api_password" || data.days !== 30 ||
-        !Array.isArray(data.entries) || data.entries.length > 25 ||
-        !data.entries.every(entry => typeof entry?.signed_in_at === "string" &&
-          Number.isFinite(Date.parse(entry.signed_in_at)))) {
+    const result = response.ok ? confirmedRecordedPasswordSignIns(response.status, response.data) : null;
+    if (result === null) {
       setUnavailable(true);
       return;
     }
-    setDates(data.entries.map(entry => entry.signed_in_at));
+    setDates(result);
   }
 
   const status = busy ? "Loading recorded sign-ins."
