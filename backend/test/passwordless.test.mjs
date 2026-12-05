@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { passwordlessProviderFetch, passwordlessRequestOptions, verificationResendIsNeutral } from "../src/passwordless.ts";
+import { boundedAuthProviderFetch } from "../src/auth-provider-fetch.ts";
+import { passwordlessRequestOptions, verificationResendIsNeutral } from "../src/passwordless.ts";
 
 test("passwordless initiation never auto-registers an unknown email", () => {
   assert.deepEqual(passwordlessRequestOptions("https://identity.example/verified"), {
@@ -63,7 +64,7 @@ test("passwordless provider requests time out once and cannot follow redirects",
   const keepAlive = setTimeout(() => {}, 2000);
   let calls = 0;
   try {
-    const bounded = passwordlessProviderFetch(30, async (_url, init) => {
+    const bounded = boundedAuthProviderFetch(30, async (_url, init) => {
       calls++;
       assert.equal(init.redirect, "error");
       assert.equal(init.method, "POST");
@@ -82,7 +83,7 @@ test("passwordless provider requests time out once and cannot follow redirects",
 test("passwordless provider deadline preserves cancellation supplied by the caller", async () => {
   const controller = new AbortController();
   controller.abort();
-  const bounded = passwordlessProviderFetch(30, async (_url, init) => {
+  const bounded = boundedAuthProviderFetch(30, async (_url, init) => {
     assert.equal(init.signal.aborted, true);
     return new Response(null, {status: 204});
   });

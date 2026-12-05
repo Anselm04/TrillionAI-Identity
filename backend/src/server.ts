@@ -1,6 +1,8 @@
 import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
-import { passwordlessProviderFetch, passwordlessRequestOptions, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
+import { boundedAuthProviderFetch } from "./auth-provider-fetch.js";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { passwordlessRequestOptions, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
 import { deliverEmailSignInLink } from "./email-link-delivery.js";
 import { requireAudit, AuditUnavailableError } from "./required-audit.js";
 import { credentialIssueInput, issueServiceKey, digestServiceKey } from "./service-credentials.js";
@@ -199,7 +201,7 @@ app.post("/auth/passwordless/email", limiter, wrap(async (req, res) => {
   if(!await permitAccountAttempt(req,res,"email-delivery",parsed.data.email))return;
   const options = passwordlessRequestOptions(new URL("/verified", config.APP_URL).href);
   try {
-    await publicAuthClient(passwordlessProviderFetch()).auth.signInWithOtp({ email: parsed.data.email,
+    await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithOtp({ email: parsed.data.email,
       options: { ...options, captchaToken: parsed.data.captchaToken } });
   } catch { /* Do not expose account-dependent delivery errors. */ }
   res.status(202).json(neutral);
@@ -237,10 +239,12 @@ app.post("/auth/login", limiter, wrap(async (req, res) => {
   if (!v.success) { res.status(401).json(denied); return; }
   if(!await permitAccountAttempt(req,res,"login",v.data.email))return;
   const { email: address, password, captchaToken: proof } = v.data;
-  const { data, error } = await publicAuthClient().auth.signInWithPassword({ email: address, password,
+  const { data, error } = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({ email: address, password,
     options: { captchaToken: proof } });
   if (error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
-  if (error && (error.status ?? 0) >= 500) { res.status(503).json({ error: "authentication_unavailable" }); return; }
+  if (isAuthRetryableFetchError(error) || (error && (error.status ?? 0) >= 500)) {
+    res.status(503).json({ error: "authentication_unavailable" }); return;
+  }
   // Keep the public credential response uniform without weakening the provider's
   // verification gate or translating throttling and outages into bad passwords.
   if (error || !data.session || !data.user?.email_confirmed_at) {
