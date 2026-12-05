@@ -22,3 +22,16 @@ tests, build and typecheck, disposable backend account HTTP tests and Flutter
 widget cases for load gating, intentional clear, retry, rejected writes and
 late previous-session responses. The native widget fixture does not certify
 a signed production build or deployed product. AppForge was not changed.
+
+## Save confirmation
+
+The profile API returns the display name only after the account-scoped
+PostgREST write returns its exact selected value. A missing or different
+value is an unconfirmed write, not proof the profile stayed unchanged.
+Reference web and Flutter editors show saved only when a successful
+response contains the requested name (including an intentional empty
+name). An incorrect success response disables editing until the editor
+reloads the account's authoritative value; this avoids treating a lost
+or incompatible receipt as success. Both editors also reload after
+network failure or a server error. The original success message remains
+in the response for older clients.

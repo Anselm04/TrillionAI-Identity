@@ -44,10 +44,13 @@ export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
     const ticket = generation.current.begin();
     const result = await api("/account/profile", "PATCH", { display_name: next }, session);
     if (!generation.current.isCurrent(ticket)) return;
-    if (result.ok) {
+    if (result.ok && savedProfileName(result.data) === next) {
       setSaved(next);
       setDraft(next);
       setMessage("Profile saved.");
+    } else if (result.ok || result.status === 0 || result.status >= 500) {
+      setSaved(null);
+      setMessage("The change could not be confirmed. Reload to see your saved profile.");
     } else {
       setMessage("Could not save your profile. Please retry.");
     }

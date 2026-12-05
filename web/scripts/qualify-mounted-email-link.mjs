@@ -230,7 +230,20 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
           }
           check();
         }),displayName);
-        console.log('PASS mounted profile: reject unknown fields without saving; reload Unicode and punctuation as a literal input value');
+        await profileName.fill('Separate edit');
+        await page.route(profilePath, async route=>{
+          assert.equal(route.request().method(),'PATCH');
+          await route.fulfill({status:200,json:{message:'Profile saved',display_name:'Different name'}});
+        },{times:1});
+        await saveProfile.click();
+        await page.getByText('The change could not be confirmed. Reload to see your saved profile.',{exact:true}).waitFor();
+        assert.equal(await saveProfile.isDisabled(),true);
+        assert.equal(await profileName.isDisabled(),true);
+        const confirmedProfile = page.waitForResponse(response =>
+          response.url()===profilePath && response.request().method()==='GET');
+        await page.getByRole('button',{name:'Retry profile load',exact:true}).click();
+        assert.deepEqual(await (await confirmedProfile).json(),{display_name:displayName});
+        console.log('PASS mounted profile: reject unknown fields, persist literal name, and reload after an incorrect save receipt');
 
         const updates = page.getByRole('checkbox', {name:'Optional account email updates',exact:true});
         const savePreference = page.getByRole('button', {name:'Save communication preference',exact:true});
