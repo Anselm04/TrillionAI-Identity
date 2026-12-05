@@ -948,9 +948,13 @@ const activeMembershipDiscoveryPage = z.array(z.strictObject({
   organisation_id:z.string().uuid(), role:z.enum(["owner","admin","staff","customer"]),
   status:z.literal("active"),
 })).max(200);
-const organisationDiscoveryPage = z.array(z.strictObject({
+const organisationRecord = z.strictObject({
   id:z.string().uuid(), name:z.string().min(1).refine(value=>[...value].length<=200),
-})).max(100);
+});
+const organisationDiscoveryPage = z.array(organisationRecord).max(100);
+const organisationDetail = z.strictObject({
+  organisation:organisationRecord, role:z.enum(["owner","admin","staff","customer"]),
+});
 app.get("/v1/organisations", guard(), wrap(async (req, res) => {
   const p = principal(req);
   // Cursor through all memberships; avoid PostgREST's implicit 1,000-row cap
@@ -987,23 +991,23 @@ app.get("/v1/organisations", guard(), wrap(async (req, res) => {
   res.json({organisations});
 }));
 app.get("/v1/organisations/:id", guard(), wrap(async (req, res) => {
-  if (!z.string().uuid().safeParse(req.params.id).success) {
-    res.status(400).json({ error: "invalid_organisation_id" }); return;
+  const org=z.string().uuid().safeParse(req.params.id);
+  if (!org.success) { res.status(400).json({error:"invalid_organisation_id"}); return; }
+  const p=principal(req);
+  const id=org.data.toLowerCase();
+  const signal=AbortSignal.timeout(4_000);
+  const result=await admin.rpc("identity_organisation_detail",{
+    p_actor:p.uid,p_current:p.sessionId,p_organisation:id,
+  }).abortSignal(signal).then(value=>value,()=>null);
+  if (signal.aborted || !result || result.error) {
+    res.status(503).json({error:"organisation_unavailable"}); return;
   }
-  const p = principal(req);
-  const { canAccessOrganisation } = await import("./organisation.js");
-  const { data: member, error: memberError } = await admin.from("identity_memberships")
-    .select("role,status").eq("organisation_id",req.params.id).eq("user_id",p.uid).maybeSingle();
-  if (memberError) { res.status(503).json({ error: "tenant_membership_unavailable" }); return; }
-  const role = (member?.role ?? null) as import("./organisation.js").OrganisationRole | null;
-  if (!canAccessOrganisation(role,"organisation:read",member?.status ?? null)) {
-    res.status(404).json({ error: "not_found" }); return;
+  if (result.data===null) { res.status(404).json({error:"not_found"}); return; }
+  const detail=organisationDetail.safeParse(result.data);
+  if (!detail.success || detail.data.organisation.id!==id) {
+    res.status(503).json({error:"organisation_unavailable"}); return;
   }
-  const { data: org, error } = await admin.from("identity_organisations")
-    .select("id,name").eq("id",req.params.id).maybeSingle();
-  if (error) { res.status(503).json({ error: "organisation_unavailable" }); return; }
-  if (!org) { res.status(404).json({ error: "not_found" }); return; }
-  res.json({ organisation:org,role });
+  res.json(detail.data);
 }));
 // Tenant mutation authorization is checked again inside the serialized RPC.
 async function changeMembership(req: Request,res: Response,remove: boolean) {

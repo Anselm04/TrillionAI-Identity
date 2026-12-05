@@ -58,6 +58,7 @@ test("account HTTP routes enforce session scope, security headers and password p
   let discoveryPage = null;
   let discoveryMetadata = null;
   let discoverySignals = null;
+  let detailReply = null;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://supabase.invalid");
@@ -183,6 +184,11 @@ test("account HTTP routes enforce session scope, security headers and password p
           return Response.json(syntheticMembershipPages.shift());
         }
         return Response.json([]);
+      case "/rest/v1/rpc/identity_organisation_detail":
+        assert.deepEqual(body,{p_actor:uid,p_current:session,p_organisation:unrelated});
+        assert.equal(authorization,"Bearer offline-service-role-key");
+        assert.ok(options.signal instanceof AbortSignal);
+        return Response.json(detailReply);
       case "/rest/v1/identity_organisations":
         assert.ok(discoverySignals);
         assert.equal(url.searchParams.get("select"),"id,name");
@@ -477,6 +483,23 @@ test("account HTTP routes enforce session scope, security headers and password p
     assert.deepEqual((await response.json()).policy_receipts, [historicalPolicyReceipt]);
     assert.deepEqual(calls.slice(since).filter(item => item.path.endsWith("/identity_export_policy_receipt_page"))
       .map(item => [item.body.p_kind, item.body.p_after]), [["terms", null], ["terms", "older-v1"], ["privacy_notice", null]]);
+  });
+
+  await t.test("organisation detail uses one caller/session/tenant-bound projection", async subtest => {
+    subtest.after(() => { detailReply=null; });
+    const read = () => request("/v1/organisations/"+unrelated.toUpperCase());
+    detailReply = {organisation:{id:unrelated,name:"Exact fixture organisation"},role:"staff"};
+    const allowed = await read();
+    assert.equal(allowed.status,200);
+    assert.deepEqual(await allowed.json(),detailReply);
+    detailReply = null;
+    const denied = await read();
+    assert.equal(denied.status,404);
+    assert.deepEqual(await denied.json(),{error:"not_found"});
+    detailReply = {organisation:{id:uid,name:"Wrong fixture organisation"},role:"owner"};
+    const mismatched = await read();
+    assert.equal(mismatched.status,503);
+    assert.deepEqual(await mismatched.json(),{error:"organisation_unavailable"});
   });
 
   await t.test("organisation discovery checks an exact active membership metadata batch", async subtest => {

@@ -543,6 +543,9 @@ SQL
       cat "$root/supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql" \
           "$root/supabase/migrations/20261128000001_identity_invitation_audit.sql"
     fi
+    if "$api_tenant_mode"; then
+      cat "$root/supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql"
+    fi
     if "$api_domain_join_mode"; then
       cat "$root/supabase/migrations/20261206120011_identity_domain_join_requests.sql" \
           "$root/supabase/migrations/20261206120012_identity_domain_join_owner_review.sql" \
