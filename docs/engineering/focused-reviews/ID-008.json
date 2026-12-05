@@ -1,0 +1,69 @@
+{
+  "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "flutter/lib/identity_native_local_unlock.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/native_local_unlock_test.dart"
+  ],
+  "implementation": "implemented",
+  "source": [
+    {
+      "path": "flutter/lib/identity_native_local_unlock.dart",
+      "start": 1,
+      "end": 202,
+      "symbol": "Opt-in foreground local view lock retains verified provider-session boundary"
+    }
+  ],
+  "tests": [
+    {
+      "path": "flutter/test/native_local_unlock_test.dart",
+      "start": 1,
+      "end": 161,
+      "symbol": "Native foreground unlock and provider-session fixture"
+    }
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "pinned-native-local-unlock-ci",
+      "command": "cd flutter && flutter test",
+      "evidence": "Exact pinned Flutter CI 47545993183 passed native view lock and session fixtures. No real OS biometric or signed device claim.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb"
+    }
+  ],
+  "rationale": "The optional local device unlock is a view lock bound to the original foreground Identity session and does not grant provider authentication.",
+  "blockers": [
+    "Real OS biometric prompt, host integration and installed signed-device acceptance must be separately verified."
+  ],
+  "inspected": [
+    [
+      "flutter/lib/identity_native_local_unlock.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/identity_native_local_unlock.dart",
+      161,
+      202
+    ],
+    [
+      "flutter/test/native_local_unlock_test.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/test/native_local_unlock_test.dart",
+      161,
+      161
+    ]
+  ]
+}

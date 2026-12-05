@@ -1,0 +1,167 @@
+{
+  "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+  "reviewer": "Echo",
+  "reviewed_at": "2026-12-05",
+  "scope": [
+    "backend/src/server.ts",
+    "flutter/lib/identity_policy_receipts.dart",
+    "flutter/lib/identity_policy_review.dart",
+    "flutter/test/identity_policy_receipts_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261205000002_identity_policy_receipts.sql",
+    "supabase/migrations/20261205000003_identity_policy_receipt_status.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-policy-review.mjs",
+    "web/src/IdentityPolicyReview.tsx",
+    "web/src/policy-receipts.ts",
+    "web/test/policy-receipts.test.mjs"
+  ],
+  "implementation": "implemented",
+  "source": [
+    {
+      "path": "backend/src/server.ts",
+      "start": 659,
+      "end": 684,
+      "symbol": "Verified caller only, exact version and digest, distinct action types"
+    },
+    {
+      "path": "supabase/migrations/20261205000002_identity_policy_receipts.sql",
+      "start": 1,
+      "end": 77,
+      "symbol": "Bounded audited versioned policy receipts"
+    },
+    {
+      "path": "supabase/migrations/20261205000003_identity_policy_receipt_status.sql",
+      "start": 1,
+      "end": 28,
+      "symbol": "Caller receipt status for exact publication"
+    },
+    {
+      "path": "web/src/policy-receipts.ts",
+      "start": 1,
+      "end": 97,
+      "symbol": "Explicit action and digest-verified literal document"
+    },
+    {
+      "path": "flutter/lib/identity_policy_receipts.dart",
+      "start": 1,
+      "end": 138,
+      "symbol": "Portable verified receipt and current session"
+    }
+  ],
+  "tests": [
+    {
+      "path": "web/test/policy-receipts.test.mjs",
+      "start": 1,
+      "end": 62,
+      "symbol": "Browser digest, session continuity, and explicit action boundaries"
+    },
+    {
+      "path": "web/scripts/qualify-policy-review.mjs",
+      "start": 1,
+      "end": 122,
+      "symbol": "Mounted exact content and session isolation"
+    },
+    {
+      "path": "flutter/test/identity_policy_receipts_test.dart",
+      "start": 1,
+      "end": 77,
+      "symbol": "Native digest- and session-bound receipts"
+    },
+    {
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1430,
+      "end": 1496,
+      "symbol": "Actual disposable Auth and PostgreSQL policy capture"
+    }
+  ],
+  "qualification": [
+    {
+      "status": "targeted pass",
+      "check_id": "mounted-versioned-policy-review",
+      "command": "node web/scripts/qualify-policy-review.mjs",
+      "evidence": "Exact mounted reference verified opt-in presentation, text, digest denial, distinct explicit actions and session isolation.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-versioned-policy-receipts",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-policy-receipts",
+      "evidence": "Actual disposable Auth and PostgreSQL verified caller scope, digest and version, stable repeats, separate actions and linked audit.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "native-policy-review-pinned-ci",
+      "command": "cd flutter && flutter test",
+      "evidence": "Pinned Flutter exact candidate suite passed, including native versioned receipt and review fixtures.",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "external pending",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb"
+    }
+  ],
+  "rationale": "Opt-in policy display binds the exact approved document version and digest to a verified Identity session. Terms acceptance and privacy notice acknowledgement stay distinct from registration or authorization.",
+  "blockers": [
+    "Approved real publication, configured product presentation, hosted acceptance and signed-device review remain unqualified."
+  ],
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "flutter/lib/identity_policy_receipts.dart",
+      1,
+      138
+    ],
+    [
+      "flutter/test/identity_policy_receipts_test.dart",
+      1,
+      77
+    ],
+    [
+      "supabase/migrations/20261205000002_identity_policy_receipts.sql",
+      1,
+      77
+    ],
+    [
+      "supabase/migrations/20261205000003_identity_policy_receipt_status.sql",
+      1,
+      28
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1281,
+      1440
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1441,
+      1600
+    ],
+    [
+      "web/scripts/qualify-policy-review.mjs",
+      1,
+      122
+    ],
+    [
+      "web/src/policy-receipts.ts",
+      1,
+      97
+    ],
+    [
+      "web/test/policy-receipts.test.mjs",
+      1,
+      62
+    ]
+  ]
+}
