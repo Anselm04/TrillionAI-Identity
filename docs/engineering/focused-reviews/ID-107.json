@@ -1,5 +1,5 @@
 {
-  "revision": "08c19b4e4f3f4320ec7dec6fae46d12429fd639e",
+  "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -129,7 +129,7 @@
       "check_id": "web-read-only-support-response",
       "command": "node --experimental-strip-types --test web/test/support-view.test.mjs",
       "evidence": "Two exact-source offline tests passed, including the distinction between grant, read, and bodyless revoke acknowledgements.",
-      "revision": "08c19b4e4f3f4320ec7dec6fae46d12429fd639e",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -137,14 +137,25 @@
       "status": "targeted pass",
       "check_id": "flutter-support-status-ci",
       "command": "cd flutter && flutter test",
-      "evidence": "Exact candidate workflow 47540836283 passed the pinned Flutter suite, including operation-specific support receipt checks. No installed or signed-device acceptance claimed.",
-      "revision": "08c19b4e4f3f4320ec7dec6fae46d12429fd639e",
+      "evidence": "Exact candidate Flutter CI 47542940346 passed including the native support receipt tests.",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "disposable-support-revocation",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-support-view",
+      "evidence": "Actual disposable Identity/Auth checked fresh owner MFA, customer explicit revocation, expiry, logout and scoped audit. No hosted support or actual customer data.",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "08c19b4e4f3f4320ec7dec6fae46d12429fd639e"
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2"
     }
-  ]
+  ],
+  "prior_review_revision": "08c19b4e4f3f4320ec7dec6fae46d12429fd639e",
+  "dependency_review": "Retained exact source/test citations or mapped unchanged lines after layout changes. Reran the scoped tests at the exact candidate. No release or real traffic verification claimed."
 }

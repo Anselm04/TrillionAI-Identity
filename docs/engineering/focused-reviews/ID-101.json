@@ -1,5 +1,5 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
   "reviewer": "Echo",
   "reviewed_at": "2026-12-05",
   "scope": [
@@ -10,6 +10,11 @@
     "backend/src/mfa-recovery-assessment.ts",
     "backend/src/server.ts",
     "backend/src/supabase.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/recovery_approval.dart",
+    "flutter/lib/recovery_approval_receipt.dart",
+    "flutter/test/recovery_approval_receipt_test.dart",
     "scripts/qualify-email-change-loopback.sh",
     "scripts/qualify-recovery-postgres.sh",
     "scripts/test-mfa-recovery-approval.sql",
@@ -19,7 +24,10 @@
     "supabase/migrations/20261130000006_identity_recovery_reset_preview.sql",
     "supabase/migrations/20261130000007_identity_recovery_reset.sql",
     "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
-    "web/scripts/qualify-email-change-loopback.mjs"
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/RecoveryReview.tsx",
+    "web/src/recovery-review-receipt.ts",
+    "web/test/recovery-review-receipt.test.mjs"
   ],
   "implementation": "implemented",
   "rationale": "The historically absent governed customer and administrator TOTP reset is implemented as a separate approved, audited transaction; assisted password recovery only sends to the customer's verified inbox. Neither path bypasses independent global owner recovery governance.",
@@ -65,6 +73,18 @@
       "start": 1,
       "end": 47,
       "symbol": "Authorize verified customer inbox and record actor and subject"
+    },
+    {
+      "path": "web/src/recovery-review-receipt.ts",
+      "start": 1,
+      "end": 53,
+      "symbol": "Exact browser assessment and review receipts"
+    },
+    {
+      "path": "flutter/lib/recovery_approval_receipt.dart",
+      "start": 1,
+      "end": 38,
+      "symbol": "Exact Flutter read-only and approval/reset receipts"
     }
   ],
   "tests": [
@@ -85,6 +105,18 @@
       "start": 1,
       "end": 86,
       "symbol": "Independent recovery approval qualification"
+    },
+    {
+      "path": "web/test/recovery-review-receipt.test.mjs",
+      "start": 1,
+      "end": 30,
+      "symbol": "Offline receipt and queue checks"
+    },
+    {
+      "path": "flutter/test/recovery_approval_receipt_test.dart",
+      "start": 1,
+      "end": 61,
+      "symbol": "Native receipt and factor inventory checks"
     }
   ],
   "inspected": [
@@ -107,6 +139,16 @@
       "backend/src/server.ts",
       1441,
       1589
+    ],
+    [
+      "flutter/lib/recovery_approval_receipt.dart",
+      1,
+      38
+    ],
+    [
+      "flutter/test/recovery_approval_receipt_test.dart",
+      1,
+      61
     ],
     [
       "scripts/test-mfa-recovery-approval.sql",
@@ -142,6 +184,16 @@
       "web/scripts/qualify-email-change-loopback.mjs",
       1921,
       2080
+    ],
+    [
+      "web/src/recovery-review-receipt.ts",
+      1,
+      53
+    ],
+    [
+      "web/test/recovery-review-receipt.test.mjs",
+      1,
+      30
     ]
   ],
   "blockers": [
@@ -153,7 +205,7 @@
       "check_id": "disposable-assisted-customer-recovery",
       "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
       "evidence": "Pinned local Auth, PostgreSQL and PostgREST verified fresh real TOTP, verified customer inbox only, passive GET preserved redemption, same customer chose a replacement password and one audit recorded the exact owner and customer.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
       "date": "2026-12-05",
       "exit_code": 0
     },
@@ -161,16 +213,43 @@
       "status": "targeted pass",
       "check_id": "disposable-governed-customer-mfa-reset",
       "command": "bash scripts/qualify-recovery-postgres.sh",
-      "evidence": "Exact Identity PR CI 47538388068 postgres-recovery job passed, including independent approval, wrong-role and wrong-session denial, TOTP-only reset, rollback on audit failure, and exact retry preservation.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "evidence": "Exact candidate postgres-recovery CI 47542940346 passed, including governed approval, TOTP reset, scope and audit.",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "review-browser-exact-receipts",
+      "command": "node --experimental-strip-types --test web/test/recovery-review-receipt.test.mjs",
+      "evidence": "All three browser recovery receipt tests passed on the exact candidate.",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "review-backend-focused",
+      "command": "cd backend && npm exec --no -- vitest run src/mfa-recovery-assessment.test.ts src/mfa-recovery-queue.test.ts src/mfa-recovery-rejection.test.ts src/mfa-recovery-reset-preview.test.ts src/mfa-recovery-review.test.ts",
+      "evidence": "All 23 exact candidate offline policy and projection tests passed.",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "date": "2026-12-05",
+      "exit_code": 0
+    },
+    {
+      "status": "targeted pass",
+      "check_id": "review-native-exact-receipts",
+      "command": "cd flutter && flutter test",
+      "evidence": "Exact candidate Flutter CI 47542940346 passed including native recovery approval receipt tests. No signed-device claim.",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
       "date": "2026-12-05",
       "exit_code": 0
     },
     {
       "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2"
     }
   ],
-  "prior_review_revision": "84422ce471b8483acf153a22f07875b472785f49",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "dependency_review": "Retained exact source/test citations or mapped unchanged lines after layout changes. Reran the scoped tests at the exact candidate. No release or real traffic verification claimed."
 }
