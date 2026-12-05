@@ -65,3 +65,28 @@ success audit. Web and Flutter explain that the password was not changed.
 The offline HTTP contract checks the route's deadline and no-mutation
 behavior. The disposable provider regression separately verifies the
 unchanged successful password update and prior-session revocation.
+
+## Browser handling of partial completion
+
+The reference browser now distinguishes three outcomes. An explicit
+server response can confirm the password change while leaving prior-session
+revocation unverified. A complete server receipt can still leave the
+browser's own sign-out unverified. Full success requires both server proof
+and a cleared browser session. These are described in text and with
+explicit notice types, not inferred from words such as "confirmed".
+No branch automatically resubmits the password. A later login invalidates
+the earlier operation's notice, even if the cleanup returns afterward.
+
+Reinspected installed Supabase Auth JavaScript 2.117.1 (MIT),
+`src/GoTrueClient.ts` blob `84359112effefc8d1af99a8d8c237e385bb1588b`.
+Its local sign-out can clear storage and still return a remote error,
+so the browser checks the resulting local session rather than relying
+solely on that result. Existing Identity API authority and Flutter are
+unchanged. No provider code was copied.
+
+Against baseline `4f0591097c3301bdc8b1991a5d5bcbe4e5ebb489`, the mounted
+synthetic browser regression failed on the missing partial-outcome
+guidance. After the change it verified remote partial outcome, local
+cleanup failure, verified local success and suppression after replacement
+sign-in, without actual accounts or credentials. Pinned Node typecheck,
+131 web tests and the offline build also passed.
