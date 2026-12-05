@@ -43,6 +43,7 @@ test("Identity forwards a bounded optional CAPTCHA proof only to its Auth provid
       assert.equal(init.redirect,"error");
       assert.ok(init.signal instanceof AbortSignal);
       if (deletionProofMode === "offline") return Response.json({message:"private diagnostic"},{status:503});
+      if (deletionProofMode === "throttled") return Response.json({message:"private rate limit"},{status:429});
       if (deletionProofMode === "valid") return Response.json({
         access_token:"temporary",refresh_token:"temporary-refresh",expires_in:300,user,
       });
@@ -120,6 +121,10 @@ test("Identity forwards a bounded optional CAPTCHA proof only to its Auth provid
   const offline = await deleteAccount();
   assert.equal(offline.status, 503);
   assert.deepEqual(await offline.json(), {error:"reauthentication_unavailable"});
+  deletionProofMode = "throttled";
+  const throttled = await deleteAccount();
+  assert.equal(throttled.status, 429);
+  assert.deepEqual(await throttled.json(), {error:"too_many_requests"});
   const beforeCleanup = calls.length;
   deletionProofMode = "valid";
   const unclean = await deleteAccount();

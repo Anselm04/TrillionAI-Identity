@@ -273,6 +273,7 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   if (!v.success) { res.status(401).json({ error: "session_expired" }); return; }
   const deadline = refreshProviderDeadline();
   const { data, error } = await publicAuthClient(deadline.request).auth.refreshSession({ refresh_token: v.data.refresh_token });
+  if (error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
   if (deadline.signal.aborted || error?.status === 408 ||
       isAuthRetryableFetchError(error) || (error && (error.status ?? 0) >= 500)) {
     res.status(503).json({ error: "authentication_unavailable" }); return;
@@ -336,6 +337,7 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
     options: { captchaToken: valid.data.captchaToken },
   });
   const proofError = temporary.error;
+  if (proofError?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
   if (isAuthRetryableFetchError(proofError) || (proofError && (proofError.status ?? 0) >= 500)) {
     res.status(503).json({ error: "password_proof_unavailable" }); return;
   }
@@ -485,6 +487,7 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
       email: p.email, password: input.data.current_password,
       options: { captchaToken: input.data.captchaToken },
     });
+    if (proof.error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
     if (isAuthRetryableFetchError(proof.error) || (proof.error && (proof.error.status ?? 0) >= 500)) {
       res.status(503).json({ error: "reauthentication_unavailable" }); return;
     }
@@ -783,6 +786,7 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const { data: reauth, error: passwordError } = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
     ...p.contact, password: v.data.password, options: { captchaToken: v.data.captchaToken },
   });
+  if (passwordError?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
   if (isAuthRetryableFetchError(passwordError) || (passwordError && (passwordError.status ?? 0) >= 500)) {
     res.status(503).json({ error: "reauthentication_unavailable" }); return;
   }

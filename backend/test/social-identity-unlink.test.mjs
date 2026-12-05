@@ -31,7 +31,7 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
   const calls = [];
   let activeUser = user;
   let revoke = false;
-  let proofUnavailable = false;
+  let proofStatus = 0;
   let cleanupStatus = 204;
   let postRemovalMode = "confirmed";
   const auditActions = [];
@@ -53,7 +53,7 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
         calls.push("password");
         assert.equal(init.redirect,"error");
         assert.ok(init.signal instanceof AbortSignal);
-        if (proofUnavailable) return Response.json({message:"private diagnostic"}, {status:503});
+        if (proofStatus) return Response.json({message:"private diagnostic"}, {status:proofStatus});
         return body.password === "valid-password" ? Response.json({
           access_token: "temporary", refresh_token: "temporary-refresh", expires_in: 300, user: activeUser,
         }) : Response.json({ error_code: "invalid_credentials" }, { status: 401 });
@@ -107,13 +107,14 @@ test("only a verified secondary identity can be removed, with fresh fallback pro
   assert.equal((await remove(socialId, "wrong")).status, 401);
   assert.deepEqual(calls, ["password"]);
   calls.length = 0;
-  proofUnavailable = true;
-  const offline = await remove();
-  proofUnavailable = false;
-  assert.equal(offline.status, 503);
-  assert.deepEqual(await offline.json(), {error:"reauthentication_unavailable"});
-  assert.deepEqual(calls, ["password"]);
-  calls.length = 0;
+  for (const [status,error] of [[503,"reauthentication_unavailable"],[429,"too_many_requests"]]) {
+    proofStatus = status;
+    const response = await remove().finally(() => { proofStatus = 0; });
+    assert.equal(response.status, status);
+    assert.deepEqual(await response.json(), {error});
+    assert.deepEqual(calls, ["password"]);
+    calls.length = 0;
+  }
   cleanupStatus = 200;
   const unclean = await remove();
   cleanupStatus = 204;
