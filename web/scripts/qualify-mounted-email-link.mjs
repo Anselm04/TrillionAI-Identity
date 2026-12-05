@@ -335,6 +335,46 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(await privateControl(sharedPrimary).count(),0);
         assert.equal(await privateControl(sharedPeer).count(),0);
         console.log('PASS mounted protected pages: password-only MFA session hides controls, verified authenticator opens them, sign-out clears both tabs');
+
+        await signIn(sharedPrimary,email,password);
+        await signedInAs(sharedPeer,email).waitFor();
+        const exportButton = sharedPrimary.getByRole('button',{name:'Export Identity data',exact:true});
+        const exportPath = SITE+'/account/export';
+        const exportFixture = { account:{id:'synthetic-fixture'}, app:{},
+          export_scope:{account_records:'identity',additional_records:'not_configured',product_coverage:'not_verified'} };
+        let intercepted, finishResponse;
+        const arrived = new Promise(resolve=>{intercepted=resolve;});
+        const release = new Promise(resolve=>{finishResponse=resolve;});
+        let exportedFiles = 0;
+        sharedPrimary.on('download',()=>exportedFiles++);
+        await sharedPrimary.route(exportPath,async route=>{
+          intercepted();
+          await release;
+          await route.fulfill({status:200,contentType:'application/json',json:exportFixture});
+        },{times:1});
+        await sharedPrimary.getByText('This export contains Identity account records and any configured additions.', {exact:false}).waitFor();
+        await exportButton.click();
+        await arrived;
+        // The primary has an outstanding operation; an independent shared
+        // tab signs out the same account while the API response is still held.
+        await sharedPeer.getByRole('button',{name:'Sign out',exact:true}).click();
+        await sharedPrimary.locator('#login-email').waitFor();
+        const heldResponse = sharedPrimary.waitForResponse(response=>response.url()===exportPath);
+        finishResponse();
+        await heldResponse;
+        await sharedPrimary.evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
+        assert.equal(exportedFiles,0,'a response arriving after sign-out must never download');
+
+        await signIn(sharedPrimary,email,password);
+        await sharedPrimary.route(exportPath,route=>route.fulfill({
+          status:200,contentType:'application/json',json:exportFixture,
+        }),{times:1});
+        const [download] = await Promise.all([sharedPrimary.waitForEvent('download'),exportButton.click()]);
+        assert.equal(download.suggestedFilename(),'trillionai-my-data.json');
+        assert.equal(exportedFiles,1,'only the currently authenticated operation downloads');
+        await sharedPrimary.getByRole('button',{name:'Sign out',exact:true}).click();
+        await sharedPrimary.locator('#login-email').waitFor();
+        console.log('PASS mounted export: scope notice, stale response discarded after cross-tab sign-out, active session downloads once');
       } finally {
         await browser.close();
       }
