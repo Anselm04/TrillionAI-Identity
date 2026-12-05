@@ -35,6 +35,8 @@ test("account HTTP routes enforce session scope, security headers and password p
   let role;
   let active = true;
   let localLogoutAllowed = true;
+  let passwordUpdatePolicy = null;
+  let returnedPasswordUser = uid;
   let globalLogoutAllowed = true;
   let sessionConfirmation = false;
   let auditState = "available";
@@ -48,6 +50,15 @@ test("account HTTP routes enforce session scope, security headers and password p
     switch (url.pathname) {
       case "/auth/v1/user":
         assert.equal(authorization, "Bearer " + bearer);
+        if (options.method === "PUT") {
+          assert.deepEqual(body, { password: "replacement password", current_password: "current valid password" });
+          assert.ok(options.signal, "provider password mutation must be bounded");
+          assert.equal(options.redirect, "error", "passwords must never be sent to a redirect");
+          if (passwordUpdatePolicy !== null) {
+            return Response.json({ error_code: passwordUpdatePolicy, message: "private diagnostic" }, { status: 400 });
+          }
+          return Response.json({ id: returnedPasswordUser });
+        }
         return Response.json(user);
       case "/rest/v1/rpc/identity_session_active":
         assert.deepEqual(body, { p_user: uid, p_session: session });
@@ -95,8 +106,6 @@ test("account HTTP routes enforce session scope, security headers and password p
         assert.equal(url.searchParams.get("scope"), "global");
         assert.equal(authorization, "Bearer " + bearer);
         return new Response(null, { status: globalLogoutAllowed ? 204 : 503 });
-      case "/auth/v1/admin/users/" + uid:
-        return Response.json(user);
       case "/rest/v1/identity_memberships":
         assert.equal(url.searchParams.get("user_id"), "eq." + uid);
         return Response.json([]);
@@ -126,11 +135,11 @@ test("account HTTP routes enforce session scope, security headers and password p
   t.after(() => new Promise(resolve => server.close(resolve)));
   await once(server, "listening");
 
-  function request(path, { method = "GET", token = bearer, body } = {}) {
+  function request(path, { method = "GET", token = bearer, body, listener = server } = {}) {
     const headers = new Headers();
     if (token) headers.set("authorization", "Bearer " + token);
     if (body) headers.set("content-type", "application/json");
-    return loopbackFetch("http://127.0.0.1:" + server.address().port + path, {
+    return loopbackFetch("http://127.0.0.1:" + listener.address().port + path, {
       method, headers, body: body && JSON.stringify(body),
     });
   }
@@ -159,8 +168,8 @@ test("account HTTP routes enforce session scope, security headers and password p
   assert.deepEqual(calls.find(call => call.path === "/rest/v1/identity_profiles" && call.method === "POST")?.body,
     { user_id: uid, display_name: "New name" });
 
-  const update = current_password => request("/auth/change-password", {
-    method: "POST", body: { current_password, new_password: "replacement password" },
+  const update = (current_password, listener = server) => request("/auth/change-password", {
+    method: "POST", listener, body: { current_password, new_password: "replacement password" },
   });
   const denied = await update("incorrect password");
   assert.equal(denied.status, 401);
@@ -169,7 +178,8 @@ test("account HTTP routes enforce session scope, security headers and password p
   const cleanupFailed = await update("current valid password");
   assert.equal(cleanupFailed.status, 502);
   assert.deepEqual(await cleanupFailed.json(), { error: "reauthentication_cleanup_failed" });
-  assert.equal(calls.some(call => call.path.startsWith("/auth/v1/admin/users/")), false);
+  const wrotePassword = call => call.path === "/auth/v1/user" && call.method === "PUT";
+  assert.equal(calls.some(wrotePassword), false);
 
   localLogoutAllowed = true;
   globalLogoutAllowed = false;
@@ -178,11 +188,34 @@ test("account HTTP routes enforce session scope, security headers and password p
   assert.equal(unconfirmed.status, 502);
   assert.deepEqual(await unconfirmed.json(), { error: "password_changed_session_revoke_unconfirmed" });
   assert.deepEqual(calls.slice(start).map(call => call.path.split("?")[0]).slice(-6), [
-    "/auth/v1/token", "/auth/v1/logout", "/auth/v1/admin/users/" + uid, "/auth/v1/logout",
+    "/auth/v1/token", "/auth/v1/logout", "/auth/v1/user", "/auth/v1/logout",
     "/rest/v1/rpc/identity_confirm_no_sessions", "/rest/v1/identity_audit_log",
   ]);
-  assert.deepEqual(calls.find(call => call.path === "/auth/v1/admin/users/" + uid)?.body,
-    { password: "replacement password" });
+  assert.deepEqual(calls.find(wrotePassword)?.body,
+    { password: "replacement password", current_password: "current valid password" });
+
+  await t.test("provider policy and uncertain mutation do not fall back or claim success", async subtest => {
+    // Keep the original account scenario's real rate-limit budget intact.
+    const { app: boundaryApp } = await import("../src/server.ts?password-change-boundaries");
+    const boundaryServer = boundaryApp.listen(0, "127.0.0.1");
+    subtest.after(() => new Promise(resolve => boundaryServer.close(resolve)));
+    subtest.after(() => { passwordUpdatePolicy = null; returnedPasswordUser = uid; });
+    await once(boundaryServer, "listening");
+
+    passwordUpdatePolicy = "reauthentication_needed";
+    const policyStart = calls.length;
+    const providerNeedsProof = await update("current valid password", boundaryServer);
+    assert.equal(providerNeedsProof.status, 409);
+    assert.deepEqual(await providerNeedsProof.json(), { error: "password_reauthentication_required" });
+    assert.equal(calls.slice(policyStart).at(-1)?.method, "PUT");
+    assert.equal(calls.slice(policyStart).some(call => call.path.startsWith("/auth/v1/admin/")), false);
+
+    passwordUpdatePolicy = null;
+    returnedPasswordUser = unrelated;
+    const wrongResult = await update("current valid password", boundaryServer);
+    assert.equal(wrongResult.status, 502);
+    assert.deepEqual(await wrongResult.json(), { error: "password_update_unconfirmed" });
+  });
 
   sessionConfirmation = null;
   const unavailable = await update("current valid password");
@@ -228,7 +261,7 @@ test("account HTTP routes enforce session scope, security headers and password p
     assert.deepEqual(await response.json(), { error: "audit_unavailable", operationOutcome: "unconfirmed" });
     assert.equal(auditAborted, true, "the audit deadline actually aborted the write");
     const paths = calls.slice(since).map(call => call.path.split("?")[0]);
-    assert.ok(paths.includes("/auth/v1/admin/users/" + uid));
+    assert.ok(calls.slice(since).some(wrotePassword));
     assert.equal(paths.at(-1), "/rest/v1/identity_audit_log");
     assert.equal(paths.filter(path => path === "/rest/v1/identity_audit_log").length, 1);
     assert.deepEqual(calls.at(-1)?.body, { user_id: uid, action: "password_changed" });

@@ -17,18 +17,27 @@ to its loopback synthetic mailboxes. Tests verify:
 - A pending TOTP factor does not send an authenticator-added notice. The
   corresponding verified factor produces one notice to that account.
 - A rejected current-password proof in Identity sends no password notice.
-- **An Identity API password change currently does not send this provider
-  notice.** It delegates password replacement to the provider admin route,
-  then handles session revocation and audit separately.
-- The provider's authenticated self-service password update on the same
-  fixture produces one notice. That is not evidence for the Identity API,
-  owner-assisted administrative resets, or the hosted setup.
+- The previous administrative password update path did not produce the
+  provider notice. Identity now uses the guarded original user's
+  authenticated provider update, while retaining current-password proof,
+  proof-session cleanup, global sign-out confirmation and audit.
+- With both provider current-password and fresh-authentication settings
+  enabled in the fixture, the original TOTP-verified Identity session
+  produces one notice when changing the password. The same account's AAL1
+  session and incorrect password proof produce none. A previous test
+  qualified the provider's direct self-service path separately.
+  Neither result qualifies owner-assisted resets, SMTP reliability or
+  hosted delivery.
 
-Do not enable hosted notifications solely on this evidence. Live delivery,
-account-change coverage through Identity, suspicious-sign-in alerts,
-sender-domain configuration and signed product acceptance remain open.
-Do not change password proof, owner MFA, or session revocation just to
-make a notice fire.
+Do not enable hosted notifications solely on this evidence. The provider
+sends these notices on a best-effort basis. Live delivery, administrative
+resets, suspicious-sign-in alerts, sender-domain configuration and signed
+product acceptance remain open. The password mutation sends the original
+authorized access token, never a temporary lower-assurance proof token or an
+admin credential. If the provider demands fresher authentication, Identity
+does not fall back to an admin update: sign in again and repeat existing
+authenticator verification first. A network failure or unexpected account
+response is unconfirmed, not a prompt to repeat the mutation automatically.
 
 ## Reference-first
 
