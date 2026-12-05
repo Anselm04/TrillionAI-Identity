@@ -813,6 +813,11 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   // Identity's database. Require an anonymized intent record before either.
   // This event is not a completion receipt.
   await audit("account_deletion_intent_recorded");
+  // Confirm sign-out of other sessions before any billing or data mutation.
+  // The current session remains available if this or any later step fails.
+  if (!await confirmProviderLogout("others", p.token)) {
+    res.status(502).json({ error: "session_revoke_unconfirmed" }); return;
+  }
   for (const subscription of subscriptions.filter(x => x.store === "direct" && x.status !== "cancelled")) {
     try {
       await cancelDirectSubscriptionVerified(hooks, p.uid, subscription);
@@ -827,13 +832,6 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   }
   // Apple/Google recurring billing must be cancelled in the relevant store.
   // The user may explicitly acknowledge that risk without losing deletion rights.
-  // Revoke other sessions before deletion while keeping the current session
-  // available for retries if the provider or cleanup fails.
-  const otherSessions = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=others`, {
-    method: "POST", headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${p.token}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!otherSessions.ok) { res.status(502).json({ error: "session_revoke_unconfirmed" }); return; }
   await hooks.deleteUserData(p.uid);
   const { error } = await admin.auth.admin.deleteUser(p.uid);
   if (error) { res.status(502).json({ error: "identity_deletion_not_confirmed" }); return; }
@@ -1332,7 +1330,7 @@ app.post("/owner/customers/:id/password-recovery", limiter, guard("owner"), wrap
     p_actor: actor.uid,
     p_session: actor.sessionId,
     p_subject: subject.data,
-  });
+  }).abortSignal(AbortSignal.timeout(4_000));
   const contact = email.safeParse(data);
   if (error || (data !== null && !contact.success)) {
     res.status(503).json({ error: "recovery_authorization_unavailable" });
@@ -1343,7 +1341,7 @@ app.post("/owner/customers/:id/password-recovery", limiter, guard("owner"), wrap
     return;
   }
   if (!await permitAccountAttempt(req, res, "email-delivery", contact.data)) return;
-  const { error: deliveryError } = await publicAuthClient().auth.resetPasswordForEmail(contact.data, {
+  const { error: deliveryError } = await publicAuthClient(boundedAuthProviderFetch()).auth.resetPasswordForEmail(contact.data, {
     redirectTo: new URL("/reset/assisted", config.APP_URL).href,
     captchaToken: input.data.captchaToken,
   });

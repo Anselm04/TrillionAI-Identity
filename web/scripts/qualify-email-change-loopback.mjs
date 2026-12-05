@@ -22,10 +22,16 @@ const callback = base + '/verified';
 const get = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
 let readinessUnavailablePath = '';
 let deletionAuditUnavailable = false;
+let deletionLogoutUnconfirmed = false;
 let mountedEmailLinkFixture;
 const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFileSync(process.env.LOCAL_CERT)}, (req,res)=>{
   const url = new URL(req.url, callback);
   if (mountedEmailLinkFixture?.serve(req, res, url)) return;
+  if (process.env.LOCAL_API_DELETION === 'true' && deletionLogoutUnconfirmed &&
+      req.method === 'POST' && url.pathname === '/auth/v1/logout' && url.searchParams.get('scope') === 'others') {
+    res.writeHead(200,{'content-type':'application/json'}).end('{}');
+    return;
+  }
   if (process.env.LOCAL_API_DELETION === 'true' && deletionAuditUnavailable &&
       req.method === 'POST' && url.pathname === '/rest/v1/identity_audit_log') {
     res.writeHead(503,{'content-type':'application/json'}).end('{"message":"disposable audit unavailable"}');
@@ -2409,6 +2415,21 @@ async function qualifyApiDeletion() {
       hooks.cancelSubscription = cancelWithoutFixtureSubscription;
     }
 
+    step = 'stop before cancellation or cleanup when other-session logout is not confirmed';
+    hooks.listSubscriptions = async () => [{id:'synthetic-direct-subscription',store:'direct',status:'active',accessUntil:null}];
+    hooks.cancelSubscription = async () => { cancellationCalls++; throw Error('unexpected cancellation without logout confirmation'); };
+    deletionLogoutUnconfirmed = true;
+    try {
+      await checkError(await attempt(clear),502,'session_revoke_unconfirmed');
+      assertState(cancellationCalls===0 && hookCalls.length===0 &&
+        (await call(clear,'GET','/account/sessions')).ok,
+        'uncertain logout leaves current account active and prevents cancellation and cleanup');
+    } finally {
+      deletionLogoutUnconfirmed = false;
+      hooks.listSubscriptions = listWithoutFixtureSubscription;
+      hooks.cancelSubscription = cancelWithoutFixtureSubscription;
+    }
+
     step = 'delete only the independent eligible synthetic account';
     const deleted = await attempt(clear);
     assertState(deleted.ok && (await deleted.json()).deleted===true,'Identity confirms hard deletion of the eligible account');
@@ -2424,9 +2445,9 @@ async function qualifyApiDeletion() {
     assertState(audit.ok && entries.length===1 && entries[0].user_id===null,'only completed deletion produces anonymized audit');
     const intent = await rest('identity_audit_log?select=user_id&action=eq.account_deletion_intent_recorded');
     const attempts = await intent.json();
-    assertState(intent.ok && attempts.length===1 && attempts[0].user_id===null,
-      'successful preflight records exactly one separately anonymized intent');
-    console.log('PASS Identity API deletion: missing hooks, wrong password, last owner and pending product and unavailable audit blocked; only eligible synthetic identity removed');
+    assertState(intent.ok && attempts.length===2 && attempts.every(row=>row.user_id===null),
+      'both preflight-approved requests record separate anonymized intents, not completion');
+    console.log('PASS Identity API deletion: missing hooks, wrong password, last owner and pending product, unavailable audit and unconfirmed logout blocked; only eligible synthetic identity removed');
   } catch (error) {
     console.error(`FAIL Identity API deletion at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;

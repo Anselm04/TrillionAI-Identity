@@ -78,3 +78,9 @@ owner remains signed in, and the audit records one authorization with the
 exact actor and subject. This proves the configured disposable email and
 SDK flow, not browser rendering, real SMTP delivery, mobile callback
 behavior, or the distinct owner all-factor-loss recovery process.
+
+The owner-assisted request uses bounded waits for the authorization and
+audit RPC and for the provider email request. It does not follow a redirect
+or repeat delivery automatically. A provider outage reports delivery as
+unavailable, not successful. The selected verified address and reset
+credentials remain absent from the API response.
