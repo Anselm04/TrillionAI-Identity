@@ -114,6 +114,7 @@ async function openFixtureIdentityApi() {
       IDENTITY_SOCIAL_UNLINK: String(process.env.LOCAL_API_SOCIAL_UNLINK === 'true'),
       IDENTITY_DOMAIN_JOIN_INTAKE: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
       IDENTITY_DATABASE_ACCESS_WINDOWS: String(process.env.LOCAL_API_ACCESS_WINDOWS === 'true'),
+      IDENTITY_READINESS_EVENTS: String(process.env.LOCAL_API_READINESS_EVENTS === 'true'),
       IDENTITY_SESSION_INVENTORY_METADATA: String(process.env.LOCAL_API_SESSION_METADATA === 'true'),
       IDENTITY_DOMAIN_JOIN_REVIEW: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
       IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
@@ -451,6 +452,28 @@ async function qualifyApiReadiness() {
       await status('/ready',200,'ready');
     }
     console.log('PASS readiness requires disposable Auth and role store; liveness and recovery remain independent');
+    if (process.env.LOCAL_API_READINESS_EVENTS === 'true') {
+      const warn = console.warn;
+      const events = [];
+      console.warn = value => events.push(JSON.parse(value));
+      try {
+        readinessUnavailablePath='/auth/v1/health';
+        await status('/ready',503,'not_ready');
+        assert.deepEqual(events,[], 'a single failed probe is not a stable outage signal');
+        await status('/ready',503,'not_ready');
+        await status('/ready',503,'not_ready');
+        readinessUnavailablePath='';
+        await status('/ready',200,'ready');
+        await status('/ready',200,'ready');
+        await status('/health',200,'ok');
+        assert.deepEqual(events,[{event:'identity_readiness_unavailable'},{event:'identity_readiness_restored'}],
+          'only one fixed event is emitted for each real transition');
+        console.log('PASS private readiness events: two probes confirm each transition with no provider or account details');
+      } finally {
+        console.warn=warn;
+        readinessUnavailablePath='';
+      }
+    }
 
     step = 'confirm a synthetic customer through the real provider';
     const client = createClient(base,'synthetic-local-publishable-key',{

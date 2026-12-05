@@ -3,6 +3,7 @@ import { checkFreshAuthenticator } from "./authz.js";
 import { createPasswordDenialSignal } from "./password-denial-signal.js";
 import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
+import { createReadinessTransitions } from "./readiness-events.js";
 import { boundedAuthProviderFetch, refreshProviderDeadline } from "./auth-provider-fetch.js";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { passwordlessRequestOptions, passwordRecoveryRequestIsNeutral, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
@@ -135,6 +136,8 @@ app.get("/health", (_req, res) => res.json({ status: "ok" }));
 // Both provider paths are needed for authentication. Neither response is
 // exposed by this endpoint; the Auth listener uses only the publishable key.
 const authHealthURL=config.SUPABASE_URL+"/auth/v1/health";
+const observeReadiness=config.IDENTITY_READINESS_EVENTS
+  ? createReadinessTransitions(event=>console.warn(JSON.stringify({event}))) : undefined;
 const checkReadiness=createReadinessCheck(async signal=>{
  const authProbe=async()=>{
   const response=await fetch(authHealthURL,{
@@ -150,7 +153,7 @@ const checkReadiness=createReadinessCheck(async signal=>{
  ]);
  return auth.status==="fulfilled"&&auth.value&&roles.status==="fulfilled"&&
   !roles.value.error&&Array.isArray(roles.value.data);
-});
+},2000,observeReadiness);
 app.get("/ready",wrap(async(_req,res)=>{
  const ready=await checkReadiness();
  res.status(ready?200:503).json({status:ready?"ready":"not_ready"});

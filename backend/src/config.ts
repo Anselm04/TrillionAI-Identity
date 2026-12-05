@@ -29,6 +29,7 @@ export const config = z.object({
     }
   }),
   IDENTITY_CUSTOMER_SUPPORT_VIEW: z.enum(["true","false"]).default("false").transform(value => value === "true"),
+  IDENTITY_READINESS_EVENTS: z.enum(["true","false"]).default("false").transform(value => value === "true"),
   IDENTITY_SESSION_INVENTORY_METADATA: z.enum(["true","false"]).default("false").transform(value => value === "true"),
   IDENTITY_DATABASE_ACCESS_WINDOWS: z.enum(["true","false"]).default("false").transform(value => value === "true"),
   IDENTITY_DOMAIN_JOIN_REVIEW: z.enum(["true","false"]).default("false").transform(value => value === "true"),

@@ -22,3 +22,19 @@ The compiled API reaches real loopback Auth and PostgREST in the healthy case;
 the test interrupts each dependency separately at the local proxy, confirms
 not-ready and continued liveness, then resumes readiness without a restart.
 Hosted monitor configuration, alert routing and delivery remain unqualified.
+
+## Optional private readiness transition events
+
+With `IDENTITY_READINESS_EVENTS` enabled, process-local logs receive a
+fixed readiness event after two matching dependency probes confirm a
+transition. An initially healthy instance stays quiet. Concurrent
+requests sharing one probe count once; a timed-out probe is not followed
+by a separate queued probe while its dependencies are still settling.
+Logger failures cannot change the HTTP result. No endpoint, account
+identifier, request metadata or provider error is written to these events.
+
+The actual disposable API fixture exercises repeated failure, stable
+recovery and independent liveness. It also verifies that the public
+response remains the same minimal status. This is not a hosted log
+collector, scheduled probe, alert destination, deployment, or delivery
+test. Configured monitoring remains separate.
