@@ -87,6 +87,7 @@ async function openFixtureIdentityApi() {
       SUPABASE_SERVICE_ROLE_KEY: process.env.LOCAL_PGRST_SERVICE_KEY || 'synthetic-unused-fixture-admin-key',
       IDENTITY_RATE_MODE: 'local', TRUST_PROXY_HOPS: '0',
       IDENTITY_OWNER_EMAIL_RECOVERY: String(process.env.LOCAL_API_ASSISTED === 'true'),
+      IDENTITY_OWNER_CUSTOMER_LOOKUP: String(process.env.LOCAL_API_OWNER_LOOKUP === 'true'),
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
       IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
     });
@@ -1296,6 +1297,41 @@ async function qualifyOwnerStepup() {
     const denied = await ping(ordinaryToken);
     assertState(denied.status===403 && (await denied.json()).error==='forbidden','fresh MFA alone does not change role');
     console.log('PASS Identity API owner guard: no bearer or AAL1 denied, fresh verified TOTP admits only the synthetic database owner');
+    if (process.env.LOCAL_API_OWNER_LOOKUP === 'true') {
+      step = 'verify exact lookup is restricted to the provider-authenticated owner';
+      const target = await createFixtureAccount();
+      const lookup = (token, selector) => get(apiUrl.replace(/\/ping$/, '/customers/lookup'), {
+        method:'POST', headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+        body:JSON.stringify(selector),
+      });
+      assertState((await lookup(owner.session.access_token,{customer_id:target.uid})).status===401,
+        'owner lookup requires provider step-up');
+      assertState((await lookup(ordinaryToken,{customer_id:target.uid})).status===403,
+        'even fulfilled customer MFA does not confer lookup authority');
+
+      step = 'confirm only the exact synthetic customer ID is released';
+      for (const selector of [{email:target.email},{customer_id:target.uid}]) {
+        const response = await lookup(ownerToken,selector);
+        const result = await response.json();
+        assertState(response.ok && response.headers.get('cache-control')==='no-store' &&
+          Object.keys(result).length===1 && result.customer_id===target.uid,
+          'the owner receives only the exact synthetic customer ID');
+      }
+      assertState((await lookup(ownerToken,{customer_id:owner.uid})).status===404,
+        'the owner is not returned as a customer');
+
+      step = 'confirm committed lookup events contain no selector';
+      const auditResponse = await get(base+'/rest/v1/identity_audit_log?select=action,user_id,subject_user_id&action=in.(customer_lookup_confirmed,customer_lookup_not_confirmed)',{
+        headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+      });
+      const audit = await auditResponse.json();
+      assertState(auditResponse.ok && Array.isArray(audit) && audit.length===3 &&
+        audit.every(row=>row.user_id===owner.uid) &&
+        audit.filter(row=>row.action==='customer_lookup_confirmed' && row.subject_user_id===target.uid).length===2 &&
+        audit.filter(row=>row.action==='customer_lookup_not_confirmed' && row.subject_user_id===null).length===1,
+        'two exact matches and one neutral miss are attributed without recording the search input');
+      console.log('PASS owner customer lookup: real Auth MFA and role, exact-only UUID responses, and committed lookup audit');
+    }
     if (process.env.LOCAL_API_ASSISTED === 'true') {
       step = 'start an owner-authorized recovery for a synthetic customer';
       const target = await createFixtureAccount();

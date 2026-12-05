@@ -49,3 +49,21 @@ Baseline: `1fc54e222a596b33ceb222db6fc4b4973f9f80b7`. The mounted
 `web/scripts/qualify-owner-lookup-console.mjs` synthetic browser fixture
 checks keyboard submit, response validation and session-switch cleanup.
 No live operator environment or installed product was qualified.
+
+## Disposable Auth and database qualification
+
+With the repository's pinned loopback binaries, build the backend and run
+`bash scripts/qualify-email-change-loopback.sh --include-api-owner-lookup`.
+This mode installs the normal audit-subject migration before the lookup
+function, starts the actual Identity HTTP API and uses the local Supabase
+Auth, PostgREST, PostgreSQL and mailbox fixture. All accounts and email
+are synthetic. It proves that the owner needs provider-verified MFA,
+customer MFA alone is insufficient, exact ID and verified-email lookups
+return only the selected customer UUID, and no staff record is returned.
+The database retains two attributed successful events and one neutral miss.
+No sender, credentials, or database live outside the disposable environment.
+
+Reference: the pinned Supabase Auth user, session and MFA contracts
+(`de07a71a7245e11076c5cc385afd6cd55b71ef76`, MIT) and the exact provider
+scope in the preceding engineering record are unchanged. This fixture does
+not change Identity runtime or certify the installed operator environment.
