@@ -1,6 +1,22 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
+const scriptPolicy = "script-src 'self'; object-src 'none'; base-uri 'none'";
+const staticAssetHeaders = { "X-Content-Type-Options": "nosniff" };
+
+// Opt-in contract for a dedicated reference host. Emitting it does not
+// configure a CDN, change Vite development, or affect a host using the SDK.
+const responsePolicy = {
+  html: {
+    ...staticAssetHeaders,
+    "Content-Security-Policy": `${scriptPolicy}; frame-ancestors 'none'`,
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+  },
+  staticAssets: staticAssetHeaders,
+};
+
 // Only the built reference document owns this static policy. Dev React
 // refresh and any application embedding the Identity SDK have their own HTML.
 const referenceScriptPolicy: Plugin = {
@@ -12,9 +28,16 @@ const referenceScriptPolicy: Plugin = {
       injectTo: "head-prepend",
       attrs: {
         "http-equiv": "Content-Security-Policy",
-        content: "script-src 'self'; object-src 'none'; base-uri 'none'",
+        content: scriptPolicy,
       },
     }];
+  },
+  generateBundle() {
+    this.emitFile({
+      type: "asset",
+      fileName: "identity-response-headers.json",
+      source: JSON.stringify(responsePolicy, null, 2) + "\n",
+    });
   },
 };
 

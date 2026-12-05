@@ -134,7 +134,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 78 | IP restrictions | Trace | Current source and tests still need tracing; absence not established. |
 | 79 | Bot detection | Trace | Current source and tests still need tracing; absence not established. |
 | 80 | Breach monitoring | Trace | Current source and tests still need tracing; absence not established. |
-| 81 | Security headers | Partial | [Offline API](browser-origin-qualification.md) asserts Helmet and no-store; the [reference build](reference-web-script-policy.md) has a document policy. Configured host, proxy and framing headers remain open. |
+| 81 | Security headers | Partial | [Offline API](browser-origin-qualification.md) asserts Helmet and no-store; the [reference build](reference-web-script-policy.md) emits a document policy and a portable HTTP header policy tested over loopback. Configured host/CDN enforcement and installed-product policies remain open. |
 | 82 | Injection protection | Trace | Current source and tests still need tracing; absence not established. |
 | 83 | One-time code/link security | Partial | PKCE, consent, OAuth provisioning and SAML initiation tested. [Disposable OAuth](managed-oauth-local-qualification.md#disposable-oauth-consent-and-pkce-32-83) denies without exchange, approves with one exchange, and consumes the SDK transaction. Hosted callbacks and applicable federation remain open. |
 | 84 | Secret management and rotation | Partial | Disposable service-key issue, cutover and revocation verified. [Evidence](service-credential-qualification.md); production vault, provider secrets and signing-key rollover unverified. |
