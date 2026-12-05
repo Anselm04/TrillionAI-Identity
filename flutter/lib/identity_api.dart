@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:http/http.dart' as http;
@@ -53,6 +54,24 @@ class IdentityRequestException implements Exception {
   @override String toString() => error;
 }
 
+/// One deadline covers response headers and body; no second attempt is made.
+@visibleForTesting
+Future<http.Response> readAuthenticatedIdentityResponse(
+  String method,
+  Future<http.StreamedResponse> Function(Future<void> abortTrigger) send, {
+  Duration deadline = const Duration(seconds: 30),
+}) async {
+  final abort = Completer<void>();
+  Future<http.Response> read() async => http.Response.fromStream(await send(abort.future));
+  return read().timeout(deadline, onTimeout: () {
+    abort.complete();
+    final readOnly = const {'GET', 'HEAD'}.contains(method.toUpperCase());
+    throw IdentityRequestException(0, readOnly
+      ? 'The Identity server took too long to respond.'
+      : 'The request timed out. Check the current state before retrying.', {});
+  });
+}
+
 class IdentityApi {
   IdentityApi(this.client);
   final SupabaseClient client;
@@ -91,15 +110,16 @@ class IdentityApi {
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
     final target = resolveIdentityApiTarget(apiUrl, path, debugBuild: kDebugMode);
-    final req = http.Request(method, target);
-    req.followRedirects = false;
-    req.headers.addAll({
-      'Authorization': 'Bearer $token',
-      'Content-Type': 'application/json',
+    final response = await readAuthenticatedIdentityResponse(method, (abortTrigger) {
+      final req = http.AbortableRequest(method, target, abortTrigger: abortTrigger);
+      req.followRedirects = false;
+      req.headers.addAll({
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      });
+      if (body != null) req.body = jsonEncode(body);
+      return req.send();
     });
-    if (body != null) req.body = jsonEncode(body);
-    final response = await http.Response.fromStream(
-        await req.send().timeout(const Duration(seconds: 20)));
     final decoded = response.statusCode == 204 && response.body.trim().isEmpty ? <String,dynamic>{} : jsonDecode(response.body);
     final data = decoded is Map<String, dynamic>
         ? decoded : <String, dynamic>{};
