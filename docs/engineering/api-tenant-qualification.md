@@ -50,3 +50,27 @@ Auth/PostgREST/PostgreSQL tenant qualification still passed scoped
 discovery, roster, invitation and removal. This is not a transactional
 directory snapshot across separate pages, and not installed product
 acceptance.
+
+## One-snapshot organisation detail
+
+Reinspected Appwrite's scoped
+[`Teams/Get.php`](https://github.com/Anselm04/Appwrite-Source-Code-Reference/blob/9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d/src/Appwrite/Platform/Modules/Teams/Http/Teams/Get.php)
+(BSD-3-Clause, blob `52a66edf56d2750bf17fceedc00fe82ba258cee5`;
+commercial reference in AGENTS.md). Identity keeps its own existing
+tenant roles, uses its roster RPC's scoped read principle, and copies
+no PHP or provider authority.
+
+The detail endpoint now reads active caller membership, the exact
+unexpired session and the organisation together in one SQL snapshot.
+The function is service-role-only; it returns just organisation ID,
+name and the caller's tenant role. Absent access is indistinguishable
+from absent detail. A failed or mismatched projection is unavailable,
+not an accidental response from a different tenant. The existing
+API guard remains in force.
+
+Disposable PostgreSQL verifies the function's role grants, successful
+customer reads, foreign/suspended memberships, expired/revoked
+sessions and membership removal. The disposable API fixture
+also verifies existing tenant detail, roster, invitations and removal
+on actual Auth/PostgREST. No shared database was migrated and no
+installed client acceptance was claimed.
