@@ -42,3 +42,12 @@ active. With audit available, the fixture separately verifies actual
 deletion of the eligible synthetic account and one anonymous intent and
 one anonymous completion event. No real accounts or paid services are
 accessed.
+
+The erasure hold can be inspected by the application service, but the
+database no longer allows that service or Auth runtime roles to release
+it. The operator CLI verifies the approved product signature and local
+artifact digest before recording the evidence through verified TLS in
+an independently controlled operator environment. Disposable SQL
+checked the role boundary, and a signed synthetic receipt plus matching
+artifact passed through the complete operator command on loopback TLS.
+No real product artifact or operational authorization has been assumed.

@@ -107,10 +107,20 @@ record. The tool reads it locally and sends only its signed digest to the
 registry. The check establishes that the reviewed bytes match the receipt.
 The product remains responsible for verifying what its cleanup covered.
 
-During an approved import, omit `--verify-only` and the issuer argument. The
-operator tool then uses the configured Identity issuer. An imported mapping
-adds links only. A receipt can release the matching link after the artifact
-check succeeds. Apply migrations only after separate deployment approval.
+During an approved mapping import, omit `--verify-only` and the issuer argument.
+The tool uses the configured Identity issuer and adds links only. The
+application service may read an erasure hold but cannot release it.
+
+To record an already verified erasure receipt, use the independently controlled
+operator environment. Set `IDENTITY_PRODUCT_EVIDENCE_ISSUER` to the canonical
+HTTPS Auth issuer and `IDENTITY_PRODUCT_EVIDENCE_DATABASE_URL` to the authorized
+operator database connection. Run the same importer with the trust file,
+payload, signature and local artifact, without `--verify-only`. The CLI checks
+the product signature and artifact first, then uses certificate-verified TLS
+to record the digest through the existing database function. An application
+service credential is not an operator credential. Treat an unconfirmed
+response as unconfirmed and check the existing receipt before retrying.
+Apply migrations or operate on real accounts only after separate approval.
 
 Source review: the owner Appwrite deletion reference (BSD-3-Clause, blob `5fd307a9585997330c4ee693c476c25cd2baebb0`) checks project-owned membership dependencies. This importer keeps product identity mapping scoped to provider user UUIDs under the existing Identity erasure barrier and uses Node's Ed25519 implementation.
 
