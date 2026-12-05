@@ -40,7 +40,7 @@ export function SessionInventory({ session }: { session: ClientSessionSnapshot }
     const result=await api("/account/sessions","GET",undefined,session);
     if(!operations.current.isCurrent(ticket))return;
     if(!result.ok){setRows(null);throw Error(result.error);}
-    const accepted=readSessionInventory(result.data,activeId);
+    const accepted=readSessionInventory(result.data,activeId,result.status);
     if(!accepted){
       setRows(null);throw Error("Session inventory could not be verified.");
     }
