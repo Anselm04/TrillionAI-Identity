@@ -22,3 +22,13 @@ session/role authorization; the refresh tests distinguish explicit
 permanent, anonymous, malformed and supported legacy claims. Optional
 guest creation and verified conversion remain separate. No provider
 configuration or customer data was changed.
+
+## Actual disposable provider check
+
+`scripts/qualify-email-change-loopback.sh --qualify-api-guest-boundary`
+enables anonymous sign-in on the disposable provider only. Its actual
+guest credential is refused both at the protected account endpoint and
+when requesting Identity renewal. A different verified test customer
+still reaches their own account as a customer, and no hosted setting
+or account is used. This does not create a runtime signup option or
+qualify guest conversion.
