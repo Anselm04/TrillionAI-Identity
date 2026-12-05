@@ -3,12 +3,17 @@ import { z } from "zod";
 import { startVerifiedOwnerReplacement, type OwnerRecoveryOperatorDatabase } from "../src/owner-recovery-record.js";
 
 const uuid = z.string().uuid();
+const replacementStatus = z.enum([
+  "waiting_for_verification", "expired_same_session_only",
+  "verified_factor_pending_completion", "incident_hold", "no_matching_hold",
+]);
 const action = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("issue"), ownerId: uuid, enrollmentId: uuid, sessionId: uuid,
     evidenceSha256: z.string().regex(/^[a-f0-9]{64}$/) }),
   z.strictObject({ action: z.literal("start"), challengeId: uuid,
     ownerSignature: z.string().regex(/^[a-f0-9]{128}$/),
     approverSignature: z.string().regex(/^[a-f0-9]{128}$/) }),
+  z.strictObject({ action: z.literal("status"), ownerId: uuid, challengeId: uuid }),
   z.strictObject({ action: z.literal("finish"), challengeId: uuid, factorId: uuid }),
 ]);
 
@@ -74,6 +79,14 @@ async function main() {
         }, config.issuer);
         if (!result) throw Error("No fresh replacement authorization.");
         return result;
+      }
+      case "status": {
+        const { rows } = await client.query(
+          "select public.identity_owner_replacement_status($1, $2, $3) as status",
+          [request.ownerId, request.challengeId, config.issuer],
+        );
+        if (rows.length !== 1 || !Object.hasOwn(rows[0], "status")) throw Error("Status could not be confirmed.");
+        return { status: replacementStatus.parse(rows[0].status === null ? "no_matching_hold" : rows[0].status) };
       }
       case "finish": {
         const result = await client.query(

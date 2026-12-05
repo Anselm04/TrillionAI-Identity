@@ -71,6 +71,7 @@ psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-recovery-ceremony.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261205120000_identity_owner_recovery_lifecycle.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-recovery-lifecycle.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120000_identity_owner_factor_replacement.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120006_identity_owner_replacement_status.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-factor-replacement.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120001_identity_owner_customer_lookup.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-customer-lookup.sql

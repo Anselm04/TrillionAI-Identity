@@ -147,3 +147,35 @@ on audit failure. Fifteen targeted TypeScript tests, the backend build and
 operator script typecheck passed. The PostgreSQL fixture is in the regular
 disposable CI job. Hosted Auth qualification and actual independent
 custodian enrollment remain pending.
+
+### Read-only diagnosis of an existing hold
+
+An independently authorized operator can use the same certificate-verified
+CLI with `{"action":"status","ownerId":"<uuid>","challengeId":"<uuid>"}`.
+It binds the request to the exact owner, current challenge and configured
+issuer. The result is a single status, never a provider identifier, password,
+factor seed, bearer or proof receipt. Nothing is changed.
+
+- `waiting_for_verification`: the isolated first-party AAL1 session is
+  still present and the challenge window has not ended.
+- `expired_same_session_only`: do not use a different session. Any renewal
+  must use the existing independently signed, same-session ceremony.
+- `verified_factor_pending_completion`: the held session is linked to a
+  verified TOTP factor. The existing finish command independently rechecks
+  it; a status result never authorizes completion.
+- `incident_hold`: the provider session or recovery authority is not
+  usable. Preserve the hold and hand off to the authorized incident process.
+  Never remove safeguards as a workaround.
+- `no_matching_hold`: nothing matched this exact request; this is not
+  confirmation of normal access or of successful recovery.
+
+No application or Auth service role can execute the status function.
+It uses the same existing operator boundary, with no added provider or HTTP
+endpoint. Source references: Supabase Auth MIT revision
+`de07a71a7245e11076c5cc385afd6cd55b71ef76`,
+`internal/models/sessions.go` (blob `73211613e5be4436fa4ab8b2fb690f19021f8f60`)
+and `internal/api/mfa.go` (blob `ff1264c21aed0d227227ed72fc86e4b3c998f87d`).
+The Identity query uses the same owner/session-bound factor semantics as
+the already-qualified completion command; no upstream code was copied.
+An actually lost held session remains an incident, not an automated
+recovery path. Hosting, custody, and incident exercise remain separate.
