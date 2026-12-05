@@ -1031,6 +1031,25 @@ async function qualifyApiExport() {
       const response = await rest(table,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
       assertState(response.ok,'service role seeds only disposable fixtures');
     };
+    step = 'check private preferences, opt-in defaults and allowed settings';
+    const preferences = apiUrl+'/account/communication-preferences';
+    const requestPreference = (account, body) => get(preferences, {
+      headers: { authorization: 'Bearer '+account.token, ...(body === undefined ? {} : {'content-type':'application/json'}) },
+      ...(body === undefined ? {} : { method: 'PATCH', body: JSON.stringify(body) }),
+    });
+    assertState((await get(preferences)).status === 401, 'an anonymous request cannot read preferences');
+    const defaults = await requestPreference(subject);
+    assertState(defaults.ok && defaults.headers.get('cache-control') === 'no-store' &&
+      (await defaults.json()).optional_email_updates === false, 'a new account is not opted in');
+    assertState((await requestPreference(subject,{ optional_email_updates:true, security_emails:false })).status === 400,
+      'optional preferences cannot change required security emails');
+    for (let i=0;i<2;i++) {
+      const saved = await requestPreference(subject, { optional_email_updates:true });
+      assertState(saved.ok && (await saved.json()).optional_email_updates === true, 'explicit preference is confirmed');
+    }
+    const independent = await requestPreference(unrelated);
+    assertState(independent.ok && (await independent.json()).optional_email_updates === false,
+      'a second account retains its own default');
     step = 'seed enough Identity memberships for multiple pages plus a separate account';
     const ownIds = Array.from({length:205},()=>randomUUID());
     const foreignId = randomUUID();
@@ -1058,6 +1077,20 @@ async function qualifyApiExport() {
       ownIds.every(id=>data.memberships.some(row=>row.organisation_id===id)) &&
       !data.memberships.some(row=>row.organisation_id===foreignId),'complete paginated memberships exclude the separate account');
     assertState(data.app && Object.keys(data.app).length===0,'no product-owned export is claimed without a configured hook');
+    assertState(data.communication_preferences?.optional_email_updates === true &&
+      Object.keys(data.communication_preferences).length === 1, 'export includes only the caller’s optional preference');
+    step = 'verify opt-out and one audit per actual preference transition';
+    const off = await requestPreference(subject, { optional_email_updates:false });
+    assertState(off.ok && (await off.json()).optional_email_updates === false, 'explicit opt-out is confirmed');
+    const stored = await requestPreference(subject);
+    assertState(stored.ok && (await stored.json()).optional_email_updates === false, 'reloaded preference is off');
+    const changeAudit = await rest('identity_audit_log?select=user_id,action&action=in.(optional_email_updates_enabled,optional_email_updates_disabled)&order=id.asc');
+    const transitions = await changeAudit.json();
+    assertState(changeAudit.ok && transitions.length===2 && transitions.every(row=>row.user_id===subject.uid) &&
+      transitions[0].action==='optional_email_updates_enabled' && transitions[1].action==='optional_email_updates_disabled',
+      'repeating opt-in adds no audit; opt-in and opt-out record only their own account');
+    console.log('PASS communication preferences: authenticated opt-in and opt-out, no peer data, no mandatory-security toggle, private export and scoped audit');
+
     step = 'check the successful export is audited';
     const audit = await rest('identity_audit_log?select=user_id&action=eq.data_exported');
     const entries = await audit.json();
@@ -2276,7 +2309,7 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true') await qualifySignupDomains();
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();
   if (process.env.LOCAL_API_OWNER_STEPUP === 'true') await qualifyOwnerStepup();

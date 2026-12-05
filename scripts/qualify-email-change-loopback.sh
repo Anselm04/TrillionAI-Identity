@@ -365,7 +365,8 @@ if "$api_session_mode"; then
         "$root/supabase/migrations/20261123000005_identity_session_inventory_hardening.sql" \
         "$root/supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql" \
         "$root/supabase/migrations/20261203000003_identity_confirm_session_revocation.sql" \
-        "$root/supabase/migrations/20261204000004_identity_recorded_password_signins.sql"
+        "$root/supabase/migrations/20261204000004_identity_recorded_password_signins.sql" \
+        "$root/supabase/migrations/20261205000001_identity_communication_preferences.sql"
     if "$api_owner_revoke_mode" || "$api_assisted_mode"; then
       cat "$root/supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql"
     fi

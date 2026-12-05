@@ -150,7 +150,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 94 | Change username | Scope hold | Earlier owner direction deferred this capability; do not implement unless approved scope changes. |
 | 95 | Recovery contacts | Trace | Current source and tests still need tracing; absence not established. |
 | 96 | Connected accounts | Partial | Web and Flutter display provider-reported connected methods for the verified active session, without metadata or mutations. Hosted Google/Apple and signed-device acceptance remain open. |
-| 97 | Communication preferences | Trace | Current source and tests still need tracing; absence not established. |
+| 97 | Communication preferences | Partial | [Optional account email preference](communication-preferences.md) defaults off and is account-scoped, audited and exportable. Security and verification mail are not configurable here. Hosted and signed-device acceptance remain open. |
 | 98 | Deactivate account | Trace | Current source and tests still need tracing; absence not established. |
 | 99 | Reactivate account | Trace | Current source and tests still need tracing; absence not established. |
 | 100 | Permanent deletion | Partial | [Disposable Identity API](api-account-deletion-qualification.md) verifies ownership and erasure holds, and hard deletion only for the eligible synthetic account. Authoritative product cleanup, retention and billing remain open. |

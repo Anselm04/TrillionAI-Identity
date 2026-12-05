@@ -414,6 +414,35 @@ app.patch("/account/profile", limiter, guard(), wrap(async (req, res) => {
   if (error) { res.status(503).json({ error: "profile_not_saved" }); return; }
   res.json({ message: "Profile saved" });
 }));
+const communicationPreferencesInput = z.object({ optional_email_updates: z.boolean() }).strict();
+async function readCommunicationPreferences(uid: string) {
+  const { data, error } = await admin.from("identity_communication_preferences")
+    .select("optional_email_updates").eq("user_id", uid)
+    .abortSignal(AbortSignal.timeout(4000)).maybeSingle();
+  if (error) return null;
+  if (data === null) return { optional_email_updates: false };
+  const parsed = communicationPreferencesInput.safeParse(data);
+  return parsed.success ? parsed.data : null;
+}
+app.get("/account/communication-preferences", guard(), wrap(async (req, res) => {
+  const value = await readCommunicationPreferences(principal(req).uid);
+  if (!value) { res.status(503).json({ error: "communication_preferences_unavailable" }); return; }
+  res.json(value);
+}));
+app.patch("/account/communication-preferences", limiter, guard(), wrap(async (req, res) => {
+  const input = communicationPreferencesInput.safeParse(req.body);
+  const p = principal(req);
+  if (!input.success) { res.status(400).json({ error: "invalid_communication_preferences" }); return; }
+  const { data, error } = await admin.rpc("identity_set_communication_preferences", {
+    p_user: p.uid, p_session: p.sessionId, p_optional_email_updates: input.data.optional_email_updates,
+  }).abortSignal(AbortSignal.timeout(5000));
+  if (error) { res.status(503).json({ error: "communication_preferences_unconfirmed" }); return; }
+  if (data === null) { res.status(401).json({ error: "invalid_session" }); return; }
+  if (data !== input.data.optional_email_updates) {
+    res.status(503).json({ error: "communication_preferences_unconfirmed" }); return;
+  }
+  res.json(input.data);
+}));
 app.get("/account/billing/plans",guard(),wrap(async(_req,res)=>{
  const plans=parseCheckoutPlans(process.env.STRIPE_CHECKOUT_PLANS);
  res.json({plans:process.env.STRIPE_SECRET_KEY?plans.map(p=>({id:p.id})):[]});
@@ -494,6 +523,10 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   const p = principal(req);
   const { data, error } = await admin.from("identity_profiles").select("display_name").eq("user_id", p.uid).maybeSingle();
   if (error) { res.status(503).json({ error: "profile_export_unavailable" }); return; }
+  const communicationPreferences = await readCommunicationPreferences(p.uid);
+  if (!communicationPreferences) {
+    res.status(503).json({ error: "communication_preferences_export_unavailable" }); return;
+  }
   const ownMemberships = await collectPages(async after => {
     let query = admin.from("identity_memberships")
       .select("organisation_id,role,status,created_at").eq("user_id", p.uid)
@@ -506,7 +539,7 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   const appData = hooks.exportUserData ? await hooks.exportUserData(p.uid) : {};
   await audit("data_exported", p.uid);
   res.setHeader("Content-Disposition", 'attachment; filename="my-data.json"');
-  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: data ?? {}, memberships: ownMemberships, app: appData });
+  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: data ?? {}, communication_preferences: communicationPreferences, memberships: ownMemberships, app: appData });
 }));
 app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const p = principal(req);

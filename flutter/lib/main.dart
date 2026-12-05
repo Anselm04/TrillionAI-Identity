@@ -20,6 +20,7 @@ import 'recorded_password_sign_ins.dart';
 import 'owner_step_up_context.dart';
 import 'email_sign_in_code.dart';
 import 'profile_editor.dart';
+import 'communication_preferences.dart';
 import 'password_field.dart';
 import 'validation.dart';
 import 'recovery_approval.dart';
@@ -400,6 +401,25 @@ class _IdentityScreenState extends State<IdentityScreen> {
     );
   }
 
+  Widget communicationPreferences() {
+    final started = supabase.auth.currentSession;
+    if (started == null) return const SizedBox.shrink();
+    final sessionId = clientSessionId(started.accessToken);
+    if (sessionId == null) return const SizedBox.shrink();
+    return CommunicationPreferences(
+      key: ValueKey('comms:${started.user.id}:$sessionId'),
+      accountBusy: busy,
+      request: (method, [body]) {
+        final current = supabase.auth.currentSession;
+        if (!sameIdentitySession(started.accessToken, started.user.id,
+            current?.accessToken, current?.user.id)) {
+          return Future.error(StateError('Session changed. Please retry.'));
+        }
+        return api.request(method, '/account/communication-preferences', body);
+      },
+    );
+  }
+
   Future<void> listSubscriptions() => perform(() async {
     final ticket = operationTicket!;
     final result = await api.request('GET', '/account/subscriptions');
@@ -713,6 +733,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     const Divider(),
     connectedAccounts(),
     profileEditor(),
+    communicationPreferences(),
     const Divider(),
     field('New email', newEmail),
     FilledButton(onPressed: busy ? null : changeEmail, child: const Text('Change email')),
