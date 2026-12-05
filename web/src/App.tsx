@@ -560,7 +560,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       {connectedAccountKey && import.meta.env.VITE_IDENTITY_DOMAIN_JOIN_INTAKE === "true" &&
         <DomainJoinIntake key={"domain-intake:"+session.user.id+":"+connectedAccountKey}
           submit={() => api("/v1/domain-join-requests","POST",{},session)}/>}
-      <TeamAdministration key={"team:"+session.user.id+":"+connectedAccountKey}
+      <TeamAdministration key={"team:"+session.user.id+":"+connectedAccountKey} session={session}
         renderDomainReview={connectedAccountKey && import.meta.env.VITE_IDENTITY_DOMAIN_JOIN_REVIEW === "true"
           ? org => <DomainJoinReview key={org} load={after => api(domainJoinPagePath(org,after),"GET",undefined,session)}/>
           : undefined}/>
