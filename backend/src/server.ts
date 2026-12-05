@@ -733,10 +733,18 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
     if (error || !data) throw new Error("membership_export_unavailable");
     return data;
   }, row => row.organisation_id as string);
-  const appData = hooks.exportUserData ? await hooks.exportUserData(p.uid) : {};
+  const exportAdapter = hooks.exportUserData;
+  const appData = exportAdapter ? await exportAdapter.call(hooks,p.uid) : {};
+  // An adapter may supply Identity-owned billing records or a host-defined
+  // subset. Its presence does not attest to a complete ecosystem export.
+  const exportScope = {
+    account_records: "identity",
+    additional_records: exportAdapter ? "from_configured_adapter" : "not_configured",
+    product_coverage: "not_verified",
+  };
   await audit("data_exported", p.uid);
   res.setHeader("Content-Disposition", 'attachment; filename="my-data.json"');
-  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: data ?? {}, communication_preferences: communicationPreferences, policy_receipts: policyReceipts, memberships: ownMemberships, app: appData });
+  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: data ?? {}, communication_preferences: communicationPreferences, policy_receipts: policyReceipts, memberships: ownMemberships, app: appData, export_scope: exportScope });
 }));
 app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const p = principal(req);
