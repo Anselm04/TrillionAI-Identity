@@ -178,3 +178,15 @@ was copied. Synthetic Git tests exercise committed vs working-tree
 evidence, an unrelated change, scoped drift, invalid citations and
 unrelated Git histories. This workflow does not mark any requirement
 complete by itself.
+
+Focused positive/delegated reviews now open only their exact cited and
+inspected Git objects, batched by reviewed commit. Exact filenames are
+passed to Git as literals; special characters do not broaden lookup.
+A confirmed-missing claim still checks the whole relevant tree, including
+uncited files. Global drift rules and evidence validation are unchanged.
+In the existing 16-review fixture, two identical status runs took
+2.83–2.91 seconds before and 1.64–1.76 seconds after; complete status
+JSON including the gate was identical. This is a local observation, not a
+performance guarantee. The same MIT setup-node revision and
+`src/cache-restore.ts` above was reinspected for its declared input
+selection; no source was copied.
