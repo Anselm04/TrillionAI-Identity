@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trillionai_identity/recorded_password_sign_ins.dart';
+import 'package:trillionai_identity/identity_operation_status.dart';
 
 void main() {
   testWidgets('recorded date view refreshes and drops data after a session switch',
@@ -20,12 +21,17 @@ void main() {
     ));
 
     await show('initial');
+    final status = find.byType(IdentityOperationStatus);
+    final initialStatus = tester.element(status);
+    expect(tester.widget<IdentityOperationStatus>(status).message, isEmpty);
     expect(find.text(empty), findsNothing);
     await tester.tap(find.text(button));
     await tester.pump();
+    expect(find.text('Loading recorded sign-ins.'), findsOneWidget);
     request.complete(reply([]));
     await tester.pumpAndSettle();
     expect(find.text(empty), findsOneWidget);
+    expect(tester.element(status), same(initialStatus));
 
     request = Completer<Map<String, dynamic>>();
     await tester.tap(find.text(button));
@@ -43,6 +49,15 @@ void main() {
     final initial = label('2026-12-04T14:00:00Z');
     final previousResponse = label('2026-12-05T14:00:00Z');
     expect(find.text(initial), findsOneWidget);
+    expect(find.text('1 recorded sign-in loaded.'), findsOneWidget);
+    request = Completer<Map<String, dynamic>>();
+    await tester.tap(find.text(button));
+    await tester.pump();
+    request.completeError(StateError('fixture unavailable'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recorded sign-ins couldn’t be loaded. Try again.'), findsOneWidget);
+    expect(tester.element(status), same(initialStatus));
+    expect(find.text(initial), findsNothing);
 
     request = Completer<Map<String, dynamic>>();
     await tester.tap(find.text(button));

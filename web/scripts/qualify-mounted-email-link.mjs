@@ -341,16 +341,23 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         assert.equal(new URL(page.url()).hash, '#session-management');
         await page.getByRole('heading', { name: 'Session management', exact: true }).waitFor();
         const history = page.getByRole('region', { name: 'Recorded password sign-ins', exact: true });
+        const historyStatus = history.getByRole('status');
+        assert.equal(await historyStatus.count(),1,'history live region is present before the first request');
+        assert.equal(await historyStatus.textContent(),'');
+        await historyStatus.evaluate(node=>{node.dataset.identityStatusProbe='original';});
         await history.getByRole('button', { name: 'View recorded sign-ins', exact: true }).click();
         await history.getByText('No sign-ins were recorded from this source in the last 30 days.', { exact: true }).waitFor();
         await registration.recordSignIn();
         await history.getByRole('button', { name: 'View recorded sign-ins', exact: true }).click();
         await history.locator('time').waitFor();
         assert.equal(await history.locator('time').count(), 1, 'only the completed Identity API password sign-in is shown');
+        await historyStatus.getByText('1 recorded sign-in loaded.',{exact:true}).waitFor();
+        assert.equal(await historyStatus.getAttribute('data-identity-status-probe'),'original');
         await page.route(SITE+'/account/recorded-password-sign-ins', route =>
           route.fulfill({status:503,json:{error:'recorded_sign_ins_unavailable'}}),{times:1});
         await history.getByRole('button', { name: 'View recorded sign-ins', exact: true }).click();
-        await history.getByText('Recorded sign-ins couldn’t be loaded. Try again.',{exact:true}).waitFor();
+        await historyStatus.getByText('Recorded sign-ins couldn’t be loaded. Try again.',{exact:true}).waitFor();
+        assert.equal(await historyStatus.getAttribute('data-identity-status-probe'),'original');
         assert.equal(await history.locator('time').count(),0,'unavailable refresh removes stale dates');
         assert.equal(await history.getByText('No sign-ins were recorded from this source in the last 30 days.',{exact:true}).count(),0,
           'unavailable history is not presented as empty');

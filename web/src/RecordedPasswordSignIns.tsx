@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { api } from "./api";
 import { RequestGeneration } from "./request-generation";
+import { IdentityStatus } from "./IdentityStatus";
 
 type RecordedSignIns = { source: string; days: number; entries: { signed_in_at: string }[] };
 
@@ -39,14 +40,20 @@ export function RecordedPasswordSignIns({ session }: { session: Session }) {
     setDates(data.entries.map(entry => entry.signed_in_at));
   }
 
+  const status = busy ? "Loading recorded sign-ins."
+    : unavailable ? "Recorded sign-ins couldn’t be loaded. Try again."
+    : dates === null ? ""
+    : dates.length === 0 ? "No sign-ins were recorded from this source in the last 30 days."
+    : dates.length === 1 ? "1 recorded sign-in loaded."
+    : `${dates.length} recorded sign-ins loaded.`;
+
   return <section aria-labelledby="recorded-sign-ins">
     <h3 id="recorded-sign-ins">Recorded password sign-ins</h3>
     <p>Up to 25 password sign-ins from the last 30 days that were handled by the Identity API. Other sign-ins aren’t shown here.</p>
     <button type="button" disabled={busy} onClick={() => void load()}>
       {busy ? "Loading…" : "View recorded sign-ins"}
     </button>
-    {unavailable && <p role="status">Recorded sign-ins couldn’t be loaded. Try again.</p>}
-    {dates?.length === 0 && <p role="status">No sign-ins were recorded from this source in the last 30 days.</p>}
+    <IdentityStatus message={status}/>
     {dates && dates.length > 0 && <ol>{dates.map((stamp, index) => <li key={stamp + ":" + index}>
       <time dateTime={stamp}>{new Date(stamp).toLocaleString()}</time>
     </li>)}</ol>}
