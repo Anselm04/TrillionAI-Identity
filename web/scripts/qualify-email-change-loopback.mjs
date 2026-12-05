@@ -1679,6 +1679,16 @@ async function qualifyOwnerStepup() {
     assertState(accepted.ok && (await accepted.json()).ok===true,'owner with fresh provider-verified TOTP can use the owner route');
     step = 'verify genuine TOTP does not grant owner privileges to a customer';
     const ordinaryToken = await stepUp(ordinary);
+    if (process.env.LOCAL_API_OWNER_REPLACEMENT === 'true') {
+      step = 'verify the dual-authorized owner replacement against running disposable Auth';
+      const { qualifyOwnerReplacement } = await import('../../backend/scripts/qualify-owner-factor-replacement.mjs');
+      const additionalClient = createClient(base,'synthetic-local-publishable-key',{
+        auth:{detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      await qualifyOwnerReplacement({ owner, ownerToken, ordinaryToken, additionalClient,
+        ordinaryAccountUrl: new URL('/me', apiUrl).href, ping, fixtureAuthenticatorCode });
+      return;
+    }
     if (process.env.LOCAL_API_SUPPORT_VIEW === 'true') {
       step = 'require explicit customer consent and return only two booleans to fresh owner';
       const root = new URL(apiUrl).origin;
