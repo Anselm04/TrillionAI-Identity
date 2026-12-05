@@ -27,3 +27,14 @@ String validateAuthCallbackUrl(String value) {
   }
   return uri.toString();
 }
+
+/// A reference release must not inherit an unspecified provider callback
+/// or fall back to the legacy development redirect.
+AuthCallbacks? referenceAuthCallbacks({
+  required String verificationUrl,
+  required String recoveryUrl,
+  required bool debugBuild,
+}) {
+  if (verificationUrl.isEmpty && recoveryUrl.isEmpty && debugBuild) return null;
+  return AuthCallbacks(verificationUrl: verificationUrl, recoveryUrl: recoveryUrl);
+}

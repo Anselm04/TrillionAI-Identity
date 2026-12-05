@@ -35,6 +35,7 @@ import 'validation.dart';
 import 'recovery_approval.dart';
 import 'recovery_email_receipt.dart';
 import 'observe_native_auth.dart';
+import 'auth_callbacks.dart' show referenceAuthCallbacks;
 import 'flutter_auth_project.dart';
 
 const nativeSupportView = bool.fromEnvironment('IDENTITY_CUSTOMER_SUPPORT_VIEW');
@@ -47,27 +48,36 @@ const redirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
 const verificationLink = String.fromEnvironment('AUTH_VERIFICATION_URL');
 const recoveryLink = String.fromEnvironment('AUTH_RECOVERY_URL');
 
-AuthCallbacks? configuredCallbacks() {
-  if (verificationLink.isEmpty && recoveryLink.isEmpty) return null;
-  return AuthCallbacks(verificationUrl: verificationLink, recoveryUrl: recoveryLink);
+AuthCallbacks? configuredCallbacks() => referenceAuthCallbacks(
+  verificationUrl: verificationLink,
+  recoveryUrl: recoveryLink,
+  debugBuild: kDebugMode,
+);
+
+const _startupUnavailable =
+    'Identity sign-in is unavailable. Contact the product administrator.';
+
+void _showStartupMessage(String safeMessage) {
+  runApp(MaterialApp(home: Scaffold(body: Center(
+    child: Padding(padding: const EdgeInsets.all(20), child: Text(safeMessage)),
+  ))));
 }
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const url = String.fromEnvironment('SUPABASE_URL');
   const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-  if (url.isEmpty || key.isEmpty) {
-    throw StateError('Missing Supabase URL or publishable key');
+  if (url.isEmpty || key.isEmpty || isPrivilegedSupabaseKey(key)) {
+    _showStartupMessage(_startupUnavailable);
+    return;
   }
-  if (isPrivilegedSupabaseKey(key)) {
-    throw StateError('SUPABASE_PUBLISHABLE_KEY must not contain a privileged Supabase key.');
-  }
-  final callbacks = configuredCallbacks();
-  final protectedMobileStorage = !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
-  final providerUrl = resolveFlutterAuthProject(url,
-    allowDebugLoopback: kDebugMode && !protectedMobileStorage);
+  AuthCallbacks? callbacks;
   try {
+    callbacks = configuredCallbacks();
+    final protectedMobileStorage = !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+    final providerUrl = resolveFlutterAuthProject(url,
+      allowDebugLoopback: kDebugMode && !protectedMobileStorage);
     final authOptions = await identityFlutterAuthOptions(providerUrl, rememberSession: rememberNativeSession);
     final providerHttp = PasswordGrantHttpClient(providerUrl, http.Client());
     try {
@@ -79,9 +89,12 @@ Future<void> main() async {
       rethrow;
     }
   } on IdentityCredentialStorageUnavailable {
-    runApp(const MaterialApp(home: Scaffold(body: Center(
-      child: Text('Secure sign-in storage is unavailable. Unlock your device and reopen Identity.'),
-    ))));
+    _showStartupMessage('Secure sign-in storage is unavailable. Unlock your device and reopen Identity.');
+    return;
+  } catch (_) {
+    // Configuration and provider exceptions may carry deployment details.
+    // Never mount sign-in or reveal those diagnostics after failed startup.
+    _showStartupMessage(_startupUnavailable);
     return;
   }
   runApp(MaterialApp(home: IdentityScreen(callbacks: callbacks)));
@@ -113,8 +126,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
   late final IdentityAuth auth = IdentityAuth(
     supabase: supabase,
     requestCaptcha: widget.requestCaptcha,
-    verificationUrl: widget.callbacks?.verificationUrl ?? (redirectUrl.isEmpty ? null : redirectUrl),
-    recoveryUrl: widget.callbacks?.recoveryUrl ?? (redirectUrl.isEmpty ? null : redirectUrl),
+    verificationUrl: widget.callbacks?.verificationUrl ?? (kDebugMode && redirectUrl.isNotEmpty ? redirectUrl : null),
+    recoveryUrl: widget.callbacks?.recoveryUrl ?? (kDebugMode && redirectUrl.isNotEmpty ? redirectUrl : null),
   );
   IdentityApi get api => IdentityApi(supabase);
   bool busy = false;
