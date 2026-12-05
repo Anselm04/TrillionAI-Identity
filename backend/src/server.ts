@@ -1,6 +1,6 @@
 import { verifiedContact } from "./verified-contact.js";
 import { createReadinessCheck } from "./readiness.js";
-import { passwordlessRequestOptions, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
+import { passwordlessProviderFetch, passwordlessRequestOptions, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
 import { deliverEmailSignInLink } from "./email-link-delivery.js";
 import { requireAudit, AuditUnavailableError } from "./required-audit.js";
 import { credentialIssueInput, issueServiceKey, digestServiceKey } from "./service-credentials.js";
@@ -182,7 +182,7 @@ app.post("/auth/passwordless/email", limiter, wrap(async (req, res) => {
   if(!await permitAccountAttempt(req,res,"email-delivery",parsed.data.email))return;
   const options = passwordlessRequestOptions(new URL("/verified", config.APP_URL).href);
   try {
-    await publicAuthClient().auth.signInWithOtp({ email: parsed.data.email,
+    await publicAuthClient(passwordlessProviderFetch()).auth.signInWithOtp({ email: parsed.data.email,
       options: { ...options, captchaToken: parsed.data.captchaToken } });
   } catch { /* Do not expose account-dependent delivery errors. */ }
   res.status(202).json(neutral);

@@ -31,3 +31,14 @@ export function verificationResendIsNeutral(code: string | undefined): boolean {
 export function registrationReplyIsNeutral(code: string | undefined): boolean {
   return code === "user_already_exists" || code === "over_email_send_rate_limit";
 }
+
+
+/** Keep the provider wait bounded without retrying or following a redirect. */
+export function passwordlessProviderFetch(timeoutMs = 8_000, transport = fetch): typeof fetch {
+  const deadline = AbortSignal.timeout(timeoutMs);
+  return (input, init) => {
+    const original = init?.signal ?? (input instanceof Request ? input.signal : undefined);
+    const signal = original ? AbortSignal.any([original, deadline]) : deadline;
+    return transport(input, { ...init, redirect: "error", signal });
+  };
+}
