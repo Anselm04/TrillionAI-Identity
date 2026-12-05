@@ -110,7 +110,7 @@ Vite config paths, shared CI, and provider migrations remain conservative.
 | 51 | Password rules | Partial | [New-password validation](password-storage-qualification.md#new-password-minimum-unicode-parity-12) uses a 12-code-point minimum and the same 72-byte maximum as disposable Auth. Hosted policies remain open. |
 | 52 | Strength meter | Partial | Embedded password feedback tested; browser/device acceptance remains. |
 | 53 | Show/hide password | Partial | Embedded password feedback tested; browser/device acceptance remains. |
-| 54 | Password manager support | Partial | Embedded password feedback tested; browser/device acceptance remains. |
+| 54 | Password manager support | Partial | [Web credential hints and Flutter autofill grouping](password-manager-hints.md) distinguish the email identifier and current/new passwords. Installed password manager and signed-device acceptance remain open. |
 | 55 | One-way password hashing | Partial | Disposable Supabase Auth stores bcrypt verifiers and validates matching passwords. [Evidence](password-storage-qualification.md); hosted configuration remains unverified. |
 | 56 | Password salting | Partial | Equal synthetic passwords produce different salts in disposable Supabase Auth. [Evidence](password-storage-qualification.md); hosted configuration remains unverified. |
 | 57 | Leaked password checks | Partial | [Provider policy rejection](api-signup-resend-qualification.md#provider-password-policy-refusal-at-public-registration-12-57) is safely translated without account or breach details. Synthetic rejection fixture only; configured external breach detection and outage policy are unverified. |

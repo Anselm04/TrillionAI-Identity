@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'identity_api.dart';
+import 'identity_credential_fields.dart';
 import 'identity_operation_status.dart';
 import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
@@ -81,6 +82,8 @@ class IdentityScreen extends StatefulWidget {
 
 class _IdentityScreenState extends State<IdentityScreen> {
   final email = TextEditingController();
+  final entryPassword = TextEditingController();
+  final entryConfirmation = TextEditingController();
   final password = TextEditingController();
   final currentPassword = TextEditingController();
   final confirm = TextEditingController();
@@ -128,6 +131,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
         subscriptions = null;
         accountSessions = null;
         newEmail.clear();
+        entryPassword.clear();
+        entryConfirmation.clear();
       }
       if (state.event == AuthChangeEvent.signedIn ||
           state.event == AuthChangeEvent.signedOut ||
@@ -244,14 +249,16 @@ class _IdentityScreenState extends State<IdentityScreen> {
 
   Future<void> register() => perform(() async {
     final ticket = operationTicket;
-    await auth.register(email.text, password.text, confirm.text);
+    await auth.register(email.text, entryPassword.text, entryConfirmation.text);
     if (mounted && ticket != null && accountOperations.isCurrent(ticket)) {
+      entryPassword.clear();
+      entryConfirmation.clear();
       setState(() => message = 'If eligible, you’ll receive a verification email with the next step.');
     }
   });
 
   Future<void> signin() => perform(() async {
-    await auth.signIn(email.text, password.text);
+    await auth.signIn(email.text, entryPassword.text);
     await checkMfa();
   });
 
@@ -595,13 +602,23 @@ class _IdentityScreenState extends State<IdentityScreen> {
     await checkMfa();
   });
 
+  void selectAuthPage(String next) {
+    if (next == page || busy) return;
+    entryPassword.clear();
+    entryConfirmation.clear();
+    setState(() => page = next);
+  }
+
   Widget authForm() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Text(page == 'signup' ? 'Create account' : page == 'forgot'
       ? 'Forgot password' : page == 'resend' ? 'Resend verification' : 'Sign in',
       style: Theme.of(context).textTheme.headlineSmall),
-    field('Email', email),
-    if (page == 'signin' || page == 'signup') field('Password', password, obscured: true, newPassword: page == 'signup', showStrength: page == 'signup'),
-    if (page == 'signup') field('Confirm password', confirm, obscured: true, newPassword: true),
+    if (page == 'signin' || page == 'signup')
+      IdentityCredentialFields(
+        key: ValueKey(page), email: email, password: entryPassword,
+        confirmation: entryConfirmation, registration: page == 'signup',
+      )
+    else field('Email', email),
     FilledButton(onPressed: busy ? null : page == 'signup' ? register :
       page == 'forgot' ? forgot : page == 'resend' ? resend : signin,
       child: Text(page == 'signup' ? 'Create account' : page == 'forgot'
@@ -616,10 +633,10 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (page == 'signup' && nativeSignupWaitlistEnabled)
       SignupWaitlist(submit: (request) => api.publicPost('/auth/waitlist', request)),
     Wrap(children: [
-      TextButton(onPressed: () => setState(() => page = 'signup'), child: const Text('Create account')),
-      TextButton(onPressed: () => setState(() => page = 'signin'), child: const Text('Sign in')),
-      TextButton(onPressed: () => setState(() => page = 'forgot'), child: const Text('Forgot password')),
-      TextButton(onPressed: () => setState(() => page = 'resend'), child: const Text('Resend verification')),
+      TextButton(onPressed: busy ? null : () => selectAuthPage('signup'), child: const Text('Create account')),
+      TextButton(onPressed: busy ? null : () => selectAuthPage('signin'), child: const Text('Sign in')),
+      TextButton(onPressed: busy ? null : () => selectAuthPage('forgot'), child: const Text('Forgot password')),
+      TextButton(onPressed: busy ? null : () => selectAuthPage('resend'), child: const Text('Resend verification')),
     ]),
   ]);
 
@@ -862,7 +879,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     operationTicket = null;
     changes.cancel();
     passwordlessCode.dispose();
-    for (final c in [email, password, currentPassword, confirm, code, newEmail, deletePassword, deleteConfirmation]) {
+    for (final c in [email, entryPassword, entryConfirmation, password, currentPassword, confirm, code, newEmail, deletePassword, deleteConfirmation]) {
       c.dispose();
     }
     super.dispose();

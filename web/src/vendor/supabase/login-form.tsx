@@ -42,8 +42,8 @@ export function LoginForm({ auth, onForgot, onSignUp, headingRef, onPasswordSign
     <form onSubmit={handleLogin}>
       <h2 ref={headingRef} tabIndex={-1}>Sign in</h2>
       <label htmlFor="login-email">Email</label>
-      <input id="login-email" type="email" autoComplete="username" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
-      <PasswordField label="Password" autoComplete="current-password" required maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
+      <input id="login-email" name="username" type="email" autoComplete="username" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
+      <PasswordField label="Password" name="password" autoComplete="current-password" required maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
       {error && <p role="alert" className="error">{error}</p>}
       <button type="submit" disabled={busy}>{isLoading ? 'Signing in...' : 'Sign in'}</button>
       <button type="button" disabled={busy} onClick={onForgot}>Forgot your password?</button>

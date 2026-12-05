@@ -105,6 +105,9 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await page.goto(SITE);
         // Tab from a focused form control; Enter removes the form-local
         // trigger, so the replacement must receive keyboard focus.
+        assert.equal(await page.locator('#login-email').getAttribute('name'), 'username');
+        assert.equal(await page.locator('#login-email').getAttribute('autocomplete'), 'username');
+        assert.equal(await page.locator('input[autocomplete="current-password"]').getAttribute('name'), 'password');
         await page.locator('#login-email').focus();
         await page.keyboard.press('Tab');
         assert.ok(await page.locator('input[autocomplete="current-password"]').evaluate(el => el === document.activeElement));
@@ -134,6 +137,12 @@ export async function createMountedEmailLinkFixture(identityApiPort) {
         await page.locator('form').getByRole('button', {name:'Create account',exact:true}).focus();
         await page.keyboard.press('Enter');
         await page.waitForFunction(() => document.activeElement?.textContent === 'Create a new account', null, {timeout: 1500});
+        assert.equal(await page.locator('#signup-email').getAttribute('type'), 'email');
+        assert.equal(await page.locator('#signup-email').getAttribute('autocomplete'), 'username');
+        assert.equal(await page.locator('input[autocomplete="new-password"]').count(), 2);
+        assert.equal(await page.locator('input[name="confirm-password"]').getAttribute('autocomplete'), 'new-password');
+        assert.equal(await page.locator('input[autocomplete="current-password"]').count(), 0);
+        console.log('PASS mounted credential hints distinguish the identifier, current password, and new password');
         await page.getByRole('button', {name:'Already have an account? Sign in',exact:true}).focus();
         await page.keyboard.press('Enter');
         await page.waitForFunction(() => document.activeElement?.textContent === 'Sign in', null, {timeout: 1500});
