@@ -15,9 +15,23 @@ test("public password sign-in keeps credential denials generic and operational e
   const loopbackFetch = globalThis.fetch;
   let grant;
   let called = 0;
-  globalThis.fetch = async input => {
+  let observedSignal;
+  let observedRedirect;
+  globalThis.fetch = async (input, init) => {
     assert.equal(new URL(input).href, "https://supabase.invalid/auth/v1/token?grant_type=password");
     called++;
+    observedSignal = init?.signal;
+    observedRedirect = init?.redirect;
+    if (grant.networkError) throw new TypeError("synthetic upstream transport failure");
+    if (grant.stall) {
+      return new Promise((_,reject)=>{
+        const fallback=setTimeout(()=>reject(new Error("fixture deadline guard")),10_000);
+        observedSignal?.addEventListener("abort", ()=>{
+          clearTimeout(fallback);
+          reject(observedSignal.reason);
+        }, { once: true });
+      });
+    }
     return Response.json(grant.body, { status: grant.status });
   };
   t.after(() => { globalThis.fetch = loopbackFetch; });
@@ -61,4 +75,18 @@ test("public password sign-in keeps credential denials generic and operational e
     assert.deepEqual(await unavailable.json(), { error });
   }
   assert.equal(called, 5);
+
+  grant = { networkError: true };
+  const transportFailure = await login(credentials);
+  assert.equal(transportFailure.status, 503);
+  assert.deepEqual(await transportFailure.json(), {error:"authentication_unavailable"});
+  assert.equal(called, 6);
+
+  grant = { stall: true };
+  const stalled = await login(credentials);
+  assert.equal(stalled.status, 503);
+  assert.deepEqual(await stalled.json(), {error:"authentication_unavailable"});
+  assert.equal(observedRedirect, "error");
+  assert.equal(observedSignal?.aborted, true, "the upstream grant is actually aborted");
+  assert.equal(called, 7, "no retry or audit occurs for an incomplete grant");
 });
