@@ -42,8 +42,13 @@ account, strict input, a private export, and one audit per actual change.
 PostgreSQL qualification covers service-only privilege boundaries,
 mismatched, expired and revoked sessions, idempotence, audit rollback,
 and preference removal after account deletion. Web parsing and Flutter
-widget fixtures cover loading and confirmation boundaries. Hosted and
-signed-device acceptance remain separate.
+widget fixtures cover loading and confirmation boundaries. The strict-loopback mounted Chromium fixture
+(`--include-mounted-magic-link`) also verifies off by default, no mutation
+without an explicit save, durable opt-in and opt-out after reload, reload
+required after a forced uncertain response, and isolation when a second
+account signs in and when it signs out. The provider, database, API,
+mailboxes, TLS certificate and browser profile are all disposable. Hosted,
+installed-device and real optional delivery acceptance remain separate.
 
 At Identity baseline `dcad131aa61e6fa46be84e93f35d3461b72e6a8f`, reviewed
 the owner Appwrite reference `9aa1f4aef4ad25b0f9d49fd9b309f037bfcab22d`
