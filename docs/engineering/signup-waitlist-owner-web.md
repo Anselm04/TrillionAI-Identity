@@ -18,8 +18,15 @@ account-scoped operations rather than introducing a second authorization
 source. The verified upstream precedent for the bounded server list is
 recorded in [owner waitlist review](signup-waitlist-owner-review.md).
 
-Verified with web typecheck, production build, 104 web tests, and a
+Verified with web typecheck, production build, 106 web tests, and a
 synthetic mounted Chromium fixture using Playwright Core 1.57.0.
 The fixture uses a loopback page and synthetic contacts, with no
-provider connection. This change does not display decision controls
-or enable hosted/mobile acceptance.
+provider connection. The independently gated decision controls are disabled by default
+(`VITE_IDENTITY_OWNER_SIGNUP_WAITLIST_DECISION=false`). Selecting an
+action does not mutate anything. The confirmed action sends the opaque
+request ID and exact confirmation to the server once. Nothing is sent
+if the owner cancels. An unavailable, malformed or mismatched response
+is not success; reload the queue to check before acting again.
+A late result from an earlier session is ignored. The mounted tests
+cover confirmation, cancellation, ambiguous outcomes and session change.
+No hosted or mobile acceptance is claimed.
