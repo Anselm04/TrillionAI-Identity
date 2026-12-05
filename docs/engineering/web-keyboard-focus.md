@@ -94,3 +94,17 @@ The reference Flutter screen keeps a stable
 for its existing feedback. The widget test checks that the same live-region
 widget receives the new text. These checks do not establish spoken
 announcements on a real screen reader, mobile-device or product acceptance.
+
+### Profile and communication preference feedback
+
+The reference profile and communication-preference panels reuse the
+existing stable web and Flutter status components. The regions remain
+mounted while saves, reloads, and errors change the text. The reference
+profile section also has an accessible heading association. This does
+not change write acknowledgment, consent, or session behavior.
+
+The mounted Chromium fixture verifies that a profile rejection and a
+confirmed preference save update the same region that was present
+before the request. The Flutter profile widget regression checks the
+same component stays mounted through a confirmed save. Physical
+screen-reader, installed-product and signed-device checks remain open.

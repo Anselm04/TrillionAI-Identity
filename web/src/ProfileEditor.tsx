@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { pendingProfileName, profileNameLimit, savedProfileName } from "./profile-editor-state";
 import { RequestGeneration } from "./request-generation";
+import { IdentityStatus } from "./IdentityStatus";
 import type { ClientSessionSnapshot } from "./session-continuity";
 
 /** Parent keys this by Auth session, not rotating access token. */
@@ -58,8 +59,8 @@ export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
     setWorking(false);
   }
 
-  return <section>
-    <h2>Profile</h2>
+  return <section aria-labelledby="profile-editor-heading">
+    <h2 id="profile-editor-heading">Profile</h2>
     <label>Display name
       <input value={draft} maxLength={profileNameLimit} disabled={saved === null || working}
         onChange={event => setDraft(event.target.value)}/>
@@ -67,6 +68,6 @@ export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
     <button type="button" disabled={working || pendingProfileName(saved, draft) === undefined}
       onClick={() => void save()}>Save profile</button>
     {saved === null && !working && <button type="button" onClick={() => void load(session)}>Retry profile load</button>}
-    {(working || message) && <p role="status">{working ? (saved === null ? "Loading profile…" : "Saving profile…") : message}</p>}
+    <IdentityStatus message={working ? (saved === null ? "Loading profile…" : "Saving profile…") : message}/>
   </section>;
 }

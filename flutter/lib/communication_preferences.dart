@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
+import 'identity_operation_status.dart';
+
 typedef CommunicationPreferenceRequest = Future<Map<String, dynamic>> Function(
   String method, [Object? body]);
 
@@ -93,11 +95,9 @@ class _CommunicationPreferencesState extends State<CommunicationPreferences> {
           onPressed: widget.accountBusy ? null : _load,
           child: const Text('Reload communication preferences'),
         ),
-      if (_working || _message.isNotEmpty)
-        Semantics(
-          liveRegion: true,
-          child: Text(_working ? (_saved == null ? 'Loading preferences…' : 'Saving preference…') : _message),
-        ),
+      IdentityOperationStatus(
+        message: _working ? (_saved == null ? 'Loading preferences…' : 'Saving preference…') : _message,
+      ),
     ],
   );
 }

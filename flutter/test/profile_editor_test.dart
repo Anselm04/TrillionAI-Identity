@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trillionai_identity/profile_editor.dart';
+import 'package:trillionai_identity/identity_operation_status.dart';
 import 'package:trillionai_identity/identity_api.dart' show IdentityRequestException;
 
 Widget view(Key key, ProfileRequest request) =>
@@ -20,6 +21,8 @@ void main() {
       sent.add(body);
       return Future.value({'display_name': ''});
     }));
+    final status = find.byType(IdentityOperationStatus);
+    final mountedStatus = tester.element(status);
     expect(tester.widget<TextField>(field).enabled, isFalse);
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
     first.complete({'display_name': 'Te Awa'});
@@ -33,6 +36,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(sent, [{'display_name': ''}]);
     expect(find.text('Profile saved.'), findsOneWidget);
+    expect(tester.element(status), same(mountedStatus));
   });
 
   testWidgets('malformed or failed load cannot overwrite the saved profile', (tester) async {
