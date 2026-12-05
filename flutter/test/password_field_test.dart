@@ -25,6 +25,38 @@ void main() {
     expect(controller.text, 'example password');
   });
 
+  testWidgets('clearing or replacing a controller masks the next entry', (tester) async {
+    final first = TextEditingController(text: 'example password');
+    final next = TextEditingController(text: 'separate example');
+    addTearDown(first.dispose);
+    addTearDown(next.dispose);
+    Future<void> mount(TextEditingController controller) => tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: PasswordField(
+        label: 'New password', controller: controller, isNewPassword: true,
+      )),
+    ));
+    TextField field() => tester.widget<TextField>(find.byType(TextField));
+    await mount(first);
+    await tester.tap(find.byTooltip('Show new password'));
+    await tester.pump();
+    expect(field().obscureText, isFalse);
+    first.clear();
+    await tester.pump();
+    expect(field().obscureText, isTrue);
+    await tester.enterText(find.byType(TextField), 'another example');
+    expect(field().obscureText, isTrue);
+    await tester.tap(find.byTooltip('Show new password'));
+    await tester.pump();
+    expect(field().obscureText, isFalse);
+    await mount(next);
+    expect(field().obscureText, isTrue);
+    expect(next.text, 'separate example');
+    await tester.pumpWidget(const SizedBox.shrink());
+    first.clear();
+    next.clear();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('strength feedback updates for new passwords', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);

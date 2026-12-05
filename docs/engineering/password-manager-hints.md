@@ -21,3 +21,8 @@ interaction with an installed password manager or a signed device.
 
 Reference: [web form autofill guidance](https://web.dev/articles/sign-in-form-best-practices)
 and [Flutter autofill context lifecycle](https://api.flutter.dev/flutter/widgets/AutofillGroup/onDisposeAction.html).
+
+The Flutter password field resets its reveal state when its controller is
+cleared or replaced. An explicit reveal still applies to the current value;
+it is not inherited by a subsequent entry. The widget removes the listener
+when the controller changes or the field is disposed.
