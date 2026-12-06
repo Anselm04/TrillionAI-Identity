@@ -31,6 +31,16 @@
       "supabase/migrations/20261113000000_identity_core.sql",
       1,
       33
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      675
     ]
   ],
   "integration": [
@@ -63,6 +73,15 @@
   "provider": "Supabase Auth",
   "qualification": [
     {
+      "check_id": "rc2-qualify-user-database-restore",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-user-database-restore",
+      "date": "2026-12-06",
+      "evidence": "Disposable PostgreSQL restored user, profile, role links and access boundaries. A new Auth process signed in the original verified account. See docs/engineering/rc2-disposable-auth-evidence.md.",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass"
+    },
+    {
       "date": "2026-12-06",
       "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
       "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
@@ -76,7 +95,8 @@
   "scope": [
     "backend/src/guards.ts",
     "backend/src/supabase.ts",
-    "supabase/migrations/20261113000000_identity_core.sql"
+    "supabase/migrations/20261113000000_identity_core.sql",
+    "scripts/qualify-email-change-loopback.sh"
   ],
   "source": [
     {
@@ -86,5 +106,12 @@
       "symbol": "identity_global_roles and identity_profiles"
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "end": 675,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 635,
+      "symbol": "Disposable archive/restore and fresh Auth sign-in at the restored database"
+    }
+  ]
 }

@@ -52,6 +52,66 @@
   ],
   "engineering_ci": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
   "engineering_decision": "open for the six documented provider, contract and authority dependencies",
+  "exact_candidate_disposable_reruns": {
+    "ID-016": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-017": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-048": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --qualify-identity-access-windows",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-055": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-056": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-085": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-recovery-notice",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      },
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-assisted-recovery-notice",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-089": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-email-templates",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-111": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-social-unlink",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-126": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --qualify-user-database-restore",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ]
+  },
   "independent_testlab_backlog": "testlab-qualification-backlog.json",
   "preceding_milestone": "4b7a8d90d97df3875e52b8be0ce3d76a2f98b99f",
   "prior_targeted_verification": {

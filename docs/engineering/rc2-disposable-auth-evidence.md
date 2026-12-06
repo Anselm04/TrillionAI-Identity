@@ -21,6 +21,15 @@ Run each listed option separately with `bash scripts/qualify-email-change-loopba
 | ID-089 | `--include-email-templates` | Pinned Auth and disposable mail exercised tracked signup, password-recovery, email-change and numeric-code templates. |
 | ID-111 | `--qualify-api-social-unlink` | Only the chosen social link was removed, the normal email sign-in remained usable, the other account was unaffected and both audit records were present. |
 
-These receipts do not establish hosted mail, actual social-provider callbacks,
+Additional runs used the same candidate runtime and remained isolated:
+
+| Requirements | Option | Observed result |
+| --- | --- | --- |
+| ID-048 | `--qualify-identity-access-windows` | Older bearer and refresh were withheld by the optional cap; newer and unrelated sessions stayed active. |
+| ID-085 | `--include-recovery-notice` | A completed self-service reset sent one safe notice; requests and rejected attempts sent none. |
+| ID-085 | `--include-assisted-recovery-notice` | An owner-authorized request alone did not send a completion notice. The verified customer completed the reset, received one safe notice and lost the previous refresh session. |
+| ID-126 | `--qualify-user-database-restore` | PostgreSQL 16.16 archived and restored the disposable data, preserving accounts, profiles, roles and access boundaries. A fresh Auth process signed in the original verified account. |
+
+These receipts do not establish hosted restore, hosted mail, actual social-provider callbacks,
 signed-device behavior, or independent TestLab acceptance. They supplement,
 rather than replace, the pinned requirement-specific reviews and backlog.
