@@ -130,3 +130,6 @@ psql -X -v ON_ERROR_STOP=1 -f scripts/test-breach-response-policy.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120032_identity_guardian_revocation.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-guardian-revocation.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120034_identity_child_product_access.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-child-product-access.sql
