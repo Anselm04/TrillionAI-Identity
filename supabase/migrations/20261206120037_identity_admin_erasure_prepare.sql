@@ -48,4 +48,36 @@ revoke all on function public.identity_admin_erasure_session_gate()
  from public,anon,authenticated,service_role,supabase_auth_admin;
 create trigger identity_admin_erasure_session_gate before insert on auth.sessions
 for each row execute function public.identity_admin_erasure_session_gate();
+-- Local readiness is not external cleanup proof or permission to delete.
+-- Keep the freeze in place; a missing local mapping alone cannot prove
+-- external billing or product finality.
+create function public.identity_admin_erasure_local_ready(
+ p_operation uuid,p_subject uuid,p_requester uuid,p_plan text
+) returns boolean language plpgsql security invoker set search_path='' set lock_timeout='3s'
+as $ready$
+begin
+ lock table public.identity_global_roles in share mode;
+ lock table public.identity_memberships in share mode;
+ perform 1 from auth.users where id=p_subject and deleted_at is null for update;
+ if not found then return false; end if;
+ if not exists(
+  select 1 from public.identity_admin_erasure_freezes f
+  join public.identity_admin_erasure_approvals a on a.operation_id=f.operation_id
+  where f.subject_id=p_subject and f.operation_id=p_operation
+   and a.subject_id=p_subject and a.requester_id=p_requester
+   and a.cleanup_plan_sha256=p_plan and a.consumed_at is not null
+   and a.revoked_at is null and a.expires_at>clock_timestamp()
+ ) then return false; end if;
+ if not exists(select 1 from public.identity_global_roles where user_id=p_requester and role='owner')
+ or exists(select 1 from public.identity_global_roles where user_id=p_subject)
+ or exists(select 1 from public.identity_memberships where user_id=p_subject and role in ('owner','admin') and status='active')
+ or exists(select 1 from public.identity_product_erasure_dependencies where user_id=p_subject)
+ or exists(select 1 from public.identity_stripe_customers where user_id=p_subject)
+ or exists(select 1 from auth.sessions where user_id=p_subject)
+ then return false; end if;
+ return true;
+end;
+$ready$;
+revoke all on function public.identity_admin_erasure_local_ready(uuid,uuid,uuid,text)
+ from public,anon,authenticated,service_role,supabase_auth_admin;
 commit;
