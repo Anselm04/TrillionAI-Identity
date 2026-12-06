@@ -122,3 +122,5 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120028_identity_creden
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-credential-breach-evidence.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120029_identity_customer_recovery_contact.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-customer-recovery-contact.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120030_identity_migration_signup_admissions.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-migration-signup-admissions.sql
