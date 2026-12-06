@@ -465,7 +465,8 @@ app.get("/account/recorded-password-sign-ins", limiter, guard(), wrap(async (req
   const result = await admin.rpc("identity_list_recorded_password_signins", {
     p_user: p.uid, p_current: p.sessionId,
   }).abortSignal(signal).then(value => value, () => null);
-  if (signal.aborted || !result || result.error) {
+  // This JSON RPC does not page: a partial or deferred result is not history.
+  if (signal.aborted || !result || result.error || result.status !== 200) {
     res.status(503).json({ error: "recorded_sign_ins_unavailable" }); return;
   }
   if (result.data === null) { res.status(401).json({ error: "session_revoked" }); return; }

@@ -48,6 +48,7 @@ test("account HTTP routes enforce session scope, security headers and password p
   let historicalPolicyReceipt = null;
   let auditAborted = false;
   let historyReply = [];
+  let historyStatus = 200;
   let historyStalled = false;
   let historyAborted = false;
   let profileRows = [{display_name:"Existing name"}];
@@ -188,7 +189,8 @@ test("account HTTP routes enforce session scope, security headers and password p
             historyAborted = true;
             reject(options.signal.reason);
           }, {once:true}));
-        return Response.json(historyReply);
+        return historyStatus === 204 ? new Response(null, {status: 204})
+          : Response.json(historyReply, {status: historyStatus});
       case "/rest/v1/rpc/identity_export_policy_receipt_page":
         if (observedExportPageSignals) observedExportPageSignals.push(options.signal);
         assert.equal(body.p_user, uid);
@@ -346,6 +348,18 @@ test("account HTTP routes enforce session scope, security headers and password p
       assert.deepEqual(await timedOut.json(),{error:"recorded_sign_ins_unavailable"});
       assert.equal(historyAborted,true);
     } finally { historyStalled = false; }
+    for (const [status, data] of [
+      [206, [{signed_in_at:"2026-12-05T12:00:00Z"}]], [202, []], [204, null],
+    ]) {
+      historyStatus = status;
+      historyReply = data;
+      const incomplete = await read();
+      assert.equal(incomplete.status,503);
+      assert.equal(incomplete.headers.get("cache-control"),"no-store");
+      assert.deepEqual(await incomplete.json(),{error:"recorded_sign_ins_unavailable"});
+    }
+    historyStatus = 200;
+    historyReply = [];
     const validEmpty = await read();
     assert.equal(validEmpty.status,200);
     assert.deepEqual(await validEmpty.json(),{source:"identity_api_password",days:30,entries:[]});
