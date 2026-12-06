@@ -1,0 +1,118 @@
+{
+  "blockers": [
+    "Each product must supply authoritative mapping, deletion evidence and retention rules before enabling the destructive operation."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/product-lifecycle-evidence.ts",
+      1,
+      103
+    ],
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/test-product-erasure-barrier.sql",
+      1,
+      56
+    ],
+    [
+      "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+      1,
+      56
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2561,
+      2720
+    ]
+  ],
+  "integration": [],
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "check_id": "disposable-postgresql",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-product-erasure-barrier.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The Identity-owned erasure barrier fails closed and consumes verifiable product erasure receipts.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/product-lifecycle-evidence.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "scripts/test-product-erasure-barrier.sql"
+  ],
+  "source": [
+    {
+      "end": 872,
+      "path": "backend/src/server.ts",
+      "start": 864,
+      "symbol": "API product cleanup hold"
+    },
+    {
+      "end": 56,
+      "path": "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+      "start": 1,
+      "symbol": "database hold and auditable receipt"
+    },
+    {
+      "end": 84,
+      "path": "backend/src/product-lifecycle-evidence.ts",
+      "start": 37,
+      "symbol": "signed product evidence and artifact binding"
+    }
+  ],
+  "tests": [
+    {
+      "end": 2694,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2586,
+      "symbol": "pending product holds provider deletion"
+    },
+    {
+      "end": 12,
+      "path": "scripts/test-product-erasure-barrier.sql",
+      "start": 5,
+      "symbol": "do $test$"
+    },
+    {
+      "end": 127,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 120,
+      "symbol": "--include-api-deletion)"
+    }
+  ]
+}

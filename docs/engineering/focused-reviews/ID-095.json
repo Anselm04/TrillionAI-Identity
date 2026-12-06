@@ -1,0 +1,83 @@
+{
+  "blockers": [
+    "Approve purpose, verification, custody and notification rules for a separate recovery contact."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "There is no independent or delegated secondary recovery-contact enrollment and verification workflow.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      75
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Provider-verified primary email and optional phone can be updated with account binding.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/guards.ts",
+    "web/src/identity-auth-client.ts"
+  ],
+  "searches": [
+    {
+      "expression": "recovery.contact|requestEmailChange|requestPhoneVerification|verifiedContact",
+      "matches": 25,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 374,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 368,
+      "symbol": "async requestEmailChange"
+    },
+    {
+      "end": 428,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 422,
+      "symbol": "async requestPhoneVerification"
+    },
+    {
+      "end": 11,
+      "path": "backend/src/guards.ts",
+      "start": 5,
+      "symbol": "verifiedContact"
+    }
+  ],
+  "tests": []
+}

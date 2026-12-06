@@ -1,0 +1,156 @@
+{
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/test/new-password-boundary.test.mjs",
+      1,
+      57
+    ],
+    [
+      "flutter/lib/validation.dart",
+      1,
+      20
+    ],
+    [
+      "flutter/test/validation_test.dart",
+      1,
+      24
+    ],
+    [
+      "web/src/validation.ts",
+      1,
+      15
+    ],
+    [
+      "web/test/validation.test.mjs",
+      1,
+      18
+    ]
+  ],
+  "integration": [],
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/new-password-boundary.test.mjs"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/validation.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/validation_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The email/password entry points check the email, Unicode code-point minimum and UTF-8 byte ceiling in the SDKs and at the API boundary. Additional input cases belong in qualification unless a concrete unsupported path is found.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "web/src/validation.ts",
+    "flutter/lib/validation.dart",
+    "web/test/validation.test.mjs",
+    "flutter/test/validation_test.dart",
+    "backend/test/new-password-boundary.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 108,
+      "path": "backend/src/server.ts",
+      "start": 105,
+      "symbol": "authoritative API email and new-password validation"
+    },
+    {
+      "end": 165,
+      "path": "backend/src/server.ts",
+      "start": 162,
+      "symbol": "invalid input denied before provider signup"
+    },
+    {
+      "end": 15,
+      "path": "web/src/validation.ts",
+      "start": 1,
+      "symbol": "length, byte ceiling and confirmation for web new passwords"
+    },
+    {
+      "end": 20,
+      "path": "flutter/lib/validation.dart",
+      "start": 3,
+      "symbol": "length, byte ceiling and confirmation for Flutter new passwords"
+    }
+  ],
+  "tests": [
+    {
+      "end": 18,
+      "path": "web/test/validation.test.mjs",
+      "start": 4,
+      "symbol": "web signup validation and minimum code-point regression"
+    },
+    {
+      "end": 22,
+      "path": "flutter/test/validation_test.dart",
+      "start": 5,
+      "symbol": "Flutter signup validation and minimum code-point regression"
+    },
+    {
+      "end": 57,
+      "path": "backend/test/new-password-boundary.test.mjs",
+      "start": 6,
+      "symbol": "loopback new-password boundaries before synthetic provider"
+    },
+    {
+      "end": 56,
+      "path": "backend/test/new-password-boundary.test.mjs",
+      "start": 6,
+      "symbol": "The local input boundary preserved 12 Unicode code points and 72 UTF-8 bytes, returned neutral password feedback for a provider-only rejection, and left provider outage feedback distinct."
+    }
+  ]
+}

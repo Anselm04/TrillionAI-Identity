@@ -1,75 +1,14 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "backend/src/authz.ts",
-    "backend/src/config.ts",
-    "backend/src/guards.ts",
-    "backend/src/required-audit.ts",
-    "backend/src/server.ts",
-    "backend/src/session-id.ts",
-    "backend/src/supabase.ts",
-    "flutter/lib/account_operation_generation.dart",
-    "flutter/lib/confirmed_session_sign_out.dart",
-    "flutter/lib/identity_api.dart",
-    "flutter/lib/main.dart",
-    "flutter/lib/session_continuity.dart",
-    "flutter/test/confirmed_session_sign_out_test.dart",
-    "scripts/qualify-email-change-loopback.sh",
-    "web/scripts/qualify-email-change-loopback.mjs",
-    "web/src/App.tsx",
-    "web/src/account-operation-gate.ts",
-    "web/src/api-deadline.ts",
-    "web/src/api.ts",
-    "web/src/confirmed-session-sign-out.ts",
-    "web/src/identity-api-origin.ts",
-    "web/src/request-generation.ts",
-    "web/src/session-continuity.ts",
-    "web/test/confirmed-session-sign-out.test.mjs"
+  "blockers": [
+    "Hosted cross-device and installed product logout acceptance remain external."
   ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
   "implementation": "implemented",
-  "rationale": "Local sign-out affects the current session only; provider and application session controls preserve other authorized sessions.",
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 312,
-      "end": 335,
-      "symbol": "Bound provider logout and return the confirmed scope"
-    },
-    {
-      "path": "web/src/confirmed-session-sign-out.ts",
-      "start": 1,
-      "end": 24,
-      "symbol": "Guard app session before clearing local access"
-    },
-    {
-      "path": "flutter/lib/confirmed_session_sign_out.dart",
-      "start": 1,
-      "end": 33,
-      "symbol": "Guard native local cleanup for the confirmed scope"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 1082,
-      "end": 1165,
-      "symbol": "Actual disposable local, other and global provider session outcomes"
-    },
-    {
-      "path": "web/test/confirmed-session-sign-out.test.mjs",
-      "start": 1,
-      "end": 34,
-      "symbol": "Wrong scope and stale session rejection"
-    },
-    {
-      "path": "flutter/test/confirmed_session_sign_out_test.dart",
-      "start": 1,
-      "end": 68,
-      "symbol": "Native scoped confirmation acceptance"
-    }
-  ],
   "inspected": [
     [
       "backend/src/server.ts",
@@ -112,24 +51,108 @@
       34
     ]
   ],
-  "blockers": [
-    "Hosted cross-device and installed product logout acceptance remain external."
-  ],
+  "integration": [],
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "qualification": [
     {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "disposable-logout-scopes",
-      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-logout-scopes",
-      "evidence": "Actual disposable API and Auth verified all three allowed scopes affected only intended sessions; another account remained usable.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "web/test/confirmed-session-sign-out.test.mjs"
+      ]
     },
     {
-      "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/confirmed_session_sign_out_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  "rationale": "Local sign-out affects the current session only; provider and application session controls preserve other authorized sessions.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/account_operation_generation.dart",
+    "flutter/lib/confirmed_session_sign_out.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/test/confirmed_session_sign_out_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/confirmed-session-sign-out.ts",
+    "web/src/identity-api-origin.ts",
+    "web/src/request-generation.ts",
+    "web/src/session-continuity.ts",
+    "web/test/confirmed-session-sign-out.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 334,
+      "path": "backend/src/server.ts",
+      "start": 311,
+      "symbol": "Bound provider logout and return the confirmed scope"
+    },
+    {
+      "end": 24,
+      "path": "web/src/confirmed-session-sign-out.ts",
+      "start": 1,
+      "symbol": "Guard app session before clearing local access"
+    },
+    {
+      "end": 33,
+      "path": "flutter/lib/confirmed_session_sign_out.dart",
+      "start": 1,
+      "symbol": "Guard native local cleanup for the confirmed scope"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1165,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1082,
+      "symbol": "Actual disposable local, other and global provider session outcomes"
+    },
+    {
+      "end": 34,
+      "path": "web/test/confirmed-session-sign-out.test.mjs",
+      "start": 1,
+      "symbol": "Wrong scope and stale session rejection"
+    },
+    {
+      "end": 68,
+      "path": "flutter/test/confirmed_session_sign_out_test.dart",
+      "start": 1,
+      "symbol": "Native scoped confirmation acceptance"
+    }
+  ]
 }

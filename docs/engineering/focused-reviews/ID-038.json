@@ -1,59 +1,21 @@
 {
-  "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "implementation": "implemented",
-  "rationale": "Identity checks optional API absolute and idle access windows; pinned Auth owns enforcement of the separate configured refresh deadlines.",
-  "scope": [
-    "backend/src/checked-session-inventory.ts",
-    "backend/src/guards.ts",
-    "scripts/qualify-email-change-loopback.sh",
-    "supabase/migrations/20261206120014_identity_access_session_windows.sql",
-    "web/scripts/qualify-email-change-loopback.mjs"
-  ],
-  "source": [
-    {
-      "path": "backend/src/checked-session-inventory.ts",
-      "start": 1,
-      "end": 18,
-      "symbol": "Active and optional access-window check for the exact session"
-    },
-    {
-      "path": "backend/src/guards.ts",
-      "start": 1,
-      "end": 73,
-      "symbol": "Provider-verified protected route and active session check"
-    },
-    {
-      "path": "supabase/migrations/20261206120014_identity_access_session_windows.sql",
-      "start": 1,
-      "end": 46,
-      "symbol": "Database-owned optional idle and absolute access windows"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 2865,
-      "end": 2937,
-      "symbol": "Disposable optional Identity API expiry and cap"
-    },
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 3088,
-      "end": 3137,
-      "symbol": "Pinned Auth rejects expired renewal and preserves active control"
-    }
+  "blockers": [
+    "Hosted operator policy alignment and installed consumer acceptance remain unverified."
   ],
   "dependencies": [
     {
+      "end": 675,
       "path": "scripts/qualify-email-change-loopback.sh",
       "start": 1,
-      "end": 673,
       "symbol": "Pinned disposable provider and database runner"
     }
   ],
-  "integration": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/checked-session-inventory.ts",
@@ -63,7 +25,7 @@
     [
       "backend/src/guards.ts",
       1,
-      73
+      75
     ],
     [
       "scripts/qualify-email-change-loopback.sh",
@@ -88,7 +50,7 @@
     [
       "scripts/qualify-email-change-loopback.sh",
       641,
-      673
+      675
     ],
     [
       "supabase/migrations/20261206120014_identity_access_session_windows.sql",
@@ -111,40 +73,59 @@
       3200
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
   "qualification": [
     {
-      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
-      "status": "targeted pass",
-      "check_id": "identity-access-windows",
-      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-identity-access-windows",
-      "evidence": "Optional database policy denied expired access and enforced the API session cap for older access and renewal without revoking the provider session.",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
-      "status": "targeted pass",
-      "check_id": "provider-idle-renewal",
-      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-idle",
-      "evidence": "After provider idle expiry, the inactive session returned session_expired without replacement; the refreshed control still renewed.",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
-      "status": "targeted pass",
-      "check_id": "provider-absolute-renewal",
-      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-timebox",
-      "evidence": "Refreshing before the absolute deadline did not extend it; the expired session could not renew, while a newer control did.",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "external pending"
     }
   ],
-  "blockers": [
-    "Hosted operator policy alignment and installed consumer acceptance remain unverified."
+  "rationale": "Identity checks optional API absolute and idle access windows; pinned Auth owns enforcement of the separate configured refresh deadlines.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/checked-session-inventory.ts",
+    "backend/src/guards.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261206120014_identity_access_session_windows.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 18,
+      "path": "backend/src/checked-session-inventory.ts",
+      "start": 1,
+      "symbol": "Active and optional access-window check for the exact session"
+    },
+    {
+      "end": 75,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Provider-verified protected route and active session check"
+    },
+    {
+      "end": 46,
+      "path": "supabase/migrations/20261206120014_identity_access_session_windows.sql",
+      "start": 1,
+      "symbol": "Database-owned optional idle and absolute access windows"
+    }
+  ],
+  "tests": [
+    {
+      "end": 2937,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2865,
+      "symbol": "Disposable optional Identity API expiry and cap"
+    },
+    {
+      "end": 3137,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 3088,
+      "symbol": "Pinned Auth rejects expired renewal and preserves active control"
+    }
   ]
 }

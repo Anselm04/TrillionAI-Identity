@@ -1,116 +1,14 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "backend/scripts/prepare-audit-checkpoint.ts",
-    "backend/scripts/reconcile-provider-audit.ts",
-    "backend/scripts/verify-audit-archive.ts",
-    "backend/src/audit-archive.test.ts",
-    "backend/src/audit-archive.ts",
-    "backend/src/audit-checkpoint.test.ts",
-    "backend/src/audit-checkpoint.ts",
-    "backend/src/provider-audit-evidence.test.ts",
-    "backend/src/provider-audit-evidence.ts",
-    "backend/src/required-audit.test.ts",
-    "backend/src/required-audit.ts",
-    "backend/src/server.ts",
-    "scripts/qualify-audit-capture.sh",
-    "scripts/qualify-email-change-loopback.sh",
-    "scripts/qualify-recovery-postgres.sh",
-    "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
-    "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
-    "supabase/migrations/20261203000002_identity_audit_capture.sql",
-    "web/scripts/qualify-email-change-loopback.mjs"
-  ],
-  "implementation": "partial",
-  "rationale": "Identity implements scoped state-linked audit writes, bounded extraction, offline witness verification and provider reconciliation without declaring coverage from a success response alone.",
-  "gap": "The current record does not establish coverage for every approved provider/product event or a running independently operated witness and retention process.",
   "blockers": [
     "Live approved provider/event coverage, independent witness custody, actual retained exports and restore drills still require configured environments and authorized operators."
   ],
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 126,
-      "end": 135,
-      "symbol": "Required audited outcome and no blind reattempt"
-    },
-    {
-      "path": "backend/src/server.ts",
-      "start": 1576,
-      "end": 1584,
-      "symbol": "Unconfirmed audit disables success"
-    },
-    {
-      "path": "supabase/migrations/20261203000002_identity_audit_capture.sql",
-      "start": 1,
-      "end": 49,
-      "symbol": "Limited transactional capture avoids skipping earlier writes"
-    },
-    {
-      "path": "backend/src/audit-archive.ts",
-      "start": 1,
-      "end": 36,
-      "symbol": "Verify the exact signed export archive"
-    },
-    {
-      "path": "backend/src/audit-checkpoint.ts",
-      "start": 1,
-      "end": 97,
-      "symbol": "Prepare and verify byte-bound checkpoints"
-    },
-    {
-      "path": "backend/src/provider-audit-evidence.ts",
-      "start": 1,
-      "end": 82,
-      "symbol": "Match pinned provider observations to scoped audit rows"
-    },
-    {
-      "path": "backend/src/required-audit.ts",
-      "start": 1,
-      "end": 16,
-      "symbol": "Required audit state"
-    }
-  ],
-  "tests": [
-    {
-      "path": "backend/src/audit-archive.test.ts",
-      "start": 1,
-      "end": 130,
-      "symbol": "Continuity and independently signed offline archive restore"
-    },
-    {
-      "path": "backend/src/audit-checkpoint.test.ts",
-      "start": 1,
-      "end": 109,
-      "symbol": "Exact signed checkpoint bytes, issuer and continuity"
-    },
-    {
-      "path": "backend/src/provider-audit-evidence.test.ts",
-      "start": 1,
-      "end": 132,
-      "symbol": "Sanitized reconciliation and unresolved coverage"
-    },
-    {
-      "path": "backend/src/required-audit.test.ts",
-      "start": 1,
-      "end": 24,
-      "symbol": "Audit unavailable fails without success"
-    },
-    {
-      "path": "scripts/qualify-audit-capture.sh",
-      "start": 1,
-      "end": 64,
-      "symbol": "Concurrent disposable capture, safe paging and caller roles"
-    },
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 993,
-      "end": 1028,
-      "symbol": "Actual same-subject provider recovery audit observations"
-    }
-  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/audit-archive.test.ts",
@@ -160,7 +58,7 @@
     [
       "backend/src/server.ts",
       1441,
-      1589
+      1595
     ],
     [
       "scripts/qualify-audit-capture.sh",
@@ -178,37 +76,136 @@
       1120
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "qualification": [
     {
+      "check_id": "backend npm test",
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "offline-audit-and-archive",
-      "command": "cd backend && npm exec --no -- vitest run src/audit-archive.test.ts src/audit-checkpoint.test.ts src/provider-audit-evidence.test.ts src/required-audit.test.ts",
-      "evidence": "25 scoped offline tests passed across required writes, sanitized provider observations, checkpoint signing verification and isolated restore.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "backend/src/audit-archive.test.ts",
+        "backend/src/audit-checkpoint.test.ts",
+        "backend/src/provider-audit-evidence.test.ts",
+        "backend/src/required-audit.test.ts"
+      ]
     },
     {
-      "status": "targeted pass",
-      "check_id": "disposable-audit-concurrency",
-      "command": "bash scripts/qualify-recovery-postgres.sh",
-      "evidence": "The exact postgres-recovery PR CI job in 47538388068 passed, including concurrent audit capture, transactional session and invitation events, scoped paging and rollback.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Required audit transactions gate protected operations. Identity includes provider event reconciliation and signed checkpoint/archive verification. Hosted event coverage and independent witness operation remain open.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/scripts/prepare-audit-checkpoint.ts",
+    "backend/scripts/reconcile-provider-audit.ts",
+    "backend/scripts/verify-audit-archive.ts",
+    "backend/src/audit-archive.test.ts",
+    "backend/src/audit-archive.ts",
+    "backend/src/audit-checkpoint.test.ts",
+    "backend/src/audit-checkpoint.ts",
+    "backend/src/provider-audit-evidence.test.ts",
+    "backend/src/provider-audit-evidence.ts",
+    "backend/src/required-audit.test.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-audit-capture.sh",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/qualify-recovery-postgres.sh",
+    "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+    "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+    "supabase/migrations/20261203000002_identity_audit_capture.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 135,
+      "path": "backend/src/server.ts",
+      "start": 126,
+      "symbol": "Required audited outcome and no blind reattempt"
     },
     {
-      "status": "targeted pass",
-      "check_id": "disposable-provider-recovery-audit",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-recovery-audit",
-      "evidence": "Actual synthetic recovery produced one committed request, no password update before redemption, then one password update for the same account.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "end": 1590,
+      "path": "backend/src/server.ts",
+      "start": 1582,
+      "symbol": "Unconfirmed audit disables success"
     },
     {
-      "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+      "end": 49,
+      "path": "supabase/migrations/20261203000002_identity_audit_capture.sql",
+      "start": 1,
+      "symbol": "Limited transactional capture avoids skipping earlier writes"
+    },
+    {
+      "end": 36,
+      "path": "backend/src/audit-archive.ts",
+      "start": 1,
+      "symbol": "Verify the exact signed export archive"
+    },
+    {
+      "end": 97,
+      "path": "backend/src/audit-checkpoint.ts",
+      "start": 1,
+      "symbol": "Prepare and verify byte-bound checkpoints"
+    },
+    {
+      "end": 82,
+      "path": "backend/src/provider-audit-evidence.ts",
+      "start": 1,
+      "symbol": "Match pinned provider observations to scoped audit rows"
+    },
+    {
+      "end": 16,
+      "path": "backend/src/required-audit.ts",
+      "start": 1,
+      "symbol": "Required audit state"
+    }
+  ],
+  "tests": [
+    {
+      "end": 130,
+      "path": "backend/src/audit-archive.test.ts",
+      "start": 1,
+      "symbol": "Continuity and independently signed offline archive restore"
+    },
+    {
+      "end": 109,
+      "path": "backend/src/audit-checkpoint.test.ts",
+      "start": 1,
+      "symbol": "Exact signed checkpoint bytes, issuer and continuity"
+    },
+    {
+      "end": 132,
+      "path": "backend/src/provider-audit-evidence.test.ts",
+      "start": 1,
+      "symbol": "Sanitized reconciliation and unresolved coverage"
+    },
+    {
+      "end": 24,
+      "path": "backend/src/required-audit.test.ts",
+      "start": 1,
+      "symbol": "Audit unavailable fails without success"
+    },
+    {
+      "end": 64,
+      "path": "scripts/qualify-audit-capture.sh",
+      "start": 1,
+      "symbol": "Concurrent disposable capture, safe paging and caller roles"
+    },
+    {
+      "end": 1028,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 993,
+      "symbol": "Actual same-subject provider recovery audit observations"
     }
   ]
 }

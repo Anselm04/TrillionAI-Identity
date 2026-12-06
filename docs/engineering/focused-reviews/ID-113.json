@@ -1,124 +1,14 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "backend/src/authz.ts",
-    "backend/src/config.ts",
-    "backend/src/guards.ts",
-    "backend/src/invitations.ts",
-    "backend/src/server.ts",
-    "backend/src/session-id.ts",
-    "backend/src/supabase.ts",
-    "flutter/lib/identity_api.dart",
-    "flutter/lib/invitation_receipt.dart",
-    "flutter/lib/main.dart",
-    "flutter/lib/organisation_invitations.dart",
-    "flutter/lib/session_continuity.dart",
-    "flutter/test/organisation_invitation_receipts_test.dart",
-    "scripts/qualify-email-change-loopback.sh",
-    "scripts/test-invitation-atomic-audit.sql",
-    "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
-    "supabase/migrations/20261128000001_identity_invitation_audit.sql",
-    "supabase/organisation-invitations.sql",
-    "web/scripts/qualify-email-change-loopback.mjs",
-    "web/scripts/qualify-invitation-receipts.mjs",
-    "web/src/App.tsx",
-    "web/src/OrganisationInvitations.tsx",
-    "web/src/account-operation-gate.ts",
-    "web/src/api-deadline.ts",
-    "web/src/api.ts",
-    "web/src/identity-api-origin.ts",
-    "web/src/invitation-receipt.ts",
-    "web/src/request-generation.ts",
-    "web/src/session-continuity.ts",
-    "web/src/use-scoped-operation.ts",
-    "web/test/invitation-receipt.test.mjs"
+  "blockers": [
+    "Installed product acceptance and signed-device callback evidence remain external."
   ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
   "implementation": "implemented",
-  "rationale": "Identity implements scoped issuance, verified recipient acceptance once, and pending revocation. The reference web and native views do not disclose a private code for an incomplete or obsolete receipt.",
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 1051,
-      "end": 1094,
-      "symbol": "Caller-scoped private invitation listing, issue, exact verified-recipient acceptance and revocation"
-    },
-    {
-      "path": "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
-      "start": 38,
-      "end": 57,
-      "symbol": "Atomic single-use verified-recipient acceptance"
-    },
-    {
-      "path": "supabase/migrations/20261128000001_identity_invitation_audit.sql",
-      "start": 1,
-      "end": 36,
-      "symbol": "Atomic issue and pending revocation with audit"
-    },
-    {
-      "path": "backend/src/invitations.ts",
-      "start": 1,
-      "end": 15,
-      "symbol": "Opaque code digest, scope and expiry"
-    },
-    {
-      "path": "web/src/OrganisationInvitations.tsx",
-      "start": 1,
-      "end": 59,
-      "symbol": "Web typed receipts, session-bound output and explicit revocation"
-    },
-    {
-      "path": "web/src/invitation-receipt.ts",
-      "start": 1,
-      "end": 24,
-      "symbol": "Existing invitation response format"
-    },
-    {
-      "path": "flutter/lib/invitation_receipt.dart",
-      "start": 1,
-      "end": 31,
-      "symbol": "Flutter typed invitation receipts"
-    },
-    {
-      "path": "flutter/lib/organisation_invitations.dart",
-      "start": 1,
-      "end": 160,
-      "symbol": "Native session-bound request and private receipt"
-    },
-    {
-      "path": "flutter/lib/main.dart",
-      "start": 1017,
-      "end": 1031,
-      "symbol": "Capture same active provider session for native invitations"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 2068,
-      "end": 2289,
-      "symbol": "Disposable tenant isolation and audited invitation lifecycle"
-    },
-    {
-      "path": "web/test/invitation-receipt.test.mjs",
-      "start": 1,
-      "end": 22,
-      "symbol": "Malformed browser receipt regression"
-    },
-    {
-      "path": "web/scripts/qualify-invitation-receipts.mjs",
-      "start": 1,
-      "end": 131,
-      "symbol": "Mounted stale response and valid revocation fixture"
-    },
-    {
-      "path": "flutter/test/organisation_invitation_receipts_test.dart",
-      "start": 1,
-      "end": 86,
-      "symbol": "Native scoped receipt fixtures"
-    }
-  ],
   "inspected": [
     [
       "backend/src/invitations.ts",
@@ -196,24 +86,157 @@
       22
     ]
   ],
-  "blockers": [
-    "Installed product acceptance and signed-device callback evidence remain external."
-  ],
+  "integration": [],
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "qualification": [
     {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "disposable-tenant-invitations",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-tenant",
-      "evidence": "Actual disposable scoped discovery, assigned staff role, single-use invitation acceptance, pending revocation, last-owner protection, membership removal and matching audit.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "web/test/invitation-receipt.test.mjs"
+      ]
     },
     {
-      "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/organisation_invitation_receipts_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  "rationale": "Identity implements scoped issuance, verified recipient acceptance once, and pending revocation. The reference web and native views do not disclose a private code for an incomplete or obsolete receipt.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/invitations.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/invitation_receipt.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/organisation_invitations.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/test/organisation_invitation_receipts_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-invitation-atomic-audit.sql",
+    "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+    "supabase/migrations/20261128000001_identity_invitation_audit.sql",
+    "supabase/organisation-invitations.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-invitation-receipts.mjs",
+    "web/src/App.tsx",
+    "web/src/OrganisationInvitations.tsx",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/identity-api-origin.ts",
+    "web/src/invitation-receipt.ts",
+    "web/src/request-generation.ts",
+    "web/src/session-continuity.ts",
+    "web/src/use-scoped-operation.ts",
+    "web/test/invitation-receipt.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 1100,
+      "path": "backend/src/server.ts",
+      "start": 1057,
+      "symbol": "Caller-scoped private invitation listing, issue, exact verified-recipient acceptance and revocation"
+    },
+    {
+      "end": 57,
+      "path": "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+      "start": 38,
+      "symbol": "Atomic single-use verified-recipient acceptance"
+    },
+    {
+      "end": 36,
+      "path": "supabase/migrations/20261128000001_identity_invitation_audit.sql",
+      "start": 1,
+      "symbol": "Atomic issue and pending revocation with audit"
+    },
+    {
+      "end": 15,
+      "path": "backend/src/invitations.ts",
+      "start": 1,
+      "symbol": "Opaque code digest, scope and expiry"
+    },
+    {
+      "end": 59,
+      "path": "web/src/OrganisationInvitations.tsx",
+      "start": 1,
+      "symbol": "Web typed receipts, session-bound output and explicit revocation"
+    },
+    {
+      "end": 24,
+      "path": "web/src/invitation-receipt.ts",
+      "start": 1,
+      "symbol": "Existing invitation response format"
+    },
+    {
+      "end": 31,
+      "path": "flutter/lib/invitation_receipt.dart",
+      "start": 1,
+      "symbol": "Flutter typed invitation receipts"
+    },
+    {
+      "end": 160,
+      "path": "flutter/lib/organisation_invitations.dart",
+      "start": 1,
+      "symbol": "Native session-bound request and private receipt"
+    },
+    {
+      "end": 1064,
+      "path": "flutter/lib/main.dart",
+      "start": 1050,
+      "symbol": "Capture same active provider session for native invitations"
+    }
+  ],
+  "tests": [
+    {
+      "end": 2299,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2078,
+      "symbol": "Disposable tenant isolation and audited invitation lifecycle"
+    },
+    {
+      "end": 22,
+      "path": "web/test/invitation-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Malformed browser receipt regression"
+    },
+    {
+      "end": 131,
+      "path": "web/scripts/qualify-invitation-receipts.mjs",
+      "start": 1,
+      "symbol": "Mounted stale response and valid revocation fixture"
+    },
+    {
+      "end": 86,
+      "path": "flutter/test/organisation_invitation_receipts_test.dart",
+      "start": 1,
+      "symbol": "Native scoped receipt fixtures"
+    }
+  ]
 }

@@ -1,104 +1,49 @@
 {
-  "revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "implementation": "implemented",
-  "rationale": "The approved exact-search capability is implemented for the global owner. Search by verified email or exact customer UUID returns only one customer UUID, with an audit. Broad enumeration and staff or tenant-owner directory access are not authorized by this workflow.",
-  "scope": [
-    "backend/src/config.ts",
-    "backend/src/guards.ts",
-    "backend/src/server.ts",
-    "scripts/qualify-email-change-loopback.sh",
-    "scripts/test-owner-customer-lookup.sql",
-    "supabase/migrations/20261206120001_identity_owner_customer_lookup.sql",
-    "web/scripts/qualify-email-change-loopback.mjs",
-    "web/scripts/qualify-owner-lookup-console.mjs",
-    "web/src/App.tsx",
-    "web/src/OwnerCustomerLookup.tsx",
-    "web/src/owner-customer-lookup.ts"
-  ],
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 1369,
-      "end": 1393,
-      "symbol": "Owner-only exact verified customer lookup; no directory"
-    },
-    {
-      "path": "supabase/migrations/20261206120001_identity_owner_customer_lookup.sql",
-      "start": 1,
-      "end": 54,
-      "symbol": "Verified exact selector with active owner MFA session and mandatory audit"
-    },
-    {
-      "path": "web/src/OwnerCustomerLookup.tsx",
-      "start": 1,
-      "end": 82,
-      "symbol": "Private form and session-loss handling"
-    },
-    {
-      "path": "web/src/owner-customer-lookup.ts",
-      "start": 1,
-      "end": 36,
-      "symbol": "Default-off owner visibility, exact request and result validation"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 1915,
-      "end": 1949,
-      "symbol": "Disposable API real Auth MFA and committed lookup audit"
-    },
-    {
-      "path": "web/scripts/qualify-owner-lookup-console.mjs",
-      "start": 1,
-      "end": 103,
-      "symbol": "Mounted reference owner console: keyboard, redacted exact receipt, stale-session handling"
-    },
-    {
-      "path": "scripts/test-owner-customer-lookup.sql",
-      "start": 1,
-      "end": 91,
-      "symbol": "SQL lookup privileges, invalid sessions, no partial directory, audit"
-    }
+  "blockers": [
+    "Real operator environment and installed product acceptance remain pending. The feature stays off by default."
   ],
   "dependencies": [
     {
+      "end": 43,
       "path": "backend/src/config.ts",
       "start": 43,
-      "end": 43,
       "symbol": "Owner lookup defaults off"
     },
     {
+      "end": 634,
       "path": "web/src/App.tsx",
-      "start": 616,
-      "end": 625,
+      "start": 625,
       "symbol": "Owner-only conditional console with session-scoped request"
     },
     {
+      "end": 75,
       "path": "backend/src/guards.ts",
       "start": 1,
-      "end": 73,
       "symbol": "Privileged guard and fresh verified MFA"
     },
     {
+      "end": 675,
       "path": "scripts/qualify-email-change-loopback.sh",
       "start": 1,
-      "end": 673,
       "symbol": "Pinned disposable real Auth/PostgreSQL tooling"
     }
   ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/config.ts",
       1,
-      89
+      90
     ],
     [
       "backend/src/guards.ts",
       1,
-      73
+      75
     ],
     [
       "backend/src/server.ts",
@@ -128,7 +73,7 @@
     [
       "scripts/qualify-email-change-loopback.sh",
       641,
-      673
+      675
     ],
     [
       "scripts/test-owner-customer-lookup.sql",
@@ -171,31 +116,89 @@
       36
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
   "qualification": [
     {
+      "check_id": "disposable-postgresql",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "owner-exact-search-disposable-auth",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-lookup",
-      "evidence": "Disposable HTTP qualified owner role and fresh real Auth MFA, exact results only, verified email, neutral miss and committed audit.",
-      "revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "scripts/test-owner-customer-lookup.sql"
+      ]
     },
     {
-      "status": "targeted pass",
-      "check_id": "owner-exact-search-mounted",
-      "command": "node web/scripts/qualify-owner-lookup-console.mjs",
-      "evidence": "Pinned browser fixture covered keyboard submission, receipt validation and session-switch cleanup.",
-      "revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3"
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "blockers": [
-    "Real operator environment and installed product acceptance remain pending. The feature stays off by default."
+  "rationale": "The approved exact-search capability is implemented for the global owner. Search by verified email or exact customer UUID returns only one customer UUID, with an audit. Broad enumeration and staff or tenant-owner directory access are not authorized by this workflow.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-owner-customer-lookup.sql",
+    "supabase/migrations/20261206120001_identity_owner_customer_lookup.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-owner-lookup-console.mjs",
+    "web/src/App.tsx",
+    "web/src/OwnerCustomerLookup.tsx",
+    "web/src/owner-customer-lookup.ts"
+  ],
+  "source": [
+    {
+      "end": 1396,
+      "path": "backend/src/server.ts",
+      "start": 1372,
+      "symbol": "Owner-only exact verified customer lookup; no directory"
+    },
+    {
+      "end": 54,
+      "path": "supabase/migrations/20261206120001_identity_owner_customer_lookup.sql",
+      "start": 1,
+      "symbol": "Verified exact selector with active owner MFA session and mandatory audit"
+    },
+    {
+      "end": 82,
+      "path": "web/src/OwnerCustomerLookup.tsx",
+      "start": 1,
+      "symbol": "Private form and session-loss handling"
+    },
+    {
+      "end": 36,
+      "path": "web/src/owner-customer-lookup.ts",
+      "start": 1,
+      "symbol": "Default-off owner visibility, exact request and result validation"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1949,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1915,
+      "symbol": "Disposable API real Auth MFA and committed lookup audit"
+    },
+    {
+      "end": 103,
+      "path": "web/scripts/qualify-owner-lookup-console.mjs",
+      "start": 1,
+      "symbol": "Mounted reference owner console: keyboard, redacted exact receipt, stale-session handling"
+    },
+    {
+      "end": 91,
+      "path": "scripts/test-owner-customer-lookup.sql",
+      "start": 1,
+      "symbol": "SQL lookup privileges, invalid sessions, no partial directory, audit"
+    }
   ]
 }

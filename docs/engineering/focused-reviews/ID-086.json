@@ -1,45 +1,57 @@
 {
-  "revision": "c8ef807bc4655564d4041623de33f86a4149305d",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-06",
-  "implementation": "implemented",
-  "rationale": "Recent successful Identity API password sign-in history is scoped to the active verified login, returns only dates and rejects incomplete database, web and native read results. Direct provider methods remain explicitly outside the result.",
-  "scope": [
-    ".github/workflows/identity-validation.yml",
-    "backend/src/authz.ts",
-    "backend/src/guards.ts",
-    "backend/src/required-audit.ts",
-    "backend/src/server.ts",
-    "backend/src/shared-rate.ts",
-    "backend/src/supabase.ts",
-    "backend/test/account-http.test.mjs",
-    "flutter/lib/identity_api.dart",
-    "flutter/lib/identity_operation_status.dart",
-    "flutter/lib/main.dart",
-    "flutter/lib/recorded_password_sign_ins.dart",
-    "flutter/lib/recorded_password_sign_ins_receipt.dart",
-    "flutter/lib/session_continuity.dart",
-    "flutter/lib/trillionai_identity.dart",
-    "flutter/test/recorded_password_sign_ins_receipt_test.dart",
-    "flutter/test/recorded_password_sign_ins_test.dart",
-    "scripts/qualify-email-change-loopback.sh",
-    "scripts/qualify-recovery-postgres.sh",
-    "scripts/test-recorded-password-signins.sql",
-    "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
-    "web/scripts/qualify-email-change-loopback.mjs",
-    "web/scripts/qualify-mounted-email-link.mjs",
-    "web/src/App.tsx",
-    "web/src/IdentityStatus.tsx",
-    "web/src/RecordedPasswordSignIns.tsx",
-    "web/src/api-deadline.ts",
-    "web/src/api.ts",
-    "web/src/identity-auth-client.ts",
-    "web/src/recorded-password-sign-ins-receipt.ts",
-    "web/src/request-generation.ts",
-    "web/src/session-continuity.ts",
-    "web/src/supabase.ts",
-    "web/test/recorded-password-sign-ins-receipt.test.mjs"
+  "blockers": [
+    "Direct provider and installed-product history aggregation, hosted acceptance and signed-device use remain outside this verified Identity API projection."
   ],
+  "dependencies": [
+    {
+      "end": 75,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Active verified identity session guard"
+    },
+    {
+      "end": 572,
+      "path": "web/src/App.tsx",
+      "start": 559,
+      "symbol": "Reference component keyed to account and login"
+    },
+    {
+      "end": 44,
+      "path": "web/src/api.ts",
+      "start": 11,
+      "symbol": "Web authenticated transport with before/after continuity"
+    },
+    {
+      "end": 972,
+      "path": "flutter/lib/main.dart",
+      "start": 963,
+      "symbol": "Native component keyed to account and login"
+    },
+    {
+      "end": 673,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "symbol": "Pinned disposable loopback toolchain and modes"
+    },
+    {
+      "end": 18,
+      "path": "scripts/qualify-recovery-postgres.sh",
+      "start": 16,
+      "symbol": "Database qualification calls exact history fixture"
+    },
+    {
+      "end": 90,
+      "path": ".github/workflows/identity-validation.yml",
+      "start": 79,
+      "symbol": "Pinned Flutter analysis and widget suite"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "c8ef807bc4655564d4041623de33f86a4149305d",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       ".github/workflows/identity-validation.yml",
@@ -49,7 +61,7 @@
     [
       "backend/src/guards.ts",
       1,
-      73
+      75
     ],
     [
       "backend/src/server.ts",
@@ -75,11 +87,6 @@
       "flutter/lib/identity_api.dart",
       161,
       280
-    ],
-    [
-      "flutter/lib/main.dart",
-      801,
-      960
     ],
     [
       "flutter/lib/main.dart",
@@ -182,194 +189,203 @@
       23
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "c8ef807bc4655564d4041623de33f86a4149305d",
+  "qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/recorded-password-sign-ins-receipt.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/recorded_password_sign_ins_receipt_test.dart",
+        "flutter/test/recorded_password_sign_ins_test.dart"
+      ]
+    },
+    {
+      "check_id": "disposable-postgresql",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-recorded-password-signins.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Recent successful Identity API password sign-in history is scoped to the active verified login, returns only dates and rejects incomplete database, web and native read results. Direct provider methods remain explicitly outside the result.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    ".github/workflows/identity-validation.yml",
+    "backend/src/authz.ts",
+    "backend/src/guards.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "backend/src/shared-rate.ts",
+    "backend/src/supabase.ts",
+    "backend/test/account-http.test.mjs",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/identity_operation_status.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/recorded_password_sign_ins.dart",
+    "flutter/lib/recorded_password_sign_ins_receipt.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/recorded_password_sign_ins_receipt_test.dart",
+    "flutter/test/recorded_password_sign_ins_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/qualify-recovery-postgres.sh",
+    "scripts/test-recorded-password-signins.sql",
+    "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/src/IdentityStatus.tsx",
+    "web/src/RecordedPasswordSignIns.tsx",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/recorded-password-sign-ins-receipt.ts",
+    "web/src/request-generation.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "web/test/recorded-password-sign-ins-receipt.test.mjs"
+  ],
   "source": [
     {
+      "end": 279,
       "path": "backend/src/server.ts",
       "start": 262,
-      "end": 279,
       "symbol": "Verified Identity API password login completion audit"
     },
     {
+      "end": 479,
       "path": "backend/src/server.ts",
-      "start": 456,
-      "end": 476,
+      "start": 459,
       "symbol": "Current-session history and final PostgREST response boundary"
     },
     {
+      "end": 45,
       "path": "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
       "start": 1,
-      "end": 45,
       "symbol": "Caller/session-bound date-only projection with limit and period"
     },
     {
+      "end": 58,
       "path": "web/src/RecordedPasswordSignIns.tsx",
       "start": 1,
-      "end": 58,
       "symbol": "Web history status, generation invalidation, and exact receipt"
     },
     {
+      "end": 17,
       "path": "web/src/recorded-password-sign-ins-receipt.ts",
       "start": 1,
-      "end": 17,
       "symbol": "Final 200 and only bounded timestamps"
     },
     {
+      "end": 67,
       "path": "flutter/lib/recorded_password_sign_ins.dart",
       "start": 1,
-      "end": 67,
       "symbol": "Native status and disposal of prior history"
     },
     {
+      "end": 23,
       "path": "flutter/lib/recorded_password_sign_ins_receipt.dart",
       "start": 1,
-      "end": 23,
       "symbol": "Native final 200 and date-only receipt"
     },
     {
+      "end": 155,
       "path": "flutter/lib/identity_api.dart",
       "start": 145,
-      "end": 155,
       "symbol": "Native history before-request session binding"
     },
     {
+      "end": 279,
       "path": "flutter/lib/identity_api.dart",
       "start": 244,
-      "end": 279,
       "symbol": "Native post-response session and exact receipt checks"
     }
   ],
   "tests": [
     {
+      "end": 371,
       "path": "backend/test/account-http.test.mjs",
       "start": 337,
-      "end": 371,
       "symbol": "Reject deferred, bodyless, partial or unavailable results without masking them as empty or revoked"
     },
     {
+      "end": 66,
       "path": "scripts/test-recorded-password-signins.sql",
       "start": 1,
-      "end": 66,
       "symbol": "Disposable PostgreSQL session and account scope"
     },
     {
+      "end": 1277,
       "path": "web/scripts/qualify-email-change-loopback.mjs",
       "start": 1246,
-      "end": 1277,
       "symbol": "Disposable actual Identity and provider sign-in evidence"
     },
     {
+      "end": 386,
       "path": "web/scripts/qualify-mounted-email-link.mjs",
       "start": 349,
-      "end": 386,
       "symbol": "Actual complete history and simulated partial/error responses in browser"
     },
     {
+      "end": 23,
       "path": "web/test/recorded-password-sign-ins-receipt.test.mjs",
       "start": 1,
-      "end": 23,
       "symbol": "Web exact receipt and all-or-nothing date projection"
     },
     {
+      "end": 80,
       "path": "flutter/test/recorded_password_sign_ins_test.dart",
       "start": 1,
-      "end": 80,
       "symbol": "Flutter scoped refresh and old-session dismissal"
     },
     {
+      "end": 45,
       "path": "flutter/test/recorded_password_sign_ins_receipt_test.dart",
       "start": 1,
-      "end": 45,
       "symbol": "Flutter exact status and bounded projected date tests"
     }
-  ],
-  "dependencies": [
-    {
-      "path": "backend/src/guards.ts",
-      "start": 1,
-      "end": 73,
-      "symbol": "Active verified identity session guard"
-    },
-    {
-      "path": "web/src/App.tsx",
-      "start": 558,
-      "end": 571,
-      "symbol": "Reference component keyed to account and login"
-    },
-    {
-      "path": "web/src/api.ts",
-      "start": 11,
-      "end": 44,
-      "symbol": "Web authenticated transport with before/after continuity"
-    },
-    {
-      "path": "flutter/lib/main.dart",
-      "start": 958,
-      "end": 967,
-      "symbol": "Native component keyed to account and login"
-    },
-    {
-      "path": "scripts/qualify-email-change-loopback.sh",
-      "start": 1,
-      "end": 673,
-      "symbol": "Pinned disposable loopback toolchain and modes"
-    },
-    {
-      "path": "scripts/qualify-recovery-postgres.sh",
-      "start": 16,
-      "end": 18,
-      "symbol": "Database qualification calls exact history fixture"
-    },
-    {
-      "path": ".github/workflows/identity-validation.yml",
-      "start": 79,
-      "end": 90,
-      "symbol": "Pinned Flutter analysis and widget suite"
-    }
-  ],
-  "integration": [],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "recorded-sign-in-disposable",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-sessions",
-      "evidence": "Real disposable Auth and PostgREST showed caller-owned date-only entries, excluded provider-only sign-ins, and denied a revoked session.",
-      "revision": "c8ef807bc4655564d4041623de33f86a4149305d",
-      "date": "2026-12-06",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "mounted-web-history-receipt",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
-      "evidence": "Actual compiled reference browser verified empty and populated reads and sign-out; fixture 503/206 replies display unavailable, and complete history resumes.",
-      "revision": "c8ef807bc4655564d4041623de33f86a4149305d",
-      "date": "2026-12-06",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "exact-reference-flutter",
-      "command": "flutter test",
-      "evidence": "Exact main run 47588114814 Flutter job passed compiled analysis, receipt and widget tests.",
-      "revision": "c8ef807bc4655564d4041623de33f86a4149305d",
-      "date": "2026-12-06",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "exact-account-http-and-postgres",
-      "command": "bash scripts/qualify-recovery-postgres.sh",
-      "evidence": "Exact main run 47588114814 PostgreSQL job exercised the session-bound date projection; exact backend job verified incomplete database responses and normal outcomes.",
-      "revision": "c8ef807bc4655564d4041623de33f86a4149305d",
-      "date": "2026-12-06",
-      "exit_code": 0
-    },
-    {
-      "revision": "c8ef807bc4655564d4041623de33f86a4149305d",
-      "status": "external pending"
-    }
-  ],
-  "blockers": [
-    "Direct provider and installed-product history aggregation, hosted acceptance and signed-device use remain outside this verified Identity API projection."
   ]
 }

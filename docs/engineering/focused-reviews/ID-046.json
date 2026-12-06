@@ -1,122 +1,21 @@
 {
-  "revision": "f4c7f68b36c429c6132457c30a52951e009b4541",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "implementation": "implemented",
-  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "rationale": "Identity lists only the authenticated account sessions and atomically audits scoped revocation. Both reference screens require a final confirmed list before showing actionable rows.",
-  "scope": [
-    "backend/src/server.ts",
-    "flutter/lib/identity_api.dart",
-    "flutter/lib/main.dart",
-    "flutter/lib/session_inventory_receipt.dart",
-    "flutter/test/session_inventory_receipt_test.dart",
-    "scripts/qualify-email-change-loopback.sh",
-    "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
-    "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
-    "web/scripts/qualify-email-change-loopback.mjs",
-    "web/scripts/qualify-session-inventory-receipts.mjs",
-    "web/src/SessionInventory.tsx",
-    "web/src/session-inventory-receipt.ts",
-    "web/test/session-inventory-receipt.test.mjs"
-  ],
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 432,
-      "end": 456,
-      "symbol": "Caller-bound projection of sessions and optional metadata"
-    },
-    {
-      "path": "backend/src/server.ts",
-      "start": 477,
-      "end": 496,
-      "symbol": "Authenticated revocation for another owned session"
-    },
-    {
-      "path": "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
-      "start": 1,
-      "end": 25,
-      "symbol": "Caller-bound private metadata"
-    },
-    {
-      "path": "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
-      "start": 1,
-      "end": 29,
-      "symbol": "Atomic scoped revocation and audit"
-    },
-    {
-      "path": "web/src/SessionInventory.tsx",
-      "start": 1,
-      "end": 89,
-      "symbol": "Browser clears unconfirmed rows and requires exact revoke receipt"
-    },
-    {
-      "path": "web/src/session-inventory-receipt.ts",
-      "start": 1,
-      "end": 41,
-      "symbol": "Final 200, exact envelope, and one matching current session"
-    },
-    {
-      "path": "flutter/lib/identity_api.dart",
-      "start": 123,
-      "end": 140,
-      "symbol": "Native captures login and uses final session-list and revoke receipts"
-    },
-    {
-      "path": "flutter/lib/identity_api.dart",
-      "start": 226,
-      "end": 248,
-      "symbol": "Native discards late results and confirms the session-list contract"
-    },
-    {
-      "path": "flutter/lib/main.dart",
-      "start": 918,
-      "end": 954,
-      "symbol": "Native clears old rows and binds list/revoke to current operation"
-    },
-    {
-      "path": "flutter/lib/session_inventory_receipt.dart",
-      "start": 1,
-      "end": 63,
-      "symbol": "Exact session-list contract and bodyless revoke receipt"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 1172,
-      "end": 1288,
-      "symbol": "Actual disposable API session listing, revocation, isolation and private metadata"
-    },
-    {
-      "path": "web/scripts/qualify-session-inventory-receipts.mjs",
-      "start": 1,
-      "end": 131,
-      "symbol": "Mounted browser rejects pending inventory and stale revocation controls"
-    },
-    {
-      "path": "web/test/session-inventory-receipt.test.mjs",
-      "start": 1,
-      "end": 28,
-      "symbol": "Focused browser status, shape and session checks"
-    },
-    {
-      "path": "flutter/test/session_inventory_receipt_test.dart",
-      "start": 1,
-      "end": 71,
-      "symbol": "Pinned native status, shape and session checks"
-    }
+  "blockers": [
+    "Signed-device, installed-product, and hosted session inventory acceptance remain external."
   ],
   "dependencies": [
     {
+      "end": 675,
       "path": "scripts/qualify-email-change-loopback.sh",
       "start": 1,
-      "end": 673,
       "symbol": "Pinned disposable provider and database runner"
     }
   ],
-  "integration": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "f4c7f68b36c429c6132457c30a52951e009b4541",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/server.ts",
@@ -136,7 +35,7 @@
     [
       "flutter/lib/identity_api.dart",
       161,
-      248
+      280
     ],
     [
       "flutter/lib/main.dart",
@@ -176,7 +75,7 @@
     [
       "scripts/qualify-email-change-loopback.sh",
       641,
-      673
+      675
     ],
     [
       "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
@@ -219,49 +118,145 @@
       28
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "f4c7f68b36c429c6132457c30a52951e009b4541",
   "qualification": [
     {
-      "revision": "f4c7f68b36c429c6132457c30a52951e009b4541",
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "disposable-scoped-inventory-and-revocation",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-sessions",
-      "evidence": "Real disposable Auth and database listed caller sessions, revoked only the intended other session, denied stale access, preserved unrelated account and recorded one audit.",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "web/test/session-inventory-receipt.test.mjs"
+      ]
     },
     {
-      "revision": "f4c7f68b36c429c6132457c30a52951e009b4541",
-      "status": "targeted pass",
-      "check_id": "disposable-private-session-metadata",
-      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-session-metadata",
-      "evidence": "With optional metadata enabled in the fixture, exact fields and last refresh were verified without exposing other accounts.",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "revision": "f4c7f68b36c429c6132457c30a52951e009b4541",
-      "status": "targeted pass",
-      "check_id": "mounted-final-browser-session-list",
-      "command": "node web/scripts/qualify-session-inventory-receipts.mjs",
-      "evidence": "Pinned reviewed Chrome and Playwright: a 202 with matching rows cleared the visible Revoke controls; a subsequent 200 restored them, and exact revocation and login-change behavior passed.",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "revision": "f4c7f68b36c429c6132457c30a52951e009b4541",
-      "status": "targeted pass",
-      "check_id": "native-final-session-list",
+      "check_id": "flutter test",
       "command": "flutter test",
-      "evidence": "Pinned full Flutter CI passed at the exact main revision in run 47566011486.",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/session_inventory_receipt_test.dart"
+      ]
     },
     {
-      "revision": "f4c7f68b36c429c6132457c30a52951e009b4541",
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "external pending"
     }
   ],
-  "blockers": [
-    "Signed-device, installed-product, and hosted session inventory acceptance remain external."
+  "rationale": "Identity lists only the authenticated account sessions and atomically audits scoped revocation. Both reference screens require a final confirmed list before showing actionable rows.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/session_inventory_receipt.dart",
+    "flutter/test/session_inventory_receipt_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+    "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-session-inventory-receipts.mjs",
+    "web/src/SessionInventory.tsx",
+    "web/src/session-inventory-receipt.ts",
+    "web/test/session-inventory-receipt.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 458,
+      "path": "backend/src/server.ts",
+      "start": 434,
+      "symbol": "Caller-bound projection of sessions and optional metadata"
+    },
+    {
+      "end": 499,
+      "path": "backend/src/server.ts",
+      "start": 480,
+      "symbol": "Authenticated revocation for another owned session"
+    },
+    {
+      "end": 25,
+      "path": "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
+      "start": 1,
+      "symbol": "Caller-bound private metadata"
+    },
+    {
+      "end": 29,
+      "path": "supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql",
+      "start": 1,
+      "symbol": "Atomic scoped revocation and audit"
+    },
+    {
+      "end": 89,
+      "path": "web/src/SessionInventory.tsx",
+      "start": 1,
+      "symbol": "Browser clears unconfirmed rows and requires exact revoke receipt"
+    },
+    {
+      "end": 41,
+      "path": "web/src/session-inventory-receipt.ts",
+      "start": 1,
+      "symbol": "Final 200, exact envelope, and one matching current session"
+    },
+    {
+      "end": 162,
+      "path": "flutter/lib/identity_api.dart",
+      "start": 125,
+      "symbol": "Native captures login and uses final session-list and revoke receipts"
+    },
+    {
+      "end": 280,
+      "path": "flutter/lib/identity_api.dart",
+      "start": 250,
+      "symbol": "Native discards late results and confirms the session-list contract"
+    },
+    {
+      "end": 956,
+      "path": "flutter/lib/main.dart",
+      "start": 920,
+      "symbol": "Native clears old rows and binds list/revoke to current operation"
+    },
+    {
+      "end": 63,
+      "path": "flutter/lib/session_inventory_receipt.dart",
+      "start": 1,
+      "symbol": "Exact session-list contract and bodyless revoke receipt"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1288,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1172,
+      "symbol": "Actual disposable API session listing, revocation, isolation and private metadata"
+    },
+    {
+      "end": 131,
+      "path": "web/scripts/qualify-session-inventory-receipts.mjs",
+      "start": 1,
+      "symbol": "Mounted browser rejects pending inventory and stale revocation controls"
+    },
+    {
+      "end": 28,
+      "path": "web/test/session-inventory-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Focused browser status, shape and session checks"
+    },
+    {
+      "end": 71,
+      "path": "flutter/test/session_inventory_receipt_test.dart",
+      "start": 1,
+      "symbol": "Pinned native status, shape and session checks"
+    }
   ]
 }

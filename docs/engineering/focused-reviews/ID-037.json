@@ -1,0 +1,166 @@
+{
+  "dependencies": [
+    {
+      "end": 35,
+      "path": "backend/src/guards.ts",
+      "start": 16,
+      "symbol": "protected bearer validation"
+    },
+    {
+      "end": 28,
+      "path": "backend/src/session-id.ts",
+      "start": 1,
+      "symbol": "authenticated subject and first-party token scope"
+    },
+    {
+      "end": 34,
+      "path": "backend/src/refresh-session-guard.ts",
+      "start": 4,
+      "symbol": "verified contact, session binding, and active state"
+    },
+    {
+      "end": 9,
+      "path": "backend/src/verified-contact.ts",
+      "start": 3,
+      "symbol": "verified contact policy"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      75
+    ],
+    [
+      "backend/src/refresh-session-guard.test.ts",
+      1,
+      54
+    ],
+    [
+      "backend/src/refresh-session-guard.ts",
+      1,
+      36
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/session-id.ts",
+      1,
+      69
+    ],
+    [
+      "backend/src/supabase.ts",
+      1,
+      8
+    ],
+    [
+      "backend/src/verified-contact.ts",
+      1,
+      10
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2881,
+      3040
+    ],
+    [
+      "web/test/production-web-policy.test.mjs",
+      1,
+      106
+    ]
+  ],
+  "integration": [
+    {
+      "end": 4,
+      "path": "backend/src/supabase.ts",
+      "start": 3,
+      "symbol": "Supabase provider client"
+    }
+  ],
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "check_id": "backend npm test",
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/refresh-session-guard.test.ts"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/production-web-policy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Refresh is delegated to Supabase Auth and rechecked against the same verified account and active session before the replacement credentials leave the API.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/refresh-session-guard.test.ts",
+    "backend/src/refresh-session-guard.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "backend/src/verified-contact.ts",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/test/production-web-policy.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 309,
+      "path": "backend/src/server.ts",
+      "start": 277,
+      "symbol": "Identity provider token and guarded refresh routes"
+    }
+  ],
+  "tests": [
+    {
+      "end": 53,
+      "path": "backend/src/refresh-session-guard.test.ts",
+      "start": 11,
+      "symbol": "refresh compatibility and fail-closed decisions"
+    },
+    {
+      "end": 2996,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2940,
+      "symbol": "expired credentials and trusted renewal on same session"
+    },
+    {
+      "end": 37,
+      "path": "web/test/production-web-policy.test.mjs",
+      "start": 11,
+      "symbol": "reference HTML production/serve boundary only"
+    }
+  ]
+}

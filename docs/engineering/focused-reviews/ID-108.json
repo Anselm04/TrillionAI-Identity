@@ -1,0 +1,114 @@
+{
+  "blockers": [
+    "Supply an authorized source and destination mapping and provider-approved credential transfer contract. Offline mapping preflight already exists."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "Offline account-mapping preflight validates supplied account mapping before a controlled rollout. It does not import user passwords or apply a cross-issuer migration.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/scripts/check-account-migration.ts",
+      1,
+      20
+    ],
+    [
+      "backend/scripts/import-product-evidence.ts",
+      1,
+      65
+    ],
+    [
+      "backend/src/account-migration-preflight.ts",
+      1,
+      55
+    ],
+    [
+      "backend/src/product-lifecycle-evidence.ts",
+      1,
+      103
+    ],
+    [
+      "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+      1,
+      56
+    ]
+  ],
+  "integration": [
+    {
+      "end": 11,
+      "path": "backend/scripts/check-account-migration.ts",
+      "start": 4,
+      "symbol": "async function"
+    }
+  ],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Offline account-mapping preflight validates supplied account mapping before a controlled rollout. It does not import user passwords or apply a cross-issuer migration.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/scripts/import-product-evidence.ts",
+    "backend/src/product-lifecycle-evidence.ts",
+    "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+    "backend/src/account-migration-preflight.ts",
+    "backend/scripts/check-account-migration.ts"
+  ],
+  "searches": [
+    {
+      "expression": "bulk.migrat|import.product|account.mapping|exportPolicyReceipts",
+      "matches": 35,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 48,
+      "path": "backend/src/product-lifecycle-evidence.ts",
+      "start": 42,
+      "symbol": "verifyProductLifecycleEvidence"
+    },
+    {
+      "end": 7,
+      "path": "backend/scripts/import-product-evidence.ts",
+      "start": 1,
+      "symbol": "verifyProductLifecycleEvidence"
+    },
+    {
+      "end": 9,
+      "path": "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+      "start": 3,
+      "symbol": "identity_product_erasure"
+    },
+    {
+      "end": 30,
+      "path": "backend/src/account-migration-preflight.ts",
+      "start": 23,
+      "symbol": "export function"
+    }
+  ],
+  "tests": []
+}

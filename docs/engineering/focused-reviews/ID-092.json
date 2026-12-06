@@ -1,10 +1,152 @@
 {
-  "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-  "reviewed_at": "2026-12-05",
-  "reviewer": "Echo",
+  "blockers": [
+    "Hosted mail transport and callbacks plus signed mobile-device acceptance require configured test environments and authorization."
+  ],
+  "dependencies": [
+    {
+      "end": 24,
+      "path": "web/src/session-continuity.ts",
+      "start": 1,
+      "symbol": "Web same provider session continuity"
+    },
+    {
+      "end": 31,
+      "path": "flutter/lib/session_continuity.dart",
+      "start": 1,
+      "symbol": "Native same provider session continuity"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
   "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "flutter/lib/main.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/lib/session_continuity.dart",
+      1,
+      36
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/test/identity_auth_test.dart",
+      161,
+      320
+    ],
+    [
+      "flutter/test/identity_auth_test.dart",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      481,
+      640
+    ],
+    [
+      "web/src/App.tsx",
+      641,
+      666
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ],
+    [
+      "web/src/session-continuity.ts",
+      1,
+      32
+    ],
+    [
+      "web/test/identity-auth-client.test.mjs",
+      161,
+      320
+    ],
+    [
+      "web/test/identity-auth-client.test.mjs",
+      321,
+      480
+    ]
+  ],
+  "integration": [
+    {
+      "end": 462,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 454,
+      "symbol": "Pinned Auth enables secure two-mailbox change only in the disposable fixture"
+    },
+    {
+      "end": 649,
+      "path": "web/src/App.tsx",
+      "start": 643,
+      "symbol": "Reference web communicates pending status rather than claiming completion"
+    },
+    {
+      "end": 554,
+      "path": "flutter/lib/main.dart",
+      "start": 547,
+      "symbol": "Reference native communicates pending status"
+    }
+  ],
+  "prior_review_revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
   "provider": "Pinned Supabase Auth secure email change and existing Supabase SDKs.",
+  "qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/identity-auth-client.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_auth_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
   "rationale": "Provider owns delivery and confirmation. The reference clients retain the current verified account contact until provider callbacks complete and never describe a request as a completed change.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "scope": [
     "flutter/lib/main.dart",
     "flutter/lib/session_continuity.dart",
@@ -19,158 +161,36 @@
   ],
   "source": [
     {
+      "end": 398,
       "path": "web/src/identity-auth-client.ts",
-      "start": 267,
-      "end": 299,
+      "start": 366,
       "symbol": "Web starts a provider-owned change and checks same account and pending old mailbox"
     },
     {
+      "end": 491,
       "path": "flutter/lib/trillionai_identity.dart",
-      "start": 379,
-      "end": 413,
+      "start": 457,
       "symbol": "Native starts exact callback and verifies pending old mailbox"
-    }
-  ],
-  "integration": [
-    {
-      "path": "scripts/qualify-email-change-loopback.sh",
-      "start": 452,
-      "end": 460,
-      "symbol": "Pinned Auth enables secure two-mailbox change only in the disposable fixture"
-    },
-    {
-      "path": "web/src/App.tsx",
-      "start": 634,
-      "end": 640,
-      "symbol": "Reference web communicates pending status rather than claiming completion"
-    },
-    {
-      "path": "flutter/lib/main.dart",
-      "start": 542,
-      "end": 549,
-      "symbol": "Reference native communicates pending status"
     }
   ],
   "tests": [
     {
+      "end": 636,
       "path": "web/scripts/qualify-email-change-loopback.mjs",
       "start": 588,
-      "end": 636,
       "symbol": "Both mailbox orders tested through real Auth and SDK exchange"
     },
     {
+      "end": 345,
       "path": "web/test/identity-auth-client.test.mjs",
-      "start": 256,
-      "end": 309,
+      "start": 292,
       "symbol": "Web normalized callback and pending proof checks"
     },
     {
+      "end": 324,
       "path": "flutter/test/identity_auth_test.dart",
-      "start": 189,
-      "end": 219,
+      "start": 294,
       "symbol": "Native email validation and pending result checks"
     }
-  ],
-  "dependencies": [
-    {
-      "path": "web/src/session-continuity.ts",
-      "start": 1,
-      "end": 24,
-      "symbol": "Web same provider session continuity"
-    },
-    {
-      "path": "flutter/lib/session_continuity.dart",
-      "start": 1,
-      "end": 31,
-      "symbol": "Native same provider session continuity"
-    }
-  ],
-  "inspected": [
-    [
-      "flutter/lib/main.dart",
-      481,
-      640
-    ],
-    [
-      "flutter/lib/session_continuity.dart",
-      1,
-      31
-    ],
-    [
-      "flutter/lib/trillionai_identity.dart",
-      321,
-      480
-    ],
-    [
-      "flutter/test/identity_auth_test.dart",
-      161,
-      320
-    ],
-    [
-      "scripts/qualify-email-change-loopback.sh",
-      321,
-      480
-    ],
-    [
-      "web/scripts/qualify-email-change-loopback.mjs",
-      481,
-      640
-    ],
-    [
-      "web/src/App.tsx",
-      481,
-      640
-    ],
-    [
-      "web/src/identity-auth-client.ts",
-      161,
-      320
-    ],
-    [
-      "web/src/session-continuity.ts",
-      1,
-      24
-    ],
-    [
-      "web/test/identity-auth-client.test.mjs",
-      161,
-      320
-    ]
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "dual-mailbox-disposable",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-export",
-      "evidence": "Both confirmation orders passed on actual disposable Auth and Mailpit: unchanged after first confirmation; second plus SDK exchange verified the replacement mailbox for the original principal.",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "email-change-web",
-      "command": "node --experimental-strip-types --test --test-name-pattern=email.change web/test/identity-auth-client.test.mjs",
-      "evidence": "Two web SDK pending-state and callback cases passed.",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "email-change-flutter",
-      "command": "flutter test",
-      "evidence": "Pinned exact candidate Flutter CI 47554205371 passed the contract suite; local signed-device behavior is not asserted.",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772"
-    }
-  ],
-  "blockers": [
-    "Hosted mail transport and callbacks plus signed mobile-device acceptance require configured test environments and authorization."
   ]
 }

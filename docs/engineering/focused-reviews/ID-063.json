@@ -1,0 +1,204 @@
+{
+  "blockers": [
+    "Approve the SMS provider and participating customers, then configure delivery, rate and expiry policy and host SDK challenge presentation. Privileged TOTP stays mandatory."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/src/authz.ts",
+      1,
+      29
+    ],
+    [
+      "backend/src/guards.ts",
+      1,
+      75
+    ],
+    [
+      "backend/src/mfa.ts",
+      1,
+      33
+    ],
+    [
+      "backend/test/customer-sms-mfa-http.test.mjs",
+      1,
+      48
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      641,
+      701
+    ],
+    [
+      "flutter/test/identity_auth_test.dart",
+      1,
+      160
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      481,
+      549
+    ],
+    [
+      "web/test/identity-auth-client.test.mjs",
+      1,
+      160
+    ]
+  ],
+  "integration": [
+    {
+      "end": 516,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 509,
+      "symbol": "async requestSmsChallenge"
+    },
+    {
+      "end": 676,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 669,
+      "symbol": "requestSmsMfaChallenge"
+    }
+  ],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/customer-sms-mfa-http.test.mjs"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/identity-auth-client.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_auth_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Default-off SDKs delegate phone verification to the existing Auth provider. The Identity API requires issuer-verified SMS assurance for opted-in customer phone-only factor use. A verified TOTP factor retains priority and privileged fresh TOTP is unchanged.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/authz.ts",
+    "flutter/lib/trillionai_identity.dart",
+    "web/src/identity-auth-client.ts",
+    "backend/src/guards.ts",
+    "backend/src/mfa.ts",
+    "backend/test/customer-sms-mfa-http.test.mjs",
+    "web/test/identity-auth-client.test.mjs",
+    "flutter/test/identity_auth_test.dart"
+  ],
+  "searches": [
+    {
+      "expression": "factorType.*phone|factor_type.*phone|totp|SMS MFA",
+      "matches": 184,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 540,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 501,
+      "symbol": "enrollTotp:"
+    },
+    {
+      "end": 694,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 640,
+      "symbol": "enrollTotp"
+    },
+    {
+      "end": 18,
+      "path": "backend/src/authz.ts",
+      "start": 12,
+      "symbol": "function checkAccess"
+    },
+    {
+      "end": 61,
+      "path": "backend/src/guards.ts",
+      "start": 54,
+      "symbol": "const smsFactorId"
+    },
+    {
+      "end": 25,
+      "path": "backend/src/mfa.ts",
+      "start": 18,
+      "symbol": "export function customerSmsAssurance"
+    }
+  ],
+  "tests": [
+    {
+      "end": 13,
+      "path": "backend/test/customer-sms-mfa-http.test.mjs",
+      "start": 6,
+      "symbol": "test(\"optional customer SMS"
+    },
+    {
+      "end": 12,
+      "path": "web/test/identity-auth-client.test.mjs",
+      "start": 5,
+      "symbol": "test(\"optional SMS MFA"
+    },
+    {
+      "end": 19,
+      "path": "flutter/test/identity_auth_test.dart",
+      "start": 12,
+      "symbol": "test('optional SMS MFA"
+    }
+  ]
+}

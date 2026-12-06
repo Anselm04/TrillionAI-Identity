@@ -1,7 +1,72 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
+  "blockers": [
+    "Hosted provider-specific messages and installed interface acceptance remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2401,
+      2560
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      1,
+      160
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ],
+    [
+      "web/test/identity-auth-client.test.mjs",
+      1,
+      160
+    ]
+  ],
+  "integration": [],
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/identity-auth-client.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The login boundary returns a generic credential rejection without exposing account state, while outages and throttling have different non-sensitive feedback.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "scope": [
     "backend/src/auth-provider-fetch.ts",
     "backend/src/config.ts",
@@ -27,108 +92,44 @@
     "web/src/supabase.ts",
     "web/test/identity-auth-client.test.mjs"
   ],
-  "implementation": "implemented",
-  "rationale": "The login boundary returns a generic credential rejection without exposing account state, while outages and throttling have different non-sensitive feedback.",
   "source": [
     {
+      "end": 276,
       "path": "backend/src/server.ts",
-      "start": 252,
-      "end": 277,
+      "start": 251,
       "symbol": "Authenticated verified email password route, provider denial and required audit"
     },
     {
+      "end": 351,
       "path": "web/src/identity-auth-client.ts",
-      "start": 250,
-      "end": 252,
+      "start": 349,
       "symbol": "Same protected provider session for web email sign-in"
     },
     {
+      "end": 357,
       "path": "flutter/lib/trillionai_identity.dart",
-      "start": 260,
-      "end": 279,
+      "start": 338,
       "symbol": "Native provider email password and bounded neutral errors"
     },
     {
+      "end": 15,
       "path": "web/src/identity-auth-client.ts",
       "start": 6,
-      "end": 15,
       "symbol": "Uniform public password error feedback and distinct rate/outage notices"
     }
   ],
   "tests": [
     {
+      "end": 2522,
       "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 2412,
-      "end": 2512,
+      "start": 2422,
       "symbol": "Actual signup, confirmation, neutral duplicate and verified login"
     },
     {
+      "end": 114,
       "path": "web/test/identity-auth-client.test.mjs",
-      "start": 68,
-      "end": 78,
+      "start": 104,
       "symbol": "Neutral missing/wrong/unverified provider error feedback"
     }
-  ],
-  "integration": [],
-  "inspected": [
-    [
-      "backend/src/server.ts",
-      161,
-      320
-    ],
-    [
-      "flutter/lib/trillionai_identity.dart",
-      161,
-      320
-    ],
-    [
-      "web/scripts/qualify-email-change-loopback.mjs",
-      2401,
-      2560
-    ],
-    [
-      "web/src/identity-auth-client.ts",
-      1,
-      160
-    ],
-    [
-      "web/src/identity-auth-client.ts",
-      161,
-      320
-    ],
-    [
-      "web/test/identity-auth-client.test.mjs",
-      1,
-      160
-    ]
-  ],
-  "blockers": [
-    "Hosted provider-specific messages and installed interface acceptance remain external."
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "disposable-registration-resend",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
-      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "web-registration-feedback-suite",
-      "command": "npm test --prefix web",
-      "evidence": "The exact web suite passed, including neutral credential feedback and separate throttling and outage feedback.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
-    }
-  ],
-  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  ]
 }

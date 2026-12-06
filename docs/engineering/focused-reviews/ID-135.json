@@ -1,92 +1,14 @@
 {
-  "revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "backend/src/guards.ts",
-    "backend/src/hooks.ts",
-    "backend/src/server.ts",
-    "backend/src/stripe-billing.ts",
-    "backend/test/account-http.test.mjs",
-    "backend/test/stripe-billing.test.mjs",
-    "web/src/App.tsx",
-    "web/src/BillingCheckout.tsx",
-    "web/src/api.ts",
-    "web/src/billing-entitlement-receipt.ts",
-    "web/src/subscription-list-receipt.ts",
-    "web/src/use-scoped-operation.ts",
-    "web/test/billing-entitlement-receipt.test.mjs",
-    "web/test/subscription-list-receipt.test.mjs"
-  ],
-  "implementation": "implemented",
-  "rationale": "The Identity API derives access from authenticated provider account state; the reference browser binds requests to that signed-in session and shows access only for a complete verified response. Display does not grant access to any product.",
   "blockers": [
     "Configured provider and installed product entitlement enforcement, pricing, and actual checkout acceptance are outside this offline evidence."
   ],
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 685,
-      "end": 715,
-      "symbol": "Caller-scoped plan display and existing checkout acknowledgment"
-    },
-    {
-      "path": "backend/src/server.ts",
-      "start": 732,
-      "end": 741,
-      "symbol": "Access derives from authenticated provider access, not checkout"
-    },
-    {
-      "path": "backend/src/stripe-billing.ts",
-      "start": 1,
-      "end": 99,
-      "symbol": "Caller mapping and complete unique scoped provider reads"
-    },
-    {
-      "path": "web/src/BillingCheckout.tsx",
-      "start": 1,
-      "end": 44,
-      "symbol": "Captured session, verified access and plan display"
-    },
-    {
-      "path": "web/src/billing-entitlement-receipt.ts",
-      "start": 1,
-      "end": 42,
-      "symbol": "Exact receipt shapes and pinned destination projection"
-    },
-    {
-      "path": "web/src/subscription-list-receipt.ts",
-      "start": 1,
-      "end": 35,
-      "symbol": "Captured session list consumes only verified subscription projection"
-    }
-  ],
-  "tests": [
-    {
-      "path": "backend/test/account-http.test.mjs",
-      "start": 334,
-      "end": 382,
-      "symbol": "Synthetic route tests scoped access and refuses incomplete listing"
-    },
-    {
-      "path": "backend/test/stripe-billing.test.mjs",
-      "start": 1,
-      "end": 75,
-      "symbol": "Mocked provider listing and caller scope"
-    },
-    {
-      "path": "web/test/billing-entitlement-receipt.test.mjs",
-      "start": 1,
-      "end": 28,
-      "symbol": "Browser access/plan/checkout receipt contract"
-    },
-    {
-      "path": "web/test/subscription-list-receipt.test.mjs",
-      "start": 1,
-      "end": 17,
-      "symbol": "Browser subscription list and management link projection"
-    }
-  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/server.ts",
@@ -134,30 +56,124 @@
       17
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b",
   "qualification": [
     {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "browser-entitlement-and-list-receipts",
-      "command": "node --experimental-strip-types --test web/test/billing-entitlement-receipt.test.mjs web/test/subscription-list-receipt.test.mjs web/test/deletion-readiness-receipt.test.mjs",
-      "evidence": "Seven exact-source browser checks passed across entitlement, plan and subscription-list receipts and deletion readiness. Checkout URL was parsed only; no purchase or navigation.",
-      "revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "backend/test/account-http.test.mjs",
+        "backend/test/stripe-billing.test.mjs"
+      ]
     },
     {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "offline-identity-entitlements",
-      "command": "cd backend && node --experimental-strip-types --test test/stripe-billing.test.mjs test/account-http.test.mjs",
-      "evidence": "24 exact-source synthetic account and mocked provider checks passed, including scoped entitlements and rejection of incomplete or duplicate listings. No external billing traffic.",
-      "revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "web/test/billing-entitlement-receipt.test.mjs",
+        "web/test/subscription-list-receipt.test.mjs"
+      ]
     },
     {
-      "status": "external pending",
-      "revision": "4f769da29e612ccbcd84b94b2ed55746abc3b54b"
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "prior_review_revision": "0fcc41589eba6155c06c66e4d6d206c339a02ec3",
-  "dependency_review": "Entitlement receipt, provider mapping and original synthetic fixture sources are unchanged. Read-only list/UI confirmation and five browser entitlement/list fixtures plus the same loopback account and mocked provider checks ran at this exact revision."
+  "rationale": "The Identity API derives access from authenticated provider account state; the reference browser binds requests to that signed-in session and shows access only for a complete verified response. Display does not grant access to any product.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/hooks.ts",
+    "backend/src/server.ts",
+    "backend/src/stripe-billing.ts",
+    "backend/test/account-http.test.mjs",
+    "backend/test/stripe-billing.test.mjs",
+    "web/src/App.tsx",
+    "web/src/BillingCheckout.tsx",
+    "web/src/api.ts",
+    "web/src/billing-entitlement-receipt.ts",
+    "web/src/subscription-list-receipt.ts",
+    "web/src/use-scoped-operation.ts",
+    "web/test/billing-entitlement-receipt.test.mjs",
+    "web/test/subscription-list-receipt.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 721,
+      "path": "backend/src/server.ts",
+      "start": 691,
+      "symbol": "Caller-scoped plan display and existing checkout acknowledgment"
+    },
+    {
+      "end": 747,
+      "path": "backend/src/server.ts",
+      "start": 738,
+      "symbol": "Access derives from authenticated provider access, not checkout"
+    },
+    {
+      "end": 99,
+      "path": "backend/src/stripe-billing.ts",
+      "start": 1,
+      "symbol": "Caller mapping and complete unique scoped provider reads"
+    },
+    {
+      "end": 44,
+      "path": "web/src/BillingCheckout.tsx",
+      "start": 1,
+      "symbol": "Captured session, verified access and plan display"
+    },
+    {
+      "end": 42,
+      "path": "web/src/billing-entitlement-receipt.ts",
+      "start": 1,
+      "symbol": "Exact receipt shapes and pinned destination projection"
+    },
+    {
+      "end": 35,
+      "path": "web/src/subscription-list-receipt.ts",
+      "start": 1,
+      "symbol": "Captured session list consumes only verified subscription projection"
+    }
+  ],
+  "tests": [
+    {
+      "end": 421,
+      "path": "backend/test/account-http.test.mjs",
+      "start": 373,
+      "symbol": "Synthetic route tests scoped access and refuses incomplete listing"
+    },
+    {
+      "end": 75,
+      "path": "backend/test/stripe-billing.test.mjs",
+      "start": 1,
+      "symbol": "Mocked provider listing and caller scope"
+    },
+    {
+      "end": 28,
+      "path": "web/test/billing-entitlement-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Browser access/plan/checkout receipt contract"
+    },
+    {
+      "end": 17,
+      "path": "web/test/subscription-list-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Browser subscription list and management link projection"
+    }
+  ]
 }

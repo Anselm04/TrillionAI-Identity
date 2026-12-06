@@ -1,0 +1,95 @@
+{
+  "blockers": [
+    "Approve an ordinary-account code policy and pinned Web/Flutter provider parity. Keep independently governed owner factor recovery and privileged TOTP intact."
+  ],
+  "dependencies": [
+    {
+      "end": 14,
+      "path": "docs/MFA_BACKUP_RECOVERY.md",
+      "start": 8,
+      "symbol": "backup authenticator"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "Identity has no enabled backup-code issuance, management or recovery interface. The locked Flutter client has no matching method.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "docs/MFA_BACKUP_RECOVERY.md",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      641,
+      701
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      481,
+      549
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Existing backup TOTP and the independent owner ceremony are distinct from printable recovery codes. The web SDK dependency contains an experimental recovery-code API.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "docs/MFA_BACKUP_RECOVERY.md",
+    "flutter/lib/trillionai_identity.dart",
+    "web/src/identity-auth-client.ts"
+  ],
+  "searches": [
+    {
+      "expression": "recovery.code|backup.code|backupTotp",
+      "matches": 18,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 540,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 501,
+      "symbol": "enrollTotp:"
+    },
+    {
+      "end": 694,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 640,
+      "symbol": "enrollTotp"
+    }
+  ],
+  "tests": []
+}

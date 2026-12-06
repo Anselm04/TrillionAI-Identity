@@ -1,7 +1,60 @@
 {
-  "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
+  "blockers": [
+    "Hosted delivery and real product/device security acceptance remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1281,
+      1440
+    ],
+    [
+      "backend/src/server.ts",
+      1441,
+      1595
+    ],
+    [
+      "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+      1,
+      48
+    ],
+    [
+      "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+      1,
+      47
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1601,
+      1760
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1921,
+      2080
+    ]
+  ],
+  "integration": [],
+  "prior_review_revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "An independently verified owner may force logout for the selected customer, or request an audited recovery email to that customer\u2019s already verified contact. The owner never selects the replacement password.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "scope": [
     "backend/src/authz.ts",
     "backend/src/config.ts",
@@ -27,101 +80,38 @@
     "web/src/request-generation.ts",
     "web/src/session-continuity.ts"
   ],
-  "implementation": "implemented",
-  "rationale": "An independently verified owner may force logout for the selected customer, or request an audited recovery email to that customer\u2019s already verified contact. The owner never selects the replacement password.",
   "source": [
     {
+      "end": 1498,
       "path": "backend/src/server.ts",
-      "start": 1419,
-      "end": 1481,
+      "start": 1436,
       "symbol": "Separate owner forced logout and verified-customer assisted email"
     },
     {
+      "end": 48,
       "path": "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
       "start": 1,
-      "end": 48,
       "symbol": "Independent authorized owner customer logout and audit"
     },
     {
+      "end": 47,
       "path": "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
       "start": 1,
-      "end": 47,
       "symbol": "Authorized verified customer delivery and audit"
     }
   ],
   "tests": [
     {
+      "end": 1750,
       "path": "web/scripts/qualify-email-change-loopback.mjs",
       "start": 1629,
-      "end": 1740,
       "symbol": "Real owner MFA and non-owner denial"
     },
     {
+      "end": 2068,
       "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 1930,
-      "end": 2058,
+      "start": 1940,
       "symbol": "Real assisted email and independent scoped forced logout"
     }
-  ],
-  "inspected": [
-    [
-      "backend/src/server.ts",
-      1281,
-      1440
-    ],
-    [
-      "backend/src/server.ts",
-      1441,
-      1578
-    ],
-    [
-      "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
-      1,
-      48
-    ],
-    [
-      "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
-      1,
-      47
-    ],
-    [
-      "web/scripts/qualify-email-change-loopback.mjs",
-      1601,
-      1760
-    ],
-    [
-      "web/scripts/qualify-email-change-loopback.mjs",
-      1921,
-      2080
-    ]
-  ],
-  "blockers": [
-    "Hosted delivery and real product/device security acceptance remain external."
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "disposable-owner-logout",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
-      "evidence": "Fresh actual owner MFA, both selected customer sessions ended, other customer and owner preserved, one scoped audit.",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "disposable-owner-assisted-recovery",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
-      "evidence": "Fresh actual owner MFA, verified inbox only, passive GET preserved redemption and the same customer reset the password. One authorization audit.",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04"
-    }
-  ],
-  "prior_review_revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
-  "dependency_review": "Retained exact earlier policy citations and updated the changed reference response or assessment boundary. Reran disposable and scoped fixtures at the exact candidate."
+  ]
 }

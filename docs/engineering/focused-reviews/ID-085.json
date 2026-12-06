@@ -1,113 +1,33 @@
 {
-  "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-  "reviewed_at": "2026-12-05",
-  "reviewer": "Echo",
-  "implementation": "provider-delegated",
-  "provider": "Pinned Supabase Auth security event mail with existing opt-in operator configuration.",
-  "rationale": "Provider event hooks send opt-in security notices only for completed security changes covered by the fixtures. Mandatory security notices are distinct from optional preference settings. No hosted activation or real mail claim.",
-  "scope": [
-    "backend/package-lock.json",
-    "backend/src/guards.ts",
-    "backend/src/server.ts",
-    "scripts/qualify-email-change-loopback.sh",
-    "supabase/templates/authenticator-added-notification.html",
-    "supabase/templates/authenticator-removed-notification.html",
-    "supabase/templates/password-changed-notification.html",
-    "web/package-lock.json",
-    "web/scripts/qualify-email-change-loopback.mjs"
-  ],
-  "source": [
-    {
-      "path": "supabase/templates/authenticator-added-notification.html",
-      "start": 1,
-      "end": 9,
-      "symbol": "Added authenticator provider template"
-    },
-    {
-      "path": "supabase/templates/authenticator-removed-notification.html",
-      "start": 1,
-      "end": 8,
-      "symbol": "Removed authenticator provider template"
-    },
-    {
-      "path": "supabase/templates/password-changed-notification.html",
-      "start": 1,
-      "end": 9,
-      "symbol": "Completed password update provider template"
-    },
-    {
-      "path": "backend/src/server.ts",
-      "start": 330,
-      "end": 406,
-      "symbol": "Authenticated password change after current proof and audited sign-out"
-    },
-    {
-      "path": "backend/src/server.ts",
-      "start": 1456,
-      "end": 1491,
-      "symbol": "Fresh owner authorization for verified customer recovery email without directly resetting password"
-    }
-  ],
-  "integration": [
-    {
-      "path": "scripts/qualify-email-change-loopback.sh",
-      "start": 390,
-      "end": 407,
-      "symbol": "Pinned provider opt-in event configuration and exact templates in disposable environment"
-    },
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 655,
-      "end": 689,
-      "symbol": "Mailpit synthetic mailbox parsing and privacy checks"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 700,
-      "end": 784,
-      "symbol": "Actual verified TOTP enrollment and removal notification checks"
-    },
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 996,
-      "end": 1033,
-      "symbol": "Public recovery sends notice only after completed reset"
-    },
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 1362,
-      "end": 1400,
-      "symbol": "Actual guarded password-change notification checks"
-    },
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 1964,
-      "end": 2013,
-      "symbol": "Actual assisted customer reset notices and revoked prior session"
-    }
+  "blockers": [
+    "Hosted event activation, sender-domain and deliverability evidence, additional alert types and signed-client acceptance need approved configuration and verification."
   ],
   "dependencies": [
     {
+      "end": 75,
       "path": "backend/src/guards.ts",
       "start": 1,
-      "end": 73,
       "symbol": "Provider bound authorization"
     },
     {
+      "end": 3632,
       "path": "backend/package-lock.json",
       "start": 1,
-      "end": 3632,
       "symbol": "Pinned backend provider SDK"
     },
     {
+      "end": 1849,
       "path": "web/package-lock.json",
       "start": 1,
-      "end": 1849,
       "symbol": "Pinned reference SDK"
     }
   ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "provider-delegated",
   "inspected": [
     [
       "backend/package-lock.json",
@@ -227,7 +147,7 @@
     [
       "backend/src/guards.ts",
       1,
-      73
+      75
     ],
     [
       "backend/src/server.ts",
@@ -237,7 +157,7 @@
     [
       "backend/src/server.ts",
       1441,
-      1592
+      1595
     ],
     [
       "scripts/qualify-email-change-loopback.sh",
@@ -340,40 +260,101 @@
       2080
     ]
   ],
-  "qualification": [
+  "integration": [
     {
-      "status": "targeted pass",
-      "check_id": "provider-security-notices",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-security-notifications",
-      "evidence": "Actual pinned Auth delivered only for verified TOTP additions, authorized removal and successful guarded password update; denied/pending operations sent none.",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "end": 409,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 392,
+      "symbol": "Pinned provider opt-in event configuration and exact templates in disposable environment"
     },
     {
-      "status": "targeted pass",
-      "check_id": "provider-customer-password-reset-notice",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-recovery-notice",
-      "evidence": "A completed customer reset sent one safe notice to the verified synthetic account; issuing the request and denied or uncompleted recovery sent none.",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "provider-assisted-password-reset-notice",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-assisted-recovery-notice",
-      "evidence": "Owner assistance alone did not send a security alert. Only the customer received one safe notice after choosing a new password, and their prior session ended.",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772"
+      "end": 689,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 655,
+      "symbol": "Mailpit synthetic mailbox parsing and privacy checks"
     }
   ],
-  "blockers": [
-    "Hosted event activation, sender-domain and deliverability evidence, additional alert types and signed-client acceptance need approved configuration and verification."
+  "prior_review_revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
+  "provider": "Pinned Supabase Auth security event mail with existing opt-in operator configuration.",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Provider event hooks send opt-in security notices only for completed security changes covered by the fixtures. Mandatory security notices are distinct from optional preference settings. No hosted activation or real mail claim.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/package-lock.json",
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/templates/authenticator-added-notification.html",
+    "supabase/templates/authenticator-removed-notification.html",
+    "supabase/templates/password-changed-notification.html",
+    "web/package-lock.json",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 9,
+      "path": "supabase/templates/authenticator-added-notification.html",
+      "start": 1,
+      "symbol": "Added authenticator provider template"
+    },
+    {
+      "end": 8,
+      "path": "supabase/templates/authenticator-removed-notification.html",
+      "start": 1,
+      "symbol": "Removed authenticator provider template"
+    },
+    {
+      "end": 9,
+      "path": "supabase/templates/password-changed-notification.html",
+      "start": 1,
+      "symbol": "Completed password update provider template"
+    },
+    {
+      "end": 405,
+      "path": "backend/src/server.ts",
+      "start": 329,
+      "symbol": "Authenticated password change after current proof and audited sign-out"
+    },
+    {
+      "end": 1494,
+      "path": "backend/src/server.ts",
+      "start": 1459,
+      "symbol": "Fresh owner authorization for verified customer recovery email without directly resetting password"
+    }
+  ],
+  "tests": [
+    {
+      "end": 784,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 700,
+      "symbol": "Actual verified TOTP enrollment and removal notification checks"
+    },
+    {
+      "end": 1033,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 996,
+      "symbol": "Public recovery sends notice only after completed reset"
+    },
+    {
+      "end": 1400,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1362,
+      "symbol": "Actual guarded password-change notification checks"
+    },
+    {
+      "end": 2013,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1964,
+      "symbol": "Actual assisted customer reset notices and revoked prior session"
+    }
   ]
 }

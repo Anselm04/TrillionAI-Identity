@@ -1,103 +1,14 @@
 {
-  "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "flutter/lib/identity_native_passkeys.dart",
-    "flutter/test/identity_native_passkeys_test.dart",
-    "scripts/qualify-email-change-loopback.sh",
-    "web/scripts/passkey-browser-fixture-entry.mjs",
-    "web/scripts/qualify-passkey-browser.mjs",
-    "web/src/App.tsx",
-    "web/src/passkey-context.ts",
-    "web/src/passkey-inventory.ts",
-    "web/test/passkey-context.test.mjs",
-    "web/test/passkey-inventory.test.mjs"
-  ],
-  "implementation": "implemented",
-  "source": [
-    {
-      "path": "web/src/passkey-context.ts",
-      "start": 1,
-      "end": 75,
-      "symbol": "Captured browser passkey ceremony and callback context"
-    },
-    {
-      "path": "web/src/passkey-inventory.ts",
-      "start": 1,
-      "end": 56,
-      "symbol": "Verified active-session passkey inventory"
-    },
-    {
-      "path": "flutter/lib/identity_native_passkeys.dart",
-      "start": 1,
-      "end": 133,
-      "symbol": "Optional native passkey adapter"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/test/passkey-context.test.mjs",
-      "start": 1,
-      "end": 124,
-      "symbol": "Offline ceremony receipt context"
-    },
-    {
-      "path": "web/test/passkey-inventory.test.mjs",
-      "start": 1,
-      "end": 45,
-      "symbol": "Offline scoped passkey inventory"
-    },
-    {
-      "path": "flutter/test/identity_native_passkeys_test.dart",
-      "start": 1,
-      "end": 201,
-      "symbol": "Native adapter fixtures"
-    },
-    {
-      "path": "web/scripts/qualify-passkey-browser.mjs",
-      "start": 1,
-      "end": 159,
-      "symbol": "Virtual authenticator in mounted disposable browser"
-    }
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "disposable-mounted-web-passkey",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-browser-passkey",
-      "evidence": "Exact mounted browser and disposable provider passed enrollment, current inventory, same-account sign-in, cancel/password fallback and confirmed removal using a virtual authenticator. No actual device credential.",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "passkey-reference-offline",
-      "command": "node --experimental-strip-types --test web/test/passkey-context.test.mjs web/test/passkey-inventory.test.mjs",
-      "evidence": "Exact source ceremony and inventory fixtures passed.",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "pinned-native-passkey-ci",
-      "command": "cd flutter && flutter test",
-      "evidence": "Exact pinned Flutter CI 47545993183 passed the native adapter fixtures; no platform prompt or signed device claim.",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb"
-    }
-  ],
-  "rationale": "The approved reference passkey flow is provider-backed and optional. Browser ceremonies are tested against disposable Auth and the native adapter is available without assuming installed platform wiring.",
   "blockers": [
     "Real relying-party configuration, platform authenticator prompts, host integration and signed-device acceptance remain external."
   ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "flutter/lib/identity_native_passkeys.dart",
@@ -139,5 +50,102 @@
       1,
       45
     ]
+  ],
+  "integration": [],
+  "prior_review_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+  "qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/passkey-context.test.mjs",
+        "web/test/passkey-inventory.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_native_passkeys_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The approved reference passkey flow is provider-backed and optional. Browser ceremonies are tested against disposable Auth and the native adapter is available without assuming installed platform wiring.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "flutter/lib/identity_native_passkeys.dart",
+    "flutter/test/identity_native_passkeys_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/passkey-browser-fixture-entry.mjs",
+    "web/scripts/qualify-passkey-browser.mjs",
+    "web/src/App.tsx",
+    "web/src/passkey-context.ts",
+    "web/src/passkey-inventory.ts",
+    "web/test/passkey-context.test.mjs",
+    "web/test/passkey-inventory.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 75,
+      "path": "web/src/passkey-context.ts",
+      "start": 1,
+      "symbol": "Captured browser passkey ceremony and callback context"
+    },
+    {
+      "end": 56,
+      "path": "web/src/passkey-inventory.ts",
+      "start": 1,
+      "symbol": "Verified active-session passkey inventory"
+    },
+    {
+      "end": 133,
+      "path": "flutter/lib/identity_native_passkeys.dart",
+      "start": 1,
+      "symbol": "Optional native passkey adapter"
+    }
+  ],
+  "tests": [
+    {
+      "end": 124,
+      "path": "web/test/passkey-context.test.mjs",
+      "start": 1,
+      "symbol": "Offline ceremony receipt context"
+    },
+    {
+      "end": 45,
+      "path": "web/test/passkey-inventory.test.mjs",
+      "start": 1,
+      "symbol": "Offline scoped passkey inventory"
+    },
+    {
+      "end": 201,
+      "path": "flutter/test/identity_native_passkeys_test.dart",
+      "start": 1,
+      "symbol": "Native adapter fixtures"
+    },
+    {
+      "end": 159,
+      "path": "web/scripts/qualify-passkey-browser.mjs",
+      "start": 1,
+      "symbol": "Virtual authenticator in mounted disposable browser"
+    }
   ]
 }

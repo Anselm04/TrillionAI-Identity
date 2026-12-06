@@ -1,144 +1,14 @@
 {
-  "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    ".github/workflows/identity-validation.yml",
-    "backend/src/authz.ts",
-    "backend/src/config.ts",
-    "backend/src/guards.ts",
-    "backend/src/mfa-recovery-assessment.ts",
-    "backend/src/mfa-recovery-queue.ts",
-    "backend/src/server.ts",
-    "backend/src/supabase.ts",
-    "backend/test/account-http.test.mjs",
-    "flutter/lib/identity_api.dart",
-    "flutter/lib/main.dart",
-    "flutter/lib/recovery_approval.dart",
-    "flutter/lib/recovery_approval_receipt.dart",
-    "flutter/test/recovery_approval_receipt_test.dart",
-    "scripts/qualify-email-change-loopback.sh",
-    "scripts/qualify-recovery-postgres.sh",
-    "scripts/test-mfa-recovery-approval.sql",
-    "scripts/test-mfa-recovery-reset.sql",
-    "supabase/migrations/20261123000004_identity_mfa_recovery_case_versions.sql",
-    "supabase/migrations/20261130000003_identity_recovery_approval.sql",
-    "supabase/migrations/20261130000006_identity_recovery_reset_preview.sql",
-    "supabase/migrations/20261130000007_identity_recovery_reset.sql",
-    "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
-    "web/scripts/qualify-email-change-loopback.mjs",
-    "web/src/RecoveryReview.tsx",
-    "web/src/recovery-review-receipt.ts",
-    "web/test/recovery-review-receipt.test.mjs"
+  "blockers": [
+    "Hosted delivery, approved operational support procedures and real product acceptance are not proven by synthetic qualification. Global owner custody and enrollment are tracked separately under ID-070."
   ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
   "implementation": "implemented",
-  "rationale": "The historically absent governed customer and administrator TOTP reset is implemented as a separate approved, audited transaction; assisted password recovery only sends to the customer's verified inbox. Neither path bypasses independent global owner recovery governance.",
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 1229,
-      "end": 1352,
-      "symbol": "Independent case assessment, approval, preview and limited reset"
-    },
-    {
-      "path": "backend/src/server.ts",
-      "start": 1442,
-      "end": 1479,
-      "symbol": "Owner-assisted customer email with bounded delivery"
-    },
-    {
-      "path": "backend/src/mfa-recovery-assessment.ts",
-      "start": 1,
-      "end": 61,
-      "symbol": "Assessment cannot authorize unlock or reset"
-    },
-    {
-      "path": "supabase/migrations/20261130000003_identity_recovery_approval.sql",
-      "start": 1,
-      "end": 65,
-      "symbol": "Approval requires distinct recent reviewers"
-    },
-    {
-      "path": "supabase/migrations/20261130000006_identity_recovery_reset_preview.sql",
-      "start": 1,
-      "end": 37,
-      "symbol": "Recheck recent independent review and exclude global owners"
-    },
-    {
-      "path": "supabase/migrations/20261130000007_identity_recovery_reset.sql",
-      "start": 1,
-      "end": 76,
-      "symbol": "Atomic TOTP-only recovery and scoped session revocation with audit"
-    },
-    {
-      "path": "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
-      "start": 1,
-      "end": 47,
-      "symbol": "Authorize verified customer inbox and record actor and subject"
-    },
-    {
-      "path": "web/src/recovery-review-receipt.ts",
-      "start": 1,
-      "end": 53,
-      "symbol": "Exact browser assessment and review receipts"
-    },
-    {
-      "path": "flutter/lib/recovery_approval_receipt.dart",
-      "start": 1,
-      "end": 38,
-      "symbol": "Exact Flutter read-only and approval/reset receipts"
-    },
-    {
-      "path": "backend/src/server.ts",
-      "start": 1180,
-      "end": 1200,
-      "symbol": "Bounded private recovery queues with exact ordered projection"
-    },
-    {
-      "path": "backend/src/mfa-recovery-queue.ts",
-      "start": 1,
-      "end": 43,
-      "symbol": "Exact private queue projection"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 1940,
-      "end": 2017,
-      "symbol": "Disposable owner-assisted customer email"
-    },
-    {
-      "path": "scripts/test-mfa-recovery-reset.sql",
-      "start": 1,
-      "end": 100,
-      "symbol": "Disposable governed reset scope and rollback"
-    },
-    {
-      "path": "scripts/test-mfa-recovery-approval.sql",
-      "start": 1,
-      "end": 86,
-      "symbol": "Independent recovery approval qualification"
-    },
-    {
-      "path": "web/test/recovery-review-receipt.test.mjs",
-      "start": 1,
-      "end": 30,
-      "symbol": "Offline receipt and queue checks"
-    },
-    {
-      "path": "flutter/test/recovery_approval_receipt_test.dart",
-      "start": 1,
-      "end": 61,
-      "symbol": "Native receipt and factor inventory checks"
-    },
-    {
-      "path": "backend/test/account-http.test.mjs",
-      "start": 699,
-      "end": 723,
-      "symbol": "Loopback verifies abort, shared assessment deadline and no partial reply"
-    }
-  ],
   "inspected": [
     [
       "backend/src/mfa-recovery-assessment.ts",
@@ -163,12 +33,12 @@
     [
       "backend/src/server.ts",
       1441,
-      1578
+      1595
     ],
     [
       "backend/test/account-http.test.mjs",
       641,
-      739
+      753
     ],
     [
       "flutter/lib/recovery_approval_receipt.dart",
@@ -226,69 +96,202 @@
       30
     ]
   ],
-  "blockers": [
-    "Hosted delivery, approved operational support procedures and real product acceptance are not proven by synthetic qualification. Global owner custody and enrollment are tracked separately under ID-070."
-  ],
+  "integration": [],
+  "prior_review_revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
   "qualification": [
     {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "disposable-assisted-customer-recovery",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
-      "evidence": "Pinned local Auth, PostgreSQL and PostgREST verified fresh real TOTP, verified customer inbox only, passive GET preserved redemption, same customer chose a replacement password and one audit recorded the exact owner and customer.",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "backend/test/account-http.test.mjs"
+      ]
     },
     {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "disposable-governed-customer-mfa-reset",
+      "test_files": [
+        "web/test/recovery-review-receipt.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/recovery_approval_receipt_test.dart"
+      ]
+    },
+    {
+      "check_id": "disposable-postgresql",
       "command": "bash scripts/qualify-recovery-postgres.sh",
-      "evidence": "Exact candidate PostgreSQL recovery CI 47547027741 passed the existing governed approval, reset and audit checks.",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "review-browser-exact-receipts",
-      "command": "node --experimental-strip-types --test web/test/recovery-review-receipt.test.mjs",
-      "evidence": "All three browser recovery receipt tests passed on the exact candidate.",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "scripts/test-mfa-recovery-approval.sql",
+        "scripts/test-mfa-recovery-reset.sql"
+      ]
     },
     {
-      "status": "targeted pass",
-      "check_id": "review-backend-focused",
-      "command": "cd backend && npm exec --no -- vitest run src/mfa-recovery-assessment.test.ts src/mfa-recovery-queue.test.ts src/mfa-recovery-rejection.test.ts src/mfa-recovery-reset-preview.test.ts src/mfa-recovery-review.test.ts",
-      "evidence": "All 24 exact candidate offline queue, assessment, review, reset preview and rejection tests passed.",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "review-native-exact-receipts",
-      "command": "cd flutter && flutter test",
-      "evidence": "Exact candidate pinned Flutter CI 47547027741 passed the applicable reference fixtures. No signed-device acceptance.",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "recovery-read-deadline-http",
-      "command": "cd backend && node --experimental-strip-types --test test/account-http.test.mjs",
-      "evidence": "Exact loopback HTTP fixture confirmed abort on a stalled queue, fail-closed unavailable response, and one shared assessment signal; no provider action.",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04"
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "prior_review_revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
-  "dependency_review": "Retained exact earlier policy citations and updated the changed reference response or assessment boundary. Reran disposable and scoped fixtures at the exact candidate."
+  "rationale": "The historically absent governed customer and administrator TOTP reset is implemented as a separate approved, audited transaction; assisted password recovery only sends to the customer's verified inbox. Neither path bypasses independent global owner recovery governance.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    ".github/workflows/identity-validation.yml",
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/mfa-recovery-assessment.ts",
+    "backend/src/mfa-recovery-queue.ts",
+    "backend/src/server.ts",
+    "backend/src/supabase.ts",
+    "backend/test/account-http.test.mjs",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/recovery_approval.dart",
+    "flutter/lib/recovery_approval_receipt.dart",
+    "flutter/test/recovery_approval_receipt_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/qualify-recovery-postgres.sh",
+    "scripts/test-mfa-recovery-approval.sql",
+    "scripts/test-mfa-recovery-reset.sql",
+    "supabase/migrations/20261123000004_identity_mfa_recovery_case_versions.sql",
+    "supabase/migrations/20261130000003_identity_recovery_approval.sql",
+    "supabase/migrations/20261130000006_identity_recovery_reset_preview.sql",
+    "supabase/migrations/20261130000007_identity_recovery_reset.sql",
+    "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/RecoveryReview.tsx",
+    "web/src/recovery-review-receipt.ts",
+    "web/test/recovery-review-receipt.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 1369,
+      "path": "backend/src/server.ts",
+      "start": 1238,
+      "symbol": "Independent case assessment, approval, preview and limited reset"
+    },
+    {
+      "end": 1496,
+      "path": "backend/src/server.ts",
+      "start": 1459,
+      "symbol": "Owner-assisted customer email with bounded delivery"
+    },
+    {
+      "end": 61,
+      "path": "backend/src/mfa-recovery-assessment.ts",
+      "start": 1,
+      "symbol": "Assessment cannot authorize unlock or reset"
+    },
+    {
+      "end": 65,
+      "path": "supabase/migrations/20261130000003_identity_recovery_approval.sql",
+      "start": 1,
+      "symbol": "Approval requires distinct recent reviewers"
+    },
+    {
+      "end": 37,
+      "path": "supabase/migrations/20261130000006_identity_recovery_reset_preview.sql",
+      "start": 1,
+      "symbol": "Recheck recent independent review and exclude global owners"
+    },
+    {
+      "end": 76,
+      "path": "supabase/migrations/20261130000007_identity_recovery_reset.sql",
+      "start": 1,
+      "symbol": "Atomic TOTP-only recovery and scoped session revocation with audit"
+    },
+    {
+      "end": 47,
+      "path": "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+      "start": 1,
+      "symbol": "Authorize verified customer inbox and record actor and subject"
+    },
+    {
+      "end": 53,
+      "path": "web/src/recovery-review-receipt.ts",
+      "start": 1,
+      "symbol": "Exact browser assessment and review receipts"
+    },
+    {
+      "end": 38,
+      "path": "flutter/lib/recovery_approval_receipt.dart",
+      "start": 1,
+      "symbol": "Exact Flutter read-only and approval/reset receipts"
+    },
+    {
+      "end": 1206,
+      "path": "backend/src/server.ts",
+      "start": 1186,
+      "symbol": "Bounded private recovery queues with exact ordered projection"
+    },
+    {
+      "end": 43,
+      "path": "backend/src/mfa-recovery-queue.ts",
+      "start": 1,
+      "symbol": "Exact private queue projection"
+    }
+  ],
+  "tests": [
+    {
+      "end": 2027,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1950,
+      "symbol": "Disposable owner-assisted customer email"
+    },
+    {
+      "end": 100,
+      "path": "scripts/test-mfa-recovery-reset.sql",
+      "start": 1,
+      "symbol": "Disposable governed reset scope and rollback"
+    },
+    {
+      "end": 86,
+      "path": "scripts/test-mfa-recovery-approval.sql",
+      "start": 1,
+      "symbol": "Independent recovery approval qualification"
+    },
+    {
+      "end": 30,
+      "path": "web/test/recovery-review-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Offline receipt and queue checks"
+    },
+    {
+      "end": 61,
+      "path": "flutter/test/recovery_approval_receipt_test.dart",
+      "start": 1,
+      "symbol": "Native receipt and factor inventory checks"
+    },
+    {
+      "end": 737,
+      "path": "backend/test/account-http.test.mjs",
+      "start": 713,
+      "symbol": "Loopback verifies abort, shared assessment deadline and no partial reply"
+    }
+  ]
 }

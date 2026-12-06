@@ -1,0 +1,76 @@
+{
+  "blockers": [
+    "Choose and authorize the KYC provider, required evidence, jurisdictions, retention and costs. Authentication contact verification stays separate."
+  ],
+  "dependencies": [
+    {
+      "end": 88,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "start": 82,
+      "symbol": "| 23 |"
+    },
+    {
+      "end": 11,
+      "path": "backend/src/guards.ts",
+      "start": 5,
+      "symbol": "verifiedContact"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "not applicable",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      75
+    ],
+    [
+      "docs/engineering/identity-closeout-checklist.md",
+      1,
+      160
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Optional KYC remains held. Verified-contact policy does not represent government identity proofing.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/guards.ts",
+    "docs/engineering/identity-closeout-checklist.md"
+  ],
+  "searches": [
+    {
+      "expression": "\\bkyc\\b|identity.proofing|document.verification",
+      "matches": 4,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [],
+  "tests": []
+}

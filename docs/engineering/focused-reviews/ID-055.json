@@ -1,53 +1,21 @@
 {
-  "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "implementation": "provider-delegated",
-  "rationale": "Identity delegates password verification and storage to Auth, not a separate password store.",
-  "scope": [
-    "backend/src/server.ts",
-    "scripts/qualify-email-change-loopback.sh",
-    "scripts/test-password-storage.sql",
-    "web/scripts/qualify-email-change-loopback.mjs"
-  ],
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 163,
-      "end": 186,
-      "symbol": "Identity forwards only validated signup through the configured Auth service"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 786,
-      "end": 835,
-      "symbol": "Disposable provider qualification of new passwords"
-    },
-    {
-      "path": "scripts/test-password-storage.sql",
-      "start": 1,
-      "end": 13,
-      "symbol": "Disposable boolean verification of salted provider hashes"
-    }
+  "blockers": [
+    "The hosted provider and its operational configuration are outside this disposable result."
   ],
   "dependencies": [
     {
+      "end": 675,
       "path": "scripts/qualify-email-change-loopback.sh",
       "start": 1,
-      "end": 673,
       "symbol": "Pinned disposable Supabase Auth and PostgreSQL runner"
     }
   ],
-  "integration": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 163,
-      "end": 186,
-      "symbol": "Identity forwards only validated signup through the configured Auth service"
-    }
-  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "provider-delegated",
   "inspected": [
     [
       "backend/src/server.ts",
@@ -77,7 +45,7 @@
     [
       "scripts/qualify-email-change-loopback.sh",
       641,
-      673
+      675
     ],
     [
       "scripts/test-password-storage.sql",
@@ -95,23 +63,54 @@
       960
     ]
   ],
+  "integration": [
+    {
+      "end": 185,
+      "path": "backend/src/server.ts",
+      "start": 162,
+      "symbol": "Identity forwards only validated signup through the configured Auth service"
+    }
+  ],
+  "prior_review_revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+  "provider": "Pinned Supabase Auth de07a71a7245e11076c5cc385afd6cd55b71ef76, MIT; password processing/storage remain provider-owned.",
   "qualification": [
     {
-      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
-      "status": "targeted pass",
-      "check_id": "provider-one-way-verifier",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
-      "evidence": "Correct synthetic passwords authenticated their accounts; incorrect passwords did not. Disposable database checked verifier format without exposing credential or verifier values.",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "external pending"
     }
   ],
-  "blockers": [
-    "The hosted provider and its operational configuration are outside this disposable result."
+  "rationale": "Identity delegates password verification and storage to Auth, not a separate password store.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-password-storage.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
   ],
-  "provider": "Pinned Supabase Auth de07a71a7245e11076c5cc385afd6cd55b71ef76, MIT; password processing/storage remain provider-owned."
+  "source": [
+    {
+      "end": 185,
+      "path": "backend/src/server.ts",
+      "start": 162,
+      "symbol": "Identity forwards only validated signup through the configured Auth service"
+    }
+  ],
+  "tests": [
+    {
+      "end": 835,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 786,
+      "symbol": "Disposable provider qualification of new passwords"
+    },
+    {
+      "end": 13,
+      "path": "scripts/test-password-storage.sql",
+      "start": 1,
+      "symbol": "Disposable boolean verification of salted provider hashes"
+    }
+  ]
 }

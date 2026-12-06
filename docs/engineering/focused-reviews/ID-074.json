@@ -1,0 +1,90 @@
+{
+  "blockers": [
+    "Approve threshold, scope, anti-lockout-abuse controls and safe release policy before applying account-wide lockouts."
+  ],
+  "dependencies": [
+    {
+      "end": 7,
+      "path": "docs/engineering/account-state-qualification.md",
+      "start": 1,
+      "symbol": "suspension"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "There is no separately configured per-account lockout state or automatic unlock workflow in Identity.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/shared-rate.ts",
+      1,
+      73
+    ],
+    [
+      "docs/engineering/account-state-qualification.md",
+      1,
+      29
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Shared source and account/source quotas throttle credential attempts, and the disposable Auth fixture verifies provider account blocking.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "backend/src/shared-rate.ts",
+    "docs/engineering/account-state-qualification.md"
+  ],
+  "searches": [
+    {
+      "expression": "lockout|rate_limit|ban_duration|permitAccountAttempt",
+      "matches": 31,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 119,
+      "path": "backend/src/server.ts",
+      "start": 115,
+      "symbol": "async function permitAccountAttempt"
+    },
+    {
+      "end": 64,
+      "path": "backend/src/shared-rate.ts",
+      "start": 58,
+      "symbol": "accountRateOutcome"
+    }
+  ],
+  "tests": []
+}

@@ -1,0 +1,111 @@
+{
+  "dependencies": [
+    {
+      "end": 87,
+      "path": "backend/src/config.ts",
+      "start": 1,
+      "symbol": "Supabase project and credential settings"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/config.ts",
+      1,
+      90
+    ],
+    [
+      "backend/src/supabase.ts",
+      1,
+      8
+    ],
+    [
+      "backend/test/config-boundaries.test.mjs",
+      1,
+      138
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      1,
+      160
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      161,
+      320
+    ]
+  ],
+  "integration": [
+    {
+      "end": 4,
+      "path": "backend/src/supabase.ts",
+      "start": 1,
+      "symbol": "Supabase configured project and separate credentials"
+    }
+  ],
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/config-boundaries.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The canonical component uses the configured Supabase project for backend identity, with reusable clients receiving a Supabase Auth client.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/config.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/trillionai_identity.dart",
+    "web/src/identity-auth-client.ts",
+    "backend/test/config-boundaries.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 4,
+      "path": "backend/src/supabase.ts",
+      "start": 1,
+      "symbol": "Supabase backend clients"
+    },
+    {
+      "end": 197,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 175,
+      "symbol": "createIdentityAuth"
+    },
+    {
+      "end": 110,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 92,
+      "symbol": "IdentityAuth constructor"
+    }
+  ],
+  "tests": [
+    {
+      "end": 61,
+      "path": "backend/test/config-boundaries.test.mjs",
+      "start": 54,
+      "symbol": "Auth bases reject ambiguous URL components"
+    }
+  ]
+}

@@ -1,60 +1,21 @@
 {
-  "revision": "b5dd654af6a9fa34236471c27767fcb3452704a0",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "implementation": "implemented",
-  "rationale": "The pinned Auth SDK publishes state for shared storage sessions. A separately opted-out tab retains its own session. Identity updates signed-in account presentation from observed state.",
-  "scope": [
-    "scripts/qualify-email-change-loopback.sh",
-    "web/scripts/qualify-mounted-email-link.mjs",
-    "web/src/App.tsx",
-    "web/src/browser-session-policy.ts",
-    "web/src/observe-browser-session.ts",
-    "web/src/supabase.ts"
-  ],
-  "source": [
-    {
-      "path": "web/src/browser-session-policy.ts",
-      "start": 1,
-      "end": 38,
-      "symbol": "Select shared SDK storage or isolated session storage"
-    },
-    {
-      "path": "web/src/supabase.ts",
-      "start": 1,
-      "end": 28,
-      "symbol": "Configures one exact provider and storage policy"
-    },
-    {
-      "path": "web/src/App.tsx",
-      "start": 119,
-      "end": 158,
-      "symbol": "Processes current SDK auth state and clears previous presentation"
-    },
-    {
-      "path": "web/src/observe-browser-session.ts",
-      "start": 1,
-      "end": 22,
-      "symbol": "Observe SDK auth state with startup ordering"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-mounted-email-link.mjs",
-      "start": 382,
-      "end": 420,
-      "symbol": "Shared tabs synchronize without reload, independent tab account unchanged"
-    }
+  "blockers": [
+    "Hosted and installed product browser behavior remains unverified."
   ],
   "dependencies": [
     {
+      "end": 675,
       "path": "scripts/qualify-email-change-loopback.sh",
       "start": 1,
-      "end": 673,
       "symbol": "Disposable provider with mounted Chromium mode"
     }
   ],
-  "integration": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "b5dd654af6a9fa34236471c27767fcb3452704a0",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "scripts/qualify-email-change-loopback.sh",
@@ -79,7 +40,7 @@
     [
       "scripts/qualify-email-change-loopback.sh",
       641,
-      673
+      675
     ],
     [
       "web/scripts/qualify-mounted-email-link.mjs",
@@ -107,22 +68,60 @@
       28
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "b5dd654af6a9fa34236471c27767fcb3452704a0",
   "qualification": [
     {
-      "revision": "b5dd654af6a9fa34236471c27767fcb3452704a0",
-      "status": "targeted pass",
-      "check_id": "mounted-tab-storage-isolation",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
-      "evidence": "Pinned mounted Chromium on actual disposable provider synchronized shared sign-in/sign-out without reload, removed private preferences on sign-out, and preserved a separately signed-in private tab across reload.",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "revision": "b5dd654af6a9fa34236471c27767fcb3452704a0",
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "external pending"
     }
   ],
-  "blockers": [
-    "Hosted and installed product browser behavior remains unverified."
+  "rationale": "The pinned Auth SDK publishes state for shared storage sessions. A separately opted-out tab retains its own session. Identity updates signed-in account presentation from observed state.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/src/browser-session-policy.ts",
+    "web/src/observe-browser-session.ts",
+    "web/src/supabase.ts"
+  ],
+  "source": [
+    {
+      "end": 38,
+      "path": "web/src/browser-session-policy.ts",
+      "start": 1,
+      "symbol": "Select shared SDK storage or isolated session storage"
+    },
+    {
+      "end": 28,
+      "path": "web/src/supabase.ts",
+      "start": 1,
+      "symbol": "Configures one exact provider and storage policy"
+    },
+    {
+      "end": 158,
+      "path": "web/src/App.tsx",
+      "start": 119,
+      "symbol": "Processes current SDK auth state and clears previous presentation"
+    },
+    {
+      "end": 22,
+      "path": "web/src/observe-browser-session.ts",
+      "start": 1,
+      "symbol": "Observe SDK auth state with startup ordering"
+    }
+  ],
+  "tests": [
+    {
+      "end": 429,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 391,
+      "symbol": "Shared tabs synchronize without reload, independent tab account unchanged"
+    }
   ]
 }

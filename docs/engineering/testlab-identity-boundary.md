@@ -91,3 +91,20 @@ protected-storage change. Do not reuse it as a pass for a newer revision.
 
 This preflight does not change TestLab or establish an enabled build,
 protected host storage, or signed-device acceptance for the newer revision.
+
+## TestLab integration handover
+
+Identity [PR #254](https://github.com/Anselm04/TrillionAI-Identity/pull/254) is
+open at `ba5e627475acf366a093451b25a3a2fbed79205d`. The enabled consumer build
+[run 47506071000](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47506071000)
+reached Dart package resolution. TestLab's `frontend/pubspec.yaml` fixes
+`supabase_flutter` at `2.15.4` while Identity requires `^2.18.3`. Those
+constraints cannot resolve together. The failure is the recorded starting point
+for TestLab's integration phase.
+
+After approval in the TestLab phase, pin a compatible TestLab toolchain and
+Supabase Flutter resolution, verify protected PKCE storage, and rerun the
+enabled web build against the exact Identity candidate. Retain both source
+SHAs, the resolved lock digest, build output and test outcomes. Then exercise
+the browser, backend and signed-device scenarios in the
+[qualification backlog](testlab-qualification-backlog.json).
