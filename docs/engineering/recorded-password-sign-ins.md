@@ -13,6 +13,9 @@ for that account. The response is not cached. Both reference screens bind the
 result to the current session and remove it on sign-out or account switch.
 The read has a four-second database deadline. An unavailable or malformed
 response never becomes an empty history, and a revoked session stays distinct.
+The API also requires a final HTTP 200 from its PostgREST RPC: partial,
+deferred, or bodyless replies cannot be translated into a completed list
+or a revoked-session result.
 The web and Flutter references accept only a final HTTP 200 with the bounded date-only
 envelope. A partial response clears the old list and is shown as unavailable,
 not as an empty history. This does not change what the server records.
