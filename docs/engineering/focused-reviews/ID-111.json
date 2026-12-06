@@ -210,6 +210,15 @@
   "provider": "Supabase Auth verified identity removal plus Identity API own-account proof, fallback and revocation handling.",
   "qualification": [
     {
+      "check_id": "rc2-qualify-api-social-unlink",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-social-unlink",
+      "date": "2026-12-06",
+      "evidence": "Only the intended social link was removed. Email sign-in and unrelated account were preserved; both audit records were present. See docs/engineering/rc2-disposable-auth-evidence.md.",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass"
+    },
+    {
       "date": "2026-12-06",
       "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
       "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",

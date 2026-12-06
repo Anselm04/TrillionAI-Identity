@@ -120,6 +120,15 @@
   },
   "qualification": [
     {
+      "check_id": "rc2-qualify-identity-access-windows",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-identity-access-windows",
+      "date": "2026-12-06",
+      "evidence": "Older bearer and renewal credentials were withheld; newer and unrelated sessions remained active. See docs/engineering/rc2-disposable-auth-evidence.md.",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass"
+    },
+    {
       "date": "2026-12-06",
       "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
       "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",

@@ -27,9 +27,9 @@ preserves existing product entitlement and account-linkage checks.
 The register contains 85 implemented, 35 provider-delegated, three partial,
 three confirmed-missing and nine currently inapplicable requirements with
 zero unreviewed or stale IDs. Of the final 18, 12 now have delivered source
-implementations. The 21 previous evidence items were reconciled. Twelve have
-current engineering fixtures and nine retain prior provider/product evidence
-with an exact-candidate rerun pending.
+implementations. The 21 previous evidence items were reconciled. Twelve have current engineering fixtures. The other nine now also have
+recorded exact-candidate disposable reruns. Independent installed-product
+qualification remains pending.
 
 Local engineering for the verified interfaces and policies is complete
 within their documented boundaries. Overall engineering completion remains

@@ -321,6 +321,24 @@
   "provider": "Pinned Supabase Auth security event mail with existing opt-in operator configuration.",
   "qualification": [
     {
+      "check_id": "rc2-include-recovery-notice",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-recovery-notice",
+      "date": "2026-12-06",
+      "evidence": "Completed self-service reset sent one safe notice; request-only and rejected flows did not. See docs/engineering/rc2-disposable-auth-evidence.md.",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "rc2-include-assisted-recovery-notice",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-assisted-recovery-notice",
+      "date": "2026-12-06",
+      "evidence": "Only completed customer reset sent one safe notice and prior refresh was denied. See docs/engineering/rc2-disposable-auth-evidence.md.",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass"
+    },
+    {
       "date": "2026-12-06",
       "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
       "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",

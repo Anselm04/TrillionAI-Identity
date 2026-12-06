@@ -111,6 +111,15 @@
   "provider": "Pinned Supabase Auth template selection and delivery, with versioned Identity originals.",
   "qualification": [
     {
+      "check_id": "rc2-include-email-templates",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-email-templates",
+      "date": "2026-12-06",
+      "evidence": "Disposable Auth rendered tracked signup, recovery, email-change and numeric-code templates. See docs/engineering/rc2-disposable-auth-evidence.md.",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass"
+    },
+    {
       "date": "2026-12-06",
       "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
       "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
