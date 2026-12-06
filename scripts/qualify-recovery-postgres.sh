@@ -127,3 +127,6 @@ psql -X -v ON_ERROR_STOP=1 -f scripts/test-migration-signup-admissions.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120031_identity_breach_response_policy.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-breach-response-policy.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120034_identity_child_product_access.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-child-product-access.sql
