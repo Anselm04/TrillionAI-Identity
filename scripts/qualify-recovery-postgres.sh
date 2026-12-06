@@ -141,4 +141,5 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120035_identity_admin_
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-admin-erasure-approval.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120036_identity_admin_erasure_freeze.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120037_identity_admin_erasure_prepare.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-admin-erasure-freeze.sql
