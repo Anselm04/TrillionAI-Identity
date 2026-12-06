@@ -89,3 +89,9 @@ The HTTP fixture exercises exact confirmation and failed proof cleanup. The
 mandatory PostgreSQL workflow applies the actual migrations to a disposable
 provider-shaped database and exercises protection, restoration, expiry and
 retention. Hosted and product activation remain independent qualification.
+
+## Independently signed eligibility evidence
+
+The operator can run `npm run import-guardian-evidence -- --verify trust.json age.json age.sig guardian.json guardian.sig` (omit the guardian pair for adult evidence). Signatures are raw Ed25519 signatures over exact UTF-8 payload bytes. Age classification and guardian authorization for a minor require different independently controlled trust keys. Both attestations bind the canonical HTTPS Auth issuer, policy version, exact lowercase email digest, account UUID or null before signup, issuance and expiry. Guardian authorization also binds the age evidence digest; the shorter validity applies. Raw identity documents and birth dates are not accepted.
+
+Use `--apply` only from the separately authorized operator with IDENTITY_ELIGIBILITY_ISSUER, IDENTITY_ELIGIBILITY_POLICY_VERSION and IDENTITY_ELIGIBILITY_DATABASE_URL set. Database TLS validation is required. No new grants or default policy activation. This verifier authenticates attestations, not the real-world identity of a guardian. Issuers, lawful age classification, evidence custody, revocation and product-specific protection and retention remain to be approved. Existing database eligibility admission and session enforcement are reused. The original verifier follows Identity's signed migration evidence pattern; the canonical Supabase reference for the account/session boundary is recorded above. No upstream code copied.
