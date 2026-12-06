@@ -6,7 +6,7 @@ const trustSchema=z.strictObject({issuer:z.url(),publicKeyPem:z.string().max(204
 const expectedSchema=z.strictObject({operationId:z.uuid(),subjectId:z.uuid(),requesterId:z.uuid(),cleanupPlanSha256:z.string().regex(/^[a-f0-9]{64}$/)});
 async function main(){
  const [mode,trustPath,expectedPath,packetPath,signaturePath,...extra]=process.argv.slice(2);
- if((mode!=="--verify"&&mode!=="--apply"&&mode!=="--prepare")||!trustPath||!expectedPath||!packetPath||!signaturePath||extra.length)throw Error("Invalid arguments");
+ if((mode!=="--verify"&&mode!=="--apply"&&mode!=="--prepare"&&mode!=="--local-ready")||!trustPath||!expectedPath||!packetPath||!signaturePath||extra.length)throw Error("Invalid arguments");
  const [trustBytes,expectedBytes,raw,signature]=await Promise.all([
  readProductEvidenceFile(trustPath,8192),readProductEvidenceFile(expectedPath,8192),
  readProductEvidenceFile(packetPath,8192),readProductEvidenceFile(signaturePath,64)]);
@@ -23,6 +23,13 @@ async function main(){
  await client.connect();
  try{
  verifyErasureApproval(raw,signature,trust,expected);
+ if(mode==="--local-ready"){
+ const result=await client.query("select public.identity_admin_erasure_local_ready($1::uuid,$2::uuid,$3::uuid,$4::text) as ready",[p.operationId,p.subjectId,p.requesterId,p.cleanupPlanSha256]);
+ if(result.rows.length!==1||typeof result.rows[0]?.ready!=="boolean")throw Error("Readiness not confirmed");
+ console.info(JSON.stringify({verified:true,localReady:result.rows[0].ready,externalCleanupConfirmed:false,deleted:false}));
+ if(!result.rows[0].ready)process.exitCode=1;
+ return;
+ }
  if(mode==="--prepare"){
  const result=await client.query("select public.identity_prepare_admin_erasure($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::text) as prepared", [p.approvalId,p.operationId,p.subjectId,p.requesterId,p.cleanupPlanSha256]);
  if(result.rows.length!==1||result.rows[0]?.prepared!==true)throw Error("Preparation not confirmed");
