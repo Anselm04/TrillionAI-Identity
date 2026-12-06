@@ -1,0 +1,9 @@
+# Administrative erasure approval operator (ID-105)
+
+The operator imports a signed, exact-subject approval into the preparation ledger. It does not delete users, cancel subscriptions, release product holds or authorize an application runtime to access the ledger.
+
+An independently controlled authority generates and protects an Ed25519 signing key. The owner must explicitly approve the public key and issuer after independently verifying custody. Configure the trusted operator environment with IDENTITY_ERASURE_ISSUER, IDENTITY_ERASURE_PUBLIC_KEY_SHA256 (SHA-256 of exact UTF-8 PEM), and IDENTITY_ERASURE_DATABASE_URL (independently controlled PostgreSQL connection, TLS certificate validation required). Do not give these operator credentials to the public API or product clients. No trust is enrolled by default.
+
+The trust JSON contains issuer and publicKeyPem. Independently prepared expected-operation JSON contains operationId, subjectId, requesterId and cleanupPlanSha256. The signed raw UTF-8 JSON packet follows admin-erasure-approval.ts; the detached signature is exactly 64 binary bytes. Use the repository's TypeScript runner to invoke backend/scripts/import-admin-erasure-approval.ts with --verify or --apply followed by trust, expected operation, packet and signature paths, in that order. Verification mode never opens a database connection. Apply requires matching operator environment and revalidates expiry immediately before recording. A duplicate operation or approval fails closed; inspect the ledger through the independently controlled operator rather than retrying with a new identifier.
+
+The ledger's consume function only records preparation. It does not perform deletion. Product and billing cleanup finality, independently verified requester authorization, asset-grant freeze, session revocation and provider deletion orchestration are still required before any destructive execution is permitted.
