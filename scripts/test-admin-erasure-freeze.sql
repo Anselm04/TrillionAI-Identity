@@ -52,6 +52,14 @@ begin
  exception when insufficient_privilege then null;
  end;
  if not exists(select 1 from public.identity_product_erasure_dependencies where user_id=subject and product='fixture') then raise exception 'existing asset lost'; end if;
+ if public.identity_admin_erasure_local_ready(operation,subject,actor,repeat('a',64)) then raise exception 'pending product cleanup accepted'; end if;
+ perform public.identity_record_product_erasure((select id from public.identity_product_erasure_dependencies where user_id=subject and product='fixture'),'fixture',repeat('a',64));
+ if not public.identity_admin_erasure_local_ready(operation,subject,actor,repeat('a',64)) then raise exception 'locally ready account refused'; end if;
+ if public.identity_admin_erasure_local_ready(operation,subject,actor,repeat('c',64)) then raise exception 'wrong cleanup plan accepted'; end if;
+ update public.identity_admin_erasure_approvals set revoked_at=clock_timestamp() where approval_id=approval;
+ if public.identity_admin_erasure_local_ready(operation,subject,actor,repeat('a',64)) then raise exception 'revoked approval accepted'; end if;
+ if not exists(select 1 from public.identity_admin_erasure_freezes where subject_id=subject) then raise exception 'readiness released freeze'; end if;
+ if has_function_privilege('service_role','public.identity_admin_erasure_local_ready(uuid,uuid,uuid,text)','execute') then raise exception 'runtime may inspect operator readiness'; end if;
  if has_function_privilege('service_role','public.identity_start_admin_erasure_freeze(uuid,uuid)','execute') then raise exception 'runtime may activate freeze'; end if;
 end;
 $test$;
