@@ -80,4 +80,37 @@ end;
 $ready$;
 revoke all on function public.identity_admin_erasure_local_ready(uuid,uuid,uuid,text)
  from public,anon,authenticated,service_role,supabase_auth_admin;
+-- Abandon a prepared operation without deleting the account or its assets.
+-- An expired approval may be abandoned, never reused. Only the independent
+-- operator can call this function; requester must still be the owner.
+create function public.identity_abort_admin_erasure(
+ p_operation uuid,p_subject uuid,p_requester uuid,p_plan text
+) returns boolean language plpgsql security invoker set search_path='' set lock_timeout='3s'
+as $abort$
+begin
+ lock table public.identity_global_roles in share mode;
+ lock table public.identity_memberships in share mode;
+ if not exists(select 1 from public.identity_global_roles where user_id=p_requester and role='owner')
+ then return false; end if;
+ perform 1 from auth.users where id=p_subject and deleted_at is null for update;
+ if not found then return false; end if;
+ perform 1 from public.identity_admin_erasure_freezes f
+ join public.identity_admin_erasure_approvals a on a.operation_id=f.operation_id
+ where f.subject_id=p_subject and f.operation_id=p_operation
+ and a.subject_id=p_subject and a.requester_id=p_requester
+ and a.cleanup_plan_sha256=p_plan and a.consumed_at is not null
+ for update of a;
+ if not found then return false; end if;
+ update public.identity_admin_erasure_approvals set revoked_at=coalesce(revoked_at,clock_timestamp())
+ where operation_id=p_operation;
+ delete from public.identity_admin_erasure_freezes
+ where subject_id=p_subject and operation_id=p_operation;
+ if not found then raise exception 'erasure freeze changed'; end if;
+ insert into public.identity_audit_log(user_id,subject_user_id,action)
+ values(p_requester,p_subject,'admin_erasure_preparation_aborted');
+ return true;
+end;
+$abort$;
+revoke all on function public.identity_abort_admin_erasure(uuid,uuid,uuid,text)
+ from public,anon,authenticated,service_role,supabase_auth_admin;
 commit;
