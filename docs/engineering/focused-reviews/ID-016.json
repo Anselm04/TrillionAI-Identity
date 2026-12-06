@@ -53,6 +53,15 @@
   "provider": "Supabase Auth",
   "qualification": [
     {
+      "status": "targeted pass",
+      "check_id": "rc-signup-email",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "evidence": "Disposable Auth and Mailpit proved fresh verification reaches the original customer after confirmation; no hosted email or signed device ran.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "date": "2026-12-06",
+      "exit_code": 0
+    },
+    {
       "date": "2026-12-06",
       "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
       "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",

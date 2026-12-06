@@ -32,7 +32,7 @@ begin
   if new.payload->>'action'='user_updated_password' and new.payload->>'actor_via_sso'='false'
      and new.payload->>'actor_id' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
     update public.identity_enterprise_password_expiry
-      set changed_at=clock_timestamp()
+      set changed_at=statement_timestamp()
       where user_id=(new.payload->>'actor_id')::uuid;
   end if;
   return new;
