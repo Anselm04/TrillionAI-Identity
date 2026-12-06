@@ -40,6 +40,8 @@ import { assessmentCaseId, assessRecoveryEvidence } from "./mfa-recovery-assessm
 import { mayRejectRecovery, recoveryRejectionInput, recoveryRejectionCaseId } from "./mfa-recovery-rejection.js";
 import { loadRecoveryFactorPreview } from "./mfa-recovery-reset-preview.js";
 import { registerRecoveryCodeRoutes } from "./recovery-code-routes.js";
+import { registerTrustedDeviceRoutes } from "./trusted-device-routes.js";
+import { registerRecoveryContactRoutes } from "./recovery-contact-routes.js";
 
 class BrowserOriginDenied extends Error {}
 
@@ -104,6 +106,8 @@ function distributedLimiter(req:Request,res:Response,next:NextFunction){
 }
 const limiter=[localLimiter,distributedLimiter];
 registerRecoveryCodeRoutes(app,limiter);
+registerTrustedDeviceRoutes(app,limiter);
+registerRecoveryContactRoutes(app,limiter);
 const email = z.string().trim().email().max(254).transform(v => v.toLowerCase());
 const username = z.string().trim().regex(/^[A-Za-z][A-Za-z0-9_]{2,31}$/).transform(value => value.toLowerCase());
 const usernameMapping = z.strictObject({ user_id: z.uuid(), email });
