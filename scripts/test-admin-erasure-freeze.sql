@@ -16,8 +16,16 @@ begin
  values(approval,operation,subject,actor,repeat('a',64),repeat('b',64),now()+interval '5 minutes');
  if public.identity_start_admin_erasure_freeze(operation,subject) then raise exception 'unconsumed approval accepted'; end if;
  insert into public.identity_product_erasure_dependencies(user_id,product) values(subject,'fixture');
+ insert into auth.sessions(id,user_id) values('a9300000-0000-4000-8000-000000000010',subject);
  if public.identity_prepare_admin_erasure(approval,operation,subject,actor,repeat('c',64)) then raise exception 'wrong plan accepted'; end if;
+ if not exists(select 1 from auth.sessions where user_id=subject) then raise exception 'invalid approval revoked session'; end if;
  if not public.identity_prepare_admin_erasure(approval,operation,subject,actor,repeat('a',64)) then raise exception 'atomic preparation refused'; end if;
+ if exists(select 1 from auth.sessions where user_id=subject) then raise exception 'session survived preparation'; end if;
+ begin
+ insert into auth.sessions(id,user_id) values('a9300000-0000-4000-8000-000000000011',subject);
+ raise exception 'new session allowed during freeze';
+ exception when insufficient_privilege then null;
+ end;
  if public.identity_prepare_admin_erasure(approval,operation,subject,actor,repeat('a',64)) then raise exception 'replay accepted'; end if;
  if not exists(select 1 from public.identity_admin_erasure_approvals where approval_id=approval and consumed_at is not null) then raise exception 'approval not consumed'; end if;
  if not exists(select 1 from public.identity_admin_erasure_freezes where subject_id=subject and operation_id=operation) then raise exception 'freeze not created'; end if;
