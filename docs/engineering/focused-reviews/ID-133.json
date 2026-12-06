@@ -1,61 +1,14 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "backend/src/auth-provider-fetch.ts",
-    "backend/src/authz.ts",
-    "backend/src/checked-session-inventory.ts",
-    "backend/src/config.ts",
-    "backend/src/guards.ts",
-    "backend/src/mfa.ts",
-    "backend/src/organisation.ts",
-    "backend/src/server.ts",
-    "backend/src/session-id.ts",
-    "backend/src/supabase.ts",
-    "backend/src/verified-contact.ts",
-    "scripts/qualify-email-change-loopback.sh",
-    "supabase/migrations/20261113000001_identity_organisations.sql",
-    "supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql",
-    "supabase/migrations/20261206120020_identity_private_organisation_page.sql",
-    "web/scripts/qualify-email-change-loopback.mjs"
+  "blockers": [
+    "Actual consuming product authorization and hosted policies remain external."
   ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
   "implementation": "implemented",
-  "rationale": "Within Identity, verified provider identity, active session, scoped roles and fresh authenticator rules gate privileged routes and tenant writes. The reference browser uses the server receipt only for display.",
-  "source": [
-    {
-      "path": "backend/src/guards.ts",
-      "start": 1,
-      "end": 73,
-      "symbol": "Provider-verified user, active session, scoped roles, MFA and privileged network constraints"
-    },
-    {
-      "path": "backend/src/authz.ts",
-      "start": 1,
-      "end": 29,
-      "symbol": "Exact authorized role, verified contact and fresh MFA rules"
-    },
-    {
-      "path": "supabase/migrations/20261113000001_identity_organisations.sql",
-      "start": 25,
-      "end": 75,
-      "symbol": "Tenant-owned membership management and scoped service execution"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 1629,
-      "end": 1740,
-      "symbol": "Disposable role and actual owner assurance"
-    },
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 2068,
-      "end": 2289,
-      "symbol": "Disposable tenant scope and memberships"
-    }
-  ],
   "inspected": [
     [
       "backend/src/authz.ts",
@@ -65,7 +18,12 @@
     [
       "backend/src/guards.ts",
       1,
-      73
+      75
+    ],
+    [
+      "backend/test/customer-sms-mfa-http.test.mjs",
+      1,
+      48
     ],
     [
       "supabase/migrations/20261113000001_identity_organisations.sql",
@@ -93,42 +51,89 @@
       2400
     ]
   ],
-  "blockers": [
-    "Actual consuming product authorization and hosted policies remain external."
-  ],
+  "integration": [],
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "qualification": [
     {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "disposable-owner-mfa-role",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-stepup",
-      "evidence": "Actual disposable API rejected no bearer and AAL1; only the synthetic database owner with fresh verified TOTP obtained the scoped owner action.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "backend/test/customer-sms-mfa-http.test.mjs"
+      ]
     },
     {
-      "status": "targeted pass",
-      "check_id": "disposable-role-tenant-isolation",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-tenant",
-      "evidence": "Actual disposable API and PostgREST enforced caller-scoped team discovery, roster, role placement, one-use invitation and audit.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "disposable-mounted-protected-pages",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
-      "evidence": "Actual mounted browser and disposable provider denied password-only access with verified MFA enrollment, opened protected controls only after valid TOTP, and cleared both tabs on sign-out.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "prior_review_revision": "8e66bed68ff8394e5181b57b220db5902744df06",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  "rationale": "Within Identity, verified provider identity, active session, scoped roles and fresh authenticator rules gate privileged routes and tenant writes. The reference browser uses the server receipt only for display.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/authz.ts",
+    "backend/src/checked-session-inventory.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/mfa.ts",
+    "backend/src/organisation.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "backend/src/verified-contact.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261113000001_identity_organisations.sql",
+    "supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql",
+    "supabase/migrations/20261206120020_identity_private_organisation_page.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "backend/test/customer-sms-mfa-http.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 75,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Provider-verified user, active session, scoped roles, MFA and privileged network constraints"
+    },
+    {
+      "end": 29,
+      "path": "backend/src/authz.ts",
+      "start": 1,
+      "symbol": "Exact authorized role, verified contact and fresh MFA rules"
+    },
+    {
+      "end": 75,
+      "path": "supabase/migrations/20261113000001_identity_organisations.sql",
+      "start": 25,
+      "symbol": "Tenant-owned membership management and scoped service execution"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1750,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1629,
+      "symbol": "Disposable role and actual owner assurance"
+    },
+    {
+      "end": 2299,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2078,
+      "symbol": "Disposable tenant scope and memberships"
+    },
+    {
+      "end": 13,
+      "path": "backend/test/customer-sms-mfa-http.test.mjs",
+      "start": 6,
+      "symbol": "never replaces existing TOTP"
+    }
+  ]
 }

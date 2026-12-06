@@ -1,7 +1,92 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
+  "blockers": [
+    "Configured security notices and actual installed-product/device change and sign-out acceptance remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/account_mutation_receipt.dart",
+      1,
+      12
+    ],
+    [
+      "flutter/lib/main.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/main.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/test/account_mutation_receipt_test.dart",
+      1,
+      61
+    ],
+    [
+      "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+      1,
+      15
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      161,
+      206
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1281,
+      1440
+    ],
+    [
+      "web/src/App.tsx",
+      321,
+      480
+    ]
+  ],
+  "integration": [],
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "qualification": [
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/account_mutation_receipt_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The authenticated Identity route proves the current password against the same user and confirms remote session revocation. Both reference clients distinguish the proven change from unknown server or local cleanup.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "scope": [
     "backend/src/auth-provider-fetch.ts",
     "backend/src/config.ts",
@@ -40,126 +125,56 @@
     "web/src/session-continuity.ts",
     "web/src/supabase.ts"
   ],
-  "implementation": "implemented",
-  "rationale": "The authenticated Identity route proves the current password against the same user and confirms remote session revocation. Both reference clients distinguish the proven change from unknown server or local cleanup.",
   "source": [
     {
+      "end": 403,
       "path": "backend/src/server.ts",
-      "start": 334,
-      "end": 404,
+      "start": 333,
       "symbol": "Scoped current-password verification, provider change, audit and remote session confirmation"
     },
     {
+      "end": 15,
       "path": "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
       "start": 1,
-      "end": 15,
       "symbol": "Restricted no-active-session proof"
     },
     {
+      "end": 409,
       "path": "web/src/App.tsx",
-      "start": 341,
-      "end": 399,
+      "start": 351,
       "symbol": "Browser handles partial remote result and separately checks local sign-out"
     },
     {
+      "end": 485,
       "path": "flutter/lib/main.dart",
-      "start": 382,
-      "end": 477,
+      "start": 390,
       "symbol": "Native confirmed change and local cleanup remain separately scoped"
     },
     {
+      "end": 12,
       "path": "flutter/lib/account_mutation_receipt.dart",
       "start": 1,
-      "end": 12,
       "symbol": "Explicit remote and local outcomes"
     }
   ],
   "tests": [
     {
+      "end": 1395,
       "path": "web/scripts/qualify-email-change-loopback.mjs",
       "start": 1295,
-      "end": 1395,
       "symbol": "Real Auth current-password denial, authenticated change and session invalidation"
     },
     {
+      "end": 206,
       "path": "web/scripts/qualify-account-mutation-receipts.mjs",
       "start": 1,
-      "end": 206,
       "symbol": "Mounted browser partial outcome and stale-session test"
     },
     {
+      "end": 61,
       "path": "flutter/test/account_mutation_receipt_test.dart",
       "start": 1,
-      "end": 61,
       "symbol": "Native positive and uncertain receipt tests"
     }
-  ],
-  "integration": [],
-  "inspected": [
-    [
-      "backend/src/server.ts",
-      321,
-      480
-    ],
-    [
-      "flutter/lib/account_mutation_receipt.dart",
-      1,
-      12
-    ],
-    [
-      "flutter/lib/main.dart",
-      321,
-      480
-    ],
-    [
-      "flutter/test/account_mutation_receipt_test.dart",
-      1,
-      61
-    ],
-    [
-      "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
-      1,
-      15
-    ],
-    [
-      "web/scripts/qualify-account-mutation-receipts.mjs",
-      1,
-      160
-    ],
-    [
-      "web/scripts/qualify-account-mutation-receipts.mjs",
-      161,
-      206
-    ],
-    [
-      "web/scripts/qualify-email-change-loopback.mjs",
-      1281,
-      1440
-    ],
-    [
-      "web/src/App.tsx",
-      321,
-      480
-    ]
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "disposable-current-password-change",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-password-change",
-      "evidence": "Incorrect current password denied; authorized new password accepted for the same account; old password/refresh denied and one scoped audit.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
-    }
-  ],
-  "blockers": [
-    "Configured security notices and actual installed-product/device change and sign-out acceptance remain external."
-  ],
-  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  ]
 }

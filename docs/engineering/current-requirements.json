@@ -1,7 +1,11 @@
 {
+  "independent_qualification_backlog": "docs/engineering/testlab-qualification-backlog.json",
+  "owner_direction": "https://github.com/Anselm04/TrillionAI-Identity/issues/124",
+  "reconciled_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "requirements": [
     {
       "acceptance": "Email/password signup",
+      "active_source_review": "docs/engineering/focused-reviews/ID-001.json",
       "historical_ids": [
         1
       ],
@@ -21,6 +25,7 @@
     },
     {
       "acceptance": "Username signup",
+      "active_source_review": "docs/engineering/focused-reviews/ID-002.json",
       "historical_ids": [
         2
       ],
@@ -46,6 +51,7 @@
     },
     {
       "acceptance": "Phone signup with SMS verification",
+      "active_source_review": "docs/engineering/focused-reviews/ID-003.json",
       "historical_ids": [
         3
       ],
@@ -67,6 +73,7 @@
     },
     {
       "acceptance": "Social signup Google Apple Facebook",
+      "active_source_review": "docs/engineering/focused-reviews/ID-004.json",
       "historical_ids": [
         4
       ],
@@ -88,6 +95,7 @@
     },
     {
       "acceptance": "Magic link",
+      "active_source_review": "docs/engineering/focused-reviews/ID-005.json",
       "historical_ids": [
         5
       ],
@@ -108,6 +116,7 @@
     },
     {
       "acceptance": "Email OTP",
+      "active_source_review": "docs/engineering/focused-reviews/ID-006.json",
       "historical_ids": [
         6
       ],
@@ -128,6 +137,7 @@
     },
     {
       "acceptance": "Passkeys",
+      "active_source_review": "docs/engineering/focused-reviews/ID-007.json",
       "historical_ids": [
         7
       ],
@@ -149,6 +159,7 @@
     },
     {
       "acceptance": "Local biometric unlock",
+      "active_source_review": "docs/engineering/focused-reviews/ID-008.json",
       "historical_ids": [
         8
       ],
@@ -170,6 +181,7 @@
     },
     {
       "acceptance": "Anonymous account and conversion",
+      "active_source_review": "docs/engineering/focused-reviews/ID-009.json",
       "historical_ids": [
         9
       ],
@@ -191,6 +203,7 @@
     },
     {
       "acceptance": "Invite-only signup and waitlists",
+      "active_source_review": "docs/engineering/focused-reviews/ID-010.json",
       "historical_ids": [
         10
       ],
@@ -212,6 +225,7 @@
     },
     {
       "acceptance": "Availability checks without enumeration",
+      "active_source_review": "docs/engineering/focused-reviews/ID-011.json",
       "historical_ids": [
         11
       ],
@@ -233,6 +247,7 @@
     },
     {
       "acceptance": "Input validation",
+      "active_source_review": "docs/engineering/focused-reviews/ID-012.json",
       "historical_ids": [
         12
       ],
@@ -254,6 +269,7 @@
     },
     {
       "acceptance": "Versioned terms/privacy consent",
+      "active_source_review": "docs/engineering/focused-reviews/ID-013.json",
       "historical_ids": [
         13
       ],
@@ -275,6 +291,7 @@
     },
     {
       "acceptance": "Age and parental consent",
+      "active_source_review": "docs/engineering/focused-reviews/ID-014.json",
       "historical_ids": [
         14
       ],
@@ -296,6 +313,7 @@
     },
     {
       "acceptance": "Welcome and onboarding",
+      "active_source_review": "docs/engineering/focused-reviews/ID-015.json",
       "historical_ids": [
         15
       ],
@@ -317,6 +335,7 @@
     },
     {
       "acceptance": "Email verification",
+      "active_source_review": "docs/engineering/focused-reviews/ID-016.json",
       "historical_ids": [
         16
       ],
@@ -336,6 +355,7 @@
     },
     {
       "acceptance": "Resend verification",
+      "active_source_review": "docs/engineering/focused-reviews/ID-017.json",
       "historical_ids": [
         17
       ],
@@ -355,6 +375,7 @@
     },
     {
       "acceptance": "Single-use expiring links",
+      "active_source_review": "docs/engineering/focused-reviews/ID-018.json",
       "historical_ids": [
         18
       ],
@@ -374,6 +395,7 @@
     },
     {
       "acceptance": "Phone SMS OTP",
+      "active_source_review": "docs/engineering/focused-reviews/ID-019.json",
       "historical_ids": [
         19
       ],
@@ -393,6 +415,7 @@
     },
     {
       "acceptance": "Disposable email blocking",
+      "active_source_review": "docs/engineering/focused-reviews/ID-020.json",
       "historical_ids": [
         20
       ],
@@ -412,6 +435,7 @@
     },
     {
       "acceptance": "Duplicate account prevention",
+      "active_source_review": "docs/engineering/focused-reviews/ID-021.json",
       "historical_ids": [
         21
       ],
@@ -431,6 +455,7 @@
     },
     {
       "acceptance": "CAPTCHA",
+      "active_source_review": "docs/engineering/focused-reviews/ID-022.json",
       "historical_ids": [
         22
       ],
@@ -450,6 +475,7 @@
     },
     {
       "acceptance": "Optional KYC",
+      "active_source_review": "docs/engineering/focused-reviews/ID-023.json",
       "historical_ids": [
         23
       ],
@@ -473,6 +499,7 @@
     },
     {
       "acceptance": "Domain restrictions",
+      "active_source_review": "docs/engineering/focused-reviews/ID-024.json",
       "historical_ids": [
         24
       ],
@@ -492,6 +519,7 @@
     },
     {
       "acceptance": "Email/password login",
+      "active_source_review": "docs/engineering/focused-reviews/ID-025.json",
       "historical_ids": [
         25
       ],
@@ -511,6 +539,7 @@
     },
     {
       "acceptance": "Username phone social magic link passkey login",
+      "active_source_review": "docs/engineering/focused-reviews/ID-026.json",
       "historical_ids": [
         26
       ],
@@ -531,6 +560,7 @@
     },
     {
       "acceptance": "Generic credential errors",
+      "active_source_review": "docs/engineering/focused-reviews/ID-027.json",
       "historical_ids": [
         27
       ],
@@ -550,6 +580,7 @@
     },
     {
       "acceptance": "Remember me",
+      "active_source_review": "docs/engineering/focused-reviews/ID-028.json",
       "historical_ids": [
         28
       ],
@@ -569,6 +600,7 @@
     },
     {
       "acceptance": "Safe redirects",
+      "active_source_review": "docs/engineering/focused-reviews/ID-029.json",
       "historical_ids": [
         29
       ],
@@ -590,6 +622,7 @@
     },
     {
       "acceptance": "Protected pages",
+      "active_source_review": "docs/engineering/focused-reviews/ID-030.json",
       "historical_ids": [
         30
       ],
@@ -611,6 +644,7 @@
     },
     {
       "acceptance": "QR login",
+      "active_source_review": "docs/engineering/focused-reviews/ID-031.json",
       "historical_ids": [
         31
       ],
@@ -634,6 +668,7 @@
     },
     {
       "acceptance": "OIDC/SAML SSO",
+      "active_source_review": "docs/engineering/focused-reviews/ID-032.json",
       "historical_ids": [
         32
       ],
@@ -654,6 +689,7 @@
     },
     {
       "acceptance": "Entra ID and LDAP integration",
+      "active_source_review": "docs/engineering/focused-reviews/ID-033.json",
       "historical_ids": [
         33
       ],
@@ -677,6 +713,7 @@
     },
     {
       "acceptance": "Session records",
+      "active_source_review": "docs/engineering/focused-reviews/ID-034.json",
       "historical_ids": [
         34
       ],
@@ -698,6 +735,7 @@
     },
     {
       "acceptance": "JWT access tokens",
+      "active_source_review": "docs/engineering/focused-reviews/ID-035.json",
       "historical_ids": [
         35
       ],
@@ -719,6 +757,7 @@
     },
     {
       "acceptance": "Access and refresh tokens",
+      "active_source_review": "docs/engineering/focused-reviews/ID-036.json",
       "historical_ids": [
         36
       ],
@@ -740,6 +779,7 @@
     },
     {
       "acceptance": "Refresh flow",
+      "active_source_review": "docs/engineering/focused-reviews/ID-037.json",
       "historical_ids": [
         37
       ],
@@ -761,6 +801,7 @@
     },
     {
       "acceptance": "Absolute and idle expiry",
+      "active_source_review": "docs/engineering/focused-reviews/ID-038.json",
       "historical_ids": [
         38
       ],
@@ -779,6 +820,7 @@
     },
     {
       "acceptance": "Secure HttpOnly SameSite cookies",
+      "active_source_review": "docs/engineering/focused-reviews/ID-039.json",
       "historical_ids": [
         39
       ],
@@ -799,6 +841,7 @@
     },
     {
       "acceptance": "HTTPS",
+      "active_source_review": "docs/engineering/focused-reviews/ID-040.json",
       "historical_ids": [
         40
       ],
@@ -818,6 +861,7 @@
     },
     {
       "acceptance": "CSRF",
+      "active_source_review": "docs/engineering/focused-reviews/ID-041.json",
       "historical_ids": [
         41
       ],
@@ -838,6 +882,7 @@
     },
     {
       "acceptance": "XSS",
+      "active_source_review": "docs/engineering/focused-reviews/ID-042.json",
       "historical_ids": [
         42
       ],
@@ -856,6 +901,7 @@
     },
     {
       "acceptance": "Session fixation prevention",
+      "active_source_review": "docs/engineering/focused-reviews/ID-043.json",
       "historical_ids": [
         43
       ],
@@ -876,6 +922,7 @@
     },
     {
       "acceptance": "Logout",
+      "active_source_review": "docs/engineering/focused-reviews/ID-044.json",
       "historical_ids": [
         44
       ],
@@ -897,6 +944,7 @@
     },
     {
       "acceptance": "Global logout",
+      "active_source_review": "docs/engineering/focused-reviews/ID-045.json",
       "historical_ids": [
         45
       ],
@@ -918,6 +966,7 @@
     },
     {
       "acceptance": "Device inventory and revocation",
+      "active_source_review": "docs/engineering/focused-reviews/ID-046.json",
       "historical_ids": [
         46
       ],
@@ -939,6 +988,7 @@
     },
     {
       "acceptance": "Trusted devices",
+      "active_source_review": "docs/engineering/focused-reviews/ID-047.json",
       "historical_ids": [
         47
       ],
@@ -959,6 +1009,7 @@
     },
     {
       "acceptance": "Concurrent session caps",
+      "active_source_review": "docs/engineering/focused-reviews/ID-048.json",
       "historical_ids": [
         48
       ],
@@ -979,6 +1030,7 @@
     },
     {
       "acceptance": "Mobile Keychain/Keystore",
+      "active_source_review": "docs/engineering/focused-reviews/ID-049.json",
       "historical_ids": [
         49
       ],
@@ -997,6 +1049,7 @@
     },
     {
       "acceptance": "Multi-tab sync",
+      "active_source_review": "docs/engineering/focused-reviews/ID-050.json",
       "historical_ids": [
         50
       ],
@@ -1015,6 +1068,7 @@
     },
     {
       "acceptance": "Password rules",
+      "active_source_review": "docs/engineering/focused-reviews/ID-051.json",
       "historical_ids": [
         51
       ],
@@ -1036,6 +1090,7 @@
     },
     {
       "acceptance": "Strength meter",
+      "active_source_review": "docs/engineering/focused-reviews/ID-052.json",
       "historical_ids": [
         52
       ],
@@ -1055,6 +1110,7 @@
     },
     {
       "acceptance": "Show/hide password",
+      "active_source_review": "docs/engineering/focused-reviews/ID-053.json",
       "historical_ids": [
         53
       ],
@@ -1074,6 +1130,7 @@
     },
     {
       "acceptance": "Password manager support",
+      "active_source_review": "docs/engineering/focused-reviews/ID-054.json",
       "historical_ids": [
         54
       ],
@@ -1093,6 +1150,7 @@
     },
     {
       "acceptance": "One-way password hashing",
+      "active_source_review": "docs/engineering/focused-reviews/ID-055.json",
       "historical_ids": [
         55
       ],
@@ -1112,6 +1170,7 @@
     },
     {
       "acceptance": "Password salting",
+      "active_source_review": "docs/engineering/focused-reviews/ID-056.json",
       "historical_ids": [
         56
       ],
@@ -1131,6 +1190,7 @@
     },
     {
       "acceptance": "Leaked password checks",
+      "active_source_review": "docs/engineering/focused-reviews/ID-057.json",
       "historical_ids": [
         57
       ],
@@ -1150,6 +1210,7 @@
     },
     {
       "acceptance": "Forgot password",
+      "active_source_review": "docs/engineering/focused-reviews/ID-058.json",
       "historical_ids": [
         58
       ],
@@ -1169,6 +1230,7 @@
     },
     {
       "acceptance": "Expiring reset links",
+      "active_source_review": "docs/engineering/focused-reviews/ID-059.json",
       "historical_ids": [
         59
       ],
@@ -1188,6 +1250,7 @@
     },
     {
       "acceptance": "Current-password change",
+      "active_source_review": "docs/engineering/focused-reviews/ID-060.json",
       "historical_ids": [
         60
       ],
@@ -1207,6 +1270,7 @@
     },
     {
       "acceptance": "Password history",
+      "active_source_review": "docs/engineering/focused-reviews/ID-061.json",
       "historical_ids": [
         61
       ],
@@ -1226,6 +1290,7 @@
     },
     {
       "acceptance": "Optional enterprise password expiry",
+      "active_source_review": "docs/engineering/focused-reviews/ID-062.json",
       "historical_ids": [
         62
       ],
@@ -1245,6 +1310,7 @@
     },
     {
       "acceptance": "SMS MFA",
+      "active_source_review": "docs/engineering/focused-reviews/ID-063.json",
       "historical_ids": [
         63
       ],
@@ -1264,6 +1330,7 @@
     },
     {
       "acceptance": "Email MFA",
+      "active_source_review": "docs/engineering/focused-reviews/ID-064.json",
       "historical_ids": [
         64
       ],
@@ -1283,6 +1350,7 @@
     },
     {
       "acceptance": "TOTP",
+      "active_source_review": "docs/engineering/focused-reviews/ID-065.json",
       "historical_ids": [
         65
       ],
@@ -1304,6 +1372,7 @@
     },
     {
       "acceptance": "Push approval",
+      "active_source_review": "docs/engineering/focused-reviews/ID-066.json",
       "historical_ids": [
         66
       ],
@@ -1327,6 +1396,7 @@
     },
     {
       "acceptance": "Hardware security keys",
+      "active_source_review": "docs/engineering/focused-reviews/ID-067.json",
       "historical_ids": [
         67
       ],
@@ -1346,6 +1416,7 @@
     },
     {
       "acceptance": "Backup codes",
+      "active_source_review": "docs/engineering/focused-reviews/ID-068.json",
       "historical_ids": [
         68
       ],
@@ -1364,6 +1435,7 @@
     },
     {
       "acceptance": "MFA enrollment/removal",
+      "active_source_review": "docs/engineering/focused-reviews/ID-069.json",
       "historical_ids": [
         69
       ],
@@ -1385,6 +1457,7 @@
     },
     {
       "acceptance": "Lost factor recovery",
+      "active_source_review": "docs/engineering/focused-reviews/ID-070.json",
       "historical_ids": [
         70
       ],
@@ -1404,6 +1477,7 @@
     },
     {
       "acceptance": "Step-up authentication",
+      "active_source_review": "docs/engineering/focused-reviews/ID-071.json",
       "historical_ids": [
         71
       ],
@@ -1425,6 +1499,7 @@
     },
     {
       "acceptance": "Reauthentication",
+      "active_source_review": "docs/engineering/focused-reviews/ID-072.json",
       "historical_ids": [
         72
       ],
@@ -1446,6 +1521,7 @@
     },
     {
       "acceptance": "Rate limits",
+      "active_source_review": "docs/engineering/focused-reviews/ID-073.json",
       "historical_ids": [
         73
       ],
@@ -1465,6 +1541,7 @@
     },
     {
       "acceptance": "Account lockout",
+      "active_source_review": "docs/engineering/focused-reviews/ID-074.json",
       "historical_ids": [
         74
       ],
@@ -1484,6 +1561,7 @@
     },
     {
       "acceptance": "Brute-force protection",
+      "active_source_review": "docs/engineering/focused-reviews/ID-075.json",
       "historical_ids": [
         75
       ],
@@ -1503,6 +1581,7 @@
     },
     {
       "acceptance": "Credential stuffing protection",
+      "active_source_review": "docs/engineering/focused-reviews/ID-076.json",
       "historical_ids": [
         76
       ],
@@ -1522,6 +1601,7 @@
     },
     {
       "acceptance": "Suspicious login detection",
+      "active_source_review": "docs/engineering/focused-reviews/ID-077.json",
       "historical_ids": [
         77
       ],
@@ -1541,6 +1621,7 @@
     },
     {
       "acceptance": "IP restrictions",
+      "active_source_review": "docs/engineering/focused-reviews/ID-078.json",
       "historical_ids": [
         78
       ],
@@ -1560,6 +1641,7 @@
     },
     {
       "acceptance": "Bot detection",
+      "active_source_review": "docs/engineering/focused-reviews/ID-079.json",
       "historical_ids": [
         79
       ],
@@ -1579,6 +1661,7 @@
     },
     {
       "acceptance": "Breach monitoring",
+      "active_source_review": "docs/engineering/focused-reviews/ID-080.json",
       "historical_ids": [
         80
       ],
@@ -1598,6 +1681,7 @@
     },
     {
       "acceptance": "Security headers",
+      "active_source_review": "docs/engineering/focused-reviews/ID-081.json",
       "historical_ids": [
         81
       ],
@@ -1616,6 +1700,7 @@
     },
     {
       "acceptance": "Injection protection",
+      "active_source_review": "docs/engineering/focused-reviews/ID-082.json",
       "historical_ids": [
         82
       ],
@@ -1635,6 +1720,7 @@
     },
     {
       "acceptance": "One-time code/link security",
+      "active_source_review": "docs/engineering/focused-reviews/ID-083.json",
       "historical_ids": [
         83
       ],
@@ -1656,6 +1742,7 @@
     },
     {
       "acceptance": "Secret management and rotation",
+      "active_source_review": "docs/engineering/focused-reviews/ID-084.json",
       "historical_ids": [
         84
       ],
@@ -1675,6 +1762,7 @@
     },
     {
       "acceptance": "Security alerts by email",
+      "active_source_review": "docs/engineering/focused-reviews/ID-085.json",
       "historical_ids": [
         85
       ],
@@ -1693,6 +1781,7 @@
     },
     {
       "acceptance": "Login history",
+      "active_source_review": "docs/engineering/focused-reviews/ID-086.json",
       "historical_ids": [
         86
       ],
@@ -1711,6 +1800,7 @@
     },
     {
       "acceptance": "Audit logs",
+      "active_source_review": "docs/engineering/focused-reviews/ID-087.json",
       "historical_ids": [
         87
       ],
@@ -1730,6 +1820,7 @@
     },
     {
       "acceptance": "SPF DKIM DMARC",
+      "active_source_review": "docs/engineering/focused-reviews/ID-088.json",
       "historical_ids": [
         88
       ],
@@ -1748,6 +1839,7 @@
     },
     {
       "acceptance": "Email templates",
+      "active_source_review": "docs/engineering/focused-reviews/ID-089.json",
       "historical_ids": [
         89
       ],
@@ -1766,6 +1858,7 @@
     },
     {
       "acceptance": "Optional SMS provider",
+      "active_source_review": "docs/engineering/focused-reviews/ID-090.json",
       "historical_ids": [
         90
       ],
@@ -1784,6 +1877,7 @@
     },
     {
       "acceptance": "Profile editing",
+      "active_source_review": "docs/engineering/focused-reviews/ID-091.json",
       "historical_ids": [
         91
       ],
@@ -1803,6 +1897,7 @@
     },
     {
       "acceptance": "Change email with confirmation",
+      "active_source_review": "docs/engineering/focused-reviews/ID-092.json",
       "historical_ids": [
         92
       ],
@@ -1822,6 +1917,7 @@
     },
     {
       "acceptance": "Change phone with verification",
+      "active_source_review": "docs/engineering/focused-reviews/ID-093.json",
       "historical_ids": [
         93
       ],
@@ -1841,6 +1937,7 @@
     },
     {
       "acceptance": "Change username",
+      "active_source_review": "docs/engineering/focused-reviews/ID-094.json",
       "historical_ids": [
         94
       ],
@@ -1864,6 +1961,7 @@
     },
     {
       "acceptance": "Recovery contacts",
+      "active_source_review": "docs/engineering/focused-reviews/ID-095.json",
       "historical_ids": [
         95
       ],
@@ -1883,6 +1981,7 @@
     },
     {
       "acceptance": "Connected accounts",
+      "active_source_review": "docs/engineering/focused-reviews/ID-096.json",
       "historical_ids": [
         96
       ],
@@ -1902,6 +2001,7 @@
     },
     {
       "acceptance": "Communication preferences",
+      "active_source_review": "docs/engineering/focused-reviews/ID-097.json",
       "historical_ids": [
         97
       ],
@@ -1921,6 +2021,7 @@
     },
     {
       "acceptance": "Deactivate account",
+      "active_source_review": "docs/engineering/focused-reviews/ID-098.json",
       "historical_ids": [
         98
       ],
@@ -1940,6 +2041,7 @@
     },
     {
       "acceptance": "Reactivate account",
+      "active_source_review": "docs/engineering/focused-reviews/ID-099.json",
       "historical_ids": [
         99
       ],
@@ -1959,6 +2061,7 @@
     },
     {
       "acceptance": "Permanent deletion",
+      "active_source_review": "docs/engineering/focused-reviews/ID-100.json",
       "historical_ids": [
         100
       ],
@@ -1979,6 +2082,7 @@
     },
     {
       "acceptance": "Support-assisted recovery",
+      "active_source_review": "docs/engineering/focused-reviews/ID-101.json",
       "historical_ids": [
         101
       ],
@@ -1998,6 +2102,7 @@
     },
     {
       "acceptance": "Account states",
+      "active_source_review": "docs/engineering/focused-reviews/ID-102.json",
       "historical_ids": [
         102
       ],
@@ -2016,6 +2121,7 @@
     },
     {
       "acceptance": "User search",
+      "active_source_review": "docs/engineering/focused-reviews/ID-103.json",
       "historical_ids": [
         103
       ],
@@ -2034,6 +2140,7 @@
     },
     {
       "acceptance": "Suspend/ban",
+      "active_source_review": "docs/engineering/focused-reviews/ID-104.json",
       "historical_ids": [
         104
       ],
@@ -2052,6 +2159,7 @@
     },
     {
       "acceptance": "Admin deletion",
+      "active_source_review": "docs/engineering/focused-reviews/ID-105.json",
       "historical_ids": [
         105
       ],
@@ -2070,6 +2178,7 @@
     },
     {
       "acceptance": "Force reset/logout",
+      "active_source_review": "docs/engineering/focused-reviews/ID-106.json",
       "historical_ids": [
         106
       ],
@@ -2088,6 +2197,7 @@
     },
     {
       "acceptance": "Audited constrained support impersonation",
+      "active_source_review": "docs/engineering/focused-reviews/ID-107.json",
       "historical_ids": [
         107
       ],
@@ -2106,6 +2216,7 @@
     },
     {
       "acceptance": "Bulk migration",
+      "active_source_review": "docs/engineering/focused-reviews/ID-108.json",
       "historical_ids": [
         108
       ],
@@ -2124,6 +2235,7 @@
     },
     {
       "acceptance": "Soft/hard deletion",
+      "active_source_review": "docs/engineering/focused-reviews/ID-109.json",
       "historical_ids": [
         109
       ],
@@ -2142,6 +2254,7 @@
     },
     {
       "acceptance": "Account linking",
+      "active_source_review": "docs/engineering/focused-reviews/ID-110.json",
       "historical_ids": [
         110
       ],
@@ -2160,6 +2273,7 @@
     },
     {
       "acceptance": "Safe unlinking",
+      "active_source_review": "docs/engineering/focused-reviews/ID-111.json",
       "historical_ids": [
         111
       ],
@@ -2178,6 +2292,7 @@
     },
     {
       "acceptance": "Organisations and teams",
+      "active_source_review": "docs/engineering/focused-reviews/ID-112.json",
       "historical_ids": [
         112
       ],
@@ -2198,6 +2313,7 @@
     },
     {
       "acceptance": "Team invites",
+      "active_source_review": "docs/engineering/focused-reviews/ID-113.json",
       "historical_ids": [
         113
       ],
@@ -2218,6 +2334,7 @@
     },
     {
       "acceptance": "Domain joining",
+      "active_source_review": "docs/engineering/focused-reviews/ID-114.json",
       "historical_ids": [
         114
       ],
@@ -2236,6 +2353,7 @@
     },
     {
       "acceptance": "SCIM provisioning",
+      "active_source_review": "docs/engineering/focused-reviews/ID-115.json",
       "historical_ids": [
         115
       ],
@@ -2258,6 +2376,7 @@
     },
     {
       "acceptance": "Tenant isolation",
+      "active_source_review": "docs/engineering/focused-reviews/ID-116.json",
       "historical_ids": [
         116
       ],
@@ -2278,6 +2397,7 @@
     },
     {
       "acceptance": "Account switching",
+      "active_source_review": "docs/engineering/focused-reviews/ID-117.json",
       "historical_ids": [
         117
       ],
@@ -2296,6 +2416,7 @@
     },
     {
       "acceptance": "Consent records",
+      "active_source_review": "docs/engineering/focused-reviews/ID-118.json",
       "historical_ids": [
         118
       ],
@@ -2314,6 +2435,7 @@
     },
     {
       "acceptance": "Terms reacceptance",
+      "active_source_review": "docs/engineering/focused-reviews/ID-119.json",
       "historical_ids": [
         119
       ],
@@ -2332,6 +2454,7 @@
     },
     {
       "acceptance": "Nonessential cookie consent",
+      "active_source_review": "docs/engineering/focused-reviews/ID-120.json",
       "historical_ids": [
         120
       ],
@@ -2350,6 +2473,7 @@
     },
     {
       "acceptance": "Data export",
+      "active_source_review": "docs/engineering/focused-reviews/ID-121.json",
       "historical_ids": [
         121
       ],
@@ -2370,6 +2494,7 @@
     },
     {
       "acceptance": "Erasure",
+      "active_source_review": "docs/engineering/focused-reviews/ID-122.json",
       "historical_ids": [
         122
       ],
@@ -2390,6 +2515,7 @@
     },
     {
       "acceptance": "Retention",
+      "active_source_review": "docs/engineering/focused-reviews/ID-123.json",
       "historical_ids": [
         123
       ],
@@ -2408,6 +2534,7 @@
     },
     {
       "acceptance": "Child protection",
+      "active_source_review": "docs/engineering/focused-reviews/ID-124.json",
       "historical_ids": [
         124
       ],
@@ -2426,6 +2553,7 @@
     },
     {
       "acceptance": "Accessibility",
+      "active_source_review": "docs/engineering/focused-reviews/ID-125.json",
       "historical_ids": [
         125
       ],
@@ -2444,6 +2572,7 @@
     },
     {
       "acceptance": "User database",
+      "active_source_review": "docs/engineering/focused-reviews/ID-126.json",
       "historical_ids": [
         126
       ],
@@ -2462,6 +2591,7 @@
     },
     {
       "acceptance": "Redirect allowlist",
+      "active_source_review": "docs/engineering/focused-reviews/ID-127.json",
       "historical_ids": [
         127
       ],
@@ -2483,6 +2613,7 @@
     },
     {
       "acceptance": "Environment separation",
+      "active_source_review": "docs/engineering/focused-reviews/ID-128.json",
       "historical_ids": [
         128
       ],
@@ -2502,6 +2633,7 @@
     },
     {
       "acceptance": "Errors/loading",
+      "active_source_review": "docs/engineering/focused-reviews/ID-129.json",
       "historical_ids": [
         129
       ],
@@ -2521,6 +2653,7 @@
     },
     {
       "acceptance": "Flow regression tests",
+      "active_source_review": "docs/engineering/focused-reviews/ID-130.json",
       "historical_ids": [
         130
       ],
@@ -2540,6 +2673,7 @@
     },
     {
       "acceptance": "Monitoring/alerts",
+      "active_source_review": "docs/engineering/focused-reviews/ID-131.json",
       "historical_ids": [
         131
       ],
@@ -2558,6 +2692,7 @@
     },
     {
       "acceptance": "Provider selection",
+      "active_source_review": "docs/engineering/focused-reviews/ID-132.json",
       "historical_ids": [
         132
       ],
@@ -2576,6 +2711,7 @@
     },
     {
       "acceptance": "Authorization and permissions",
+      "active_source_review": "docs/engineering/focused-reviews/ID-133.json",
       "historical_ids": [
         133
       ],
@@ -2596,6 +2732,7 @@
     },
     {
       "acceptance": "API keys and service accounts",
+      "active_source_review": "docs/engineering/focused-reviews/ID-134.json",
       "historical_ids": [
         134
       ],
@@ -2615,6 +2752,7 @@
     },
     {
       "acceptance": "Subscription entitlements",
+      "active_source_review": "docs/engineering/focused-reviews/ID-135.json",
       "historical_ids": [
         135
       ],

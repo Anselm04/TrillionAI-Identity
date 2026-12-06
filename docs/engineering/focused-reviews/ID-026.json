@@ -1,0 +1,100 @@
+{
+  "blockers": [
+    "The approved phone, social, email-link and passkey modes have adapters. The username mode depends on ID-002 and ID-094."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "Username sign-in belongs to the separately held username work. Configured host and device acceptance remain pending.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      161,
+      320
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ],
+    [
+      "web/src/passkey-context.ts",
+      1,
+      75
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Phone and enabled social sign-in, magic links and passkeys are integrated with Supabase Auth.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/passkey-context.ts"
+  ],
+  "searches": [
+    {
+      "expression": "signInWithPhone|signInWithSocial|signInWithPasskey|passwordless/link|username",
+      "matches": 40,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 308,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 302,
+      "symbol": "async signInWithSocial"
+    },
+    {
+      "end": 364,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 358,
+      "symbol": "signInWithPhone:"
+    },
+    {
+      "end": 230,
+      "path": "backend/src/server.ts",
+      "start": 224,
+      "symbol": "app.post(\"/auth/passwordless/link\""
+    },
+    {
+      "end": 67,
+      "path": "web/src/passkey-context.ts",
+      "start": 61,
+      "symbol": "signInWithConfiguredPasskey"
+    }
+  ],
+  "tests": []
+}

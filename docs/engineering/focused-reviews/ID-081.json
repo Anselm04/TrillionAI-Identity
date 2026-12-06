@@ -1,0 +1,144 @@
+{
+  "blockers": [
+    "The approved host must install and verify the profile on all real origins."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/test/account-http.test.mjs",
+      161,
+      320
+    ],
+    [
+      "backend/test/browser-origin.test.mjs",
+      1,
+      49
+    ],
+    [
+      "docs/engineering/reference-web-script-policy.md",
+      1,
+      97
+    ],
+    [
+      "web/test/production-web-policy.test.mjs",
+      1,
+      106
+    ],
+    [
+      "web/vite.config.ts",
+      1,
+      78
+    ]
+  ],
+  "integration": [
+    {
+      "end": 97,
+      "path": "docs/engineering/reference-web-script-policy.md",
+      "start": 65,
+      "symbol": "Reference host adoption and qualification limits"
+    }
+  ],
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs",
+        "backend/test/browser-origin.test.mjs"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/production-web-policy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Strict profiles and deployable browser header artifacts are present and tested.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "web/vite.config.ts",
+    "backend/src/server.ts",
+    "web/test/production-web-policy.test.mjs",
+    "backend/test/account-http.test.mjs",
+    "backend/test/browser-origin.test.mjs",
+    "docs/engineering/reference-web-script-policy.md"
+  ],
+  "source": [
+    {
+      "end": 77,
+      "path": "web/vite.config.ts",
+      "start": 54,
+      "symbol": "build-only script policy ahead of reference entry"
+    },
+    {
+      "end": 49,
+      "path": "backend/src/server.ts",
+      "start": 45,
+      "symbol": "API Helmet and no-store middleware"
+    },
+    {
+      "end": 77,
+      "path": "web/vite.config.ts",
+      "start": 1,
+      "symbol": "Build emits an opt-in response policy without changing script policy"
+    }
+  ],
+  "tests": [
+    {
+      "end": 37,
+      "path": "web/test/production-web-policy.test.mjs",
+      "start": 11,
+      "symbol": "actual build artifact and development config"
+    },
+    {
+      "end": 272,
+      "path": "backend/test/account-http.test.mjs",
+      "start": 251,
+      "symbol": "loopback account response and security headers"
+    },
+    {
+      "end": 39,
+      "path": "backend/test/browser-origin.test.mjs",
+      "start": 30,
+      "symbol": "origin response cache policy preserved from the API review"
+    },
+    {
+      "end": 104,
+      "path": "web/test/production-web-policy.test.mjs",
+      "start": 39,
+      "symbol": "Built asset and response headers over local HTTP, no live host"
+    }
+  ]
+}

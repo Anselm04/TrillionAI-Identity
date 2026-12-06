@@ -1,27 +1,44 @@
 {
-  "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "implementation": "implemented",
-  "rationale": "Reference clients edit the authenticated display name only. Stored absence is distinct from timeout, and a save is not confirmed until the returned value agrees.",
-  "scope": [
-    "backend/src/guards.ts",
-    "backend/src/server.ts",
-    "backend/test/account-http.test.mjs",
-    "flutter/lib/identity_api.dart",
-    "flutter/lib/profile_editor.dart",
-    "flutter/lib/profile_response_receipt.dart",
-    "flutter/test/profile_editor_test.dart",
-    "web/src/ProfileEditor.tsx",
-    "web/src/api.ts",
-    "web/src/profile-editor-state.ts",
-    "web/test/profile-editor-state.test.mjs"
+  "blockers": [
+    "Hosted and signed-device profile editing still need installed-client verification."
   ],
+  "dependencies": [
+    {
+      "end": 75,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Verified current account guard"
+    },
+    {
+      "end": 12,
+      "path": "web/src/profile-editor-state.ts",
+      "start": 1,
+      "symbol": "Exact web profile contract"
+    },
+    {
+      "end": 280,
+      "path": "flutter/lib/identity_api.dart",
+      "start": 1,
+      "symbol": "Dedicated profile transport validates HTTP 200 before returning a session-bound result"
+    },
+    {
+      "end": 67,
+      "path": "web/src/api.ts",
+      "start": 1,
+      "symbol": "Browser transports exact session-bound HTTP status"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/guards.ts",
       1,
-      73
+      75
     ],
     [
       "backend/src/server.ts",
@@ -46,7 +63,7 @@
     [
       "flutter/lib/identity_api.dart",
       161,
-      233
+      280
     ],
     [
       "flutter/lib/profile_editor.dart",
@@ -84,105 +101,113 @@
       28
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
+  "qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/profile-editor-state.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/profile_editor_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Reference clients edit the authenticated display name only. Stored absence is distinct from timeout, and a save is not confirmed until the returned value agrees.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "backend/test/account-http.test.mjs",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/profile_editor.dart",
+    "flutter/lib/profile_response_receipt.dart",
+    "flutter/test/profile_editor_test.dart",
+    "web/src/ProfileEditor.tsx",
+    "web/src/api.ts",
+    "web/src/profile-editor-state.ts",
+    "web/test/profile-editor-state.test.mjs"
+  ],
   "source": [
     {
+      "end": 616,
       "path": "backend/src/server.ts",
-      "start": 583,
-      "end": 613,
+      "start": 586,
       "symbol": "Bounded caller-scoped profile reads and exact save acknowledgement"
     },
     {
+      "end": 73,
       "path": "web/src/ProfileEditor.tsx",
       "start": 1,
-      "end": 73,
       "symbol": "Web editor loads authoritative state and does not adopt stale results"
     },
     {
+      "end": 119,
       "path": "flutter/lib/profile_editor.dart",
       "start": 1,
-      "end": 119,
       "symbol": "Native session-scoped profile editor and exact acknowledgement"
     },
     {
+      "end": 5,
       "path": "flutter/lib/profile_response_receipt.dart",
       "start": 1,
-      "end": 5,
       "symbol": "Only completed 200 profile response is valid"
     }
   ],
   "tests": [
     {
+      "end": 18,
       "path": "web/test/profile-editor-state.test.mjs",
       "start": 1,
-      "end": 18,
       "symbol": "Web empty authoritative value and load/save error handling"
     },
     {
+      "end": 112,
       "path": "flutter/test/profile_editor_test.dart",
       "start": 1,
-      "end": 112,
       "symbol": "Flutter edit, reload and session change fixtures"
     },
     {
+      "end": 336,
       "path": "backend/test/account-http.test.mjs",
-      "start": 275,
-      "end": 334,
+      "start": 277,
       "symbol": "Caller scoping, malformed/stalled storage and exact save receipt"
     }
-  ],
-  "dependencies": [
-    {
-      "path": "backend/src/guards.ts",
-      "start": 1,
-      "end": 73,
-      "symbol": "Verified current account guard"
-    },
-    {
-      "path": "web/src/profile-editor-state.ts",
-      "start": 1,
-      "end": 12,
-      "symbol": "Exact web profile contract"
-    },
-    {
-      "path": "flutter/lib/identity_api.dart",
-      "start": 1,
-      "end": 233,
-      "symbol": "Dedicated profile transport validates HTTP 200 before returning a session-bound result"
-    },
-    {
-      "path": "web/src/api.ts",
-      "start": 1,
-      "end": 67,
-      "symbol": "Browser transports exact session-bound HTTP status"
-    }
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "profile-http-and-web",
-      "command": "node --experimental-strip-types --test backend/test/account-http.test.mjs web/test/profile-editor-state.test.mjs",
-      "evidence": "Seventeen HTTP and three focused profile parser tests passed at the exact candidate; HTTP 202 cannot confirm the profile.",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "exact-reference-flutter",
-      "command": "flutter test",
-      "evidence": "Pinned exact candidate Flutter validation passed (GitHub CI 47554205371), including the 200 receipt checks. Hosted and installed-device qualification remain separate.",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "869b452fe2b11eac3ad6d02c657671c8816e6772"
-    }
-  ],
-  "blockers": [
-    "Hosted and signed-device profile editing still need installed-client verification."
-  ],
-  "prior_review_revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
-  "dependency_review": "Compared the exact backend, web and Flutter entry points to the prior trace; both reference clients now require completed HTTP 200 acknowledgment. Reran relevant offline and disposable fixtures."
+  ]
 }

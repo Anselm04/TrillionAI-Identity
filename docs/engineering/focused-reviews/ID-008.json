@@ -1,49 +1,14 @@
 {
-  "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "flutter/lib/identity_native_local_unlock.dart",
-    "flutter/lib/session_continuity.dart",
-    "flutter/lib/trillionai_identity.dart",
-    "flutter/test/native_local_unlock_test.dart"
-  ],
-  "implementation": "implemented",
-  "source": [
-    {
-      "path": "flutter/lib/identity_native_local_unlock.dart",
-      "start": 1,
-      "end": 202,
-      "symbol": "Opt-in foreground local view lock retains verified provider-session boundary"
-    }
-  ],
-  "tests": [
-    {
-      "path": "flutter/test/native_local_unlock_test.dart",
-      "start": 1,
-      "end": 161,
-      "symbol": "Native foreground unlock and provider-session fixture"
-    }
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "pinned-native-local-unlock-ci",
-      "command": "cd flutter && flutter test",
-      "evidence": "Exact pinned Flutter CI 47545993183 passed native view lock and session fixtures. No real OS biometric or signed device claim.",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb"
-    }
-  ],
-  "rationale": "The optional local device unlock is a view lock bound to the original foreground Identity session and does not grant provider authentication.",
   "blockers": [
     "Real OS biometric prompt, host integration and installed signed-device acceptance must be separately verified."
   ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "flutter/lib/identity_native_local_unlock.dart",
@@ -65,5 +30,53 @@
       161,
       161
     ]
+  ],
+  "integration": [],
+  "prior_review_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+  "qualification": [
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/native_local_unlock_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The optional local device unlock is a view lock bound to the original foreground Identity session and does not grant provider authentication.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "flutter/lib/identity_native_local_unlock.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/native_local_unlock_test.dart"
+  ],
+  "source": [
+    {
+      "end": 202,
+      "path": "flutter/lib/identity_native_local_unlock.dart",
+      "start": 1,
+      "symbol": "Opt-in foreground local view lock retains verified provider-session boundary"
+    }
+  ],
+  "tests": [
+    {
+      "end": 161,
+      "path": "flutter/test/native_local_unlock_test.dart",
+      "start": 1,
+      "symbol": "Native foreground unlock and provider-session fixture"
+    }
   ]
 }

@@ -1,0 +1,90 @@
+{
+  "blockers": [
+    "Provide an approved credential-compromise signal source, notification and containment policy. Guarded repeated password-denial detection and provider password policy already exist."
+  ],
+  "dependencies": [
+    {
+      "end": 15,
+      "path": "docs/engineering/password-storage-qualification.md",
+      "start": 9,
+      "symbol": "provider"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "No continuous leaked-credential monitoring or response pipeline exists in Identity source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "docs/engineering/password-storage-qualification.md",
+      1,
+      60
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      1,
+      160
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Password policy can propagate a provider weak or leaked password rejection. That check is distinct from ongoing breach monitoring.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "docs/engineering/password-storage-qualification.md",
+    "web/src/identity-auth-client.ts"
+  ],
+  "searches": [
+    {
+      "expression": "breach|hibp|leaked.password|weak_password",
+      "matches": 17,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 177,
+      "path": "backend/src/server.ts",
+      "start": 171,
+      "symbol": "weak_password"
+    },
+    {
+      "end": 24,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 18,
+      "symbol": "registrationFeedback"
+    }
+  ],
+  "tests": []
+}

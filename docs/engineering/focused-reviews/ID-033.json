@@ -1,0 +1,90 @@
+{
+  "blockers": [
+    "Entra supports configured SAML through the existing connector. Direct LDAP requires an approved directory boundary, provisioning policy and provider contract."
+  ],
+  "dependencies": [
+    {
+      "end": 95,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "start": 92,
+      "symbol": "| 33 |"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "There is no LDAP connector, and the current SAML adapter does not establish actual Entra compatibility by itself.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "docs/engineering/identity-closeout-checklist.md",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      161,
+      320
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The existing configured SAML connector can use an approved Entra SAML application. Identity does not access a directory directly.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "docs/engineering/identity-closeout-checklist.md",
+    "flutter/lib/trillionai_identity.dart",
+    "web/src/identity-auth-client.ts"
+  ],
+  "searches": [
+    {
+      "expression": "ldap|entra|getSSOSignInUrl|signInWithSSO",
+      "matches": 5,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 350,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 344,
+      "symbol": "auth.signInWithSSO"
+    },
+    {
+      "end": 215,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 209,
+      "symbol": "getSSOSignInUrl"
+    }
+  ],
+  "tests": []
+}

@@ -1,88 +1,21 @@
 {
-  "revision": "1a86e3cc1669b473dec0fed3897079a8d5a15027",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "implementation": "implemented",
-  "rationale": "Application quotas use bounded local and opt-in shared PostgreSQL controls, with separate fixed and rolling admission. Shared storage uncertainty does not become a successful admission.",
-  "scope": [
-    ".github/workflows/identity-validation.yml",
-    "backend/src/server.ts",
-    "backend/src/shared-rate.ts",
-    "backend/test/shared-rate-http.test.mjs",
-    "backend/test/shared-rate.test.mjs",
-    "scripts/qualify-rate-concurrency.sh",
-    "scripts/qualify-rate-rolling-concurrency.sh",
-    "scripts/qualify-recovery-postgres.sh",
-    "supabase/migrations/20261128000003_identity_rate_windows.sql",
-    "supabase/migrations/20261128000004_identity_rate_rolling.sql"
-  ],
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 77,
-      "end": 126,
-      "symbol": "API local and shared defensive quotas and bounded refusal"
-    },
-    {
-      "path": "backend/src/shared-rate.ts",
-      "start": 1,
-      "end": 73,
-      "symbol": "Shared quota, HMAC identifiers, bounded provider call, no retry on ambiguous result"
-    },
-    {
-      "path": "supabase/migrations/20261128000003_identity_rate_windows.sql",
-      "start": 1,
-      "end": 44,
-      "symbol": "Fixed quota transaction"
-    },
-    {
-      "path": "supabase/migrations/20261128000004_identity_rate_rolling.sql",
-      "start": 1,
-      "end": 49,
-      "symbol": "Rolling quota transaction"
-    }
-  ],
-  "tests": [
-    {
-      "path": "backend/test/shared-rate-http.test.mjs",
-      "start": 1,
-      "end": 152,
-      "symbol": "Disposable HTTP replica-shared budget and unavailable-store behavior"
-    },
-    {
-      "path": "backend/test/shared-rate.test.mjs",
-      "start": 1,
-      "end": 88,
-      "symbol": "Fixed and rolling contract, bounded timeout and concurrency"
-    },
-    {
-      "path": "scripts/qualify-rate-concurrency.sh",
-      "start": 1,
-      "end": 34,
-      "symbol": "Forty concurrent disposable PostgreSQL clients contend on a common fixed key"
-    },
-    {
-      "path": "scripts/qualify-rate-rolling-concurrency.sh",
-      "start": 1,
-      "end": 31,
-      "symbol": "Forty concurrent clients contend on a common rolling key"
-    },
-    {
-      "path": "scripts/qualify-recovery-postgres.sh",
-      "start": 39,
-      "end": 47,
-      "symbol": "Disposable PostgreSQL migration and fixed/rolling concurrency test entry point"
-    }
+  "blockers": [
+    "Direct provider endpoints are not governed by this middleware; configured hosted controls, quota capacity, proxy policy and installed acceptance require final qualification."
   ],
   "dependencies": [
     {
+      "end": 117,
       "path": ".github/workflows/identity-validation.yml",
       "start": 1,
-      "end": 117,
       "symbol": "Pinned disposable CI validation includes both shared quota concurrency modes"
     }
   ],
-  "integration": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "1a86e3cc1669b473dec0fed3897079a8d5a15027",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       ".github/workflows/identity-validation.yml",
@@ -120,6 +53,11 @@
       31
     ],
     [
+      "scripts/qualify-recovery-postgres.sh",
+      1,
+      103
+    ],
+    [
       "supabase/migrations/20261128000003_identity_rate_windows.sql",
       1,
       44
@@ -128,38 +66,103 @@
       "supabase/migrations/20261128000004_identity_rate_rolling.sql",
       1,
       49
-    ],
-    [
-      "scripts/qualify-recovery-postgres.sh",
-      1,
-      103
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "1a86e3cc1669b473dec0fed3897079a8d5a15027",
   "qualification": [
     {
-      "revision": "1a86e3cc1669b473dec0fed3897079a8d5a15027",
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "shared-quota-focused-http",
-      "command": "cd backend && node --disable-warning=ExperimentalWarning --experimental-strip-types --test test/shared-rate.test.mjs test/shared-rate-http.test.mjs",
-      "evidence": "Twelve focused cases passed for shared quota behavior across test replicas and bounded responses.",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "backend/test/shared-rate-http.test.mjs",
+        "backend/test/shared-rate.test.mjs"
+      ]
     },
     {
-      "revision": "1a86e3cc1669b473dec0fed3897079a8d5a15027",
-      "status": "targeted pass",
-      "check_id": "postgres-fixed-rolling-quota-concurrency",
-      "command": "bash scripts/qualify-recovery-postgres.sh",
-      "evidence": "Exact CI 47569929999 postgres-recovery job passed disposable migration histories and fixed and rolling quota concurrency.",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "revision": "1a86e3cc1669b473dec0fed3897079a8d5a15027",
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "external pending"
     }
   ],
-  "blockers": [
-    "Direct provider endpoints are not governed by this middleware; configured hosted controls, quota capacity, proxy policy and installed acceptance require final qualification."
+  "rationale": "Application quotas use bounded local and opt-in shared PostgreSQL controls, with separate fixed and rolling admission. Shared storage uncertainty does not become a successful admission.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    ".github/workflows/identity-validation.yml",
+    "backend/src/server.ts",
+    "backend/src/shared-rate.ts",
+    "backend/test/shared-rate-http.test.mjs",
+    "backend/test/shared-rate.test.mjs",
+    "scripts/qualify-rate-concurrency.sh",
+    "scripts/qualify-rate-rolling-concurrency.sh",
+    "scripts/qualify-recovery-postgres.sh",
+    "supabase/migrations/20261128000003_identity_rate_windows.sql",
+    "supabase/migrations/20261128000004_identity_rate_rolling.sql"
+  ],
+  "source": [
+    {
+      "end": 126,
+      "path": "backend/src/server.ts",
+      "start": 77,
+      "symbol": "API local and shared defensive quotas and bounded refusal"
+    },
+    {
+      "end": 73,
+      "path": "backend/src/shared-rate.ts",
+      "start": 1,
+      "symbol": "Shared quota, HMAC identifiers, bounded provider call, no retry on ambiguous result"
+    },
+    {
+      "end": 44,
+      "path": "supabase/migrations/20261128000003_identity_rate_windows.sql",
+      "start": 1,
+      "symbol": "Fixed quota transaction"
+    },
+    {
+      "end": 49,
+      "path": "supabase/migrations/20261128000004_identity_rate_rolling.sql",
+      "start": 1,
+      "symbol": "Rolling quota transaction"
+    }
+  ],
+  "tests": [
+    {
+      "end": 152,
+      "path": "backend/test/shared-rate-http.test.mjs",
+      "start": 1,
+      "symbol": "Disposable HTTP replica-shared budget and unavailable-store behavior"
+    },
+    {
+      "end": 88,
+      "path": "backend/test/shared-rate.test.mjs",
+      "start": 1,
+      "symbol": "Fixed and rolling contract, bounded timeout and concurrency"
+    },
+    {
+      "end": 34,
+      "path": "scripts/qualify-rate-concurrency.sh",
+      "start": 1,
+      "symbol": "Forty concurrent disposable PostgreSQL clients contend on a common fixed key"
+    },
+    {
+      "end": 31,
+      "path": "scripts/qualify-rate-rolling-concurrency.sh",
+      "start": 1,
+      "symbol": "Forty concurrent clients contend on a common rolling key"
+    },
+    {
+      "end": 47,
+      "path": "scripts/qualify-recovery-postgres.sh",
+      "start": 39,
+      "symbol": "Disposable PostgreSQL migration and fixed/rolling concurrency test entry point"
+    }
   ]
 }

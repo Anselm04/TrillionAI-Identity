@@ -1,0 +1,83 @@
+{
+  "blockers": [
+    "Approve which records may be restored and the product retention and erasure contract. Customer permanent deletion already enforces lifecycle and ownership."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "No product-scoped soft-delete and restoration policy is exposed in the client or API.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+      1,
+      56
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity performs governed provider hard deletion only after lifecycle and ownership preflight.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql"
+  ],
+  "searches": [
+    {
+      "expression": "soft.delet|deleted_at|deleteUser\\(|app.delete",
+      "matches": 10,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 847,
+      "path": "backend/src/server.ts",
+      "start": 841,
+      "symbol": "app.delete(\"/account\""
+    },
+    {
+      "end": 951,
+      "path": "backend/src/server.ts",
+      "start": 904,
+      "symbol": "admin.auth.admin.deleteUser"
+    },
+    {
+      "end": 9,
+      "path": "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+      "start": 3,
+      "symbol": "identity_product_erasure"
+    }
+  ],
+  "tests": []
+}

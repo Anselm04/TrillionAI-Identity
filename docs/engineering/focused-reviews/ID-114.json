@@ -1,77 +1,14 @@
 {
-  "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "backend/src/server.ts",
-    "flutter/lib/domain_join.dart",
-    "flutter/lib/domain_join_page.dart",
-    "flutter/test/domain_join_cursor_test.dart",
-    "scripts/qualify-email-change-loopback.sh",
-    "supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql",
-    "web/scripts/qualify-domain-join-console.mjs",
-    "web/scripts/qualify-email-change-loopback.mjs",
-    "web/src/DomainJoin.tsx",
-    "web/src/domain-join-page.ts",
-    "web/test/domain-join-page.test.mjs"
-  ],
-  "implementation": "implemented",
-  "rationale": "Default-off verified-domain requests are neutral, bounded and owner-reviewed; they never issue membership without the separate invitation.",
   "blockers": [
     "Configured domains, hosted product membership enforcement and signed-device flows remain external."
   ],
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 903,
-      "end": 942,
-      "symbol": "Default-off owner-only domain review and neutral intake"
-    },
-    {
-      "path": "supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql",
-      "start": 1,
-      "end": 134,
-      "symbol": "Current scoped UUID order and expiry"
-    },
-    {
-      "path": "web/src/domain-join-page.ts",
-      "start": 1,
-      "end": 37,
-      "symbol": "Private forward-page projection"
-    },
-    {
-      "path": "flutter/lib/domain_join_page.dart",
-      "start": 1,
-      "end": 67,
-      "symbol": "Flutter private forward-page projection"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/test/domain-join-page.test.mjs",
-      "start": 1,
-      "end": 28,
-      "symbol": "Browser cursor projection"
-    },
-    {
-      "path": "flutter/test/domain_join_cursor_test.dart",
-      "start": 1,
-      "end": 40,
-      "symbol": "Flutter forward-page fixture"
-    },
-    {
-      "path": "web/scripts/qualify-domain-join-console.mjs",
-      "start": 1,
-      "end": 119,
-      "symbol": "Mounted browser session, tenant and paging limits"
-    },
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 2180,
-      "end": 2224,
-      "symbol": "Disposable MFA, owner scope, expiry and invitation separation"
-    }
-  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/server.ts",
@@ -114,39 +51,107 @@
       28
     ]
   ],
+  "integration": [],
+  "prior_review_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
   "qualification": [
     {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "mounted-domain-review",
-      "command": "node web/scripts/qualify-domain-join-console.mjs",
-      "evidence": "Exact mounted browser blocked an old cursor page and late old-session or old-tenant data. Neutral intake did not create access.",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "web/test/domain-join-page.test.mjs"
+      ]
     },
     {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "disposable-identity-domain-review",
-      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-domain-join",
-      "evidence": "Actual disposable Identity/Auth verified verified-domain intake, fresh MFA, owner scope, expiry, audit and separate invitation acceptance.",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "flutter/test/domain_join_cursor_test.dart"
+      ]
     },
     {
-      "status": "targeted pass",
-      "check_id": "flutter-domain-cursor-pinned-ci",
-      "command": "cd flutter && flutter test",
-      "evidence": "Exact pinned Flutter CI 47545993183 includes the new private domain cursor fixture; no installed-device claims.",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb"
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "prior_review_revision": "a77daa80d0e5491ce6e4fe984298372eaa50364a",
-  "dependency_review": "Exact cited source and test excerpts retained. Repeated mounted browser and actual disposable provider qualification at this exact source revision."
+  "rationale": "Default-off verified-domain requests are neutral, bounded and owner-reviewed; they never issue membership without the separate invitation.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "flutter/lib/domain_join.dart",
+    "flutter/lib/domain_join_page.dart",
+    "flutter/test/domain_join_cursor_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql",
+    "web/scripts/qualify-domain-join-console.mjs",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/DomainJoin.tsx",
+    "web/src/domain-join-page.ts",
+    "web/test/domain-join-page.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 948,
+      "path": "backend/src/server.ts",
+      "start": 909,
+      "symbol": "Default-off owner-only domain review and neutral intake"
+    },
+    {
+      "end": 134,
+      "path": "supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql",
+      "start": 1,
+      "symbol": "Current scoped UUID order and expiry"
+    },
+    {
+      "end": 37,
+      "path": "web/src/domain-join-page.ts",
+      "start": 1,
+      "symbol": "Private forward-page projection"
+    },
+    {
+      "end": 67,
+      "path": "flutter/lib/domain_join_page.dart",
+      "start": 1,
+      "symbol": "Flutter private forward-page projection"
+    }
+  ],
+  "tests": [
+    {
+      "end": 28,
+      "path": "web/test/domain-join-page.test.mjs",
+      "start": 1,
+      "symbol": "Browser cursor projection"
+    },
+    {
+      "end": 40,
+      "path": "flutter/test/domain_join_cursor_test.dart",
+      "start": 1,
+      "symbol": "Flutter forward-page fixture"
+    },
+    {
+      "end": 119,
+      "path": "web/scripts/qualify-domain-join-console.mjs",
+      "start": 1,
+      "symbol": "Mounted browser session, tenant and paging limits"
+    },
+    {
+      "end": 2234,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2190,
+      "symbol": "Disposable MFA, owner scope, expiry and invitation separation"
+    }
+  ]
 }

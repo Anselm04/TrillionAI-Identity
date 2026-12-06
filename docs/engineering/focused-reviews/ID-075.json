@@ -1,0 +1,194 @@
+{
+  "dependencies": [
+    {
+      "end": 78,
+      "path": "backend/src/config.ts",
+      "start": 50,
+      "symbol": "production shared mode requirement"
+    },
+    {
+      "end": 36,
+      "path": ".github/workflows/identity-validation.yml",
+      "start": 27,
+      "symbol": "existing locked backend check"
+    },
+    {
+      "end": 117,
+      "path": ".github/workflows/identity-validation.yml",
+      "start": 110,
+      "symbol": "disposable PostgreSQL check"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      ".github/workflows/identity-validation.yml",
+      1,
+      117
+    ],
+    [
+      "backend/src/config.ts",
+      1,
+      90
+    ],
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/shared-rate.ts",
+      1,
+      73
+    ],
+    [
+      "backend/test/shared-rate-http.test.mjs",
+      1,
+      152
+    ],
+    [
+      "backend/test/shared-rate.test.mjs",
+      1,
+      88
+    ],
+    [
+      "scripts/qualify-recovery-postgres.sh",
+      1,
+      103
+    ],
+    [
+      "supabase/migrations/20261128000003_identity_rate_windows.sql",
+      1,
+      44
+    ],
+    [
+      "supabase/migrations/20261128000004_identity_rate_rolling.sql",
+      1,
+      49
+    ],
+    [
+      "web/test/production-web-policy.test.mjs",
+      1,
+      106
+    ]
+  ],
+  "integration": [],
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/shared-rate-http.test.mjs",
+        "backend/test/shared-rate.test.mjs"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/production-web-policy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The auth API applies per-instance and shared request budgets. Production requires the shared store; login and mail budgets are separately keyed, and invalid authority responses never allow more requests. Hosted gateway behavior and operational acceptance are separate.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    ".github/workflows/identity-validation.yml",
+    "backend/src/config.ts",
+    "backend/src/server.ts",
+    "backend/src/shared-rate.ts",
+    "backend/test/shared-rate-http.test.mjs",
+    "backend/test/shared-rate.test.mjs",
+    "scripts/qualify-recovery-postgres.sh",
+    "supabase/migrations/20261128000003_identity_rate_windows.sql",
+    "supabase/migrations/20261128000004_identity_rate_rolling.sql",
+    "web/test/production-web-policy.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 127,
+      "path": "backend/src/server.ts",
+      "start": 76,
+      "symbol": "per-instance, shared, and account-specific quota routing"
+    },
+    {
+      "end": 276,
+      "path": "backend/src/server.ts",
+      "start": 213,
+      "symbol": "email OTP and login use separate shared quota scopes"
+    },
+    {
+      "end": 73,
+      "path": "backend/src/shared-rate.ts",
+      "start": 1,
+      "symbol": "bounded and pseudonymous quota policy"
+    },
+    {
+      "end": 44,
+      "path": "supabase/migrations/20261128000003_identity_rate_windows.sql",
+      "start": 1,
+      "symbol": "atomic fixed-window backing"
+    },
+    {
+      "end": 49,
+      "path": "supabase/migrations/20261128000004_identity_rate_rolling.sql",
+      "start": 1,
+      "symbol": "atomic rolling-window backing"
+    }
+  ],
+  "tests": [
+    {
+      "end": 88,
+      "path": "backend/test/shared-rate.test.mjs",
+      "start": 5,
+      "symbol": "store failure, independent scopes, and denial precedence"
+    },
+    {
+      "end": 152,
+      "path": "backend/test/shared-rate-http.test.mjs",
+      "start": 15,
+      "symbol": "cross-process and scope checks"
+    },
+    {
+      "end": 47,
+      "path": "scripts/qualify-recovery-postgres.sh",
+      "start": 40,
+      "symbol": "disposable DB fixed and rolling concurrency"
+    },
+    {
+      "end": 37,
+      "path": "web/test/production-web-policy.test.mjs",
+      "start": 11,
+      "symbol": "reference HTML production/serve boundary only"
+    }
+  ]
+}

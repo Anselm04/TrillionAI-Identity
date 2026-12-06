@@ -1,19 +1,21 @@
 {
-  "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "implementation": "provider-delegated",
-  "provider": "Supabase Auth Before User Created hook; never enabled against a hosted provider by this review.",
-  "rationale": "The pinned provider uses an existing exact-domain check; an offline operator CLI validates a separately reviewed local snapshot. The implementation does not determine whether a domain is disposable or install a real list.",
-  "scope": [
-    "backend/scripts/check-signup-denylist.ts",
-    "backend/src/product-lifecycle-evidence.ts",
-    "backend/src/signup-denylist-preflight.test.ts",
-    "backend/src/signup-denylist-preflight.ts",
-    "scripts/qualify-email-change-loopback.sh",
-    "scripts/test-signup-domain-policy.sql",
-    "supabase/migrations/20261130000005_identity_signup_domain_policy.sql"
+  "blockers": [
+    "Maintained real denylist contents, owner-approved rollout and hosted hook acceptance are operational prerequisites; nothing was applied."
   ],
+  "dependencies": [
+    {
+      "end": 103,
+      "path": "backend/src/product-lifecycle-evidence.ts",
+      "start": 1,
+      "symbol": "Shared bounded local regular-file read only"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "provider-delegated",
   "inspected": [
     [
       "backend/scripts/check-signup-denylist.ts",
@@ -41,6 +43,11 @@
       320
     ],
     [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
       "scripts/test-signup-domain-policy.sql",
       1,
       57
@@ -51,81 +58,93 @@
       39
     ]
   ],
+  "integration": [
+    {
+      "end": 322,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 310,
+      "symbol": "Disposable hook migration and allow/deny fixture setup"
+    }
+  ],
+  "prior_review_revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
+  "provider": "Supabase Auth Before User Created hook; never enabled against a hosted provider by this review.",
+  "qualification": [
+    {
+      "check_id": "backend npm test",
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/signup-denylist-preflight.test.ts"
+      ]
+    },
+    {
+      "check_id": "disposable-postgresql",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-signup-domain-policy.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The pinned provider uses an existing exact-domain check; an offline operator CLI validates a separately reviewed local snapshot. The implementation does not determine whether a domain is disposable or install a real list.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/scripts/check-signup-denylist.ts",
+    "backend/src/product-lifecycle-evidence.ts",
+    "backend/src/signup-denylist-preflight.test.ts",
+    "backend/src/signup-denylist-preflight.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-signup-domain-policy.sql",
+    "supabase/migrations/20261130000005_identity_signup_domain_policy.sql"
+  ],
   "source": [
     {
+      "end": 39,
       "path": "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
       "start": 1,
-      "end": 39,
       "symbol": "Provider-side exact signup domain deny before creating an account"
     },
     {
+      "end": 28,
       "path": "backend/src/signup-denylist-preflight.ts",
       "start": 1,
-      "end": 28,
       "symbol": "Validate reviewed snapshot digest, sorted unique canonical domain names and size"
     },
     {
+      "end": 14,
       "path": "backend/scripts/check-signup-denylist.ts",
       "start": 1,
-      "end": 14,
       "symbol": "Bounded offline operator preflight reports aggregate output with no writes"
     }
   ],
   "tests": [
     {
+      "end": 57,
       "path": "scripts/test-signup-domain-policy.sql",
       "start": 1,
-      "end": 57,
       "symbol": "Disposable policy grants, absence of allowlist, exact deny and allowlist interactions"
     },
     {
+      "end": 31,
       "path": "backend/src/signup-denylist-preflight.test.ts",
       "start": 1,
-      "end": 31,
       "symbol": "Pinned approved-input, format, digest and length checks"
     }
-  ],
-  "integration": [
-    {
-      "path": "scripts/qualify-email-change-loopback.sh",
-      "start": 308,
-      "end": 320,
-      "symbol": "Disposable hook migration and allow/deny fixture setup"
-    }
-  ],
-  "dependencies": [
-    {
-      "path": "backend/src/product-lifecycle-evidence.ts",
-      "start": 1,
-      "end": 103,
-      "symbol": "Shared bounded local regular-file read only"
-    }
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "signup-deny-disposable",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-domains",
-      "evidence": "Actual pinned provider blocked the configured deny and unlisted domains without issuing an account or mail, and existing allow+verified email worked.",
-      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "signup-denylist-preflight-unit",
-      "command": "cd backend && npm exec --no -- vitest run src/signup-denylist-preflight.test.ts",
-      "evidence": "21 focused validation cases passed, including approved exact DNS domain format and rejection of unapproved changes.",
-      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
-      "status": "external pending"
-    }
-  ],
-  "blockers": [
-    "Maintained real denylist contents, owner-approved rollout and hosted hook acceptance are operational prerequisites; nothing was applied."
   ]
 }

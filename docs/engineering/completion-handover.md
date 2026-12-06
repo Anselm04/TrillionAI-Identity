@@ -1,85 +1,94 @@
-# Identity engineering progress and TestLab handover
+# Identity engineering and TestLab handover
 
-Identity remains the embedded Supabase-backed component. Use the
-[current requirement register](current-requirements.json) for all 135 stable
-IDs, the [engineering checkpoint](engineering-checkpoint.json) for individual
-reviews, and [acceptance evidence](identity-acceptance-evidence.md) for
-historical executions. This handover records the source trace for the requested
-closeout areas and the work performed after that checkpoint.
+The embedded Identity source candidate is
+[`e35c9b44f815316b138fc38bad71dc5669f42b10`](https://github.com/Anselm04/TrillionAI-Identity/commit/e35c9b44f815316b138fc38bad71dc5669f42b10).
+See the [source register](current-requirements.json),
+[deterministic Git tree and prior review archive](engineering-checkpoint.json),
+and [machine-readable TestLab backlog](testlab-qualification-backlog.json).
+The source candidate excludes the subsequent evidence-only packaging commit.
 
-## Revision and inventory
+The register retains all 135 baseline IDs. Each row links to its active
+requirement-to-source review with revision, line ranges, applicable provider
+boundary and verification. No independently approved additions were located
+in the current issue, register or merged inventory. Preserve the stable IDs if
+further capabilities are approved under the direction in
+[issue #124](https://github.com/Anselm04/TrillionAI-Identity/issues/124).
 
-The machine-readable checkpoint is pinned to
-`77ddbd8b1fae856b4158efb8852f89fb798ede08`. It has 135 structured
-reviews: 41 implemented, 44 provider-delegated, 32 partial, nine confirmed
-missing and nine outside the current source scope. Earlier reviewed
-revisions and executed results are retained in the existing archive. Each
-current review identifies its source and pending verification. The known
-missing and partial requirements remain in the engineering backlog.
+The current structured reviews cover 135 of 135 IDs. They identify 74
+implemented and 34 provider-delegated requirements, 12 partial requirements,
+six with confirmed missing capability, and nine currently inapplicable to
+the supplied Identity source and configuration. The register records the
+owner or provider decision for each open source capability. It separates
+additional targeted evidence from source implementation and independent
+TestLab acceptance.
 
-Use `python3 scripts/engineering-evidence.py status` for the backlog and
-refresh flags, and `search '<symbol>' <directory>` for pinned source.
-Use `git ls-tree -r --full-tree HEAD` for the current tracked file inventory.
+## Source changes and engineering evidence
 
-## Scope trace
+- The database and both client receipts withhold incomplete sign-in history.
+  The exact caller and complete HTTP response remain prerequisites.
+  [PR #424](https://github.com/Anselm04/TrillionAI-Identity/pull/424),
+  [PR #426](https://github.com/Anselm04/TrillionAI-Identity/pull/426),
+  [ID-086](focused-reviews/ID-086.json).
+- Web and Flutter support default-off guest signup and pending verified
+  conversion. The protected API continues to reject guest credentials.
+  [PR #425](https://github.com/Anselm04/TrillionAI-Identity/pull/425),
+  [guest integration](guest-account-boundary.md).
+- The embedded SDKs support optional customer SMS MFA. The backend checks
+  provider-issued phone assurance and preserves existing TOTP plus fresh
+  privileged TOTP requirements. [PR #427](https://github.com/Anselm04/TrillionAI-Identity/pull/427),
+  [SMS integration](customer-sms-mfa.md).
+- The five engineering jobs on the source candidate passed. They cover the
+  backend build and security regressions, web build and tests, Flutter analysis
+  and tests, the OAuth SDK, and disposable PostgreSQL migration and recovery
+  fixtures. The local SMS batch also passed the 16 selected HTTP/SDK tests,
+  backend typecheck and web build. The two local guest tests and web build
+  passed. [Candidate CI](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034).
+- All 20 local evidence-tooling regressions passed with
+  `python3 scripts/test-engineering-evidence.py`.
 
-| Area and IDs | Source, status and evidence |
+Use `python3 scripts/engineering-evidence.py validate`, `status` and `queue`
+for exact current traceability and pending checks. Retrieve the prior focused
+execution at the historical reference given in each refreshed row. A CI result
+applies to the test files actually selected by that workflow. Independent
+qualification remains pending.
+
+## Owner and provider decisions
+
+The registered optional username, KYC, QR sign-in, direct LDAP, push approval
+and SCIM contracts require the scope and operating choices listed against
+IDs 002, 023, 026, 031, 033, 066, 094 and 115. Existing supported sign-in and
+configured SAML routes remain available. The source register retains their
+individual evidence and applicability rather than removing their IDs.
+
+| IDs | Open capability and required input |
 | --- | --- |
-| Registration and verification, 001, 003, 016–019, 021, 024 | Provider-delegated email signup, resend and verification in `backend/src/server.ts`, `web/src/identity-auth-client.ts` and `flutter/lib/trillionai_identity.dart`. [Disposable registration evidence](api-signup-resend-qualification.md). The web and Flutter phone SDK fixtures exercise signup, SMS initiation and redemption contracts. Configured SMS delivery and signed products remain external. |
-| Supported sign-in methods, 004–007, 025, 026, 032, 065 | Email/password, email link and code, passkey, enabled social providers and SAML entry points already exist. See `web/src/identity-auth-client.ts`, `flutter/lib/trillionai_identity.dart`, `flutter/lib/identity_native_passkeys.dart` and their SDK tests. Provider/SAML consent and production callbacks depend on enabled providers and product configuration. [Mounted passkey evidence](passkey-browser-qualification.md). |
-| Password recovery and change, 058–060, 072, 101 | `backend/src/server.ts` routes `/auth/forgot` and `/auth/change-password`, `web/src/recovery-callback.ts`, and Flutter SDK password flows reuse provider verification. [Disposable recovery](password-recovery-qualification.md) and [current-password change](current-password-change-qualification.md) evidence. Hosted notice templates and delivery are external. |
-| Session management, access-token validation and rotation, 034–038, 043–045, 048–050 | `backend/src/guards.ts`, `backend/src/session-id.ts`, `backend/src/refresh-session-guard.ts` and the existing Supabase SDKs bind the verified account and active session. [Session scope](session-scope-qualification.md), [expiry](session-expiry-qualification.md) and [browser tabs](browser-tab-sync.md) evidence. Operating timeouts and product-wide enforcement require host acceptance. |
-| Session revocation and independent forced logout, 046, 106 | Account session inventory and owner customer revocation are separate from password recovery. See `supabase/migrations/20261123000006_identity_session_revoke_atomic_audit.sql`, `20261202000001_identity_owner_customer_session_revocation.sql` in the same directory, and `scripts/test-session-atomic-audit.sql` and `scripts/test-owner-customer-session-revocation.sql`. Production bearer consumers need the active-session contract. |
-| MFA and privilege, 065, 069, 071, 072, 133 | Server authorization derives role and assurance from verified provider state in `backend/src/guards.ts`, `backend/src/authz.ts` and `backend/src/mfa.ts`. [Step-up evidence](api-owner-stepup-qualification.md). Web and Flutter factor selection is only a client presentation layer. |
-| Role permissions and tenant/account isolation, 112, 113, 116, 133–134 | Scoped membership, invites and service credentials in `backend/src/organisation.ts`, `backend/src/server.ts` and `supabase/migrations/20261113000001_identity_organisations.sql`. [Tenant qualification](api-tenant-qualification.md) and [credential fixture](service-credential-qualification.md). Real consumer tenancy remains a product acceptance dependency. |
-| Privileged password reset, 101, 106 | The owner-assisted customer flow authorizes and audits the request before calling provider recovery. See `supabase/migrations/20261202000002_identity_owner_password_recovery.sql` and `scripts/test-owner-password-recovery.sql`. The customer proves receipt of the provider email and chooses their password. |
-| Security-change invalidation, 044–046, 060, 069, 070, 106 | Guarded password change checks global logout or confirms an empty provider session inventory. Non-owner lost-factor reset removes the scoped TOTP factors and old sessions transactionally. See `supabase/migrations/20261203000003_identity_confirm_session_revocation.sql` and `20261130000007_identity_recovery_reset.sql` in the same directory. [Password and security notice evidence](security-notifications.md). |
-| Owner recovery governance, self-approval prevention and credential lifecycle, 070, 101 | The separate owner proof requires two independently held keys and single-use consumption. The new operator functions add initial enrollment, expected-generation rotation and revocation, and challenge issuance with transactional audit. See [lifecycle evidence and procedure](owner-recovery-lifecycle.md), merge `77ac7a8a44ba9d2fda6fa2b85a0a9eda3d34e1c0`. An independently authorized, isolated TOTP replacement path is implemented. A lost or expired recovery session remains held, with approved operator incident handling pending. |
-| OAuth PKCE, managed clients and revocation, 029, 032, 083, 127, 134 | `sdk/typescript/oauth.ts`, `backend/src/managed-oauth-provider.ts`, and `supabase/migrations/20261130000001_identity_managed_oauth.sql`. [Disposable managed OAuth and consent evidence](managed-oauth-local-qualification.md). Actual registered origins, callbacks and client rollout remain external. |
-| Native callbacks and cross-product embedding, 040, 049, 127, 130 | `flutter/lib/auth_callbacks.dart`, `flutter/lib/trillionai_identity.dart`, `web/src/IdentityAuth.tsx`, `sdk/typescript/oauth.ts` and `scripts/generate-native-auth-associations.py`. Product teams own verified domain association files, signing identities, and application configuration. See the [embedding instructions](../../README.md). |
-| Account deletion and export governance, 100, 121–123 | `backend/src/account-lifecycle.ts`, `backend/src/deletion.ts`, and `supabase/migrations/20261130000002_identity_product_erasure_barrier.sql` implement fail-closed checks and verified product erasure receipts. [Deletion evidence](api-account-deletion-qualification.md). Product-owned mapping, cleanup, retention, billing and export evidence remain external. |
-| Audit controls, 085–087, 131 | `backend/src/required-audit.ts`, `backend/src/audit-checkpoint.ts`, and `supabase/migrations/20261203000002_identity_audit_capture.sql`. [Independent checkpoint verification](audit-checkpoint-01.md) and [provider reconciliation](provider-audit-reconciliation.md) exist. Live evidence requires an approved independent witness and authorized provider records. |
-| Rate limits, abuse protection and failure behavior, 022, 027, 041–042, 057, 073–076, 079, 081, 083, 129 | `backend/src/shared-rate.ts`, `backend/src/passwordless.ts`, `backend/src/server.ts` and disposable quota SQL. [Origin qualification](browser-origin-qualification.md). Shared production quota configuration and provider-level protection need host evidence. The [CAPTCHA transport](provider-captcha.md) carries a host proof to Supabase. Reusable React and Flutter challenge hooks are implemented. Installed-product rendering and configured provider verification remain open. The wider abuse-control items still require scoped review. |
-| Configuration validation, 040, 041, 084, 128 | `backend/src/config.ts`, `backend/test/config-boundaries.test.mjs`, and `backend/test/browser-origin.test.mjs`. [Configuration evidence](backend-url-configuration.md) documents the malformed URL and invalid allowlist defects and their fix. Actual independent environments and secret provenance remain external. |
+| 014, 124 | Approve age rules, guardian proof, child-account authorization and retention by applicable jurisdiction. |
+| 047, 068, 074, 095 | Approve trusted-device, recovery-code, account-wide lockout and secondary recovery-contact policies. Provider support and privileged TOTP remain boundaries. |
+| 061, 062, 064 | Define the password history and expiry policies and canonical provider enforcement. Email MFA requires a provider-supported second-factor contract. |
+| 077, 080 | Supply approved telemetry and the suspicious-success and breach signal, response and delivery policies. The existing repeated-denial signal is available. |
+| 098, 105, 108, 109, 123 | Supply authority and contracts for voluntary suspension, administrative deletion, account migration, soft deletion and operating retention. Existing suspension, permanent deletion and mapping preflight evidence remains traceable. |
 
-## Engineering status
+**Engineering completion remains open** while these approved inventory items
+require documented decisions, provider contracts or targeted evidence. The
+candidate is pinned for independent qualification of its implemented scope.
+Its production qualification is pending.
 
-PRs [#211](https://github.com/Anselm04/TrillionAI-Identity/pull/211),
-[#212](https://github.com/Anselm04/TrillionAI-Identity/pull/212),
-[#213](https://github.com/Anselm04/TrillionAI-Identity/pull/213) and
-[#215](https://github.com/Anselm04/TrillionAI-Identity/pull/215) landed during
-the session. They cover an optional account-scoped policy receipt API,
-disposable provider verification, private export and evidence. Approved
-document text and product presentation are external activation inputs.
+## External activation and qualification
 
-PR [#214](https://github.com/Anselm04/TrillionAI-Identity/pull/214) passed all
-five engineering CI jobs and merged. Main's
-[validation run](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47486404734)
-passed. Local owner recovery verification included the previous and new
-disposable PostgreSQL fixtures and all 14 proof and transaction tests.
-
-PR [#216](https://github.com/Anselm04/TrillionAI-Identity/pull/216) covers the
-configuration fix and merged at `264a4153e421a37320f1702c0554dd51009c7be1`. All five PR CI jobs passed. Local results were 78 backend offline tests and 145
-backend unit and contract tests passed, with typecheck and production build.
-The test environment required loopback and child-process access. Retry with
-those permissions produced the recorded results.
-
-PR [#219](https://github.com/Anselm04/TrillionAI-Identity/pull/219)
-integrated the host CAPTCHA callback in React and Flutter. PR
-[#220](https://github.com/Anselm04/TrillionAI-Identity/pull/220) added
-operator-only TOTP replacement on a single isolated provider session.
-Both passed the required engineering jobs. The pinned main
-[validation run](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47489767708)
-passed.
-
-Engineering completion is open. The register separates pending source
-capabilities, scope-held capabilities and external activation. Owner
-recovery requires approved custodians, enrollment, authorized migration
-rollout and an operational rehearsal in the configured Auth project.
-
-Use the [TestLab boundary and preflight](testlab-identity-boundary.md) and
-[local qualification instructions](../LOCAL_QUALIFICATION.md) for candidate
-qualification. Full TestLab qualification also needs the remaining source
-evidence, authorized provider test configuration, approved signed Android
-and iOS builds with associated domains, and product-owned lifecycle
-evidence. Hosted rollout and production readiness remain pending.
+1. Approve independent owner recovery custody and operator enrollment. Apply
+   the migration in the authorized project and rehearse replacement, expiry,
+   revocation and incident holds using the
+   [operator procedure](owner-recovery-lifecycle.md).
+2. Configure the approved Auth project, including sender/DNS, callback and
+   association allowlists, CAPTCHA, optional guest and SMS controls, provider
+   policies, shared rate protection, secrets and alert routing.
+3. Qualify installed web, backend and signed Android/iOS integrations against
+   the candidate. Product owners provide tenant grants, lifecycle inventories
+   and signed receipts, retention, billing mappings and authorized test access.
+4. Resolve the TestLab consumer's Supabase Flutter constraint and toolchain
+   under separate authorization, verify protected PKCE storage, and rerun the
+   enabled build pinned to the Identity candidate. [PR #254 handover](testlab-identity-boundary.md#testlab-integration-handover).
+5. Use the [TestLab queue](testlab-qualification-backlog.json) for security,
+   recovery, usability, scalability and fault-injection qualification. Retain
+   test outcomes with environment and source revisions. Audit follows the
+   independent TestLab phase.

@@ -1,7 +1,82 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
+  "blockers": [
+    "Cross-device and hosted operating evidence remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/session_inventory_receipt.dart",
+      1,
+      63
+    ],
+    [
+      "flutter/test/session_inventory_receipt_test.dart",
+      1,
+      71
+    ],
+    [
+      "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
+      1,
+      25
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1121,
+      1280
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1281,
+      1440
+    ],
+    [
+      "web/scripts/qualify-session-inventory-receipts.mjs",
+      1,
+      131
+    ],
+    [
+      "web/src/session-inventory-receipt.ts",
+      1,
+      41
+    ]
+  ],
+  "integration": [],
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "qualification": [
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/session_inventory_receipt_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity exposes scoped stored session records and optional privacy-minimized metadata with the active caller session identified once.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "scope": [
     "backend/src/authz.ts",
     "backend/src/config.ts",
@@ -32,123 +107,50 @@
     "web/src/session-continuity.ts",
     "web/src/session-inventory-receipt.ts"
   ],
-  "implementation": "implemented",
-  "rationale": "Identity exposes scoped stored session records and optional privacy-minimized metadata with the active caller session identified once.",
   "source": [
     {
+      "end": 457,
       "path": "backend/src/server.ts",
-      "start": 430,
-      "end": 452,
+      "start": 435,
       "symbol": "Caller-bound session record projection"
     },
     {
+      "end": 25,
       "path": "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
       "start": 1,
-      "end": 25,
       "symbol": "Caller-bound private metadata"
     },
     {
+      "end": 41,
       "path": "web/src/session-inventory-receipt.ts",
       "start": 1,
-      "end": 40,
       "symbol": "Exact private projection and matching browser session"
     },
     {
+      "end": 63,
       "path": "flutter/lib/session_inventory_receipt.dart",
       "start": 1,
-      "end": 56,
       "symbol": "Exact private projection and bodyless native acknowledgement"
     }
   ],
   "tests": [
     {
+      "end": 1288,
       "path": "web/scripts/qualify-email-change-loopback.mjs",
       "start": 1172,
-      "end": 1288,
       "symbol": "Actual disposable caller-owned records, metadata, isolation and revocation"
     },
     {
+      "end": 131,
       "path": "web/scripts/qualify-session-inventory-receipts.mjs",
       "start": 1,
-      "end": 124,
       "symbol": "Mounted mismatched/ambiguous responses, exact current session, and cleared view"
     },
     {
+      "end": 71,
       "path": "flutter/test/session_inventory_receipt_test.dart",
       "start": 1,
-      "end": 60,
       "symbol": "Native strict inventory and 204 receipt"
     }
-  ],
-  "inspected": [
-    [
-      "backend/src/server.ts",
-      321,
-      480
-    ],
-    [
-      "flutter/lib/session_inventory_receipt.dart",
-      1,
-      56
-    ],
-    [
-      "flutter/test/session_inventory_receipt_test.dart",
-      1,
-      60
-    ],
-    [
-      "supabase/migrations/20261206120016_identity_session_inventory_metadata.sql",
-      1,
-      25
-    ],
-    [
-      "web/scripts/qualify-email-change-loopback.mjs",
-      1121,
-      1280
-    ],
-    [
-      "web/scripts/qualify-email-change-loopback.mjs",
-      1281,
-      1440
-    ],
-    [
-      "web/scripts/qualify-session-inventory-receipts.mjs",
-      1,
-      124
-    ],
-    [
-      "web/src/session-inventory-receipt.ts",
-      1,
-      40
-    ]
-  ],
-  "blockers": [
-    "Cross-device and hosted operating evidence remain external."
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "disposable-session-metadata",
-      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-session-metadata",
-      "evidence": "Actual disposable Auth and PostgREST verified exact privacy-minimized metadata, same-account last refresh and exclusion of a peer account.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "mounted-session-inventory-receipt",
-      "command": "node web/scripts/qualify-session-inventory-receipts.mjs",
-      "evidence": "Mounted actual API decoder and synthetic session UI denied wrong-session inventory and ambiguous 200, confirmed exact 204 and cleared rows after changing session.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
-    }
-  ],
-  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  ]
 }

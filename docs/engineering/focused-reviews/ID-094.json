@@ -1,0 +1,76 @@
+{
+  "blockers": [
+    "Approve identifier lifecycle with ID-002 and ID-026. Display-name changes remain available."
+  ],
+  "dependencies": [
+    {
+      "end": 616,
+      "path": "backend/src/server.ts",
+      "start": 603,
+      "symbol": "app.patch(\"/account/profile\""
+    },
+    {
+      "end": 156,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "start": 153,
+      "symbol": "| 94 |"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "not applicable",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      481,
+      640
+    ],
+    [
+      "docs/engineering/identity-closeout-checklist.md",
+      1,
+      160
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Display-name updates are supported. Changes to a sign-in username remain held with the username scope.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "docs/engineering/identity-closeout-checklist.md"
+  ],
+  "searches": [
+    {
+      "expression": "user.?name|display_name",
+      "matches": 41,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [],
+  "tests": []
+}

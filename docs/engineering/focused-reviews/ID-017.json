@@ -1,7 +1,69 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
+  "blockers": [
+    "Hosted email delivery, callback, and real signed-device acceptance remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/password_grant_http_client.dart",
+      1,
+      90
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      481,
+      640
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2401,
+      2560
+    ],
+    [
+      "web/src/recovery-mail-transport.ts",
+      1,
+      28
+    ]
+  ],
+  "integration": [
+    {
+      "end": 211,
+      "path": "backend/src/server.ts",
+      "start": 198,
+      "symbol": "Provider resend for configured exact callback"
+    },
+    {
+      "end": 560,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 552,
+      "symbol": "Native provider resend"
+    }
+  ],
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity delegates verification mail to Supabase with neutral cooldown handling and bounded reference clients. A fresh valid link verifies the original account.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "scope": [
     "backend/src/auth-provider-fetch.ts",
     "backend/src/config.ts",
@@ -30,101 +92,32 @@
     "web/src/session-continuity.ts",
     "web/src/supabase.ts"
   ],
-  "implementation": "provider-delegated",
-  "rationale": "Identity delegates verification mail to Supabase with neutral cooldown handling and bounded reference clients. A fresh valid link verifies the original account.",
   "source": [
     {
+      "end": 211,
       "path": "backend/src/server.ts",
-      "start": 199,
-      "end": 212,
+      "start": 198,
       "symbol": "Verification resend invokes provider, preserves public receipt privacy"
     },
     {
+      "end": 28,
       "path": "web/src/recovery-mail-transport.ts",
       "start": 1,
-      "end": 28,
       "symbol": "Exact bounded browser recovery/resend POST"
     },
     {
+      "end": 90,
       "path": "flutter/lib/password_grant_http_client.dart",
       "start": 1,
-      "end": 90,
       "symbol": "Exact configured-provider mail request and bounded body"
     }
   ],
   "tests": [
     {
+      "end": 2521,
       "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 2412,
-      "end": 2511,
+      "start": 2422,
       "symbol": "Actual provider resend/cooldown/recipient fixture"
     }
-  ],
-  "integration": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 199,
-      "end": 212,
-      "symbol": "Provider resend for configured exact callback"
-    },
-    {
-      "path": "flutter/lib/trillionai_identity.dart",
-      "start": 474,
-      "end": 482,
-      "symbol": "Native provider resend"
-    }
-  ],
-  "inspected": [
-    [
-      "backend/src/server.ts",
-      161,
-      320
-    ],
-    [
-      "flutter/lib/password_grant_http_client.dart",
-      1,
-      90
-    ],
-    [
-      "flutter/lib/trillionai_identity.dart",
-      321,
-      480
-    ],
-    [
-      "flutter/lib/trillionai_identity.dart",
-      481,
-      575
-    ],
-    [
-      "web/scripts/qualify-email-change-loopback.mjs",
-      2401,
-      2560
-    ],
-    [
-      "web/src/recovery-mail-transport.ts",
-      1,
-      28
-    ]
-  ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "disposable-registration-resend",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
-      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
-    }
-  ],
-  "blockers": [
-    "Hosted email delivery, callback, and real signed-device acceptance remain external."
-  ],
-  "provider": "Supabase Auth",
-  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  ]
 }

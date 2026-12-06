@@ -1,0 +1,112 @@
+{
+  "blockers": [
+    "Approve the suspicious-success signal and authorized telemetry/alert destination. Repeated guarded password-denial detection already exists."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "The default-off shared-quota signal detects repeated password denials for the guarded Identity password route. It does not classify suspicious successful sign-ins or delivered alerts.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/src/config.ts",
+      1,
+      90
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "backend/src/shared-rate.ts",
+      1,
+      73
+    ],
+    [
+      "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+      1,
+      45
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The default-off shared-quota signal detects repeated password denials for the guarded Identity password route. It does not classify suspicious successful sign-ins or delivered alerts.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "backend/src/shared-rate.ts",
+    "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+    "backend/src/config.ts"
+  ],
+  "searches": [
+    {
+      "expression": "recorded.password.sign|suspicious.sign|risk.sign|login.history",
+      "matches": 26,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 469,
+      "path": "backend/src/server.ts",
+      "start": 463,
+      "symbol": "recorded-password-sign-ins"
+    },
+    {
+      "end": 15,
+      "path": "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+      "start": 9,
+      "symbol": "identity_list_recorded_password_signins"
+    },
+    {
+      "end": 64,
+      "path": "backend/src/shared-rate.ts",
+      "start": 58,
+      "symbol": "accountRateOutcome"
+    },
+    {
+      "end": 56,
+      "path": "backend/src/config.ts",
+      "start": 49,
+      "symbol": "IDENTITY_LOGIN_DENIAL_SIGNAL:"
+    },
+    {
+      "end": 276,
+      "path": "backend/src/server.ts",
+      "start": 269,
+      "symbol": "void observePasswordDenial"
+    }
+  ],
+  "tests": []
+}

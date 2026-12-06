@@ -1,0 +1,102 @@
+{
+  "blockers": [
+    "Supply the authorized product, Identity and independent audit retention policy and prove its execution in configured environments."
+  ],
+  "dependencies": [
+    {
+      "end": 97,
+      "path": "docs/engineering/audit-checkpoint-01.md",
+      "start": 96,
+      "symbol": "retention"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "Bounded operator cleanup handles expired admission and waitlist records. Governed deletion/lifecycle receipts and audit archives do not establish a universal retention schedule.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "docs/engineering/audit-checkpoint-01.md",
+      1,
+      97
+    ],
+    [
+      "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+      1,
+      56
+    ],
+    [
+      "supabase/migrations/20261206120010_identity_expired_signup_admission_cleanup.sql",
+      1,
+      34
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Bounded operator cleanup handles expired admission and waitlist records. Governed deletion/lifecycle receipts and audit archives do not establish a universal retention schedule.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "docs/engineering/audit-checkpoint-01.md",
+    "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+    "supabase/migrations/20261206120010_identity_expired_signup_admission_cleanup.sql"
+  ],
+  "searches": [
+    {
+      "expression": "retention|identity_product_erasure|deleteUser",
+      "matches": 48,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 9,
+      "path": "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+      "start": 3,
+      "symbol": "create table"
+    },
+    {
+      "end": 951,
+      "path": "backend/src/server.ts",
+      "start": 904,
+      "symbol": "admin.auth.admin.deleteUser"
+    },
+    {
+      "end": 14,
+      "path": "supabase/migrations/20261206120010_identity_expired_signup_admission_cleanup.sql",
+      "start": 7,
+      "symbol": "create function"
+    }
+  ],
+  "tests": []
+}

@@ -1,0 +1,120 @@
+{
+  "blockers": [
+    "Requires an approved configured SMS provider, confirmed-phone Auth settings and applicable client delivery acceptance."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "flutter/lib/trillionai_identity.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/test/identity_auth_test.dart",
+      481,
+      618
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ],
+    [
+      "web/test/identity-auth-client.test.mjs",
+      161,
+      320
+    ]
+  ],
+  "integration": [
+    {
+      "end": 365,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 364,
+      "symbol": "createIdentityAuth phone operations"
+    },
+    {
+      "end": 408,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 398,
+      "symbol": "IdentityAuth phone operations"
+    }
+  ],
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/identity-auth-client.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_auth_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Requesting an SMS sign-in code disallows account creation. Redemption supplies the provider SMS type against the normalized telephone number.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/identity_auth_test.dart",
+    "web/src/identity-auth-client.ts",
+    "web/test/identity-auth-client.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 365,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 364,
+      "symbol": "requestSmsSignIn and verifySmsCode"
+    },
+    {
+      "end": 408,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 406,
+      "symbol": "requestSmsSignIn and verifySmsCode"
+    }
+  ],
+  "tests": [
+    {
+      "end": 235,
+      "path": "web/test/identity-auth-client.test.mjs",
+      "start": 213,
+      "symbol": "phone signup and sign-in"
+    },
+    {
+      "end": 596,
+      "path": "flutter/test/identity_auth_test.dart",
+      "start": 554,
+      "symbol": "routes phone signup and sign-in"
+    }
+  ]
+}

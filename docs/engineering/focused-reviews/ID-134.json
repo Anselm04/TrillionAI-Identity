@@ -1,159 +1,14 @@
 {
-  "revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "backend/src/authz.ts",
-    "backend/src/config.ts",
-    "backend/src/guards.ts",
-    "backend/src/server.ts",
-    "backend/src/service-credentials.ts",
-    "backend/src/session-id.ts",
-    "backend/src/supabase.ts",
-    "backend/test/service-credentials.test.mjs",
-    "flutter/lib/developer_applications.dart",
-    "flutter/lib/developer_client_receipt.dart",
-    "flutter/lib/identity_api.dart",
-    "flutter/lib/main.dart",
-    "flutter/lib/service_credentials.dart",
-    "flutter/lib/service_key_receipt.dart",
-    "flutter/lib/session_continuity.dart",
-    "flutter/test/developer_client_receipt_test.dart",
-    "flutter/test/service_credential_inventory_receipt_test.dart",
-    "flutter/test/service_key_receipt_test.dart",
-    "scripts/qualify-email-change-loopback.sh",
-    "supabase/migrations/20261120000004_identity_service_credentials.sql",
-    "web/scripts/qualify-developer-client-receipts.mjs",
-    "web/scripts/qualify-email-change-loopback.mjs",
-    "web/scripts/qualify-service-key-receipt.mjs",
-    "web/src/App.tsx",
-    "web/src/DeveloperApplications.tsx",
-    "web/src/ServiceCredentials.tsx",
-    "web/src/account-operation-gate.ts",
-    "web/src/api-deadline.ts",
-    "web/src/api.ts",
-    "web/src/developer-client-receipt.ts",
-    "web/src/identity-api-origin.ts",
-    "web/src/request-generation.ts",
-    "web/src/service-key-receipt.ts",
-    "web/src/session-continuity.ts",
-    "web/src/use-scoped-operation.ts",
-    "web/test/service-key-receipt.test.mjs"
+  "blockers": [
+    "Approved host vault, external consumer cutover, configured entitlements and hosted acceptance remain external."
   ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
   "implementation": "implemented",
-  "rationale": "Identity supports opaque scoped confidential service keys, one-time issuance, verified overlap during rotation, retirement and parent revocation. These are not provider project secrets or product-authority tokens.",
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 1121,
-      "end": 1178,
-      "symbol": "Scoped service-key issue, list, revoke and active introspection contract"
-    },
-    {
-      "path": "backend/src/service-credentials.ts",
-      "start": 1,
-      "end": 34,
-      "symbol": "Typed opaque service credential, hash and bounded expiry"
-    },
-    {
-      "path": "supabase/migrations/20261120000004_identity_service_credentials.sql",
-      "start": 24,
-      "end": 117,
-      "symbol": "Tenant-owned service key creation, rotation prerequisites and revocation"
-    },
-    {
-      "path": "web/src/service-key-receipt.ts",
-      "start": 1,
-      "end": 51,
-      "symbol": "One-time matching browser receipt"
-    },
-    {
-      "path": "web/src/ServiceCredentials.tsx",
-      "start": 1,
-      "end": 68,
-      "symbol": "Browser release and discard of scoped one-time output"
-    },
-    {
-      "path": "flutter/lib/service_key_receipt.dart",
-      "start": 1,
-      "end": 82,
-      "symbol": "One-time matching native receipt"
-    },
-    {
-      "path": "flutter/lib/service_credentials.dart",
-      "start": 1,
-      "end": 91,
-      "symbol": "Native release and discard of scoped one-time output"
-    },
-    {
-      "path": "flutter/lib/main.dart",
-      "start": 1067,
-      "end": 1085,
-      "symbol": "Capture signed-in session for app registration and developer credentials"
-    },
-    {
-      "path": "web/src/developer-client-receipt.ts",
-      "start": 1,
-      "end": 67,
-      "symbol": "Strict application registration and revocation receipt (browser)"
-    },
-    {
-      "path": "flutter/lib/developer_client_receipt.dart",
-      "start": 1,
-      "end": 126,
-      "symbol": "Strict application registration and revocation receipt (Flutter)"
-    },
-    {
-      "path": "flutter/lib/developer_applications.dart",
-      "start": 1,
-      "end": 105,
-      "symbol": "Pass captured developer transport to service credential panel"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 2299,
-      "end": 2402,
-      "symbol": "Disposable issue/introspect/revoke, scoped overlap and audit"
-    },
-    {
-      "path": "web/test/service-key-receipt.test.mjs",
-      "start": 1,
-      "end": 35,
-      "symbol": "Typed one-time key receipt fixture"
-    },
-    {
-      "path": "web/scripts/qualify-service-key-receipt.mjs",
-      "start": 1,
-      "end": 121,
-      "symbol": "Mounted old and late display denial"
-    },
-    {
-      "path": "flutter/test/service_key_receipt_test.dart",
-      "start": 1,
-      "end": 105,
-      "symbol": "Native malformed and stale receipt fixtures"
-    },
-    {
-      "path": "web/scripts/qualify-developer-client-receipts.mjs",
-      "start": 1,
-      "end": 129,
-      "symbol": "Mounted confirmation rejects ambiguous and malformed registry replies"
-    },
-    {
-      "path": "flutter/test/developer_client_receipt_test.dart",
-      "start": 1,
-      "end": 86,
-      "symbol": "Flutter checks the registered application and status"
-    },
-    {
-      "path": "flutter/test/service_credential_inventory_receipt_test.dart",
-      "start": 1,
-      "end": 41,
-      "symbol": "Typed metadata-only Flutter credential inventory and cursor"
-    }
-  ],
   "inspected": [
     [
       "backend/src/server.ts",
@@ -251,60 +106,194 @@
       35
     ]
   ],
-  "blockers": [
-    "Approved host vault, external consumer cutover, configured entitlements and hosted acceptance remain external."
-  ],
+  "integration": [],
+  "prior_review_revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
   "qualification": [
     {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "mounted-developer-registry-receipts",
-      "command": "node web/scripts/qualify-developer-client-receipts.mjs",
-      "evidence": "Exact candidate mounted Chromium confirmed application registry receipt behavior.",
-      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "web/test/service-key-receipt.test.mjs"
+      ]
     },
     {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "mounted-service-key-receipt",
-      "command": "node web/scripts/qualify-service-key-receipt.mjs",
-      "evidence": "Exact candidate mounted Chromium verified hiding stale material after ambiguity and discarding late data after session change.",
-      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "flutter/test/developer_client_receipt_test.dart",
+        "flutter/test/service_credential_inventory_receipt_test.dart",
+        "flutter/test/service_key_receipt_test.dart"
+      ]
     },
     {
-      "status": "targeted pass",
-      "check_id": "disposable-service-credentials",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-service-credentials",
-      "evidence": "Actual disposable Identity and Auth verified caller scope, one-time issue, overlapping cutover, retiring keys, parent revocation and audit; no real keys.",
-      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "offline-service-inventory",
-      "command": "node --experimental-strip-types --test web/test/service-key-receipt.test.mjs",
-      "evidence": "The exact browser verified metadata-only projection, scoped cursor and final revocation status.",
-      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "targeted pass",
-      "check_id": "flutter-service-inventory",
-      "command": "cd flutter && flutter test",
-      "evidence": "Pinned Flutter 3.50.1 CI 47544597697 passed the exact revision including the metadata-only inventory fixture. No signed device claim.",
-      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "8713d89afbdb17fc27843d67e4749467bef4212b"
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "dependency_review": "Reviewed exact browser and Flutter credential receipt and list projections. Remapped unaffected citations without changing their text and reran the mounted and disposable evidence on the selected source."
+  "rationale": "Identity supports opaque scoped confidential service keys, one-time issuance, verified overlap during rotation, retirement and parent revocation. These are not provider project secrets or product-authority tokens.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "backend/src/service-credentials.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "backend/test/service-credentials.test.mjs",
+    "flutter/lib/developer_applications.dart",
+    "flutter/lib/developer_client_receipt.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/service_credentials.dart",
+    "flutter/lib/service_key_receipt.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/test/developer_client_receipt_test.dart",
+    "flutter/test/service_credential_inventory_receipt_test.dart",
+    "flutter/test/service_key_receipt_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261120000004_identity_service_credentials.sql",
+    "web/scripts/qualify-developer-client-receipts.mjs",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-service-key-receipt.mjs",
+    "web/src/App.tsx",
+    "web/src/DeveloperApplications.tsx",
+    "web/src/ServiceCredentials.tsx",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/developer-client-receipt.ts",
+    "web/src/identity-api-origin.ts",
+    "web/src/request-generation.ts",
+    "web/src/service-key-receipt.ts",
+    "web/src/session-continuity.ts",
+    "web/src/use-scoped-operation.ts",
+    "web/test/service-key-receipt.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 1184,
+      "path": "backend/src/server.ts",
+      "start": 1127,
+      "symbol": "Scoped service-key issue, list, revoke and active introspection contract"
+    },
+    {
+      "end": 34,
+      "path": "backend/src/service-credentials.ts",
+      "start": 1,
+      "symbol": "Typed opaque service credential, hash and bounded expiry"
+    },
+    {
+      "end": 117,
+      "path": "supabase/migrations/20261120000004_identity_service_credentials.sql",
+      "start": 24,
+      "symbol": "Tenant-owned service key creation, rotation prerequisites and revocation"
+    },
+    {
+      "end": 51,
+      "path": "web/src/service-key-receipt.ts",
+      "start": 1,
+      "symbol": "One-time matching browser receipt"
+    },
+    {
+      "end": 68,
+      "path": "web/src/ServiceCredentials.tsx",
+      "start": 1,
+      "symbol": "Browser release and discard of scoped one-time output"
+    },
+    {
+      "end": 82,
+      "path": "flutter/lib/service_key_receipt.dart",
+      "start": 1,
+      "symbol": "One-time matching native receipt"
+    },
+    {
+      "end": 91,
+      "path": "flutter/lib/service_credentials.dart",
+      "start": 1,
+      "symbol": "Native release and discard of scoped one-time output"
+    },
+    {
+      "end": 1083,
+      "path": "flutter/lib/main.dart",
+      "start": 1065,
+      "symbol": "Capture signed-in session for app registration and developer credentials"
+    },
+    {
+      "end": 67,
+      "path": "web/src/developer-client-receipt.ts",
+      "start": 1,
+      "symbol": "Strict application registration and revocation receipt (browser)"
+    },
+    {
+      "end": 126,
+      "path": "flutter/lib/developer_client_receipt.dart",
+      "start": 1,
+      "symbol": "Strict application registration and revocation receipt (Flutter)"
+    },
+    {
+      "end": 105,
+      "path": "flutter/lib/developer_applications.dart",
+      "start": 1,
+      "symbol": "Pass captured developer transport to service credential panel"
+    }
+  ],
+  "tests": [
+    {
+      "end": 2412,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2309,
+      "symbol": "Disposable issue/introspect/revoke, scoped overlap and audit"
+    },
+    {
+      "end": 35,
+      "path": "web/test/service-key-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Typed one-time key receipt fixture"
+    },
+    {
+      "end": 121,
+      "path": "web/scripts/qualify-service-key-receipt.mjs",
+      "start": 1,
+      "symbol": "Mounted old and late display denial"
+    },
+    {
+      "end": 105,
+      "path": "flutter/test/service_key_receipt_test.dart",
+      "start": 1,
+      "symbol": "Native malformed and stale receipt fixtures"
+    },
+    {
+      "end": 129,
+      "path": "web/scripts/qualify-developer-client-receipts.mjs",
+      "start": 1,
+      "symbol": "Mounted confirmation rejects ambiguous and malformed registry replies"
+    },
+    {
+      "end": 86,
+      "path": "flutter/test/developer_client_receipt_test.dart",
+      "start": 1,
+      "symbol": "Flutter checks the registered application and status"
+    },
+    {
+      "end": 41,
+      "path": "flutter/test/service_credential_inventory_receipt_test.dart",
+      "start": 1,
+      "symbol": "Typed metadata-only Flutter credential inventory and cursor"
+    }
+  ]
 }

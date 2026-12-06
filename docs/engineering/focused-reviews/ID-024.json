@@ -1,55 +1,14 @@
 {
-  "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "scripts/qualify-email-change-loopback.sh",
-    "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
-    "supabase/migrations/20261206120002_identity_signup_admission.sql",
-    "web/scripts/qualify-email-change-loopback.mjs"
-  ],
-  "implementation": "implemented",
-  "source": [
-    {
-      "path": "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
-      "start": 1,
-      "end": 39,
-      "symbol": "Configured domain policy and hook boundary"
-    },
-    {
-      "path": "supabase/migrations/20261206120002_identity_signup_admission.sql",
-      "start": 1,
-      "end": 63,
-      "symbol": "Current domain and separately admitted account policy"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-email-change-loopback.mjs",
-      "start": 1039,
-      "end": 1076,
-      "symbol": "Disposable provider evaluates domain and verification"
-    }
-  ],
-  "rationale": "The configured deny/allow policy is enforced by the provider before user creation; the application does not derive membership from domain alone.",
   "blockers": [
     "Approved hosted domain policy and live delivery are not established by disposable provider evidence."
   ],
-  "qualification": [
-    {
-      "status": "targeted pass",
-      "check_id": "disposable-provider-domain-policy",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-domains",
-      "evidence": "Actual disposable Auth rejected configured-deny and unlisted domains, and allowed signup still required same-account email verification.",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb"
-    }
-  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
@@ -66,5 +25,47 @@
       961,
       1120
     ]
+  ],
+  "integration": [],
+  "prior_review_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The configured deny/allow policy is enforced by the provider before user creation; the application does not derive membership from domain alone.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
+    "supabase/migrations/20261206120002_identity_signup_admission.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 39,
+      "path": "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
+      "start": 1,
+      "symbol": "Configured domain policy and hook boundary"
+    },
+    {
+      "end": 63,
+      "path": "supabase/migrations/20261206120002_identity_signup_admission.sql",
+      "start": 1,
+      "symbol": "Current domain and separately admitted account policy"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1076,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1039,
+      "symbol": "Disposable provider evaluates domain and verification"
+    }
   ]
 }

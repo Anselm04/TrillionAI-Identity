@@ -1,0 +1,128 @@
+{
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      75
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/supabase.ts",
+      1,
+      8
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2401,
+      2560
+    ],
+    [
+      "web/test/production-web-policy.test.mjs",
+      1,
+      106
+    ]
+  ],
+  "integration": [
+    {
+      "end": 4,
+      "path": "backend/src/supabase.ts",
+      "start": 3,
+      "symbol": "shared verified Auth sessions"
+    }
+  ],
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/production-web-policy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The canonical provider enforces suspension on sign-in, active access and refresh; restoration allows a fresh login by the same verified principal. Pending-email status is separately guarded by the signup/login boundary. This classifies behavior for these states, not a new admin provisioning or account-management interface.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "backend/src/supabase.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/test/production-web-policy.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 309,
+      "path": "backend/src/server.ts",
+      "start": 251,
+      "symbol": "login and refresh defer provider denial"
+    },
+    {
+      "end": 46,
+      "path": "backend/src/guards.ts",
+      "start": 16,
+      "symbol": "provider-valid and active bearer required"
+    }
+  ],
+  "tests": [
+    {
+      "end": 422,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 361,
+      "symbol": "selected synthetic suspension, unaffected separate account and fresh reactivation"
+    },
+    {
+      "end": 2489,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2451,
+      "symbol": "pending email versus verified activation"
+    },
+    {
+      "end": 37,
+      "path": "web/test/production-web-policy.test.mjs",
+      "start": 11,
+      "symbol": "reference HTML production/serve boundary only"
+    },
+    {
+      "end": 110,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 103,
+      "symbol": "--qualify-api-account-state)"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "blockers": [
+    "Approve enterprise provisioning scope, organization binding and supported provider. Tenant invites and service keys currently cover separate workflows."
+  ],
+  "dependencies": [
+    {
+      "end": 177,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "start": 174,
+      "symbol": "| 115 |"
+    },
+    {
+      "end": 1060,
+      "path": "backend/src/server.ts",
+      "start": 1057,
+      "symbol": "/v1/organisations/:id/invitations"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "not applicable",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      961,
+      1120
+    ],
+    [
+      "docs/engineering/identity-closeout-checklist.md",
+      161,
+      194
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "SCIM provisioning remains held. Existing tenant invitation and service-credential code do not claim SCIM compatibility.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/server.ts",
+    "docs/engineering/identity-closeout-checklist.md"
+  ],
+  "searches": [
+    {
+      "expression": "\\bscim\\b|/scim|bulk.provision",
+      "matches": 3,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [],
+  "tests": []
+}

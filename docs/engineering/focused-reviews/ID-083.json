@@ -1,0 +1,106 @@
+{
+  "blockers": [
+    "Real product callbacks and provider policy qualification remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "sdk/test/oauth.test.mts",
+      1,
+      160
+    ],
+    [
+      "sdk/typescript/oauth.ts",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      481,
+      640
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      3041,
+      3200
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      3201,
+      3360
+    ]
+  ],
+  "integration": [
+    {
+      "end": 319,
+      "path": "sdk/typescript/oauth.ts",
+      "start": 287,
+      "symbol": "Consume one bound transaction before network exchange"
+    }
+  ],
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "check_id": "OAuth SDK node --test",
+      "command": "OAuth SDK node --test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "sdk/test/oauth.test.mts"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Supabase verifies OTP and token-hash links. Identity supplies bounded, purpose-specific inputs and exact callback/state checks where required.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "sdk/typescript/oauth.ts",
+    "sdk/test/oauth.test.mts",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 319,
+      "path": "sdk/typescript/oauth.ts",
+      "start": 287,
+      "symbol": "Consume one bound transaction before network exchange"
+    }
+  ],
+  "tests": [
+    {
+      "end": 160,
+      "path": "sdk/test/oauth.test.mts",
+      "start": 1,
+      "symbol": "OAuth SDK regression suite"
+    },
+    {
+      "end": 3219,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 3144,
+      "symbol": "Pinned disposable email-link request, exact callback and one-use denial"
+    },
+    {
+      "end": 581,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 524,
+      "symbol": "Pinned disposable numeric email OTP remains separate"
+    }
+  ]
+}

@@ -1,89 +1,14 @@
 {
-  "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "backend/src/config.ts",
-    "flutter/lib/auth_callbacks.dart",
-    "flutter/lib/identity_api.dart",
-    "flutter/lib/session_continuity.dart",
-    "flutter/lib/trillionai_identity.dart",
-    "scripts/generate-native-auth-associations.py",
-    "scripts/qualify-email-change-loopback.sh",
-    "scripts/test-native-auth-associations.py",
-    "sdk/test/oauth.test.mts",
-    "sdk/typescript/oauth.ts",
-    "web/src/App.tsx",
-    "web/src/auth-project-config.ts",
-    "web/src/oauth-consent.ts",
-    "web/src/recovery-callback.ts",
-    "web/src/session-continuity.ts",
-    "web/src/supabase.ts",
-    "web/src/vendor/supabase/safe-next-path.ts",
-    "web/test/oauth-consent.test.mjs",
-    "web/test/safe-next-path.test.mjs"
+  "blockers": [
+    "Actual product and signed-device callback routing remains external."
   ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
   "implementation": "implemented",
-  "rationale": "Identity bounds reference and OAuth redirects to pinned origin/callback input and validates state. Provider credentials remain scoped to the configured auth contract.",
-  "source": [
-    {
-      "path": "sdk/typescript/oauth.ts",
-      "start": 57,
-      "end": 149,
-      "symbol": "Pinned issuer, redirect URI, state and restored transaction"
-    },
-    {
-      "path": "web/src/oauth-consent.ts",
-      "start": 1,
-      "end": 91,
-      "symbol": "Validate provider redirect against exact approved callback"
-    },
-    {
-      "path": "flutter/lib/auth_callbacks.dart",
-      "start": 1,
-      "end": 40,
-      "symbol": "Exact validated HTTPS native callback"
-    },
-    {
-      "path": "web/src/vendor/supabase/safe-next-path.ts",
-      "start": 1,
-      "end": 12,
-      "symbol": "Same-origin app navigation only"
-    },
-    {
-      "path": "web/src/App.tsx",
-      "start": 182,
-      "end": 186,
-      "symbol": "Validate next navigation before browser replacement"
-    }
-  ],
-  "tests": [
-    {
-      "path": "sdk/test/oauth.test.mts",
-      "start": 1,
-      "end": 788,
-      "symbol": "PKCE, trusted stored transaction, destination, timeout, superseded response and replay regression"
-    },
-    {
-      "path": "web/test/safe-next-path.test.mjs",
-      "start": 1,
-      "end": 6,
-      "symbol": "Reject untrusted next URL variants"
-    },
-    {
-      "path": "web/test/oauth-consent.test.mjs",
-      "start": 1,
-      "end": 82,
-      "symbol": "Validate callback and consent response"
-    },
-    {
-      "path": "scripts/test-native-auth-associations.py",
-      "start": 1,
-      "end": 88,
-      "symbol": "Reject unapproved apps, domains and callback input"
-    }
-  ],
-  "integration": [],
   "inspected": [
     [
       "flutter/lib/auth_callbacks.dart",
@@ -151,42 +76,122 @@
       6
     ]
   ],
-  "blockers": [
-    "Actual product and signed-device callback routing remains external."
-  ],
+  "integration": [],
+  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
   "qualification": [
     {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "oauth-sdk-negative-boundaries",
-      "command": "node --experimental-strip-types --test sdk/test/oauth.test.mts",
-      "evidence": "All 52 pinned OAuth SDK tests passed, including state, trusted issuer, callback and replay controls.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "web/test/oauth-consent.test.mjs",
+        "web/test/safe-next-path.test.mjs"
+      ]
     },
     {
+      "check_id": "OAuth SDK node --test",
+      "command": "OAuth SDK node --test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "web-redirect-boundaries",
-      "command": "node --experimental-strip-types --test web/test/safe-next-path.test.mjs web/test/oauth-consent.test.mjs",
-      "evidence": "All 7 pinned tests for safe relative navigation and provider consent callback validation passed.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "sdk/test/oauth.test.mts"
+      ]
     },
     {
-      "status": "targeted pass",
-      "check_id": "native-callback-association-fixtures",
-      "command": "python3 scripts/test-native-auth-associations.py",
-      "evidence": "All three native callback-association artifact checks passed offline. No signed or hosted association claimed.",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-      "date": "2026-12-05",
-      "exit_code": 0
-    },
-    {
-      "status": "external pending",
-      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f"
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "prior_review_revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
-  "dependency_review": "Checked exact retained or shifted citations when hardening the reference browser API origin. The new shared HTTPS configuration does not change server permissions or tested product logic. Requirement-specific targeted checks ran at this exact revision."
+  "rationale": "Identity bounds reference and OAuth redirects to pinned origin/callback input and validates state. Provider credentials remain scoped to the configured auth contract.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/config.ts",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "scripts/generate-native-auth-associations.py",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-native-auth-associations.py",
+    "sdk/test/oauth.test.mts",
+    "sdk/typescript/oauth.ts",
+    "web/src/App.tsx",
+    "web/src/auth-project-config.ts",
+    "web/src/oauth-consent.ts",
+    "web/src/recovery-callback.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "web/src/vendor/supabase/safe-next-path.ts",
+    "web/test/oauth-consent.test.mjs",
+    "web/test/safe-next-path.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 149,
+      "path": "sdk/typescript/oauth.ts",
+      "start": 57,
+      "symbol": "Pinned issuer, redirect URI, state and restored transaction"
+    },
+    {
+      "end": 91,
+      "path": "web/src/oauth-consent.ts",
+      "start": 1,
+      "symbol": "Validate provider redirect against exact approved callback"
+    },
+    {
+      "end": 40,
+      "path": "flutter/lib/auth_callbacks.dart",
+      "start": 1,
+      "symbol": "Exact validated HTTPS native callback"
+    },
+    {
+      "end": 12,
+      "path": "web/src/vendor/supabase/safe-next-path.ts",
+      "start": 1,
+      "symbol": "Same-origin app navigation only"
+    },
+    {
+      "end": 192,
+      "path": "web/src/App.tsx",
+      "start": 188,
+      "symbol": "Validate next navigation before browser replacement"
+    }
+  ],
+  "tests": [
+    {
+      "end": 788,
+      "path": "sdk/test/oauth.test.mts",
+      "start": 1,
+      "symbol": "PKCE, trusted stored transaction, destination, timeout, superseded response and replay regression"
+    },
+    {
+      "end": 6,
+      "path": "web/test/safe-next-path.test.mjs",
+      "start": 1,
+      "symbol": "Reject untrusted next URL variants"
+    },
+    {
+      "end": 82,
+      "path": "web/test/oauth-consent.test.mjs",
+      "start": 1,
+      "symbol": "Validate callback and consent response"
+    },
+    {
+      "end": 88,
+      "path": "scripts/test-native-auth-associations.py",
+      "start": 1,
+      "symbol": "Reject unapproved apps, domains and callback input"
+    }
+  ]
 }

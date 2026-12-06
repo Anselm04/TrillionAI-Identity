@@ -1,83 +1,24 @@
 {
-  "revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "scope": [
-    "backend/src/authz.ts",
-    "backend/src/config.ts",
-    "backend/src/guards.ts",
-    "backend/src/server.ts",
-    "backend/src/session-id.ts",
-    "backend/test/browser-origin.test.mjs",
-    "web/src/api-deadline.ts",
-    "web/src/api.ts",
-    "web/src/identity-api-origin.ts",
-    "web/test/api-deadline.test.mjs"
+  "blockers": [
+    "Hosted and embedded product origins and any alternative cookie-authenticated product flow are not covered by the reference bearer API."
   ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
   "implementation": "implemented",
-  "rationale": "The Identity bearer API checks browser origins, does not grant credentialed CORS and still independently validates the bearer and session on protected routes.",
-  "source": [
-    {
-      "path": "backend/src/server.ts",
-      "start": 45,
-      "end": 54,
-      "symbol": "Exact origin allowlist and CORS with no credentials"
-    },
-    {
-      "path": "backend/src/server.ts",
-      "start": 1575,
-      "end": 1580,
-      "symbol": "Browser-origin rejection returns 403"
-    },
-    {
-      "path": "backend/src/guards.ts",
-      "start": 14,
-      "end": 36,
-      "symbol": "Protected actions begin with a verified bearer binding, not an ambient cookie"
-    },
-    {
-      "path": "backend/src/config.ts",
-      "start": 8,
-      "end": 23,
-      "symbol": "Canonical configured origins"
-    },
-    {
-      "path": "web/src/api.ts",
-      "start": 15,
-      "end": 30,
-      "symbol": "Reference browser attaches the authenticated bearer and rejects redirects"
-    },
-    {
-      "path": "web/src/api-deadline.ts",
-      "start": 10,
-      "end": 21,
-      "symbol": "Shared bearer request explicitly omits ambient browser credentials"
-    }
-  ],
-  "tests": [
-    {
-      "path": "backend/test/browser-origin.test.mjs",
-      "start": 1,
-      "end": 49,
-      "symbol": "Offline exact-origin and authorization checks"
-    },
-    {
-      "path": "web/test/api-deadline.test.mjs",
-      "start": 37,
-      "end": 52,
-      "symbol": "Explicit bearer preserved while browser credentials are omitted"
-    }
-  ],
   "inspected": [
     [
       "backend/src/config.ts",
       1,
-      89
+      90
     ],
     [
       "backend/src/guards.ts",
       1,
-      73
+      75
     ],
     [
       "backend/src/server.ts",
@@ -87,7 +28,7 @@
     [
       "backend/src/server.ts",
       1441,
-      1589
+      1595
     ],
     [
       "backend/test/browser-origin.test.mjs",
@@ -102,7 +43,7 @@
     [
       "web/src/api.ts",
       1,
-      64
+      67
     ],
     [
       "web/test/api-deadline.test.mjs",
@@ -110,33 +51,106 @@
       52
     ]
   ],
-  "blockers": [
-    "Hosted and embedded product origins and any alternative cookie-authenticated product flow are not covered by the reference bearer API."
-  ],
+  "integration": [],
+  "prior_review_revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b",
   "qualification": [
     {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "identity-bearer-http-origin-fixture",
-      "command": "cd backend && node --test test/browser-origin.test.mjs",
-      "evidence": "Actual disposable HTTP API passed the exact configured and unconfigured origin, credential-free preflight and no cookie-only authorization checks.",
-      "revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "backend/test/browser-origin.test.mjs"
+      ]
     },
     {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "status": "targeted pass",
-      "check_id": "browser-bearer-transport-omit-credentials",
-      "command": "node --experimental-strip-types --test web/test/api-deadline.test.mjs web/test/team-admin-receipt.test.mjs",
-      "evidence": "Four offline tests passed, including a single request with the explicit bearer intact and browser credential mode omit.",
-      "revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b",
-      "date": "2026-12-05",
-      "exit_code": 0
+      "test_files": [
+        "web/test/api-deadline.test.mjs"
+      ]
     },
     {
-      "status": "external pending",
-      "revision": "0f610ee011f3b9671a19989d65b439a02cb44c1b"
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
     }
   ],
-  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "dependency_review": "The prior origin allowlist, session authorization and browser transport citations are byte-identical. The shared web request additionally omits browser ambient credentials while preserving the explicit bearer."
+  "rationale": "The Identity bearer API checks browser origins, does not grant credentialed CORS and still independently validates the bearer and session on protected routes.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/test/browser-origin.test.mjs",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/identity-api-origin.ts",
+    "web/test/api-deadline.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 54,
+      "path": "backend/src/server.ts",
+      "start": 45,
+      "symbol": "Exact origin allowlist and CORS with no credentials"
+    },
+    {
+      "end": 1586,
+      "path": "backend/src/server.ts",
+      "start": 1581,
+      "symbol": "Browser-origin rejection returns 403"
+    },
+    {
+      "end": 36,
+      "path": "backend/src/guards.ts",
+      "start": 14,
+      "symbol": "Protected actions begin with a verified bearer binding, not an ambient cookie"
+    },
+    {
+      "end": 23,
+      "path": "backend/src/config.ts",
+      "start": 8,
+      "symbol": "Canonical configured origins"
+    },
+    {
+      "end": 30,
+      "path": "web/src/api.ts",
+      "start": 15,
+      "symbol": "Reference browser attaches the authenticated bearer and rejects redirects"
+    },
+    {
+      "end": 21,
+      "path": "web/src/api-deadline.ts",
+      "start": 10,
+      "symbol": "Shared bearer request explicitly omits ambient browser credentials"
+    }
+  ],
+  "tests": [
+    {
+      "end": 49,
+      "path": "backend/test/browser-origin.test.mjs",
+      "start": 1,
+      "symbol": "Offline exact-origin and authorization checks"
+    },
+    {
+      "end": 52,
+      "path": "web/test/api-deadline.test.mjs",
+      "start": 37,
+      "symbol": "Explicit bearer preserved while browser credentials are omitted"
+    }
+  ]
 }

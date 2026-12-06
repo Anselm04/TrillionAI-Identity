@@ -1,0 +1,101 @@
+{
+  "blockers": [
+    "Approve the voluntary customer account suspension/restoration contract, including active data and lifecycle. Operator suspension already exists."
+  ],
+  "dependencies": [
+    {
+      "end": 7,
+      "path": "docs/engineering/account-state-qualification.md",
+      "start": 1,
+      "symbol": "suspension"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "The default-off owner suspension is audited and invalidates the target customer sessions. A voluntary customer suspension and restoration contract remains unspecified.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      75
+    ],
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "backend/src/server.ts",
+      1281,
+      1440
+    ],
+    [
+      "docs/engineering/account-state-qualification.md",
+      1,
+      29
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The default-off owner suspension is audited and invalidates the target customer sessions. A voluntary customer suspension and restoration contract remains unspecified.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "docs/engineering/account-state-qualification.md"
+  ],
+  "searches": [
+    {
+      "expression": "deactivat|banned_until|account.state|suspended",
+      "matches": 33,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 35,
+      "path": "backend/src/guards.ts",
+      "start": 21,
+      "symbol": "auth.getUser"
+    },
+    {
+      "end": 847,
+      "path": "backend/src/server.ts",
+      "start": 841,
+      "symbol": "app.delete(\"/account\""
+    },
+    {
+      "end": 1404,
+      "path": "backend/src/server.ts",
+      "start": 1397,
+      "symbol": "IDENTITY_OWNER_CUSTOMER_SUSPENSION"
+    }
+  ],
+  "tests": []
+}

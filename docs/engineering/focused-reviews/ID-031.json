@@ -1,0 +1,76 @@
+{
+  "blockers": [
+    "Approve a cross-device sign-in protocol, intended account confirmation and device binding. Existing TOTP QR enrollment is a separate capability."
+  ],
+  "dependencies": [
+    {
+      "end": 95,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "start": 90,
+      "symbol": "| 31 |"
+    },
+    {
+      "end": 1136,
+      "path": "flutter/lib/main.dart",
+      "start": 1130,
+      "symbol": "QrImageView"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+  },
+  "implementation": "not applicable",
+  "inspected": [
+    [
+      "docs/engineering/identity-closeout-checklist.md",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/main.dart",
+      1121,
+      1243
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "QR scans shown in the account screen bootstrap TOTP. A cross-device QR login remains held and no alternate credential flow is introduced.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "scope": [
+    "docs/engineering/identity-closeout-checklist.md",
+    "flutter/lib/main.dart"
+  ],
+  "searches": [
+    {
+      "expression": "qr.*login|qr.*sign.?in|qr_flutter|totp.qr",
+      "matches": 8,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [],
+  "tests": []
+}
