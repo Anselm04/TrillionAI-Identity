@@ -40,6 +40,8 @@ export const config = z.object({
   IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_OWNER_SIGNUP_WAITLIST_DECISION: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_OWNER_CUSTOMER_SUSPENSION: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
+  IDENTITY_CUSTOMER_DEACTIVATION: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
+  IDENTITY_CUSTOMER_SOFT_DELETION: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_OWNER_CUSTOMER_LOOKUP: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_POLICY_RECEIPTS: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_EMAIL_LINK_SIGN_IN: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
@@ -72,6 +74,11 @@ export const config = z.object({
   }
   if (settings.IDENTITY_CUSTOMER_USERNAME && settings.IDENTITY_RATE_MODE !== "shared") {
     ctx.addIssue({code:"custom",path:["IDENTITY_RATE_MODE"],message:"Customer usernames require shared rate limiting"});
+  }
+  if ((settings.IDENTITY_CUSTOMER_DEACTIVATION || settings.IDENTITY_CUSTOMER_SOFT_DELETION) &&
+      !settings.IDENTITY_OWNER_CUSTOMER_SUSPENSION) {
+    ctx.addIssue({code:"custom",path:["IDENTITY_OWNER_CUSTOMER_SUSPENSION"],
+      message:"Reversible customer account holds require the owner restoration endpoint"});
   }
   if (settings.IDENTITY_DOMAIN_JOIN_REVIEW && !settings.IDENTITY_DOMAIN_JOIN_INTAKE) {
     ctx.addIssue({code:z.ZodIssueCode.custom,path:["IDENTITY_DOMAIN_JOIN_REVIEW"],message:"Domain join review requires domain join intake"});

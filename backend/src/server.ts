@@ -373,6 +373,23 @@ async function confirmProviderLogout(scope: "local" | "global" | "others", token
   } catch { /* A failed request or redirect cannot confirm provider logout. */ }
   return false;
 }
+async function proveLifecyclePassword(req:Request,res:Response,password:string,proof?:string):Promise<boolean> {
+  const p=principal(req);
+  const {data,error}=await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
+    ...p.contact,password,options:{captchaToken:proof},
+  });
+  if (error?.status===429) { res.status(429).json({error:"too_many_requests"}); return false; }
+  if (isAuthRetryableFetchError(error) || (error && (error.status??0)>=500)) {
+    res.status(503).json({error:"reauthentication_unavailable"}); return false;
+  }
+  if (data.session && !await confirmProviderLogout("local",data.session.access_token)) {
+    res.status(502).json({error:"reauthentication_cleanup_failed"}); return false;
+  }
+  if (error || !data.session || data.user?.id!==p.uid) {
+    res.status(401).json({error:"reauthentication_failed"}); return false;
+  }
+  return true;
+}
 app.post("/auth/logout", guard("customer", true), wrap(async (req, res) => {
   const parsed = z.object({ scope: z.enum(["local", "global", "others"]).default("local") }).safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "invalid_logout_scope" }); return; }
@@ -890,6 +907,26 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   res.setHeader("Content-Disposition", 'attachment; filename="my-data.json"');
   res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: profile.data ?? {}, communication_preferences: communicationPreferences, policy_receipts: policyReceipts, memberships: ownMemberships, app: appData, export_scope: exportScope });
 }));
+for (const hold of [
+  {enabled:config.IDENTITY_CUSTOMER_DEACTIVATION,path:"/account/deactivate",confirm:"DEACTIVATE",state:"deactivated"},
+  {enabled:config.IDENTITY_CUSTOMER_SOFT_DELETION,path:"/account/soft-delete",confirm:"SOFT_DELETE",state:"soft_deleted"},
+] as const) {
+  if (!hold.enabled) continue;
+  app.post(hold.path,limiter,guard(),wrap(async(req,res)=>{
+    const p=principal(req);
+    if (p.role!=="customer") { res.status(403).json({error:"account_hold_unavailable"}); return; }
+    const input=z.strictObject({password:z.string().min(1).max(128),confirm:z.literal(hold.confirm),captchaToken}).safeParse(req.body);
+    if (!input.success) { res.status(400).json({error:"invalid_account_hold_request"}); return; }
+    if ("email" in p.contact && !await permitAccountAttempt(req,res,"login",p.contact.email)) return;
+    if (!await proveLifecyclePassword(req,res,input.data.password,input.data.captchaToken)) return;
+    const result=await admin.rpc("identity_customer_pause_account",{
+      p_user:p.uid,p_session:p.sessionId,p_disposition:hold.state,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error || typeof result.data!=="boolean") { res.status(503).json({error:"account_hold_unconfirmed"}); return; }
+    if (!result.data) { res.status(409).json({error:"account_hold_unavailable"}); return; }
+    res.json({state:hold.state,signedOut:true});
+  }));
+}
 app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const p = principal(req);
   if (p.role !== "customer") { res.status(403).json({ error: "owner_or_admin_delete_requires_privileged_process" }); return; }
@@ -899,20 +936,7 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const v = z.object({ password: z.string().min(1).max(128), confirm: z.literal("DELETE"),
     acknowledge_store_subscriptions: z.boolean().default(false), captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Confirmation and password required" }); return; }
-  const { data: reauth, error: passwordError } = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
-    ...p.contact, password: v.data.password, options: { captchaToken: v.data.captchaToken },
-  });
-  if (passwordError?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
-  if (isAuthRetryableFetchError(passwordError) || (passwordError && (passwordError.status ?? 0) >= 500)) {
-    res.status(503).json({ error: "reauthentication_unavailable" }); return;
-  }
-  if (passwordError || !reauth.session?.access_token || reauth.user.id !== p.uid) {
-    res.status(401).json({ error: "reauthentication_failed" }); return;
-  }
-  // Revoke the short-lived password-check session so it cannot remain active.
-  if (!await confirmProviderLogout("local", reauth.session.access_token)) {
-    res.status(502).json({ error: "reauthentication_cleanup_failed" }); return;
-  }
+  if (!await proveLifecyclePassword(req,res,v.data.password,v.data.captchaToken)) return;
   const {data: conflicts,error: conflictError}=await admin.rpc("identity_deletion_conflicts",{p_user:p.uid});
   if(conflictError || !Array.isArray(conflicts)){res.status(503).json({error:"ownership_check_unavailable"});return;}
   if(conflicts.length){res.status(409).json({error:"transfer_organisation_ownership",organisations:conflicts});return;}
