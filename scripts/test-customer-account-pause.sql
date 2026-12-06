@@ -21,8 +21,10 @@ begin
      or public.identity_customer_pause_account(actor,owner_session,'deactivated') then
     raise exception 'customer pause crossed a session or privileged account boundary';
   end if;
-  if not public.identity_customer_pause_account(customer,customer_session,'soft_deleted')
-    or exists(select 1 from auth.sessions where user_id=customer)
+  if not public.identity_customer_pause_account(customer,customer_session,'soft_deleted') then
+    raise exception 'customer hold rejected the verified request';
+  end if;
+  if exists(select 1 from auth.sessions where user_id=customer)
     or not exists(select 1 from auth.users where id=customer)
     or not exists(select 1 from public.identity_customer_suspensions where customer_id=customer and requested_disposition='soft_deleted') then
     raise exception 'reversible deletion did not revoke access and preserve account data';
