@@ -31,3 +31,13 @@ export function customerSmsAssurance(
       Number.isSafeInteger(record.timestamp) && record.timestamp > 0 && record.timestamp <= now;
   }) ? "aal2" : "aal1";
 }
+
+export function verifiedRecoveryCode(methods: unknown[]): boolean {
+  const now = Math.floor(Date.now() / 1000);
+  return methods.some(method => {
+    if (!method || typeof method !== "object") return false;
+    const record = method as Record<string, unknown>;
+    return record.method === "mfa/recovery_code" && typeof record.timestamp === "number" &&
+      Number.isSafeInteger(record.timestamp) && record.timestamp > 0 && record.timestamp <= now;
+  });
+}

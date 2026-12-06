@@ -7,7 +7,7 @@ import { authenticatedIdentityTokenAudience, authenticatedPermanentIdentity, aut
 import type { Request, RequestHandler } from "express";
 import { admin, publicAuthClient } from "./supabase.js";
 import { checkAccess, type Role } from "./authz.js";
-import { customerSmsAssurance, latestVerifiedTotpTimestamp } from "./mfa.js";
+import { customerSmsAssurance, latestVerifiedTotpTimestamp, verifiedRecoveryCode } from "./mfa.js";
 
 export type Principal = { sessionId: string; uid: string; email: string; contact: { email: string } | { phone: string }; role: Role; token: string; aal: string; recentMfaAt?: number; totpFactorId?: string; smsFactorId?: string };
 export type AuthRequest = Request & { principal?: Principal };
@@ -56,7 +56,11 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
         res.status(403).json({ error: "phone_mfa_unavailable" }); return;
       }
       const latestTotp = latestVerifiedTotpTimestamp(assurance.methods);
-      const aal = role === "customer" && phone ? customerSmsAssurance(assurance, Boolean(factor)) : assurance.aal;
+      let aal = role === "customer" && phone ? customerSmsAssurance(assurance, Boolean(factor)) : assurance.aal;
+      if (assurance.aal === "aal2" && !latestTotp && verifiedRecoveryCode(assurance.methods)) {
+        const recoveryFactor = user.factors?.some(f => (f.factor_type as string) === "recovery_code" && f.status === "verified");
+        aal = role === "customer" && factor && recoveryFactor && config.IDENTITY_CUSTOMER_RECOVERY_CODES ? "aal2" : "aal1";
+      }
       // The AAL comes from validated Supabase Auth (not an unverified JWT decode).
       if (!allowMfaPending || required !== "customer") {
         const decision = checkAccess({ role, required, emailConfirmed: true, aal, mfaEnrolled: Boolean(factor || smsFactorId),

@@ -101,3 +101,8 @@ bash scripts/qualify-audit-capture.sh
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000003_identity_confirm_session_revocation.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-confirm-session-revocation.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120021_identity_password_risk_policy.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-password-risk-policy.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120022_identity_customer_username.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-customer-username.sql
