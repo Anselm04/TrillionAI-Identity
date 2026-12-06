@@ -51,6 +51,9 @@ export const config = z.object({
   IDENTITY_LOGIN_DENIAL_SIGNAL: z.enum(["true","false"]).default("false").transform(value => value === "true"),
   IDENTITY_CUSTOMER_USERNAME: z.enum(["true","false"]).default("false").transform(value => value === "true"),
   IDENTITY_CUSTOMER_RECOVERY_CODES: z.enum(["true","false"]).default("false").transform(value => value === "true"),
+  IDENTITY_CUSTOMER_RECOVERY_CONTACTS: z.enum(["true","false"]).default("false").transform(value => value === "true"),
+  IDENTITY_TRUSTED_DEVICE_LIFETIME: z.string().regex(/^[0-9]{1,7}$/).transform(Number)
+    .pipe(z.number().int().min(3600).max(7776000)).optional(),
   IDENTITY_RATE_MODE: z.enum(["local","shared"]).default("local"),
   IDENTITY_RATE_SECRET: z.string().min(32).optional(),
   PORT: z.coerce.number().int().positive().max(65535).default(3000),
@@ -74,6 +77,9 @@ export const config = z.object({
   }
   if (settings.IDENTITY_CUSTOMER_USERNAME && settings.IDENTITY_RATE_MODE !== "shared") {
     ctx.addIssue({code:"custom",path:["IDENTITY_RATE_MODE"],message:"Customer usernames require shared rate limiting"});
+  }
+  if (settings.IDENTITY_CUSTOMER_RECOVERY_CONTACTS && settings.IDENTITY_RATE_MODE !== "shared") {
+    ctx.addIssue({code:"custom",path:["IDENTITY_RATE_MODE"],message:"Recovery contacts require shared rate limiting"});
   }
   if ((settings.IDENTITY_CUSTOMER_DEACTIVATION || settings.IDENTITY_CUSTOMER_SOFT_DELETION) &&
       !settings.IDENTITY_OWNER_CUSTOMER_SUSPENSION) {
