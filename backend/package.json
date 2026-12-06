@@ -15,7 +15,8 @@
     "check-account-migration": "node --import tsx scripts/check-account-migration.ts",
     "import-product-evidence": "tsx scripts/import-product-evidence.ts",
     "start": "node dist/server.js",
-    "test:offline": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test test/*.test.mjs"
+    "test:offline": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test test/*.test.mjs",
+    "import-breach-evidence": "tsx scripts/import-breach-evidence.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.57.0",
