@@ -301,6 +301,11 @@ class _IdentityScreenState extends State<IdentityScreen> {
       try {
         final me = await api.request('GET', '/me');
         if (!current()) return;
+        if (me.length == 2 && me['mfa_required'] == true &&
+            ids.contains(me['mfa_factor_id'])) {
+          setState(() => needsMfa = true);
+          return;
+        }
         final role = me['role'];
         if (me['id'] != startedUser || role is! String ||
             !const ['customer','admin','owner'].contains(role)) {

@@ -177,7 +177,8 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     setFactorIds(ids);
     setFactor(factorId);
     setAssurance(currentLevel);
-    const pending = Boolean(factorId && currentLevel !== "aal2");
+    const pending = Boolean(factorId && (currentLevel !== "aal2" ||
+      (access.kind === "mfa" && ids.includes(access.factorId))));
     setMfaPending(pending);
     if(pending){setProfile(null);return;}
     if(access.kind==="mfa"){

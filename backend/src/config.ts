@@ -45,6 +45,7 @@ export const config = z.object({
   IDENTITY_EMAIL_LINK_SIGN_IN: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_OWNER_EMAIL_RECOVERY: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
   IDENTITY_ALLOW_PHONE_ONLY: z.enum(["true","false"]).default("false").transform(value => value === "true"),
+  IDENTITY_CUSTOMER_SMS_MFA: z.enum(["true","false"]).default("false").transform(value => value === "true"),
   IDENTITY_LOGIN_DENIAL_SIGNAL: z.enum(["true","false"]).default("false").transform(value => value === "true"),
   IDENTITY_RATE_MODE: z.enum(["local","shared"]).default("local"),
   IDENTITY_RATE_SECRET: z.string().min(32).optional(),

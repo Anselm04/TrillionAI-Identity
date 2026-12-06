@@ -13,3 +13,21 @@ export function latestVerifiedTotpTimestamp(methods: unknown): number | undefine
   }
   return latest > 0 ? latest : undefined;
 }
+
+/** Keep an existing authenticator requirement when SMS is also enrolled. */
+export function customerSmsAssurance(
+  assurance: { aal: "aal1" | "aal2"; methods: unknown[] }, requiresTotp: boolean,
+): "aal1" | "aal2" {
+  if (assurance.aal !== "aal2") return "aal1";
+  const now = Math.floor(Date.now() / 1000);
+  if (requiresTotp) {
+    const verifiedAt = latestVerifiedTotpTimestamp(assurance.methods);
+    return verifiedAt && verifiedAt <= now ? "aal2" : "aal1";
+  }
+  return assurance.methods.some(method => {
+    if (!method || typeof method !== "object") return false;
+    const record = method as Record<string, unknown>;
+    return record.method === "mfa/phone" && typeof record.timestamp === "number" &&
+      Number.isSafeInteger(record.timestamp) && record.timestamp > 0 && record.timestamp <= now;
+  }) ? "aal2" : "aal1";
+}

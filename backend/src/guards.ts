@@ -7,9 +7,9 @@ import { authenticatedIdentityTokenAudience, authenticatedPermanentIdentity, aut
 import type { Request, RequestHandler } from "express";
 import { admin, publicAuthClient } from "./supabase.js";
 import { checkAccess, type Role } from "./authz.js";
-import { latestVerifiedTotpTimestamp } from "./mfa.js";
+import { customerSmsAssurance, latestVerifiedTotpTimestamp } from "./mfa.js";
 
-export type Principal = { sessionId: string; uid: string; email: string; contact: { email: string } | { phone: string }; role: Role; token: string; aal: string; recentMfaAt?: number; totpFactorId?: string };
+export type Principal = { sessionId: string; uid: string; email: string; contact: { email: string } | { phone: string }; role: Role; token: string; aal: string; recentMfaAt?: number; totpFactorId?: string; smsFactorId?: string };
 export type AuthRequest = Request & { principal?: Principal };
 export function guard(required: Role = "customer", allowMfaPending = false): RequestHandler {
   return async (req: AuthRequest, res, next) => {
@@ -50,23 +50,25 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
       const assurance = authenticatedSessionAssurance(token, user.id);
       if (!assurance) { res.status(401).json({ error: "invalid_assurance" }); return; }
       const factor = user.factors?.find(f => f.factor_type === "totp" && f.status === "verified");
-      const aal = assurance.aal;
+      const phone = user.factors?.find(f => f.factor_type === "phone" && f.status === "verified");
+      const smsFactorId = role === "customer" && !factor && config.IDENTITY_CUSTOMER_SMS_MFA ? phone?.id : undefined;
+      if (role === "customer" && phone && !factor && !smsFactorId) {
+        res.status(403).json({ error: "phone_mfa_unavailable" }); return;
+      }
       const latestTotp = latestVerifiedTotpTimestamp(assurance.methods);
+      const aal = role === "customer" && phone ? customerSmsAssurance(assurance, Boolean(factor)) : assurance.aal;
       // The AAL comes from validated Supabase Auth (not an unverified JWT decode).
-      const needsMfa = Boolean(factor) && aal !== "aal2";
       if (!allowMfaPending || required !== "customer") {
-        const decision = checkAccess({ role, required, emailConfirmed: true, aal, mfaEnrolled: Boolean(factor),
+        const decision = checkAccess({ role, required, emailConfirmed: true, aal, mfaEnrolled: Boolean(factor || smsFactorId),
           // Use the time of the trusted Supabase MFA event, not the JWT issue time.
           recentMfaAt: latestTotp });
         if (!decision.ok) { res.status(decision.status).json({ error: decision.code }); return; }
-      } else if (needsMfa) {
-        // allow only MFA completion and logout while still at AAL1.
       }
       if (required !== "customer" && config.IDENTITY_PRIVILEGED_NETWORKS &&
           !config.IDENTITY_PRIVILEGED_NETWORKS(req.ip)) {
         res.status(403).json({error:"privileged_network_required"}); return;
       }
-      req.principal = { sessionId, uid: user.id, email: "email" in contact ? contact.email : "", contact, role, token, aal, recentMfaAt: latestTotp, totpFactorId: factor?.id };
+      req.principal = { sessionId, uid: user.id, email: "email" in contact ? contact.email : "", contact, role, token, aal, recentMfaAt: latestTotp, totpFactorId: factor?.id, smsFactorId };
       next();
     } catch (error) { next(error); }
   };
