@@ -75,6 +75,15 @@
   "provider": "Pinned Supabase Auth de07a71a7245e11076c5cc385afd6cd55b71ef76, MIT; password processing/storage remain provider-owned.",
   "qualification": [
     {
+      "status": "targeted pass",
+      "check_id": "rc-password-verifier",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
+      "evidence": "Disposable Auth verified password matching and rejection; a boolean-only check confirmed one-way bcrypt verifiers without exposing passwords or verifiers.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "date": "2026-12-06",
+      "exit_code": 0
+    },
+    {
       "date": "2026-12-06",
       "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
       "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
