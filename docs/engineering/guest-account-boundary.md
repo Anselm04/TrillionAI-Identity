@@ -15,13 +15,41 @@ signed claims (`internal/tokens/service.go`, blob
 `6cf445cf119011a036cf8e3166329918aa91cceb`) and owns user transitions
 (`internal/api/user.go`, blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`).
 Identity never trusts the flag for granting access without provider
-verification and does not create or convert guest accounts here.
+verification. Embedded clients delegate guest creation and conversion to Auth.
 
 The synthetic route test verifies the guest flag is denied before
 session/role authorization; the refresh tests distinguish explicit
 permanent, anonymous, malformed and supported legacy claims. Optional
 guest creation and verified conversion remain separate. No provider
 configuration or customer data was changed.
+
+## Product integration
+
+Guest entry points default disabled. A product that enables them must configure
+its own exact HTTPS verification callback, anonymous signup, email confirmation,
+CAPTCHA policy and guest retention on the approved Supabase project. Keep email
+autoconfirmation disabled. Reuse the product's existing verified callback and
+provider-owned PKCE exchange. Host the guest choice alongside existing sign-in,
+outside authenticated account settings. Start guests from a signed-out view and
+disable other sign-in actions while a guest sign-in is pending.
+
+- Web hosts construct their Supabase client with `createGuestEnabledSupabaseClient`
+  from `@trillionai/identity-web/client`, preserving existing Auth storage and
+  transport options. Pass the client and `enableGuestAccounts: true` to
+  `createIdentityAuth`. The guarded client uses PKCE and only permits the combined
+  email/password write with the bearer, callback and input captured by the SDK.
+- Flutter hosts initialize their existing Supabase client in PKCE mode with
+  `identityFlutterAuthOptions` for native verifier storage. Pass the client,
+  `verificationUrl` and `enableGuestAccounts: true` to `IdentityAuth`.
+
+Call `signInAsGuest` to start an anonymous session. Use that session as the
+expected account for `requestGuestConversion(session, email, password,
+confirmation)`. The provider issues the confirmation. A pending result supplies
+no permanent authorization. After the callback, recheck the permanent session
+and the Identity API before showing protected account features. Continue to
+apply product-owned guest data isolation, including RLS policies wherever the
+product authorizes direct use of a Supabase JWT. The Identity API guest denial
+does not extend to another product's independent data policies.
 
 ## Actual disposable provider check
 
