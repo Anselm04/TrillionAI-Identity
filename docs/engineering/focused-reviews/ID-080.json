@@ -1,23 +1,60 @@
 {
   "blockers": [
-    "Connect an approved source of verified credential-compromise events, exact principal matching and authorized alert/containment operations. The operator intake is available."
+    "Authorize a real source, trust key, account correlation and response policy, then qualify the configured installation separately."
   ],
-  "dependencies": [
-    {
-      "end": 15,
-      "path": "docs/engineering/password-storage-qualification.md",
-      "start": 9,
-      "symbol": "provider"
-    }
-  ],
-  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
-  "gap": "Identity now accepts fresh operator-verified breach evidence from explicitly approved sources, deduplicates it and records the exact-account audit signal. Ongoing collection depends on an approved external feed and response contract.",
+  "dependency_review": "Relevant post-candidate source was reviewed on this exact tree. RC2 review and test history remain available at the previous revision.",
+  "gap": "No real feed, independently administered source trust or approved operating response has been installed and qualified.",
   "historical_evidence": {
     "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
     "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "partial",
   "inspected": [
+    [
+      "backend/scripts/import-breach-evidence.ts",
+      1,
+      68
+    ],
+    [
+      "backend/src/breach-feed-batch.test.ts",
+      1,
+      30
+    ],
+    [
+      "backend/src/breach-feed-batch.ts",
+      1,
+      30
+    ],
+    [
+      "backend/src/breach-feed-poll.test.ts",
+      1,
+      29
+    ],
+    [
+      "backend/src/breach-feed-poll.ts",
+      1,
+      35
+    ],
+    [
+      "backend/src/breach-feed.test.ts",
+      1,
+      35
+    ],
+    [
+      "backend/src/breach-feed.ts",
+      1,
+      49
+    ],
+    [
+      "backend/src/breach-monitor.test.ts",
+      1,
+      22
+    ],
+    [
+      "backend/src/breach-monitor.ts",
+      1,
+      19
+    ],
     [
       "backend/src/server.ts",
       161,
@@ -27,6 +64,16 @@
       "docs/engineering/password-storage-qualification.md",
       1,
       60
+    ],
+    [
+      "scripts/qualify-recovery-postgres.sh",
+      1,
+      141
+    ],
+    [
+      "scripts/test-breach-response-policy.sql",
+      1,
+      49
     ],
     [
       "scripts/test-credential-breach-evidence.sql",
@@ -39,6 +86,11 @@
       55
     ],
     [
+      "supabase/migrations/20261206120031_identity_breach_response_policy.sql",
+      1,
+      42
+    ],
+    [
       "web/src/identity-auth-client.ts",
       1,
       160
@@ -46,82 +98,125 @@
   ],
   "integration": [],
   "prior_qualification": [],
-  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_review_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "qualification": [
     {
+      "check_id": "post-rc2-unit",
+      "command": "cd backend && npx --no-install vitest run src/breach-feed.test.ts src/breach-feed-batch.test.ts src/breach-feed-poll.test.ts src/breach-monitor.test.ts",
+      "date": "2026-12-06",
+      "evidence": "Ten targeted operator-path tests passed on this source. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47610922293",
+      "exit_code": 0,
+      "revision": "d0786d7c5c4b9fa45a65069d2b94d0acb51e19c9",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "post-rc2-postgres",
       "command": "bash scripts/qualify-recovery-postgres.sh",
       "date": "2026-12-06",
-      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "evidence": "Pinned disposable 16.16 suite, independently executed with exact source tree; production providers and products not used. https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47610922293",
       "exit_code": 0,
-      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
-      "status": "targeted pass",
-      "test_files": [
-        "scripts/test-credential-breach-evidence.sql"
-      ]
+      "revision": "d0786d7c5c4b9fa45a65069d2b94d0acb51e19c9",
+      "status": "targeted pass"
     },
     {
       "date": "2026-12-06",
-      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
-      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "evidence": "Authorize a real source, trust key, account correlation and response policy, then qualify the configured installation separately.",
+      "revision": "d0786d7c5c4b9fa45a65069d2b94d0acb51e19c9",
       "status": "external pending"
     }
   ],
-  "rationale": "Identity now accepts fresh operator-verified breach evidence from explicitly approved sources, deduplicates it and records the exact-account audit signal. Ongoing collection depends on an approved external feed and response contract.",
+  "rationale": "Identity can verify, poll and batch signed evidence and apply explicitly configured, audited response rules. Nothing enables a live source automatically.",
   "reviewed_at": "2026-12-06",
-  "reviewer": "Codex",
-  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "reviewer": "Echo",
+  "revision": "d0786d7c5c4b9fa45a65069d2b94d0acb51e19c9",
   "scope": [
     "backend/src/server.ts",
     "docs/engineering/password-storage-qualification.md",
     "web/src/identity-auth-client.ts",
     "supabase/migrations/20261206120028_identity_credential_breach_evidence.sql",
-    "scripts/test-credential-breach-evidence.sql"
-  ],
-  "searches": [
-    {
-      "expression": "breach|hibp|leaked.password|weak_password",
-      "matches": 17,
-      "paths": [
-        "backend/src",
-        "backend/scripts",
-        "sdk",
-        "web/src",
-        "flutter/lib",
-        "supabase",
-        "scripts",
-        ".github",
-        "docs"
-      ],
-      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
-    }
+    "scripts/test-credential-breach-evidence.sql",
+    "backend/scripts/import-breach-evidence.ts",
+    "backend/src/breach-feed-batch.test.ts",
+    "backend/src/breach-feed-batch.ts",
+    "backend/src/breach-feed-poll.test.ts",
+    "backend/src/breach-feed-poll.ts",
+    "backend/src/breach-feed.test.ts",
+    "backend/src/breach-feed.ts",
+    "backend/src/breach-monitor.test.ts",
+    "backend/src/breach-monitor.ts",
+    "scripts/qualify-recovery-postgres.sh",
+    "scripts/test-breach-response-policy.sql",
+    "supabase/migrations/20261206120031_identity_breach_response_policy.sql"
   ],
   "source": [
     {
-      "end": 185,
-      "path": "backend/src/server.ts",
-      "start": 179,
-      "symbol": "weak_password"
+      "end": 49,
+      "path": "backend/src/breach-feed.ts",
+      "start": 1,
+      "symbol": "Independent source, issuer and signature verification for one bounded packet"
     },
     {
-      "end": 24,
-      "path": "web/src/identity-auth-client.ts",
-      "start": 18,
-      "symbol": "registrationFeedback"
+      "end": 30,
+      "path": "backend/src/breach-feed-batch.ts",
+      "start": 1,
+      "symbol": "Bounded signed packet batch with exact receipt checks"
+    },
+    {
+      "end": 35,
+      "path": "backend/src/breach-feed-poll.ts",
+      "start": 1,
+      "symbol": "Bounded HTTPS retrieval without redirects"
+    },
+    {
+      "end": 19,
+      "path": "backend/src/breach-monitor.ts",
+      "start": 1,
+      "symbol": "Serial recurring polling and bounded cadence"
+    },
+    {
+      "end": 68,
+      "path": "backend/scripts/import-breach-evidence.ts",
+      "start": 1,
+      "symbol": "Explicit independent operator CLI modes"
+    },
+    {
+      "end": 42,
+      "path": "supabase/migrations/20261206120031_identity_breach_response_policy.sql",
+      "start": 1,
+      "symbol": "Default-off audited response and privileged-account protection"
+    }
+  ],
+  "source_blocker": "No real feed, independently administered source trust or approved operating response has been installed and qualified.",
+  "tests": [
+    {
+      "end": 35,
+      "path": "backend/src/breach-feed.test.ts",
+      "start": 1,
+      "symbol": "Signed packet behavior"
+    },
+    {
+      "end": 30,
+      "path": "backend/src/breach-feed-batch.test.ts",
+      "start": 1,
+      "symbol": "Batch and receipt behavior"
     },
     {
       "end": 29,
-      "path": "supabase/migrations/20261206120028_identity_credential_breach_evidence.sql",
-      "start": 24,
-      "symbol": "create function public.identity_record_credential_breach"
-    }
-  ],
-  "source_blocker": "Connect an approved source of verified credential-compromise events, exact principal matching and authorized alert/containment operations. The operator intake is available.",
-  "tests": [
+      "path": "backend/src/breach-feed-poll.test.ts",
+      "start": 1,
+      "symbol": "HTTPS adapter behavior"
+    },
     {
-      "end": 28,
-      "path": "scripts/test-credential-breach-evidence.sql",
-      "start": 24,
-      "symbol": "not audited exactly once"
+      "end": 22,
+      "path": "backend/src/breach-monitor.test.ts",
+      "start": 1,
+      "symbol": "Serial scheduling behavior"
+    },
+    {
+      "end": 49,
+      "path": "scripts/test-breach-response-policy.sql",
+      "start": 1,
+      "symbol": "Disposable policy and privilege checks"
     }
   ]
 }
