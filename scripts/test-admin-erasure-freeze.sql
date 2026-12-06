@@ -60,6 +60,14 @@ begin
  if public.identity_admin_erasure_local_ready(operation,subject,actor,repeat('a',64)) then raise exception 'revoked approval accepted'; end if;
  if not exists(select 1 from public.identity_admin_erasure_freezes where subject_id=subject) then raise exception 'readiness released freeze'; end if;
  if has_function_privilege('service_role','public.identity_admin_erasure_local_ready(uuid,uuid,uuid,text)','execute') then raise exception 'runtime may inspect operator readiness'; end if;
+ if public.identity_abort_admin_erasure(operation,subject,actor,repeat('c',64)) then raise exception 'wrong plan aborted freeze'; end if;
+ if not public.identity_abort_admin_erasure(operation,subject,actor,repeat('a',64)) then raise exception 'authorized abort refused'; end if;
+ if exists(select 1 from public.identity_admin_erasure_freezes where subject_id=subject) then raise exception 'aborted freeze remained'; end if;
+ if not exists(select 1 from auth.users where id=subject) then raise exception 'abort removed account'; end if;
+ if public.identity_prepare_admin_erasure(approval,operation,subject,actor,repeat('a',64)) then raise exception 'aborted approval reused'; end if;
+ if public.identity_abort_admin_erasure(operation,subject,actor,repeat('a',64)) then raise exception 'abort replay accepted'; end if;
+ if has_function_privilege('service_role','public.identity_abort_admin_erasure(uuid,uuid,uuid,text)','execute') then raise exception 'runtime may abort administrative erasure'; end if;
+ insert into auth.sessions(id,user_id) values('a9300000-0000-4000-8000-000000000012',subject);
  if has_function_privilege('service_role','public.identity_start_admin_erasure_freeze(uuid,uuid)','execute') then raise exception 'runtime may activate freeze'; end if;
 end;
 $test$;
