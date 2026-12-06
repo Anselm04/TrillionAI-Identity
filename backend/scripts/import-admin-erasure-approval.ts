@@ -6,7 +6,7 @@ const trustSchema=z.strictObject({issuer:z.url(),publicKeyPem:z.string().max(204
 const expectedSchema=z.strictObject({operationId:z.uuid(),subjectId:z.uuid(),requesterId:z.uuid(),cleanupPlanSha256:z.string().regex(/^[a-f0-9]{64}$/)});
 async function main(){
  const [mode,trustPath,expectedPath,packetPath,signaturePath,...extra]=process.argv.slice(2);
- if((mode!=="--verify"&&mode!=="--apply")||!trustPath||!expectedPath||!packetPath||!signaturePath||extra.length)throw Error("Invalid arguments");
+ if((mode!=="--verify"&&mode!=="--apply"&&mode!=="--prepare")||!trustPath||!expectedPath||!packetPath||!signaturePath||extra.length)throw Error("Invalid arguments");
  const [trustBytes,expectedBytes,raw,signature]=await Promise.all([
  readProductEvidenceFile(trustPath,8192),readProductEvidenceFile(expectedPath,8192),
  readProductEvidenceFile(packetPath,8192),readProductEvidenceFile(signaturePath,64)]);
@@ -23,6 +23,12 @@ async function main(){
  await client.connect();
  try{
  verifyErasureApproval(raw,signature,trust,expected);
+ if(mode==="--prepare"){
+ const result=await client.query("select public.identity_prepare_admin_erasure($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::text) as prepared", [p.approvalId,p.operationId,p.subjectId,p.requesterId,p.cleanupPlanSha256]);
+ if(result.rows.length!==1||result.rows[0]?.prepared!==true)throw Error("Preparation not confirmed");
+ console.info(JSON.stringify({verified:true,prepared:true,deleted:false}));
+ return;
+ }
  const result=await client.query(
  "insert into public.identity_admin_erasure_approvals(approval_id,operation_id,subject_id,requester_id,cleanup_plan_sha256,signed_packet_sha256,expires_at) select $1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::text,$6::text,$7::timestamptz where $7::timestamptz>clock_timestamp() and $7::timestamptz<=clock_timestamp()+interval '15 minutes' on conflict do nothing returning approval_id",
  [p.approvalId,p.operationId,p.subjectId,p.requesterId,p.cleanupPlanSha256,createHash("sha256").update(raw).update(signature).digest("hex"),p.expiresAt]);
