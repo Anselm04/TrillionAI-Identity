@@ -136,3 +136,6 @@ psql -X -v ON_ERROR_STOP=1 -f scripts/test-bound-eligibility-retention.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120034_identity_child_product_access.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-child-product-access.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120035_identity_admin_erasure_approval.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-admin-erasure-approval.sql
