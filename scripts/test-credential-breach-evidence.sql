@@ -12,9 +12,13 @@ begin
   end if;
   insert into public.identity_credential_breach_sources(source,enabled,evidence_max_age_seconds)
     values('approved_test',true,600);
-  if public.identity_record_credential_breach(subject,'approved_test',digest,now()-interval '1 day')
-    or not public.identity_record_credential_breach(subject,'approved_test',digest,now())
-    or not public.identity_record_credential_breach(subject,'approved_test',digest,now())
+  if public.identity_record_credential_breach(subject,'approved_test',digest,now()-interval '1 day') then
+    raise exception 'breach evidence accepted expired input';
+  end if;
+  if not public.identity_record_credential_breach(subject,'approved_test',digest,now()) then
+    raise exception 'verified breach evidence was refused';
+  end if;
+  if not public.identity_record_credential_breach(subject,'approved_test',digest,now())
     or public.identity_record_credential_breach(other,'approved_test',digest,now())
     or (select count(*) from public.identity_audit_log where user_id=subject and action='credential_breach_evidence_recorded')<>1 then
     raise exception 'breach evidence accepted expired or conflicting input or was not audited exactly once';
