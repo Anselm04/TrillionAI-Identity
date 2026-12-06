@@ -9,6 +9,60 @@ import 'package:trillionai_identity/trillionai_identity.dart';
 import 'password_grant_http_client_test.dart' show FixturePkceStore;
 
 void main() {
+  test('optional SMS MFA verifies the captured phone-factor challenge once', () async {
+    const accountId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const sessionId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const factorId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const challengeId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    const timestamp = '2026-12-05T12:00:00Z';
+    final calls = <String>[];
+    final until = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600;
+    final claims = base64Url.encode(utf8.encode(jsonEncode({
+      'session_id': sessionId, 'exp': until,
+    }))).replaceAll('=', '');
+    final user = {
+      'id': accountId, 'aud': 'authenticated', 'created_at': timestamp,
+      'app_metadata': <String, dynamic>{}, 'factors': [
+        {'id': factorId, 'factor_type': 'phone', 'status': 'unverified',
+          'created_at': timestamp, 'updated_at': timestamp},
+      ],
+    };
+    final tokens = {'access_token': 'e30.$claims.fixture', 'token_type': 'bearer',
+      'expires_in': 3600, 'refresh_token': 'fixture', 'user': user};
+    final provider = SupabaseClient('https://identity.example', 'fixture-public-key',
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit, autoRefreshToken: false),
+      httpClient: MockClient((request) async {
+        final path = request.url.path;
+        calls.add('${request.method} $path');
+        final Object body;
+        switch (path) {
+          case '/auth/v1/user': body = user;
+          case '/auth/v1/factors':
+            expect(jsonDecode(request.body)['phone'], '+15551234567');
+            body = {'id': factorId, 'type': 'phone'};
+          case '/auth/v1/factors/$factorId/challenge':
+            expect(jsonDecode(request.body), {'channel': 'sms'});
+            body = {'id': challengeId, 'expires_at': until};
+          case '/auth/v1/factors/$factorId/verify':
+            expect(jsonDecode(request.body), {'challenge_id': challengeId, 'code': '123456'});
+            body = tokens;
+          default: throw StateError('Unexpected provider request');
+        }
+        return http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
+      }));
+    addTearDown(provider.dispose);
+    final session = (await provider.auth.recoverSession(jsonEncode(tokens))).session!;
+    await expectLater(IdentityAuth(supabase: provider).enrollSmsMfa(session, '+15551234567'), throwsStateError);
+    expect(calls, isEmpty);
+    final identity = IdentityAuth(supabase: provider, enableSmsMfa: true);
+    expect(await identity.enrollSmsMfa(session, '+15551234567'), factorId);
+    final confirm = await identity.requestSmsMfaChallenge(session, factorId);
+    await confirm('123456');
+    await expectLater(confirm('123456'), throwsStateError);
+    expect(calls, ['POST /auth/v1/factors', 'GET /auth/v1/user',
+      'POST /auth/v1/factors/$factorId/challenge', 'POST /auth/v1/factors/$factorId/verify']);
+  });
+
   test('guest signup is opt-in and conversion remains pending for the same account', () async {
     const callback = 'https://product.example/verified';
     const password = 'a valid guest password';

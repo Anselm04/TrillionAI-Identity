@@ -97,6 +97,7 @@ type Options = {
   requestCaptcha?: RequestIdentityCaptcha;
   accountLinkUrl?: string;
   enableGuestAccounts?: boolean;
+  enableSmsMfa?: boolean;
   saml?: { providerId: string; redirectTo: string };
   social?: { providers: readonly SocialProvider[]; redirectTo: string };
 };
@@ -172,7 +173,7 @@ export function createGuestEnabledSupabaseClient(
 }
 
 /** Bind the product's existing Auth client to its registered callbacks. */
-export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml, social, requestCaptcha, accountLinkUrl, enableGuestAccounts = false }: Options) {
+export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml, social, requestCaptcha, accountLinkUrl, enableGuestAccounts = false, enableSmsMfa = false }: Options) {
   const { auth } = supabase;
   const sso = saml ? samlConfiguration(saml) : undefined;
   const socialRedirect = social && authCallback(social.redirectTo);
@@ -253,6 +254,14 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
     guestOperations.add(supabase);
     try { return await work(); }
     finally { guestOperations.delete(supabase); }
+  }
+  async function requireSmsSession(expected: ClientSessionSnapshot) {
+    if (!enableSmsMfa) throw Error("SMS verification is unavailable.");
+    const { data, error } = await auth.getSession();
+    const session = data.session;
+    if (error || !session || session.user.is_anonymous || !sameClientSession(expected, session)) {
+      throw Error("The authentication session changed.");
+    }
   }
   return {
     signInAsGuest: () => runGuest(async () => {
@@ -490,6 +499,39 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
       assurance: () => auth.mfa.getAuthenticatorAssuranceLevel(),
       listFactors: () => auth.mfa.listFactors(),
       enrollTotp: (friendlyName: string) => auth.mfa.enroll({ factorType: "totp", friendlyName }),
+      async enrollSms(expected: ClientSessionSnapshot, phone: string) {
+        await requireSmsSession(expected);
+        const { data, error } = await auth.mfa.enroll({ factorType: "phone", phone: internationalPhone(phone) });
+        await requireSmsSession(expected);
+        if (error || data.type !== "phone" || !identityUuid.test(data.id)) throw Error("Unable to start SMS enrollment.");
+        return data.id;
+      },
+      async requestSmsChallenge(expected: ClientSessionSnapshot, factorId: string) {
+        await requireSmsSession(expected);
+        // Enrollment may not refresh the local user. Verify the ownership and type against Auth.
+        const { data: user, error: denied } = await auth.getUser(expected.access_token);
+        if (denied || user.user?.id !== expected.user.id || user.user.is_anonymous ||
+            !identityUuid.test(factorId) || !user.user.factors?.some(row => row.id === factorId && row.factor_type === "phone")) {
+          throw Error("The SMS factor is unavailable.");
+        }
+        await requireSmsSession(expected);
+        const { data, error } = await auth.mfa.challenge({ factorId, channel: "sms" });
+        await requireSmsSession(expected);
+        if (error || !identityUuid.test(data.id) || !Number.isSafeInteger(data.expires_at)) {
+          throw Error("Unable to request an SMS challenge.");
+        }
+        let submitted = false;
+        return async (value: string) => {
+          const code = smsCode(value);
+          if (submitted || Date.now() >= data.expires_at * 1000) throw Error("Request a new SMS challenge.");
+          submitted = true;
+          await requireSmsSession(expected);
+          const result = await auth.mfa.verify({ factorId, challengeId: data.id, code });
+          await requireSmsSession(expected);
+          if (result.error) throw Error("Could not verify the SMS code.");
+          return result.data;
+        };
+      },
       // Adapted from Supabase Studio's mfaUnenroll mutation. The host owns UI refresh.
       async unenrollFactor(factorId: string) {
         const { error, data } = await auth.mfa.unenroll({ factorId });

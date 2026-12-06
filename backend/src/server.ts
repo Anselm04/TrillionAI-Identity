@@ -427,7 +427,10 @@ app.get("/me", guard("customer", true), (req, res) => {
   if (p.totpFactorId && p.aal !== "aal2") {
     res.json({ mfa_required: true, mfa_factor_id: p.totpFactorId }); return;
   }
-  res.json({ id: p.uid, email: p.email, role: p.role, mfa_enabled: Boolean(p.totpFactorId) });
+  if (p.smsFactorId && p.aal !== "aal2") {
+    res.json({ mfa_required: true, mfa_factor_id: p.smsFactorId, mfa_factor_type: "sms" }); return;
+  }
+  res.json({ id: p.uid, email: p.email, role: p.role, mfa_enabled: Boolean(p.totpFactorId || p.smsFactorId) });
 });
 const accountSessionRow = z.object({
   id:z.string().uuid(), created_at:z.iso.datetime({offset:true}).nullable(),

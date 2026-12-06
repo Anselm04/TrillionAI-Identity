@@ -100,6 +100,7 @@ class IdentityAuth {
     this.requestCaptcha,
     this.accountLinkUrl,
     this.enableGuestAccounts = false,
+    this.enableSmsMfa = false,
   }) : _supabase = supabase;
 
   final SupabaseClient _supabase;
@@ -110,6 +111,7 @@ class IdentityAuth {
   final RequestIdentityCaptcha? requestCaptcha;
   final String? accountLinkUrl;
   final bool enableGuestAccounts;
+  final bool enableSmsMfa;
   static final _guestOperations = Expando<bool>();
 
   Future<T> _runGuest<T>(Future<T> Function() work) async {
@@ -640,6 +642,54 @@ class IdentityAuth {
         factorType: FactorType.totp,
         friendlyName: friendlyName,
       );
+
+  void _requireSmsSession(Session expected) {
+    if (!enableSmsMfa) throw StateError('SMS verification is unavailable.');
+    final active = session;
+    if (active == null || active.user.isAnonymous || !sameIdentitySession(
+        expected.accessToken, expected.user.id, active.accessToken, active.user.id)) {
+      throw StateError('The authentication session changed.');
+    }
+  }
+
+  /// Enroll an optional customer SMS factor with the configured Auth provider.
+  Future<String> enrollSmsMfa(Session expected, String phone) async {
+    _requireSmsSession(expected);
+    final result = await _supabase.auth.mfa.enroll(
+      factorType: FactorType.phone, phone: _internationalPhone(phone),
+    );
+    _requireSmsSession(expected);
+    if (result.type != FactorType.phone || !_socialIdentityId.hasMatch(result.id)) {
+      throw StateError('Unable to start SMS enrollment.');
+    }
+    return result.id;
+  }
+
+  /// Send one SMS and return an expiring, single-submission verifier.
+  Future<Future<void> Function(String)> requestSmsMfaChallenge(Session expected, String factorId) async {
+    _requireSmsSession(expected);
+    if (!_socialIdentityId.hasMatch(factorId)) throw ArgumentError('The SMS factor is unavailable.');
+    final user = (await _supabase.auth.getUser(expected.accessToken)).user;
+    if (user == null || user.id != expected.user.id || user.isAnonymous ||
+        user.factors?.any((factor) => factor.id == factorId && factor.factorType == FactorType.phone) != true) {
+      throw StateError('The SMS factor is unavailable.');
+    }
+    _requireSmsSession(expected);
+    final challenge = await _supabase.auth.mfa.challenge(factorId: factorId, channel: OtpChannel.sms);
+    _requireSmsSession(expected);
+    if (!_socialIdentityId.hasMatch(challenge.id)) throw StateError('Unable to request an SMS challenge.');
+    var submitted = false;
+    return (String value) async {
+      final code = _smsCode(value);
+      if (submitted || !DateTime.now().isBefore(challenge.expiresAt)) {
+        throw StateError('Request a new SMS challenge.');
+      }
+      submitted = true;
+      _requireSmsSession(expected);
+      await _supabase.auth.mfa.verify(factorId: factorId, challengeId: challenge.id, code: code);
+      _requireSmsSession(expected);
+    };
+  }
 
   Future<AuthMFAVerifyResponse> verifyTotp(String factorId, String code) =>
       _supabase.auth.mfa.challengeAndVerify(
