@@ -30,6 +30,15 @@
   "prior_review_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
   "qualification": [
     {
+      "status": "targeted pass",
+      "check_id": "rc-domain-restrictions",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-domains",
+      "evidence": "Disposable installed Auth hook denied both explicitly denied and unlisted domains; permitted address confirmed on the same account.",
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "date": "2026-12-06",
+      "exit_code": 0
+    },
+    {
       "date": "2026-12-06",
       "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
       "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
