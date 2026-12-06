@@ -1,0 +1,193 @@
+{
+  "blockers": [
+    "Configured security notices and actual installed-product/device change and sign-out acceptance remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/account_mutation_receipt.dart",
+      1,
+      12
+    ],
+    [
+      "flutter/lib/main.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/main.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/test/account_mutation_receipt_test.dart",
+      1,
+      61
+    ],
+    [
+      "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+      1,
+      15
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      161,
+      206
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1281,
+      1440
+    ],
+    [
+      "web/src/App.tsx",
+      321,
+      480
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/account_mutation_receipt_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/account_mutation_receipt_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The authenticated Identity route proves the current password against the same user and confirms remote session revocation. Both reference clients distinguish the proven change from unknown server or local cleanup.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/account_mutation_receipt.dart",
+    "flutter/lib/account_operation_generation.dart",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/identity_captcha.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/recovery_email_receipt.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/account_mutation_receipt_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+    "supabase/templates/standard-password-recovery.html",
+    "web/scripts/qualify-account-mutation-receipts.mjs",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/IdentityAuth.tsx",
+    "web/src/account-mutation-receipt.ts",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/auth-project-config.ts",
+    "web/src/captcha.ts",
+    "web/src/identity-api-origin.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/recovery-request-receipt.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts"
+  ],
+  "source": [
+    {
+      "end": 476,
+      "path": "backend/src/server.ts",
+      "start": 406,
+      "symbol": "Scoped current-password verification, provider change, audit and remote session confirmation"
+    },
+    {
+      "end": 15,
+      "path": "supabase/migrations/20261203000003_identity_confirm_session_revocation.sql",
+      "start": 1,
+      "symbol": "Restricted no-active-session proof"
+    },
+    {
+      "end": 409,
+      "path": "web/src/App.tsx",
+      "start": 351,
+      "symbol": "Browser handles partial remote result and separately checks local sign-out"
+    },
+    {
+      "end": 485,
+      "path": "flutter/lib/main.dart",
+      "start": 390,
+      "symbol": "Native confirmed change and local cleanup remain separately scoped"
+    },
+    {
+      "end": 12,
+      "path": "flutter/lib/account_mutation_receipt.dart",
+      "start": 1,
+      "symbol": "Explicit remote and local outcomes"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1395,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1295,
+      "symbol": "Real Auth current-password denial, authenticated change and session invalidation"
+    },
+    {
+      "end": 206,
+      "path": "web/scripts/qualify-account-mutation-receipts.mjs",
+      "start": 1,
+      "symbol": "Mounted browser partial outcome and stale-session test"
+    },
+    {
+      "end": 61,
+      "path": "flutter/test/account_mutation_receipt_test.dart",
+      "start": 1,
+      "symbol": "Native positive and uncertain receipt tests"
+    }
+  ]
+}

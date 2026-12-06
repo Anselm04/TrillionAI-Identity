@@ -1,5 +1,7 @@
 import { resolveBrowserSessionPolicy, setBrowserSessionPreference } from "./browser-session-policy";
 import { emailLinkTransport } from "./email-link-transport";
+import { passwordGrantTransport } from "./password-grant-transport";
+import { recoveryMailTransport } from "./recovery-mail-transport";
 import { createClient } from "@supabase/supabase-js";
 import { browserAuthProjectConfig } from "./auth-project-config";
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -11,10 +13,13 @@ export const saveBrowserSessionPreference = (keepSignedIn: boolean) =>
   setBrowserSessionPreference(storageKey, window.sessionStorage, keepSignedIn);
 export const emailLinkSettings = import.meta.env.VITE_IDENTITY_EMAIL_LINK_SIGN_IN === "true"
   ? { callbackUrl: new URL("/sign-in/link", window.location.origin).href,
-      apiUrl: import.meta.env.VITE_IDENTITY_API_URL ?? "http://localhost:3000" }
+      apiUrl: import.meta.env.VITE_IDENTITY_API_URL, development: import.meta.env.DEV === true }
   : null;
+const providerTransport = recoveryMailTransport(providerUrl, passwordGrantTransport(providerUrl));
 export const supabase = createClient(providerUrl, key, {
-  ...(emailLinkSettings ? { global: { fetch: emailLinkTransport({ providerUrl, ...emailLinkSettings }) } } : {}),
+  global: { fetch: emailLinkSettings
+    ? emailLinkTransport({ providerUrl, ...emailLinkSettings, transport: providerTransport })
+    : providerTransport },
   auth: {
     flowType: "pkce", detectSessionInUrl: true, autoRefreshToken: true,
     persistSession: browserSessionPolicy.persistSession, storageKey: browserSessionPolicy.storageKey,

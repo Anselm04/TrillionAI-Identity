@@ -22,8 +22,9 @@ No Fly.io, Twilio or other paid infrastructure has been activated.
 5. In `backend`, copy `.env.example` to `.env` and enter real values privately; never commit the service-role key. In `web`, copy its `.env.example` and enter only public keys.
 6. From `backend`: `npm install && npm run check && npm test && npm run build && npm run dev`.
 7. From `web`: `npm install && npm run check && npm run build && npm run dev`.
-8. From `flutter`: `flutter create --platforms=android,ios,web .` if native runner files do not exist; `flutter pub get && flutter analyze && flutter test`. Then run with:
-   `flutter run --dart-define=SUPABASE_URL=https://PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_KEY --dart-define=IDENTITY_API_URL=http://10.0.2.2:3000 --dart-define=AUTH_REDIRECT_URL=YOUR_REGISTERED_APP_LINK`
+8. From `flutter`: `flutter create --platforms=android,ios,web .` if native runner files do not exist; `flutter pub get && flutter analyze && flutter test`. Create a local `identity-public.json` object with `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `IDENTITY_API_URL` and the registered callback settings needed by your runner. Use only public client settings. Check and run against that same file:
+   `dart tool/check_public_auth_config.dart identity-public.json && flutter run --dart-define-from-file=identity-public.json`
+   Use the same preflight before packaging a reference build. Do not override the validated key with a separate compiler argument. See [Flutter public-key boundary](engineering/reference-flutter-public-key-boundary.md).
    In debug builds only, the Android emulator can reach a local API via `10.0.2.2`; iOS simulator and Flutter web can use the appropriate loopback address. Profile and release builds require an explicit `IDENTITY_API_URL` HTTPS origin without a path, query, fragment, or credentials. Protected and public API calls do not follow redirects. This is separate from Supabase configuration and [hosting qualification](engineering/flutter-api-https.md).
 9. Register app-link/Universal-Link handlers before mobile email/recovery callback testing. On Android/iOS this includes native platform configuration and an associated hosted link. Without this, mobile email links may not return to the app.
 10. Owner bootstrap **only after the owner personally registers, confirms email, and enrolls authenticator MFA**:
@@ -55,7 +56,7 @@ No Fly.io, Twilio or other paid infrastructure has been activated.
 
 ### Native callback configuration
 
-For the Flutter integration client, pass both `AUTH_VERIFICATION_URL` and `AUTH_RECOVERY_URL` as exact HTTPS links. Invalid URLs or an incomplete pair fail before client initialization. Existing development checkouts can still use `AUTH_REDIRECT_URL`. The reusable Dart package exports `AuthCallbacks` so product code can validate the pair before creating its `IdentityAuth` client.
+For the Flutter reference client, profile and release builds require both `AUTH_VERIFICATION_URL` and `AUTH_RECOVERY_URL` as exact HTTPS links. Invalid URLs or an incomplete pair stop startup before Auth initialization. Debug builds can still use the legacy `AUTH_REDIRECT_URL` if neither explicit link is supplied. The reusable Dart package exports `AuthCallbacks` so host code can validate the pair before creating its `IdentityAuth` client.
 
 Each host product owns its Android application ID and signing certificate, Apple team and bundle ID, and domain. Set Android verified App Links and the domain's `assetlinks.json`; set the iOS Associated Domains entitlement and the domain's `apple-app-site-association`. Use matching paths in the operating-system association configuration and the Supabase redirect allowlist. Verify cold start and warm start separately on each platform using a configured test account and actual verification and recovery emails.
 
@@ -107,10 +108,18 @@ record. The tool reads it locally and sends only its signed digest to the
 registry. The check establishes that the reviewed bytes match the receipt.
 The product remains responsible for verifying what its cleanup covered.
 
-During an approved import, omit `--verify-only` and the issuer argument. The
-operator tool then uses the configured Identity issuer. An imported mapping
-adds links only. A receipt can release the matching link after the artifact
-check succeeds. Apply migrations only after separate deployment approval.
+Before any approved mapping import or erasure receipt, use the independently
+controlled operator environment. Set `IDENTITY_PRODUCT_EVIDENCE_ISSUER` to the
+canonical HTTPS Auth issuer and `IDENTITY_PRODUCT_EVIDENCE_DATABASE_URL` to
+the authorized operator database connection. Run the importer without
+`--verify-only`, supplying the trust file, payload and detached signature.
+For an erasure receipt, also provide the local reviewed artifact. The CLI
+verifies the evidence before using certificate-verified TLS to record it.
+An imported mapping adds links only. A matching erasure receipt may release
+its exact hold. The application service may check a hold but cannot add
+unverified mappings or release holds. Treat an unconfirmed response as
+unconfirmed and check the current registry before retrying. Apply migrations
+or operate on real accounts only after separate approval.
 
 Source review: the owner Appwrite deletion reference (BSD-3-Clause, blob `5fd307a9585997330c4ee693c476c25cd2baebb0`) checks project-owned membership dependencies. This importer keeps product identity mapping scoped to provider user UUIDs under the existing Identity erasure barrier and uses Node's Ed25519 implementation.
 

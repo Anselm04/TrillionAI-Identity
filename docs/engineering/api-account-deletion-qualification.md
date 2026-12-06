@@ -42,3 +42,35 @@ active. With audit available, the fixture separately verifies actual
 deletion of the eligible synthetic account and one anonymous intent and
 one anonymous completion event. No real accounts or paid services are
 accessed.
+
+The erasure hold can be inspected by the application service, but the
+database no longer allows that service or Auth runtime roles to release
+it. The operator CLI verifies the approved product signature and local
+artifact digest before recording the evidence through verified TLS in
+an independently controlled operator environment. Disposable SQL
+checked the role boundary, and a signed synthetic receipt plus matching
+artifact passed through the complete operator command on loopback TLS.
+No real product artifact or operational authorization has been assumed.
+
+Signed product account mapping uses the same independent operator
+connection. Application credentials cannot write the dependency table
+directly or submit an unverified mapping batch. The signed mapping
+fixture records a dependency for only the exact synthetic account over
+verified loopback TLS. The real disposable account-deletion fixture then
+checks the revised schema: an operator-registered dependency still
+prevents deletion, and a separately eligible account still follows the
+audited deletion path. The provider, TestLab and other product repositories
+are unchanged. This does not establish the completeness of any live
+product's mapping export.
+
+Offline HTTP tests also verify that provider outage during password proof,
+or a temporary-session logout that lacks the provider's 204 confirmation,
+stops before the erasure check and any subscription or deletion action.
+
+Once the anonymized deletion intent is committed, Identity requires the
+provider to confirm sign-out of other sessions before billing cancellation,
+product cleanup or identity deletion. The current session stays available.
+The disposable route test injects an ambiguous provider response at that
+step and verifies that the eligible account remains active and neither
+cancellation nor cleanup starts. A later normal request still deletes only
+that eligible synthetic account.

@@ -1,6 +1,7 @@
 // Derived from Supabase ForgotPasswordForm (Apache-2.0). See NOTICE.md.
 import { useState, type FormEvent, type Ref } from 'react'
 import type { createIdentityAuth } from '../../identity-auth-client'
+import { neutralRecoveryRequest } from '../../recovery-request-receipt'
 
 type Props = {
   auth: ReturnType<typeof createIdentityAuth>
@@ -24,10 +25,10 @@ export function RecoveryEmailForm({ auth, mode, headingRef }: Props) {
       const { error } = mode === 'forgot'
         ? await auth.requestRecovery(email)
         : await auth.resendVerification(email)
-      if (error && error.status !== 404) throw error
+      if (!neutralRecoveryRequest(error)) throw error
       setSuccess(true)
     } catch {
-      setError('Email delivery is unavailable. Try again later.')
+      setError('Email delivery could not be confirmed. Check your inbox before trying again.')
     } finally {
       setIsLoading(false)
     }
@@ -43,7 +44,7 @@ export function RecoveryEmailForm({ auth, mode, headingRef }: Props) {
           value={email} onChange={event => setEmail(event.target.value)}/>
       </label>
       <button disabled={isLoading}>{mode === 'forgot' ? 'Send recovery link' : 'Resend verification'}</button>
-      {success && <p role="status">If this address is eligible, an email has been requested.</p>}
+      {success && <p role="status">If this address is eligible, check your email. If nothing arrives, try again later.</p>}
       {error && <p role="alert">{error}</p>}
     </form>
   )

@@ -1,0 +1,190 @@
+{
+  "blockers": [
+    "Installed-product protections and signed-device acceptance remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/server.ts",
+      481,
+      640
+    ],
+    [
+      "flutter/lib/main.dart",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/main.dart",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-account-mutation-receipts.mjs",
+      161,
+      206
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      481,
+      638
+    ],
+    [
+      "web/src/App.tsx",
+      1,
+      160
+    ],
+    [
+      "web/src/App.tsx",
+      161,
+      320
+    ],
+    [
+      "web/src/account-access-receipt.ts",
+      1,
+      24
+    ],
+    [
+      "web/test/account-access-receipt.test.mjs",
+      1,
+      20
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/account-access-receipt.test.mjs"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/account-access-receipt.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Reference UI requires an actual verified account and server-bound current session before showing protected controls. Provider factor assurance and backend role checks remain the authority.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/authz.ts",
+    "backend/src/checked-session-inventory.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/mfa.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "backend/src/verified-contact.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/session_continuity.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-account-mutation-receipts.mjs",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/src/account-access-receipt.ts",
+    "web/src/api.ts",
+    "web/src/identity-api-origin.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/session-continuity.ts",
+    "web/test/account-access-receipt.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 79,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Provider-verified user, active session, scoped roles, MFA and privileged network constraints"
+    },
+    {
+      "end": 507,
+      "path": "backend/src/server.ts",
+      "start": 497,
+      "symbol": "Existing account or MFA challenge receipt"
+    },
+    {
+      "end": 194,
+      "path": "web/src/App.tsx",
+      "start": 157,
+      "symbol": "Keep protected controls closed on wrong or invalid profile and verify factor"
+    },
+    {
+      "end": 24,
+      "path": "web/src/account-access-receipt.ts",
+      "start": 1,
+      "symbol": "Current-account strict profile versus MFA challenge projection"
+    },
+    {
+      "end": 323,
+      "path": "flutter/lib/main.dart",
+      "start": 261,
+      "symbol": "Native captured session and exact verified-account role check"
+    }
+  ],
+  "tests": [
+    {
+      "end": 497,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 429,
+      "symbol": "Actual mounted verified protected pages"
+    },
+    {
+      "end": 206,
+      "path": "web/scripts/qualify-account-mutation-receipts.mjs",
+      "start": 1,
+      "symbol": "Mounted synthetic mismatch rejected"
+    },
+    {
+      "end": 20,
+      "path": "web/test/account-access-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Strict browser account receipt tests"
+    }
+  ]
+}

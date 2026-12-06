@@ -1,14 +1,25 @@
 import 'developer_applications.dart';
+import 'domain_join.dart';
+import 'customer_support_view.dart';
+import 'confirmed_session_sign_out.dart';
 import 'team_administration.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'identity_api.dart';
+import 'identity_credential_fields.dart';
+import 'identity_operation_status.dart';
 import 'connected_accounts.dart';
 import 'account_operation_generation.dart';
+import 'session_inventory_receipt.dart';
+import 'account_export_receipt.dart';
+import 'account_mutation_receipt.dart';
+import 'account_presentation_boundary.dart';
 import 'account_first_steps.dart';
 import 'mfa_check_generation.dart';
 import 'organisation_invitations.dart';
@@ -19,10 +30,21 @@ import 'recorded_password_sign_ins.dart';
 import 'owner_step_up_context.dart';
 import 'email_sign_in_code.dart';
 import 'profile_editor.dart';
+import 'public_auth_key.dart';
 import 'communication_preferences.dart';
 import 'password_field.dart';
+import 'password_grant_http_client.dart';
 import 'validation.dart';
 import 'recovery_approval.dart';
+import 'recovery_email_receipt.dart';
+import 'observe_native_auth.dart';
+import 'private_export_copy.dart';
+import 'auth_callbacks.dart' show referenceAuthCallbacks;
+import 'flutter_auth_project.dart';
+
+const nativeSupportView = bool.fromEnvironment('IDENTITY_CUSTOMER_SUPPORT_VIEW');
+const nativeDomainJoinIntake = bool.fromEnvironment('IDENTITY_DOMAIN_JOIN_INTAKE');
+const nativeDomainJoinReview = bool.fromEnvironment('IDENTITY_DOMAIN_JOIN_REVIEW');
 
 const rememberNativeSession = bool.fromEnvironment('IDENTITY_NATIVE_REMEMBER_SESSION', defaultValue: true);
 
@@ -30,26 +52,55 @@ const redirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
 const verificationLink = String.fromEnvironment('AUTH_VERIFICATION_URL');
 const recoveryLink = String.fromEnvironment('AUTH_RECOVERY_URL');
 
-AuthCallbacks? configuredCallbacks() {
-  if (verificationLink.isEmpty && recoveryLink.isEmpty) return null;
-  return AuthCallbacks(verificationUrl: verificationLink, recoveryUrl: recoveryLink);
+AuthCallbacks? configuredCallbacks() => referenceAuthCallbacks(
+  verificationUrl: verificationLink,
+  recoveryUrl: recoveryLink,
+  debugBuild: kDebugMode,
+);
+
+const _startupUnavailable =
+    'Identity sign-in is unavailable. Contact the product administrator.';
+
+void _showStartupMessage(String safeMessage) {
+  runApp(MaterialApp(home: Scaffold(body: Center(
+    child: Padding(padding: const EdgeInsets.all(20), child: Text(safeMessage)),
+  ))));
 }
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const url = String.fromEnvironment('SUPABASE_URL');
   const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-  if (url.isEmpty || key.isEmpty) {
-    throw StateError('Missing Supabase URL or publishable key');
+  final keyKind = classifySupabaseClientKey(key);
+  if (url.isEmpty || key.isEmpty || keyKind == SupabaseClientKeyKind.privileged ||
+      (!kDebugMode && keyKind != SupabaseClientKeyKind.publicKey)) {
+    _showStartupMessage(_startupUnavailable);
+    return;
   }
-  final callbacks = configuredCallbacks();
+  AuthCallbacks? callbacks;
   try {
-    final authOptions = await identityFlutterAuthOptions(url, rememberSession: rememberNativeSession);
-    await Supabase.initialize(url: url, anonKey: key, authOptions: authOptions);
+    callbacks = configuredCallbacks();
+    final protectedMobileStorage = !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+    final providerUrl = resolveFlutterAuthProject(url,
+      allowDebugLoopback: kDebugMode && !protectedMobileStorage);
+    final authOptions = await identityFlutterAuthOptions(providerUrl, rememberSession: rememberNativeSession);
+    final providerHttp = PasswordGrantHttpClient(providerUrl, http.Client());
+    try {
+      await Supabase.initialize(
+        url: providerUrl, publishableKey: key, authOptions: authOptions, httpClient: providerHttp,
+      );
+    } catch (_) {
+      providerHttp.close();
+      rethrow;
+    }
   } on IdentityCredentialStorageUnavailable {
-    runApp(const MaterialApp(home: Scaffold(body: Center(
-      child: Text('Secure sign-in storage is unavailable. Unlock your device and reopen Identity.'),
-    ))));
+    _showStartupMessage('Secure sign-in storage is unavailable. Unlock your device and reopen Identity.');
+    return;
+  } catch (_) {
+    // Configuration and provider exceptions may carry deployment details.
+    // Never mount sign-in or reveal those diagnostics after failed startup.
+    _showStartupMessage(_startupUnavailable);
     return;
   }
   runApp(MaterialApp(home: IdentityScreen(callbacks: callbacks)));
@@ -65,6 +116,8 @@ class IdentityScreen extends StatefulWidget {
 
 class _IdentityScreenState extends State<IdentityScreen> {
   final email = TextEditingController();
+  final entryPassword = TextEditingController();
+  final entryConfirmation = TextEditingController();
   final password = TextEditingController();
   final currentPassword = TextEditingController();
   final confirm = TextEditingController();
@@ -75,15 +128,19 @@ class _IdentityScreenState extends State<IdentityScreen> {
   late StreamSubscription<AuthState> changes;
   SupabaseClient get supabase => Supabase.instance.client;
   AuthState? recoveryEvent;
+  NativeRecoveryCompletion? recoveryCompletion;
   late final IdentityAuth auth = IdentityAuth(
     supabase: supabase,
     requestCaptcha: widget.requestCaptcha,
-    verificationUrl: widget.callbacks?.verificationUrl ?? (redirectUrl.isEmpty ? null : redirectUrl),
-    recoveryUrl: widget.callbacks?.recoveryUrl ?? (redirectUrl.isEmpty ? null : redirectUrl),
+    verificationUrl: widget.callbacks?.verificationUrl ?? (kDebugMode && redirectUrl.isNotEmpty ? redirectUrl : null),
+    recoveryUrl: widget.callbacks?.recoveryUrl ?? (kDebugMode && redirectUrl.isNotEmpty ? redirectUrl : null),
   );
   IdentityApi get api => IdentityApi(supabase);
   bool busy = false;
   final accountOperations = AccountOperationGeneration();
+  Session? observedLogin;
+  int loginGeneration = 0;
+  int localSignOutGeneration = 0;
   final mfaChecks = MfaCheckGeneration();
   int? operationTicket;
   bool needsMfa = false;
@@ -103,41 +160,100 @@ class _IdentityScreenState extends State<IdentityScreen> {
   @override
   void initState() {
     super.initState();
-    changes = supabase.auth.onAuthStateChange.listen((state) {
-      if (state.event == AuthChangeEvent.signedIn ||
-          state.event == AuthChangeEvent.signedOut) {
+    observedLogin = supabase.auth.currentSession;
+    final presentation = AccountPresentationBoundary(observedLogin?.user.id);
+    changes = observeNativeAuth(supabase.auth.onAuthStateChange, onData: (state) {
+      if (!mounted) return;
+      // Read the active SDK session rather than relying on a delayed event's
+      // payload to identify which account may be shown.
+      final active = supabase.auth.currentSession;
+      final changedAccount = presentation.observe(active?.user.id);
+      final replacedLogin = presentedIdentityLoginReplaced(observedLogin?.accessToken,
+        observedLogin?.user.id, active?.accessToken, active?.user.id);
+      final signedIn = state.event == AuthChangeEvent.signedIn;
+      final signedOut = state.event == AuthChangeEvent.signedOut && active == null;
+      if (active != null && !sameIdentitySession(observedLogin?.accessToken,
+          observedLogin?.user.id, active.accessToken, active.user.id)) {
+        loginGeneration++;
+      }
+      observedLogin = active;
+      if (signedOut) localSignOutGeneration++;
+      final refreshed = state.event == AuthChangeEvent.tokenRefreshed;
+
+      if (changedAccount || replacedLogin || signedIn || signedOut) {
         accountOperations.invalidate();
         operationTicket = null;
         busy = false;
         subscriptions = null;
         accountSessions = null;
         newEmail.clear();
+        entryPassword.clear();
+        entryConfirmation.clear();
       }
-      if (state.event == AuthChangeEvent.signedIn ||
-          state.event == AuthChangeEvent.signedOut ||
-          state.event == AuthChangeEvent.tokenRefreshed) {
+      if (changedAccount || replacedLogin || signedIn || signedOut || refreshed) {
         mfaChecks.invalidate();
-        // Re-evaluate assurance and server role before showing account actions.
         needsMfa = false;
         factorId = null;
         verifiedFactorIds = [];
         accountRole = null;
       }
-      if (state.event == AuthChangeEvent.passwordRecovery) {
+      if (changedAccount || replacedLogin || signedOut) {
+        page = 'signin';
+        recoveryEvent = null;
+        recoveryCompletion = null;
+        enrollId = null;
+        qr = null;
+        secret = null;
+        message = '';
+        passwordlessEmail = null;
+        passwordlessCode.clear();
+        for (final controller in [
+          email, password, currentPassword, confirm, code, deletePassword, deleteConfirmation,
+        ]) {
+          controller.clear();
+        }
+      }
+
+      final previousRecovery = recoveryEvent?.session;
+      if (previousRecovery != null &&
+          !sameIdentitySession(previousRecovery.accessToken, previousRecovery.user.id,
+            active?.accessToken, active?.user.id)) {
+        recoveryEvent = null;
+        recoveryCompletion = null;
+        if (page == 'reset') page = 'signin';
+        password.clear();
+        confirm.clear();
+      }
+      final incoming = state.session;
+      if (state.event == AuthChangeEvent.passwordRecovery &&
+          sameIdentitySession(incoming?.accessToken, incoming?.user.id,
+            active?.accessToken, active?.user.id)) {
+        if (recoveryCompletion == null) recoveryCompletion = auth.beginRecovery(state);
         recoveryEvent = state;
         page = 'reset';
       }
-      if (state.event == AuthChangeEvent.signedOut) recoveryEvent = null;
-      if (state.event == AuthChangeEvent.signedOut) {
-        page = 'signin'; needsMfa = false; factorId = null; verifiedFactorIds = []; accountRole = null;
-        enrollId = null; qr = null; secret = null; subscriptions = null; accountSessions = null; passwordlessEmail=null; passwordlessCode.clear();
-        for (final controller in [password,currentPassword,confirm,code,newEmail,deletePassword,deleteConfirmation]) { controller.clear(); }
-      }
-      if (mounted) setState(() {});
-      if (state.event == AuthChangeEvent.signedIn ||
-          state.event == AuthChangeEvent.tokenRefreshed) {
+      setState(() {});
+      if (active != null && (changedAccount || replacedLogin || signedIn || refreshed)) {
         unawaited(checkMfa());
       }
+    }, onUnavailable: () {
+      if (!mounted) return;
+      // A failed SDK refresh is not a sign-out. Hide ordinary account
+      // controls until the active session is verified again.
+      mfaChecks.invalidate();
+      setState(() {
+        accountRole = null;
+        needsMfa = false;
+        factorId = null;
+        verifiedFactorIds = [];
+        accountSessions = null;
+        subscriptions = null;
+        enrollId = null;
+        qr = null;
+        secret = null;
+        code.clear();
+        message = 'Account access could not be checked. Please retry.';
+      });
     });
     unawaited(checkMfa());
   }
@@ -185,6 +301,11 @@ class _IdentityScreenState extends State<IdentityScreen> {
       try {
         final me = await api.request('GET', '/me');
         if (!current()) return;
+        if (me.length == 2 && me['mfa_required'] == true &&
+            ids.contains(me['mfa_factor_id'])) {
+          setState(() => needsMfa = true);
+          return;
+        }
         final role = me['role'];
         if (me['id'] != startedUser || role is! String ||
             !const ['customer','admin','owner'].contains(role)) {
@@ -228,50 +349,104 @@ class _IdentityScreenState extends State<IdentityScreen> {
 
   Future<void> register() => perform(() async {
     final ticket = operationTicket;
-    await auth.register(email.text, password.text, confirm.text);
+    await auth.register(email.text, entryPassword.text, entryConfirmation.text);
     if (mounted && ticket != null && accountOperations.isCurrent(ticket)) {
+      entryPassword.clear();
+      entryConfirmation.clear();
       setState(() => message = 'If eligible, you’ll receive a verification email with the next step.');
     }
   });
 
   Future<void> signin() => perform(() async {
-    await auth.signIn(email.text, password.text);
+    await auth.signIn(email.text, entryPassword.text);
     await checkMfa();
   });
 
-  Future<void> resend() => perform(() async {
-    await auth.resendVerification(email.text);
-    setState(() => message = 'A new confirmation email has been requested.');
+  Future<void> requestAccountEmail({required bool recovery}) => perform(() async {
+    final ticket = operationTicket!;
+    var receipt = neutralRecoveryEmailReceipt;
+    try {
+      if (recovery) {
+        await auth.requestRecovery(email.text);
+      } else {
+        await auth.resendVerification(email.text);
+      }
+    } on AuthException catch (error) {
+      if (!neutralRecoveryEmailStatus(error.statusCode)) {
+        receipt = unavailableRecoveryEmailReceipt;
+      }
+    } catch (_) {
+      receipt = unavailableRecoveryEmailReceipt;
+    }
+    if (mounted && accountOperations.isCurrent(ticket)) {
+      setState(() => message = receipt);
+    }
   });
 
-  Future<void> forgot() => perform(() async {
-    await auth.requestRecovery(email.text);
-    setState(() => message = 'If the address is registered, a reset email was requested.');
-  });
+  Future<void> resend() => requestAccountEmail(recovery: false);
+
+  Future<void> forgot() => requestAccountEmail(recovery: true);
 
   Future<void> savePassword() => perform(() async {
-    final validation = newPasswordValidation(password.text, confirm.text);
-    if (validation != null) throw StateError(validation);
+    final started = supabase.auth.currentSession;
+    final generation = loginGeneration;
+    void clearPasswordFields() {
+      password.clear(); confirm.clear(); currentPassword.clear();
+    }
+    bool sameActiveSession() {
+      final active = supabase.auth.currentSession;
+      return sameIdentitySession(started?.accessToken, started?.user.id,
+        active?.accessToken, active?.user.id);
+    }
     if (page == 'reset') {
-      final recovery = recoveryEvent;
+      final recovery = recoveryCompletion;
       if (recovery == null) throw StateError('Start password recovery again.');
-      await auth.completeRecovery(recovery, password.text, confirm.text);
+      try {
+        await recovery.complete(
+          password: recovery.passwordUpdated ? null : password.text,
+          confirmation: recovery.passwordUpdated ? null : confirm.text,
+        );
+      } finally {
+        if (mounted && identical(recoveryCompletion, recovery) &&
+            recovery.passwordUpdated) {
+          password.clear();
+          confirm.clear();
+          setState(() {});
+        }
+      }
     } else {
+      final validation = newPasswordValidation(password.text, confirm.text);
+      if (validation != null) throw StateError(validation);
       if (currentPassword.text.isEmpty) throw StateError('Enter your current password.');
       final current = currentPassword.text;
       final replacement = password.text;
       final ticket = operationTicket!;
       final proof = await identityCaptchaToken(widget.requestCaptcha, IdentityCaptchaAction.changePassword);
-      if (!mounted || !accountOperations.isCurrent(ticket)) return;
+      if (!mounted || !accountOperations.isCurrent(ticket) || started == null ||
+          !sameActiveSession()) return;
       try {
-        final changed = await api.request('POST', '/auth/change-password', {
+        final changed = await requestForSession(started, 'POST', '/auth/change-password', {
           'current_password': current, 'new_password': replacement,
           if (proof != null) 'captchaToken': proof,
         });
-        if (changed['updated'] != true) throw StateError('Password change was not confirmed.');
+        if (!confirmedPasswordAndSessionRevocation(changed)) {
+          throw StateError('Password change status is unknown. Check which password works before trying again.');
+        }
       } on IdentityRequestException catch (error) {
+        if (error.error == 'too_many_requests') {
+          throw StateError('Too many password verification attempts. Try again later.');
+        }
+        if (error.error == 'password_proof_unavailable') {
+          throw StateError('Password verification is temporarily unavailable. Your password was not changed.');
+        }
         if (error.error == 'password_reauthentication_required') {
           throw StateError('Sign in again, complete any authenticator check, then change your password.');
+        }
+        if (error.error == 'password_changed_session_revoke_unconfirmed') {
+          if (!mounted || !accountOperations.isCurrent(ticket) || !sameActiveSession()) return;
+          clearPasswordFields();
+          setState(() => message = 'Your password changed, but signing out prior sessions could not be verified. Sign in with the new password and review active sessions.');
+          return;
         }
         if (error.error == 'password_update_unconfirmed') {
           throw StateError('The password change could not be confirmed. Check which password works before trying again.');
@@ -281,9 +456,32 @@ class _IdentityScreenState extends State<IdentityScreen> {
         }
         rethrow;
       }
-      await supabase.auth.signOut(scope: SignOutScope.local);
+      if (!mounted || !accountOperations.isCurrent(ticket) ||
+          generation != loginGeneration || !sameActiveSession()) return;
+      final priorSignOutGeneration = localSignOutGeneration;
+      var sdkCompleted = false;
+      try {
+        await supabase.auth.signOut(scope: SignOutScope.local);
+        sdkCompleted = true;
+      } catch (_) {
+        // GoTrue may remove local state and emit signedOut before a provider
+        // request finishes. The API already proved remote revocation.
+      }
+      if (!mounted || generation != loginGeneration ||
+          (supabase.auth.currentSession != null && !sameActiveSession())) return;
+      if (!confirmedLocalPasswordSignOut(
+          hasSession: supabase.auth.currentSession != null,
+          sdkCompleted: sdkCompleted,
+          signOutObserved: localSignOutGeneration != priorSignOutGeneration)) {
+        if (supabase.auth.currentSession != null && !accountOperations.isCurrent(ticket)) return;
+        clearPasswordFields();
+        setState(() => message = 'Prior sessions were signed out, but sign-out on this device could not be verified. Sign out here, then use the new password.');
+        return;
+      }
     }
-    password.clear(); confirm.clear(); currentPassword.clear();
+    if (!mounted || generation != loginGeneration ||
+        (supabase.auth.currentSession != null && !sameActiveSession())) return;
+    clearPasswordFields();
     setState(() { page = 'signin'; message = 'Password updated.'; });
   });
 
@@ -305,10 +503,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
       isCurrent: current,
       verifyFactor: () async { await auth.verifyTotp(id, enteredCode); },
       clearCode: code.clear,
-      confirmWithServer: () async {
-        final verified = await api.request('GET', '/owner/ping');
-        return verified['ok'] == true;
-      },
+      confirmWithServer: () => api.readOwnerStepUp(started),
     );
     if (accepted && current()) {
       setState(() => message = 'Fresh owner verification accepted.');
@@ -316,6 +511,9 @@ class _IdentityScreenState extends State<IdentityScreen> {
   });
 
   Future<void> startMfa() => perform(() async {
+    final ticket = operationTicket!;
+    final started = supabase.auth.currentSession;
+    if (started == null) return;
     final level = auth.assurance;
     if (!canEnrollBackupFactor(verifiedFactorIds.isNotEmpty,
         level.currentLevel == AuthenticatorAssuranceLevels.aal2)) {
@@ -323,6 +521,10 @@ class _IdentityScreenState extends State<IdentityScreen> {
     }
     final r = await auth.enrollTotp(
       verifiedFactorIds.isEmpty ? 'TrillionAI Identity' : 'TrillionAI backup authenticator');
+    final active = supabase.auth.currentSession;
+    if (!mounted || !accountOperations.isCurrent(ticket) ||
+        !sameIdentitySession(started.accessToken, started.user.id,
+          active?.accessToken, active?.user.id)) return;
     setState(() {
       enrollId = r.id;
       qr = r.totp?.uri;
@@ -331,7 +533,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
   });
 
   Future<void> verifyMfa(String id) => perform(() async {
+    final started = supabase.auth.currentSession;
+    if (started == null) return;
     await auth.verifyTotp(id, code.text);
+    final active = supabase.auth.currentSession;
+    if (!mounted || !sameIdentitySession(started.accessToken, started.user.id,
+      active?.accessToken, active?.user.id)) return;
     code.clear();
     setState(() { enrollId = null; qr = null; secret = null; });
     await checkMfa();
@@ -405,7 +612,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
             current?.accessToken, current?.user.id)) {
           return Future.error(StateError('Session changed. Please retry.'));
         }
-        return api.request(method, '/account/profile', body);
+        return api.requestAccountProfile(method, body);
       },
     );
   }
@@ -424,7 +631,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
             current?.accessToken, current?.user.id)) {
           return Future.error(StateError('Session changed. Please retry.'));
         }
-        return api.request(method, '/account/communication-preferences', body);
+        return api.requestCommunicationPreferences(method, body);
       },
     );
   }
@@ -449,14 +656,31 @@ class _IdentityScreenState extends State<IdentityScreen> {
 
   Future<void> exportData() => perform(() async {
     final ticket = operationTicket!;
-    final data = await api.request('GET', '/account/export');
-    // Avoid copying another session's private export after sign-out or disposal.
-    if (!mounted || !accountOperations.isCurrent(ticket)) return;
-    await Clipboard.setData(ClipboardData(
-      text: const JsonEncoder.withIndent('  ').convert(data)));
-    // Clipboard completion can also outlive the requesting screen/session.
-    if (!mounted || !accountOperations.isCurrent(ticket)) return;
-    setState(() => message = 'Data copied. Save the export securely.');
+    final started = supabase.auth.currentSession;
+    if (started == null) return;
+    bool current() {
+      final active = supabase.auth.currentSession;
+      return mounted && accountOperations.isCurrent(ticket) && sameIdentitySession(
+        started.accessToken, started.user.id, active?.accessToken, active?.user.id,
+      );
+    }
+    final agreed = await confirmPrivateExportCopy(context);
+    if (!agreed || !current()) return;
+    final data = await requestForSession(started, 'GET', '/account/export');
+    if (!current()) return;
+    if (!receivedOwnAccountExport(data, started.user.id)) {
+      setState(() => message = 'Identity could not verify this export. Nothing was copied.');
+      return;
+    }
+    try {
+      await Clipboard.setData(ClipboardData(
+        text: const JsonEncoder.withIndent('  ').convert(data)));
+    } catch (_) {
+      if (current()) setState(() => message = 'Could not confirm that Identity data was copied.');
+      return;
+    }
+    if (!current()) return;
+    setState(() => message = 'Identity data copied to the system clipboard.');
   });
 
   Future<void> deleteAccount() => perform(() async {
@@ -573,13 +797,23 @@ class _IdentityScreenState extends State<IdentityScreen> {
     await checkMfa();
   });
 
+  void selectAuthPage(String next) {
+    if (next == page || busy) return;
+    entryPassword.clear();
+    entryConfirmation.clear();
+    setState(() => page = next);
+  }
+
   Widget authForm() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Text(page == 'signup' ? 'Create account' : page == 'forgot'
       ? 'Forgot password' : page == 'resend' ? 'Resend verification' : 'Sign in',
       style: Theme.of(context).textTheme.headlineSmall),
-    field('Email', email),
-    if (page == 'signin' || page == 'signup') field('Password', password, obscured: true, newPassword: page == 'signup', showStrength: page == 'signup'),
-    if (page == 'signup') field('Confirm password', confirm, obscured: true, newPassword: true),
+    if (page == 'signin' || page == 'signup')
+      IdentityCredentialFields(
+        key: ValueKey(page), email: email, password: entryPassword,
+        confirmation: entryConfirmation, registration: page == 'signup',
+      )
+    else field('Email', email),
     FilledButton(onPressed: busy ? null : page == 'signup' ? register :
       page == 'forgot' ? forgot : page == 'resend' ? resend : signin,
       child: Text(page == 'signup' ? 'Create account' : page == 'forgot'
@@ -594,19 +828,26 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (page == 'signup' && nativeSignupWaitlistEnabled)
       SignupWaitlist(submit: (request) => api.publicPost('/auth/waitlist', request)),
     Wrap(children: [
-      TextButton(onPressed: () => setState(() => page = 'signup'), child: const Text('Create account')),
-      TextButton(onPressed: () => setState(() => page = 'signin'), child: const Text('Sign in')),
-      TextButton(onPressed: () => setState(() => page = 'forgot'), child: const Text('Forgot password')),
-      TextButton(onPressed: () => setState(() => page = 'resend'), child: const Text('Resend verification')),
+      TextButton(onPressed: busy ? null : () => selectAuthPage('signup'), child: const Text('Create account')),
+      TextButton(onPressed: busy ? null : () => selectAuthPage('signin'), child: const Text('Sign in')),
+      TextButton(onPressed: busy ? null : () => selectAuthPage('forgot'), child: const Text('Forgot password')),
+      TextButton(onPressed: busy ? null : () => selectAuthPage('resend'), child: const Text('Resend verification')),
     ]),
   ]);
 
   Future<void> reportLostAuthenticators() => perform(() async {
-    final response = await api.request('POST', '/account/mfa/recovery-request', {});
+    final ticket = operationTicket!;
+    final started = supabase.auth.currentSession;
+    if (started == null || !mounted || !accountOperations.isCurrent(ticket)) return;
+    final response = await requestForSession(started, 'POST', '/account/mfa/recovery-request', {});
+    final active = supabase.auth.currentSession;
+    if (!mounted || !accountOperations.isCurrent(ticket) ||
+        !sameIdentitySession(started.accessToken, started.user.id,
+          active?.accessToken, active?.user.id)) return;
     if (response['requested'] != true) {
       throw StateError('Recovery intake was not confirmed.');
     }
-    if (mounted) setState(() =>
+    setState(() =>
       message = 'Lost-factor request recorded. Your account remains protected; MFA was not reset.');
   });
 
@@ -637,6 +878,17 @@ class _IdentityScreenState extends State<IdentityScreen> {
   ]);
 
   Future<void> revokeSessions(SignOutScope scope) => perform(() async {
+    if (scope != SignOutScope.others && scope != SignOutScope.global) {
+      throw const FormatException('Unexpected sign-out scope.');
+    }
+    final started = supabase.auth.currentSession;
+    final ticket = operationTicket!;
+    if (started == null) return;
+    bool current() {
+      final active = supabase.auth.currentSession;
+      return mounted && accountOperations.isCurrent(ticket) &&
+        sameIdentitySession(started.accessToken,started.user.id,active?.accessToken,active?.user.id);
+    }
     final approved = await showDialog<bool>(context: context, builder: (ctx) =>
       AlertDialog(title: const Text('Sign out devices?'),
         content: Text(scope == SignOutScope.others
@@ -646,32 +898,62 @@ class _IdentityScreenState extends State<IdentityScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sign out')),
         ]));
-    if (approved != true || !mounted) return;
-    await supabase.auth.signOut(scope: scope);
-    if (scope == SignOutScope.others && mounted) {
+    if (approved != true || !current()) return;
+    final outcome = await confirmScopedSessionSignOut(
+      scope:scope == SignOutScope.others ? 'others' : 'global',
+      isCurrent:current,
+      request:(scope)=>requestForSession(started,'POST','/auth/logout',{'scope':scope}),
+      clearLocal:() async {
+        if (!current()) return;
+        await supabase.auth.signOut(scope:SignOutScope.local);
+      },
+    );
+    if (!current()) return;
+    if (outcome == ConfirmedSessionSignOut.otherSessions) {
       setState(() { accountSessions = null; message = 'Other sessions signed out.'; });
+    } else if (outcome == ConfirmedSessionSignOut.serverConfirmedLocalUnconfirmed) {
+      setState(() => message = 'The server ended the sessions, but this device could not clear local sign-in.');
     }
   });
 
   Future<void> loadAccountSessions() => perform(() async {
-    final userId = supabase.auth.currentUser?.id;
-    final result = await api.request('GET', '/account/sessions');
-    final rows = result['sessions'];
-    if (rows is! List) throw StateError('Invalid session response.');
-    if (!mounted || userId == null || supabase.auth.currentUser?.id != userId) return;
-    setState(() => accountSessions = rows.map((row) => Map<String,dynamic>.from(row as Map)).toList());
+    final session = supabase.auth.currentSession;
+    final ticket = operationTicket!;
+    if (session == null) return;
+    final id = clientSessionId(session.accessToken);
+    setState(() => accountSessions = null);
+    if (id == null) throw StateError('Session inventory could not be verified.');
+    final result = await api.readAccountSessions(session);
+    if (!mounted || !accountOperations.isCurrent(ticket)) return;
+    final rows = readSessionInventory(result,id);
+    if (rows == null) throw StateError('Session inventory could not be verified.');
+    setState(() => accountSessions = rows);
   });
 
   Future<void> revokeAccountSession(String id) => perform(() async {
-    final userId = supabase.auth.currentUser?.id;
+    final session = supabase.auth.currentSession;
+    final ticket = operationTicket!;
+    if (session == null ||
+        !(accountSessions?.any((r) => r['id'] == id && r['current_session'] == false) ?? false)) return;
     final approved = await showDialog<bool>(context: context, builder: (ctx) =>
       AlertDialog(title: const Text('Revoke this session?'), actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
         TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Revoke')),
       ]));
-    if (approved != true || !mounted || userId == null || supabase.auth.currentUser?.id != userId) return;
-    await api.request('DELETE', '/account/sessions/' + Uri.encodeComponent(id));
-    if (!mounted || supabase.auth.currentUser?.id != userId) return;
+    final active = supabase.auth.currentSession;
+    if (approved != true || !mounted || !accountOperations.isCurrent(ticket) ||
+        !sameIdentitySession(session.accessToken,session.user.id,active?.accessToken,active?.user.id)) return;
+    try {
+      await api.revokeAccountSession(id);
+    } catch (_) {
+      if (!mounted || !accountOperations.isCurrent(ticket)) return;
+      setState(() {
+        accountSessions = null;
+        message = 'Session revocation could not be verified. Reload sessions before trying again.';
+      });
+      return;
+    }
+    if (!mounted || !accountOperations.isCurrent(ticket)) return;
     setState(() {
       accountSessions?.removeWhere((row) => row['id'] == id);
       message = 'Session revoked.';
@@ -685,14 +967,118 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (id == null) return const SizedBox.shrink();
     return RecordedPasswordSignIns(
       key: ValueKey((started.user.id, id)),
-      load: () async {
-        final current = supabase.auth.currentSession;
-        if (!sameIdentitySession(started.accessToken, started.user.id,
-            current?.accessToken, current?.user.id)) {
-          throw StateError('Session changed.');
+      load: () => api.readRecordedPasswordSignIns(started),
+    );
+  }
+
+  Future<Map<String,dynamic>> requestForSession(Session session,String method,String path,[Object? data]) {
+    final active = supabase.auth.currentSession;
+    if (!sameIdentitySession(session.accessToken,session.user.id,active?.accessToken,active?.user.id)) {
+      throw StateError('Session changed. Please retry.');
+    }
+    return api.request(method,path,data);
+  }
+
+  Widget supportView() {
+    final session = supabase.auth.currentSession;
+    final id = session == null ? null : clientSessionId(session.accessToken);
+    if (!nativeSupportView || session == null || id == null) return const SizedBox.shrink();
+    if (accountRole == 'customer') {
+      Future<Map<String,dynamic>> consent({required bool revoke}) {
+        final now=supabase.auth.currentSession;
+        if (!sameIdentitySession(session.accessToken,session.user.id,
+            now?.accessToken,now?.user.id)) {
+          throw StateError('Session changed. Please retry.');
         }
-        return api.request('GET', '/account/recorded-password-sign-ins');
+        return api.requestSupportConsent(revoke:revoke);
+      }
+      return CustomerSupportConsent(key:ValueKey(('consent',session.user.id,id)),
+        open:()=>consent(revoke:false),
+        revoke:() async { await consent(revoke:true); });
+    }
+    if (accountRole == 'owner' && auth.assurance.currentLevel == AuthenticatorAssuranceLevels.aal2) {
+      return OwnerSupportView(key:ValueKey(('review',session.user.id,id)),
+        load:(grantId) {
+          final now=supabase.auth.currentSession;
+          if (!sameIdentitySession(session.accessToken,session.user.id,
+              now?.accessToken,now?.user.id)) {
+            throw StateError('Session changed. Please retry.');
+          }
+          return api.readSupportView(grantId);
+        });
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget domainJoinIntake() {
+    final session = supabase.auth.currentSession;
+    final id = session == null ? null : clientSessionId(session.accessToken);
+    if (!nativeDomainJoinIntake || session == null || id == null) return const SizedBox.shrink();
+    return DomainJoinIntake(key:ValueKey((session.user.id,id)),
+      submit:() => requestForSession(session,'POST','/v1/domain-join-requests',<String,dynamic>{}));
+  }
+
+  Widget recoveryApproval() {
+    final session=supabase.auth.currentSession;
+    final id=session==null?null:clientSessionId(session.accessToken);
+    if(session==null||id==null)return const SizedBox.shrink();
+    return RecoveryApproval(key:ValueKey(('recovery-approval',session.user.id,id)),api:api,
+      sessionAccessToken:session.accessToken,sessionUserId:session.user.id);
+  }
+
+  Widget teamAdministration() {
+    final session = supabase.auth.currentSession;
+    final id = session == null ? null : clientSessionId(session.accessToken);
+    if (session == null || id == null) return const SizedBox.shrink();
+    bool current() {
+      final latest=supabase.auth.currentSession;
+      return sameIdentitySession(session.accessToken,session.user.id,
+          latest?.accessToken,latest?.user.id);
+    }
+    return TeamAdministration(key:ValueKey(('team',session.user.id,id)),
+      request:(method,path,body)=>requestForSession(session,method,path,body),
+      requestMutation:(method,path,status,body) {
+        if (!current()) throw StateError('Session changed. Please retry.');
+        return api.requestTeamMutation(method,path,status,body);
       },
+      isCurrentSession:current,
+      domainReview: !nativeDomainJoinReview ? null : (organisation) =>
+        DomainJoinReview(key:ValueKey((session.user.id,id,organisation)),
+          load:(after) => requestForSession(session,'GET',domainJoinReviewPath(organisation,after))));
+  }
+
+  Widget organisationInvitations() {
+    final started = supabase.auth.currentSession;
+    final id = started == null ? null : clientSessionId(started.accessToken);
+    if (started == null || id == null) return const SizedBox.shrink();
+    return OrganisationInvitations(
+      key: ValueKey((started.user.id, id)),
+      request: (method, path, body) => requestForSession(started, method, path, body),
+      isCurrentSession: () {
+        final active = supabase.auth.currentSession;
+        return sameIdentitySession(started.accessToken, started.user.id,
+          active?.accessToken, active?.user.id);
+      },
+    );
+  }
+
+  Widget developerApplications() {
+    final started = supabase.auth.currentSession;
+    final id = started == null ? null : clientSessionId(started.accessToken);
+    if (started == null || id == null) return const SizedBox.shrink();
+    bool current() {
+      final active = supabase.auth.currentSession;
+      return sameIdentitySession(started.accessToken, started.user.id,
+        active?.accessToken, active?.user.id);
+    }
+    return DeveloperApplications(
+      key: ValueKey(('clients', started.user.id, id)),
+      request: (method, path, body) => requestForSession(started, method, path, body),
+      requestMutation: (method, path, status, body) {
+        if (!current()) throw StateError('Session changed. Please retry.');
+        return api.requestDeveloperMutation(method,path,status,body);
+      },
+      isCurrentSession: current,
     );
   }
 
@@ -704,10 +1090,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
       emailConfirmedAt: supabase.auth.currentUser?.emailConfirmedAt,
     ),
     const Divider(),
-    TeamAdministration(key: ValueKey('team:'+ (supabase.auth.currentUser?.id ?? '')), api: api),
-    DeveloperApplications(key: ValueKey('clients:'+ (supabase.auth.currentUser?.id ?? '')), api: api),
+    domainJoinIntake(),
+    supportView(),
+    teamAdministration(),
+    developerApplications(),
     const Divider(),
-    OrganisationInvitations(key: ValueKey(supabase.auth.currentUser?.id), api: api),
+    organisationInvitations(),
     const Divider(),
     const Text('Session management'),
     OutlinedButton(onPressed: busy ? null : loadAccountSessions,
@@ -715,8 +1103,13 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (accountSessions != null)
       for (final row in accountSessions!)
         ListTile(
-          title: Text(row['current_session'] == true ? 'Current session' : 'Other session'),
-          subtitle: Text(DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal().toString() ?? 'Creation time unavailable'),
+          title: Text(row['current_session'] == true ? 'Current session'
+            : row['session_kind'] == 'connected_application' ? 'Connected application session' : 'Other session'),
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal().toString() ?? 'Creation time unavailable'),
+            if (DateTime.tryParse(row['last_refreshed_at']?.toString() ?? '') case final DateTime refreshed)
+              Text('Last refresh: ${refreshed.toLocal()}'),
+          ]),
           trailing: row['current_session'] == true || row['id'] is! String ? null :
             TextButton(onPressed: busy ? null : () => revokeAccountSession(row['id'] as String), child: const Text('Revoke')),
         ),
@@ -753,7 +1146,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     if (accountRole == 'owner' && factorId != null) ...[
       const Divider(),
       const Text('Private owner verification'),
-      RecoveryApproval(key: ValueKey(supabase.auth.currentUser?.id), api: api),
+      recoveryApproval(),
       const Text('A fresh authenticator challenge is required for privileged actions.'),
       field('Owner verification code', code),
       FilledButton(onPressed: busy ? null : stepUpOwner,
@@ -782,7 +1175,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
           ),
     const Divider(),
     const Text('This export contains Identity account records and any configured additions. It does not certify a complete export from every product.'),
-    FilledButton(onPressed: busy ? null : exportData, child: const Text('Export Identity data')),
+    FilledButton(onPressed: busy ? null : exportData, child: const Text('Copy Identity data')),
     const Divider(),
     const Text('Change password'),
     field('Current password', currentPassword, obscured: true),
@@ -815,10 +1208,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
           if (!signedIn) authForm()
           else if (page == 'reset') Column(children: [
             const Text('Set new password'),
-            field('New password', password, obscured: true, newPassword: true, showStrength: true),
-            field('Confirm password', confirm, obscured: true, newPassword: true),
-            FilledButton(onPressed: busy ? null : savePassword,
-              child: const Text('Save password')),
+            if (recoveryCompletion?.passwordUpdated != true) ...[
+              field('New password', password, obscured: true, newPassword: true, showStrength: true),
+              field('Confirm password', confirm, obscured: true, newPassword: true),
+            ],
+            FilledButton(onPressed: busy || recoveryCompletion == null ? null : savePassword,
+              child: Text(recoveryCompletion?.passwordUpdated == true ? 'Retry sign-out' : 'Save password')),
           ])
           else if (needsMfa) mfaForm()
           else if (accountRole == null) Column(children: [
@@ -828,9 +1223,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
           ])
           else accountForm(),
           if (busy) const LinearProgressIndicator(),
-          if (message.isNotEmpty) Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(message)),
+          IdentityOperationStatus(message: message),
         ]),
       )));
   }
@@ -842,7 +1235,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     operationTicket = null;
     changes.cancel();
     passwordlessCode.dispose();
-    for (final c in [email, password, currentPassword, confirm, code, newEmail, deletePassword, deleteConfirmation]) {
+    for (final c in [email, entryPassword, entryConfirmation, password, currentPassword, confirm, code, newEmail, deletePassword, deleteConfirmation]) {
       c.dispose();
     }
     super.dispose();

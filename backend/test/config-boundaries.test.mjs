@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 
 const moduleUrl = new URL("../src/config.ts", import.meta.url).href;
-const argv = ["--experimental-strip-types", "--input-type=module", "--eval", `const { config } = await import(${JSON.stringify(moduleUrl)}); console.log(JSON.stringify({ provider: config.SUPABASE_URL, origins: config.ALLOWED_ORIGINS, ownerSuspension: config.IDENTITY_OWNER_CUSTOMER_SUSPENSION }))`];
+const argv = ["--import", "tsx", "--input-type=module", "--eval", `const { config } = await import(${JSON.stringify(moduleUrl)}); console.log(JSON.stringify({ provider: config.SUPABASE_URL, origins: config.ALLOWED_ORIGINS, ownerSuspension: config.IDENTITY_OWNER_CUSTOMER_SUSPENSION, denialSignal: config.IDENTITY_LOGIN_DENIAL_SIGNAL, privilegedNetworks: Boolean(config.IDENTITY_PRIVILEGED_NETWORKS) }))`];
 const baseline = {
   NODE_ENV: "production",
   APP_URL: "https://identity.example.test",
@@ -89,4 +89,50 @@ test("owner customer suspension is disabled unless explicitly configured", () =>
   assert.equal(JSON.parse(loadConfig({}).stdout).ownerSuspension,false);
   assert.equal(JSON.parse(loadConfig({IDENTITY_OWNER_CUSTOMER_SUSPENSION:"true"}).stdout).ownerSuspension,true);
   assert.equal(loadConfig({IDENTITY_OWNER_CUSTOMER_SUSPENSION:"1"}).status,1);
+});
+
+
+test("repeated password denial signals are opt-in and require shared rates", () => {
+  const normal=loadConfig({});
+  assert.equal(normal.status,0);
+  assert.equal(JSON.parse(normal.stdout).denialSignal,false);
+  const enabled=loadConfig({IDENTITY_LOGIN_DENIAL_SIGNAL:"true"});
+  assert.equal(enabled.status,0,enabled.stderr);
+  assert.equal(JSON.parse(enabled.stdout).denialSignal,true);
+  const local=loadConfig({IDENTITY_LOGIN_DENIAL_SIGNAL:"true",NODE_ENV:"development",IDENTITY_RATE_MODE:"local"});
+  assert.equal(local.status,1);
+  assert.match(local.stderr,/Password denial signal requires shared rate limiting/);
+});
+
+
+test("privileged networks require explicit valid configuration and are otherwise off", () => {
+  assert.equal(JSON.parse(loadConfig({}).stdout).privilegedNetworks,false);
+  const approved=loadConfig({IDENTITY_PRIVILEGED_NETWORKS:"192.0.2.0/24,2001:db8:1::/48"});
+  assert.equal(approved.status,0,approved.stderr);
+  assert.equal(JSON.parse(approved.stdout).privilegedNetworks,true);
+  const invalid=loadConfig({IDENTITY_PRIVILEGED_NETWORKS:"0.0.0.0/0"});
+  assert.equal(invalid.status,1);
+  assert.match(invalid.stderr,/Use explicit IPv4 or IPv6 CIDRs for privileged networks/);
+});
+
+test("recognized public and privileged key formats cannot be cross-wired even when distinct", () => {
+  const legacy=role=>"fixture."+Buffer.from(JSON.stringify({role})).toString("base64url")+".signature";
+  for (const key of ["sb_secret_synthetic_wrong_slot",legacy("service_role"),legacy("supabase_admin")]) {
+    const result=loadConfig({SUPABASE_PUBLISHABLE_KEY:key});
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/The public Supabase client cannot use a privileged key/);
+    assert.ok(!result.stderr.includes(key));
+  }
+  for (const key of ["sb_publishable_synthetic_wrong_slot",legacy("anon")]) {
+    const result=loadConfig({SUPABASE_SERVICE_ROLE_KEY:key});
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/Never use a public API key as the privileged service-role key/);
+    assert.ok(!result.stderr.includes(key));
+  }
+  assert.equal(loadConfig({
+    SUPABASE_PUBLISHABLE_KEY:"sb_publishable_fixture",SUPABASE_SERVICE_ROLE_KEY:"sb_secret_fixture",
+  }).status,0);
+  assert.equal(loadConfig({
+    SUPABASE_PUBLISHABLE_KEY:legacy("anon"),SUPABASE_SERVICE_ROLE_KEY:legacy("service_role"),
+  }).status,0);
 });

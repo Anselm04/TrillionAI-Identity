@@ -1,0 +1,272 @@
+{
+  "blockers": [
+    "Hosted consent installation and downstream mail delivery that consumes the preference were not established."
+  ],
+  "dependencies": [
+    {
+      "end": 79,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Verified current account guard"
+    },
+    {
+      "end": 4,
+      "path": "web/src/communication-preference.ts",
+      "start": 1,
+      "symbol": "Exact optional-setting contract"
+    },
+    {
+      "end": 280,
+      "path": "flutter/lib/identity_api.dart",
+      "start": 1,
+      "symbol": "Dedicated transport enforces completed preference response and current session"
+    },
+    {
+      "end": 67,
+      "path": "web/src/api.ts",
+      "start": 1,
+      "symbol": "Browser transports exact session-bound HTTP status"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "flutter/lib/communication_preference_receipt.dart",
+      1,
+      8
+    ],
+    [
+      "flutter/lib/communication_preferences.dart",
+      1,
+      104
+    ],
+    [
+      "flutter/lib/identity_api.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/identity_api.dart",
+      161,
+      280
+    ],
+    [
+      "flutter/test/communication_preferences_test.dart",
+      1,
+      81
+    ],
+    [
+      "scripts/test-communication-preferences.sql",
+      1,
+      65
+    ],
+    [
+      "supabase/migrations/20261205000001_identity_communication_preferences.sql",
+      1,
+      43
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1441,
+      1600
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1601,
+      1760
+    ],
+    [
+      "web/src/CommunicationPreferences.tsx",
+      1,
+      70
+    ],
+    [
+      "web/src/api.ts",
+      1,
+      67
+    ],
+    [
+      "web/src/communication-preference.ts",
+      1,
+      11
+    ],
+    [
+      "web/test/communication-preference.test.mjs",
+      1,
+      23
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/communication-preference.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/communication_preferences_test.dart"
+      ]
+    },
+    {
+      "check_id": "disposable-postgresql",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-communication-preferences.sql"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-communication-preferences.sql"
+      ]
+    },
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/communication_preferences_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/communication-preference.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity implements an optional email preference scoped to the authenticated customer; the default is off and only real transitions are audited.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "flutter/lib/communication_preference_receipt.dart",
+    "flutter/lib/communication_preferences.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/test/communication_preferences_test.dart",
+    "scripts/test-communication-preferences.sql",
+    "supabase/migrations/20261205000001_identity_communication_preferences.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/CommunicationPreferences.tsx",
+    "web/src/api.ts",
+    "web/src/communication-preference.ts",
+    "web/test/communication-preference.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 718,
+      "path": "backend/src/server.ts",
+      "start": 690,
+      "symbol": "Optional preference read and audited account-scoped change"
+    },
+    {
+      "end": 43,
+      "path": "supabase/migrations/20261205000001_identity_communication_preferences.sql",
+      "start": 1,
+      "symbol": "Default-off setting and transactional audit; mandatory mail is not configurable"
+    },
+    {
+      "end": 70,
+      "path": "web/src/CommunicationPreferences.tsx",
+      "start": 1,
+      "symbol": "Reference web preference editor and session guard"
+    },
+    {
+      "end": 103,
+      "path": "flutter/lib/communication_preferences.dart",
+      "start": 1,
+      "symbol": "Native preference editor and session guard"
+    },
+    {
+      "end": 8,
+      "path": "flutter/lib/communication_preference_receipt.dart",
+      "start": 1,
+      "symbol": "Exact 200 and single boolean result"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1628,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1506,
+      "symbol": "Disposable preference, privacy, export and audit qualification"
+    },
+    {
+      "end": 65,
+      "path": "scripts/test-communication-preferences.sql",
+      "start": 1,
+      "symbol": "Scoped opt-in and opt-out with audit"
+    },
+    {
+      "end": 11,
+      "path": "web/test/communication-preference.test.mjs",
+      "start": 1,
+      "symbol": "Exact preference receipt"
+    },
+    {
+      "end": 56,
+      "path": "flutter/test/communication_preferences_test.dart",
+      "start": 1,
+      "symbol": "Native preference receipt and errors"
+    }
+  ]
+}

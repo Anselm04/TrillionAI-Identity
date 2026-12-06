@@ -21,3 +21,10 @@ commercial reference in [AGENTS.md](../../AGENTS.md)); `internal/api/api.go`
 (`2c3541526509817525723ffb6a90f37f05d3ba5c`) configures CORS as a separate
 HTTP middleware. Identity retains its own exact-origin, no-credentials policy;
 it does not copy GoTrue's credentialed CORS or source.
+
+The reference browser API transport also explicitly omits ambient
+credentials, including when API and product share an origin. Protected
+requests still supply their explicit session bearer and public requests
+remain unauthenticated. The transport fixture checks the fetch options
+and that the request is sent once; independently configured product
+adapters are outside this reference check.

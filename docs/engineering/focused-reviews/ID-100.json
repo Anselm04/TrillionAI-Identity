@@ -1,0 +1,142 @@
+{
+  "blockers": [
+    "Configured billing cancellation, product-owned erasure, retention and real installed workflows require separate authorized acceptance."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "backend/src/server.ts",
+      961,
+      1120
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2561,
+      2720
+    ],
+    [
+      "web/src/DeletionReadiness.tsx",
+      1,
+      61
+    ],
+    [
+      "web/src/deletion-readiness-receipt.ts",
+      1,
+      26
+    ],
+    [
+      "web/test/deletion-readiness-receipt.test.mjs",
+      1,
+      20
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/deletion-readiness-receipt.test.mjs"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/deletion-readiness-receipt.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The customer-owned deletion workflow checks password, ownership, product cleanup, billing and audit before permanent removal. The browser readiness message is advisory and bound to the verified signed-in session; it grants no deletion permission.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/hooks.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/DeletionReadiness.tsx",
+    "web/src/api.ts",
+    "web/src/deletion-readiness-receipt.ts",
+    "web/test/deletion-readiness-receipt.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 810,
+      "path": "backend/src/server.ts",
+      "start": 798,
+      "symbol": "Advisory server readiness computed for the caller"
+    },
+    {
+      "end": 988,
+      "path": "backend/src/server.ts",
+      "start": 934,
+      "symbol": "Customer-owned deletion with reauthentication, holds, scoped billing and audit"
+    },
+    {
+      "end": 61,
+      "path": "web/src/DeletionReadiness.tsx",
+      "start": 1,
+      "symbol": "Captured browser session and unconfirmed readiness"
+    },
+    {
+      "end": 26,
+      "path": "web/src/deletion-readiness-receipt.ts",
+      "start": 1,
+      "symbol": "Strict five-field advisory receipt and inconsistent result rejection"
+    }
+  ],
+  "tests": [
+    {
+      "end": 20,
+      "path": "web/test/deletion-readiness-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Pure browser advisory eligibility checks"
+    },
+    {
+      "end": 2700,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2615,
+      "symbol": "Synthetic Identity account deletion acceptance"
+    }
+  ]
+}

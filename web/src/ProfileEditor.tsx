@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
-import { pendingProfileName, profileNameLimit, savedProfileName } from "./profile-editor-state";
+import { confirmedProfileName, pendingProfileName, profileNameLimit } from "./profile-editor-state";
 import { RequestGeneration } from "./request-generation";
+import { IdentityStatus } from "./IdentityStatus";
 import type { ClientSessionSnapshot } from "./session-continuity";
 
 /** Parent keys this by Auth session, not rotating access token. */
@@ -20,7 +21,7 @@ export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
     setMessage("");
     const result = await api("/account/profile", "GET", undefined, snapshot);
     if (!generation.current.isCurrent(ticket)) return;
-    const name = result.ok ? savedProfileName(result.data) : null;
+    const name = result.ok ? confirmedProfileName(result.status, result.data) : null;
     if (name === null) {
       setMessage("Could not load your profile.");
     } else {
@@ -44,10 +45,13 @@ export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
     const ticket = generation.current.begin();
     const result = await api("/account/profile", "PATCH", { display_name: next }, session);
     if (!generation.current.isCurrent(ticket)) return;
-    if (result.ok) {
+    if (result.ok && confirmedProfileName(result.status, result.data) === next) {
       setSaved(next);
       setDraft(next);
       setMessage("Profile saved.");
+    } else if (result.ok || result.status === 0 || result.status >= 500) {
+      setSaved(null);
+      setMessage("The change could not be confirmed. Reload to see your saved profile.");
     } else {
       setMessage("Could not save your profile. Please retry.");
     }
@@ -55,8 +59,8 @@ export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
     setWorking(false);
   }
 
-  return <section>
-    <h2>Profile</h2>
+  return <section aria-labelledby="profile-editor-heading">
+    <h2 id="profile-editor-heading">Profile</h2>
     <label>Display name
       <input value={draft} maxLength={profileNameLimit} disabled={saved === null || working}
         onChange={event => setDraft(event.target.value)}/>
@@ -64,6 +68,6 @@ export function ProfileEditor({ session }: { session: ClientSessionSnapshot }) {
     <button type="button" disabled={working || pendingProfileName(saved, draft) === undefined}
       onClick={() => void save()}>Save profile</button>
     {saved === null && !working && <button type="button" onClick={() => void load(session)}>Retry profile load</button>}
-    {(working || message) && <p role="status">{working ? (saved === null ? "Loading profile…" : "Saving profile…") : message}</p>}
+    <IdentityStatus message={working ? (saved === null ? "Loading profile…" : "Saving profile…") : message}/>
   </section>;
 }

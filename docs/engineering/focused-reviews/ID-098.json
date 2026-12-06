@@ -1,0 +1,165 @@
+{
+  "blockers": [
+    "Enable authorized owner restoration and the approved customer action in installed products."
+  ],
+  "dependencies": [
+    {
+      "end": 7,
+      "path": "docs/engineering/account-state-qualification.md",
+      "start": 1,
+      "symbol": "suspension"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "backend/src/server.ts",
+      1441,
+      1600
+    ],
+    [
+      "backend/test/customer-lifecycle-holds.test.mjs",
+      1,
+      66
+    ],
+    [
+      "docs/engineering/account-state-qualification.md",
+      1,
+      29
+    ],
+    [
+      "scripts/test-customer-account-pause.sql",
+      1,
+      47
+    ],
+    [
+      "supabase/migrations/20261206120024_identity_customer_account_pause.sql",
+      1,
+      41
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/customer-lifecycle-holds.test.mjs"
+      ]
+    },
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-customer-account-pause.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The default-off customer route applies a reversible account hold after password proof and revokes sessions. The existing authorized owner restores only the exact inspected hold.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "docs/engineering/account-state-qualification.md",
+    "supabase/migrations/20261206120024_identity_customer_account_pause.sql",
+    "backend/test/customer-lifecycle-holds.test.mjs",
+    "scripts/test-customer-account-pause.sql"
+  ],
+  "searches": [
+    {
+      "expression": "deactivat|banned_until|account.state|suspended",
+      "matches": 33,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 35,
+      "path": "backend/src/guards.ts",
+      "start": 21,
+      "symbol": "auth.getUser"
+    },
+    {
+      "end": 940,
+      "path": "backend/src/server.ts",
+      "start": 934,
+      "symbol": "app.delete(\"/account\""
+    },
+    {
+      "end": 1484,
+      "path": "backend/src/server.ts",
+      "start": 1477,
+      "symbol": "IDENTITY_OWNER_CUSTOMER_SUSPENSION"
+    },
+    {
+      "end": 920,
+      "path": "backend/src/server.ts",
+      "start": 915,
+      "symbol": "path:\"/account/deactivate\""
+    },
+    {
+      "end": 11,
+      "path": "supabase/migrations/20261206120024_identity_customer_account_pause.sql",
+      "start": 6,
+      "symbol": "create function public.identity_customer_pause_account"
+    }
+  ],
+  "tests": [
+    {
+      "end": 11,
+      "path": "backend/test/customer-lifecycle-holds.test.mjs",
+      "start": 6,
+      "symbol": "reversible soft deletion needs exact confirmation"
+    },
+    {
+      "end": 46,
+      "path": "scripts/test-customer-account-pause.sql",
+      "start": 41,
+      "symbol": "restoration failed exact-hold checks"
+    }
+  ]
+}

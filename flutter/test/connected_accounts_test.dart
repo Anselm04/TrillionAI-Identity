@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -62,6 +63,30 @@ void main() {
     responseOwner = foreign;
     await expectLater(identity.listConnectedAccounts(), throwsStateError);
     expect(calls, 5);
+  });
+
+  testWidgets('stalled read is unavailable and late labels never reappear', (tester) async {
+    final pending = Completer<List<ConnectedAccountProvider>>();
+    var reads = 0;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: ConnectedAccounts(
+      load: () async {
+        reads++;
+        if (reads == 1) return pending.future;
+        return [ConnectedAccountProvider.email];
+      },
+    ))));
+    expect(find.text('Checking connected accounts.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pump();
+    expect(find.text('Connected account information is unavailable.'), findsOneWidget);
+    expect(reads, 1);
+    pending.complete([ConnectedAccountProvider.apple]);
+    await tester.pump();
+    expect(find.text('Apple'), findsNothing);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(reads, 2);
+    expect(find.text('Email'), findsOneWidget);
   });
 
   testWidgets('renders only fixed labels and clears them before retry', (tester) async {

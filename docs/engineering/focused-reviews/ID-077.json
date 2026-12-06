@@ -1,0 +1,147 @@
+{
+  "blockers": [
+    "Authorize the provider hook and route the private audit signal to the approved recipient or monitoring consumer."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/config.ts",
+      1,
+      108
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/server.ts",
+      481,
+      640
+    ],
+    [
+      "backend/src/shared-rate.ts",
+      1,
+      73
+    ],
+    [
+      "scripts/test-password-risk-policy.sql",
+      1,
+      54
+    ],
+    [
+      "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+      1,
+      45
+    ],
+    [
+      "supabase/migrations/20261206120021_identity_password_risk_policy.sql",
+      1,
+      133
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-password-risk-policy.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "An opt-in provider policy records an auditable signal when an actual new session succeeds after a configured number of recent failed password proofs. Existing API denial signals remain available.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/server.ts",
+    "backend/src/shared-rate.ts",
+    "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+    "backend/src/config.ts",
+    "supabase/migrations/20261206120021_identity_password_risk_policy.sql",
+    "scripts/test-password-risk-policy.sql"
+  ],
+  "searches": [
+    {
+      "expression": "recorded.password.sign|suspicious.sign|risk.sign|login.history",
+      "matches": 26,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 542,
+      "path": "backend/src/server.ts",
+      "start": 536,
+      "symbol": "recorded-password-sign-ins"
+    },
+    {
+      "end": 15,
+      "path": "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
+      "start": 9,
+      "symbol": "identity_list_recorded_password_signins"
+    },
+    {
+      "end": 64,
+      "path": "backend/src/shared-rate.ts",
+      "start": 58,
+      "symbol": "accountRateOutcome"
+    },
+    {
+      "end": 63,
+      "path": "backend/src/config.ts",
+      "start": 51,
+      "symbol": "IDENTITY_LOGIN_DENIAL_SIGNAL:"
+    },
+    {
+      "end": 289,
+      "path": "backend/src/server.ts",
+      "start": 283,
+      "symbol": "void observePasswordDenial"
+    },
+    {
+      "end": 113,
+      "path": "supabase/migrations/20261206120021_identity_password_risk_policy.sql",
+      "start": 108,
+      "symbol": "create trigger identity_observe_password_risk_session"
+    }
+  ],
+  "tests": [
+    {
+      "end": 41,
+      "path": "scripts/test-password-risk-policy.sql",
+      "start": 36,
+      "symbol": "risk observation duplicated"
+    }
+  ]
+}

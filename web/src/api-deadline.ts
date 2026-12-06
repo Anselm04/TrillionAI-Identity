@@ -11,7 +11,8 @@ export class IdentityApiDeadlineExceeded extends Error {
 export async function readIdentityApiResponse(url: URL, request: RequestInit, timeoutMs = identityApiTimeoutMs) {
   const signal = AbortSignal.timeout(timeoutMs);
   try {
-    const response = await fetch(url, { ...request, signal });
+    // This is a Bearer-only API, even when a product shares the API origin.
+    const response = await fetch(url, { ...request, credentials: "omit", signal });
     const data: unknown = await response.json().catch(() => ({}));
     // Never interpret an incomplete response body as successful JSON.
     signal.throwIfAborted();

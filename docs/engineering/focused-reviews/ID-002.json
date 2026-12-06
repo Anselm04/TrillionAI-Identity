@@ -1,0 +1,89 @@
+{
+  "blockers": [
+    "Approve the username identifier mode, normalization, uniqueness and rename policy together with ID-026 and ID-094."
+  ],
+  "dependencies": [
+    {
+      "end": 176,
+      "path": "backend/src/server.ts",
+      "start": 170,
+      "symbol": "app.post(\"/auth/register\""
+    },
+    {
+      "end": 358,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 352,
+      "symbol": "signUp:"
+    },
+    {
+      "end": 67,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "start": 61,
+      "symbol": "| 2 |"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "not applicable",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "docs/engineering/identity-closeout-checklist.md",
+      1,
+      160
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ]
+  ],
+  "integration": [],
+  "owner_or_provider_contract_pending": true,
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Username authentication now supports one explicitly claimed alias after verified customer signup. This ID covers the distinct deferred signup or rename capability.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/server.ts",
+    "docs/engineering/identity-closeout-checklist.md",
+    "web/src/identity-auth-client.ts"
+  ],
+  "searches": [
+    {
+      "expression": "username|user_name|display_name",
+      "matches": 41,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [],
+  "tests": []
+}

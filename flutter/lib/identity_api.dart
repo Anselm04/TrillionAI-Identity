@@ -1,9 +1,19 @@
+import 'public_identity_acknowledgement.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'session_continuity.dart';
+import 'session_inventory_receipt.dart';
+import 'developer_client_receipt.dart';
+import 'team_administration_receipt.dart';
+import 'support_view_payload.dart';
+import 'recovery_approval_receipt.dart';
+import 'communication_preference_receipt.dart';
+import 'profile_response_receipt.dart';
+import 'owner_step_up_context.dart';
+import 'recorded_password_sign_ins_receipt.dart';
 
 const apiUrl = String.fromEnvironment('IDENTITY_API_URL',
     defaultValue: kDebugMode ? 'http://10.0.2.2:3000' : '');
@@ -105,15 +115,100 @@ class IdentityApi {
       throw IdentityRequestException(response.statusCode,
         data['error']?.toString() ?? 'Request failed', data);
     }
-    final receipt = data['message'];
-    if (response.statusCode != 202 || receipt is! String || receipt.trim().isEmpty) {
+    if (!confirmedPublicIdentityAcknowledgement(path,response.statusCode,data)) {
       throw StateError('Invalid identity API response.');
     }
     return data;
   }
 
   Future<Map<String, dynamic>> request(String method, String path,
-      [Object? body]) async {
+      [Object? body]) => _request(method, path, body: body);
+
+  Future<bool> readOwnerStepUp(Session expected) async {
+    final active = client.auth.currentSession;
+    if (!sameIdentitySession(expected.accessToken, expected.user.id,
+        active?.accessToken, active?.user.id)) {
+      throw StateError('Session changed. Please retry.');
+    }
+    await _request('GET', '/owner/ping', requireOwnerStepUpReceipt: true);
+    return true;
+  }
+
+  Future<Map<String, dynamic>> readAccountSessions(Session expected) {
+    final active = client.auth.currentSession;
+    if (!sameIdentitySession(expected.accessToken, expected.user.id,
+        active?.accessToken, active?.user.id)) {
+      throw StateError('Session changed. Please retry.');
+    }
+    return _request('GET', '/account/sessions',
+        requireSessionInventoryReceipt: true);
+  }
+
+  Future<Map<String, dynamic>> readRecordedPasswordSignIns(Session expected) {
+    final active = client.auth.currentSession;
+    if (!sameIdentitySession(expected.accessToken, expected.user.id,
+        active?.accessToken, active?.user.id)) {
+      throw StateError('Session changed. Please retry.');
+    }
+    return _request('GET', '/account/recorded-password-sign-ins',
+        requireRecordedPasswordSignInsReceipt: true);
+  }
+
+  Future<void> revokeAccountSession(String id) async {
+    await _request('DELETE', '/account/sessions/' + Uri.encodeComponent(id),
+      requireRevocationReceipt: true);
+  }
+
+  Future<Map<String, dynamic>> requestDeveloperMutation(
+      String method, String path, int expectedStatus, [Object? body]) {
+    if (!((method == 'POST' && expectedStatus == 201) ||
+          (method == 'DELETE' && expectedStatus == 204))) {
+      throw ArgumentError('Unsupported developer registry receipt status.');
+    }
+    return _request(method, path, body: body, developerReceiptStatus: expectedStatus);
+  }
+
+  Future<Map<String, dynamic>> requestTeamMutation(
+      String method, String path, int expectedStatus, [Object? body]) {
+    if (!((method == 'POST' && expectedStatus == 201) ||
+          ((method == 'PATCH' || method == 'DELETE') && expectedStatus == 204))) {
+      throw ArgumentError('Unsupported team administration receipt status.');
+    }
+    return _request(method, path, body: body, teamReceiptStatus: expectedStatus);
+  }
+
+  Future<Map<String, dynamic>> requestSupportConsent({required bool revoke}) {
+    return _request(revoke ? 'DELETE' : 'POST', '/account/support-view',
+        body: revoke ? null : {'confirmation':'ALLOW_READ_ONLY_SUPPORT'},
+        supportConsentStatus: revoke ? 204 : 201);
+  }
+
+  Future<Map<String, dynamic>> readSupportView(String grantId) =>
+      _request('POST','/owner/support-view/read',
+          body:{'grant_id':grantId},supportConsentStatus:200);
+
+  Future<Map<String, dynamic>> requestRecoveryReview(
+      String method,String path,int expectedStatus,[Object? body]) =>
+      _request(method,path,body:body,recoveryExpectedStatus:expectedStatus);
+
+  Future<Map<String, dynamic>> requestCommunicationPreferences(String method, [Object? body]) {
+    if (method != 'GET' && method != 'PATCH') throw ArgumentError('Unsupported preference request.');
+    return _request(method, '/account/communication-preferences', body: body, requirePreferenceReceipt: true);
+  }
+
+  Future<Map<String, dynamic>> requestAccountProfile(String method, [Object? body]) {
+    if (method != 'GET' && method != 'PATCH') throw ArgumentError('Unsupported profile request.');
+    return _request(method, '/account/profile', body: body, requireProfileReceipt: true);
+  }
+
+  Future<Map<String, dynamic>> _request(String method, String path,
+      {Object? body, bool requireRevocationReceipt = false,
+       int? developerReceiptStatus, int? teamReceiptStatus, int? supportConsentStatus,
+       int? recoveryExpectedStatus, bool requirePreferenceReceipt = false,
+       bool requireProfileReceipt = false,
+       bool requireSessionInventoryReceipt = false,
+       bool requireOwnerStepUpReceipt = false,
+       bool requireRecordedPasswordSignInsReceipt = false}) async {
     final started = client.auth.currentSession;
     final token = started?.accessToken;
     if (token == null) throw StateError('Please sign in.');
@@ -128,6 +223,26 @@ class IdentityApi {
       if (body != null) req.body = jsonEncode(body);
       return req.send();
     });
+    if (requireRevocationReceipt &&
+        !sessionRevocationConfirmed(response.statusCode, response.body)) {
+      throw StateError('Session revocation could not be verified. Reload sessions before trying again.');
+    }
+    if (developerReceiptStatus != null && !developerMutationReceiptConfirmed(
+        developerReceiptStatus, response.statusCode, response.body)) {
+      throw StateError('The application registry response could not be verified.');
+    }
+    if (teamReceiptStatus != null && !confirmedTeamMutation(
+        teamReceiptStatus, response.statusCode, response.body)) {
+      throw StateError('The team change could not be confirmed. Refresh before trying again.');
+    }
+    if (supportConsentStatus != null && !confirmedSupportConsentResponse(
+        supportConsentStatus, response.statusCode, response.body)) {
+      throw StateError('The support consent change could not be confirmed.');
+    }
+    if (recoveryExpectedStatus != null && !recoveryReceiptStatus(
+        recoveryExpectedStatus, response.statusCode, response.body)) {
+      throw StateError('The recovery operation could not be confirmed.');
+    }
     final decoded = response.statusCode == 204 && response.body.trim().isEmpty ? <String,dynamic>{} : jsonDecode(response.body);
     final data = decoded is Map<String, dynamic>
         ? decoded : <String, dynamic>{};
@@ -141,6 +256,24 @@ class IdentityApi {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw IdentityRequestException(response.statusCode,
         data['error']?.toString() ?? 'Request failed', data);
+    }
+    if (requirePreferenceReceipt && confirmedOptionalEmailPreference(response.statusCode, data) == null) {
+      throw StateError('The communication preference could not be confirmed.');
+    }
+    if (requireProfileReceipt && confirmedProfileName(response.statusCode, data) == null) {
+      throw StateError('The profile response could not be confirmed.');
+    }
+    if (requireSessionInventoryReceipt &&
+        !sessionInventoryEnvelopeConfirmed(response.statusCode, data)) {
+      throw StateError('Session inventory could not be verified.');
+    }
+    if (requireOwnerStepUpReceipt &&
+        !ownerStepUpReceiptConfirmed(response.statusCode, data)) {
+      throw StateError('Privileged access not confirmed.');
+    }
+    if (requireRecordedPasswordSignInsReceipt &&
+        confirmedRecordedPasswordSignIns(response.statusCode, data) == null) {
+      throw StateError('The recorded sign-ins response could not be confirmed.');
     }
     return data;
   }

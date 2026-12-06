@@ -1,0 +1,3391 @@
+{
+  "consumer_integration_blockers": [
+    {
+      "consumer_constraint": "2.15.4",
+      "consumer_manifest": "frontend/pubspec.yaml",
+      "consumer_revision": "9ebf3f01949926a23ebe6a69f3129ff8324349cb",
+      "dependency": "supabase_flutter",
+      "id": "TESTLAB-IDENTITY-254",
+      "identity_constraint": "^2.18.3",
+      "next_action": "In the separately authorized TestLab integration phase, adopt a compatible TestLab toolchain and dependency resolution, verify protected PKCE storage and rerun the enabled consumer web build against this Identity source candidate.",
+      "observed_failure": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47506071000",
+      "pull_request": "https://github.com/Anselm04/TrillionAI-Identity/pull/254",
+      "pull_request_head": "ba5e627475acf366a093451b25a3a2fbed79205d",
+      "requirements": [
+        "ID-049",
+        "ID-127",
+        "ID-130"
+      ],
+      "stage": "TestLab integration",
+      "status": "blocked"
+    }
+  ],
+  "engineering_evidence_register": "current-requirements.json",
+  "identity_engineering_ci": "47592918286",
+  "identity_source_candidate": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "qualification_stage": "independent TestLab",
+  "qualification_status": "pending",
+  "requirements": [
+    {
+      "id": "ID-001",
+      "prerequisites": [
+        "Hosted SMTP signup and real installed device flows remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-001.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication"
+      ],
+      "title": "Email/password signup"
+    },
+    {
+      "id": "ID-002",
+      "prerequisites": [
+        "Approve the username identifier mode, normalization, uniqueness and rename policy together with ID-026 and ID-094."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-002.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "not applicable",
+      "status": "pending",
+      "suite_ids": [
+        "authentication"
+      ],
+      "title": "Username signup"
+    },
+    {
+      "id": "ID-003",
+      "prerequisites": [
+        "Requires an approved configured SMS provider, confirmed-phone Auth settings and applicable client delivery acceptance."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-003.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers"
+      ],
+      "title": "Phone signup with SMS verification"
+    },
+    {
+      "id": "ID-004",
+      "prerequisites": [
+        "Google, Apple and Facebook credentials, trusted callbacks and end-to-end consent require approved product/provider configuration."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-004.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers"
+      ],
+      "title": "Social signup Google Apple Facebook"
+    },
+    {
+      "id": "ID-005",
+      "prerequisites": [
+        "Hosted email delivery, installed product callbacks and signed-device acceptance remain separate."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-005.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers"
+      ],
+      "title": "Magic link"
+    },
+    {
+      "id": "ID-006",
+      "prerequisites": [
+        "Hosted email delivery, installed product callbacks and signed-device acceptance remain separate."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-006.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers"
+      ],
+      "title": "Email OTP"
+    },
+    {
+      "id": "ID-007",
+      "prerequisites": [
+        "Real relying-party configuration, platform authenticator prompts, host integration and signed-device acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-007.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "native-devices",
+        "hosted-providers"
+      ],
+      "title": "Passkeys"
+    },
+    {
+      "id": "ID-008",
+      "prerequisites": [
+        "Real OS biometric prompt, host integration and installed signed-device acceptance must be separately verified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-008.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "native-devices",
+        "user-experience-and-policy"
+      ],
+      "title": "Local biometric unlock"
+    },
+    {
+      "id": "ID-009",
+      "prerequisites": [
+        "Hosted anonymous signup and a product-specific guest permissions/UI policy are not enabled or authorized by this review."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-009.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication"
+      ],
+      "title": "Anonymous account and conversion"
+    },
+    {
+      "id": "ID-010",
+      "prerequisites": [
+        "Actual operator and signed-device acceptance and approved hosted admission configuration remain open."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-010.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication"
+      ],
+      "title": "Invite-only signup and waitlists"
+    },
+    {
+      "id": "ID-011",
+      "prerequisites": [
+        "Provider-direct pathways and timing policy require configured-host acceptance."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-011.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Availability checks without enumeration"
+    },
+    {
+      "id": "ID-012",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-012.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Input validation"
+    },
+    {
+      "id": "ID-013",
+      "prerequisites": [
+        "Approved real publication, configured product presentation, hosted acceptance and signed-device review remain unqualified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-013.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Versioned terms/privacy consent"
+    },
+    {
+      "id": "ID-014",
+      "prerequisites": [
+        "Provide the approved age classification and guardian evidence policy, custody and issuer before activating a version."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-014.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Age and parental consent"
+    },
+    {
+      "id": "ID-015",
+      "prerequisites": [
+        "Embedded host onboarding and signed-device installed acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-015.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "native-devices",
+        "user-experience-and-policy"
+      ],
+      "title": "Welcome and onboarding"
+    },
+    {
+      "id": "ID-016",
+      "prerequisites": [
+        "Hosted email, installed callback and real signed-device acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-016.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "native-devices",
+        "hosted-providers",
+        "user-experience-and-policy"
+      ],
+      "title": "Email verification"
+    },
+    {
+      "id": "ID-017",
+      "prerequisites": [
+        "Hosted email delivery, callback, and real signed-device acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-017.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "capacity-and-resilience",
+        "user-experience-and-policy"
+      ],
+      "title": "Resend verification"
+    },
+    {
+      "id": "ID-018",
+      "prerequisites": [
+        "Hosted policy configuration, additional link classes and signed-device acceptance remain unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-018.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers"
+      ],
+      "title": "Single-use expiring links"
+    },
+    {
+      "id": "ID-019",
+      "prerequisites": [
+        "Requires an approved configured SMS provider, confirmed-phone Auth settings and applicable client delivery acceptance."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-019.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "native-devices",
+        "hosted-providers"
+      ],
+      "title": "Phone SMS OTP"
+    },
+    {
+      "id": "ID-020",
+      "prerequisites": [
+        "Maintained real denylist contents, owner-approved rollout and hosted hook acceptance are operational prerequisites; nothing was applied."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-020.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers"
+      ],
+      "title": "Disposable email blocking"
+    },
+    {
+      "id": "ID-021",
+      "prerequisites": [
+        "Configured provider duplicate policy and installed signup acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-021.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries"
+      ],
+      "title": "Duplicate account prevention"
+    },
+    {
+      "id": "ID-022",
+      "prerequisites": [
+        "The host owns its challenge widget. Actual provider keys, allowed domains and end-to-end challenge acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-022.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "native-devices",
+        "hosted-providers",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "CAPTCHA"
+    },
+    {
+      "id": "ID-023",
+      "prerequisites": [
+        "Choose and authorize the KYC provider, required evidence, jurisdictions, retention and costs. Authentication contact verification stays separate."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-023.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "not applicable",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "user-experience-and-policy"
+      ],
+      "title": "Optional KYC"
+    },
+    {
+      "id": "ID-024",
+      "prerequisites": [
+        "Approved hosted domain policy and live delivery are not established by disposable provider evidence."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-024.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "Domain restrictions"
+    },
+    {
+      "id": "ID-025",
+      "prerequisites": [
+        "Hosted authenticators and installed product sign-in remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-025.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication"
+      ],
+      "title": "Email/password login"
+    },
+    {
+      "id": "ID-026",
+      "prerequisites": [
+        "Enable approved customer username presentation and shared rate controls for the configured product."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-026.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication"
+      ],
+      "title": "Username phone social magic link passkey login"
+    },
+    {
+      "id": "ID-027",
+      "prerequisites": [
+        "Hosted provider-specific messages and installed interface acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-027.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "capacity-and-resilience",
+        "user-experience-and-policy"
+      ],
+      "title": "Generic credential errors"
+    },
+    {
+      "id": "ID-028",
+      "prerequisites": [
+        "Installed product and signed-device preference remain in TestLab scope."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-028.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "native-devices",
+        "user-experience-and-policy"
+      ],
+      "title": "Remember me"
+    },
+    {
+      "id": "ID-029",
+      "prerequisites": [
+        "Actual product and signed-device callback routing remains external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-029.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "cross-product",
+        "native-devices",
+        "hosted-providers"
+      ],
+      "title": "Safe redirects"
+    },
+    {
+      "id": "ID-030",
+      "prerequisites": [
+        "Installed-product protections and signed-device acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-030.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "cross-product",
+        "user-experience-and-policy"
+      ],
+      "title": "Protected pages"
+    },
+    {
+      "id": "ID-031",
+      "prerequisites": [
+        "Approve a cross-device sign-in protocol, intended account confirmation and device binding. Existing TOTP QR enrollment is a separate capability."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-031.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "not applicable",
+      "status": "pending",
+      "suite_ids": [
+        "authentication"
+      ],
+      "title": "QR login"
+    },
+    {
+      "id": "ID-032",
+      "prerequisites": [
+        "Configured SAML IdP acceptance, actual product integration and signed-device callbacks remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-032.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "cross-product",
+        "hosted-providers"
+      ],
+      "title": "OIDC/SAML SSO"
+    },
+    {
+      "id": "ID-033",
+      "prerequisites": [
+        "The canonical provider accepts configured Entra SAML but has no native LDAP authentication backend. Supply an approved directory-to-SAML bridge, entity IDs, metadata, mapping and tests before enabling direct directory-dependent claims."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-033.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "partial",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers"
+      ],
+      "title": "Entra ID and LDAP integration"
+    },
+    {
+      "id": "ID-034",
+      "prerequisites": [
+        "Cross-device and hosted operating evidence remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-034.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Session records"
+    },
+    {
+      "id": "ID-035",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-035.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "JWT access tokens"
+    },
+    {
+      "id": "ID-036",
+      "prerequisites": [
+        "Hosted consumers need to exercise the active-session and refresh contract in their own approved test environment."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-036.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "hosted-providers",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Access and refresh tokens"
+    },
+    {
+      "id": "ID-037",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-037.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Refresh flow"
+    },
+    {
+      "id": "ID-038",
+      "prerequisites": [
+        "Hosted operator policy alignment and installed consumer acceptance remain unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-038.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "native-devices",
+        "hosted-providers",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Absolute and idle expiry"
+    },
+    {
+      "id": "ID-039",
+      "prerequisites": [
+        "Any product cookie deployment must independently enforce HttpOnly, Secure, SameSite and appropriate CSRF controls."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-039.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "not applicable",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "cross-product",
+        "security-boundaries"
+      ],
+      "title": "Secure HttpOnly SameSite cookies"
+    },
+    {
+      "id": "ID-040",
+      "prerequisites": [
+        "Hosted endpoint TLS, certificate and reverse-proxy operations, signed-device runtime and differently embedded products require separate acceptance."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-040.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "cross-product",
+        "native-devices",
+        "security-boundaries"
+      ],
+      "title": "HTTPS"
+    },
+    {
+      "id": "ID-041",
+      "prerequisites": [
+        "Hosted and embedded product origins and any alternative cookie-authenticated product flow are not covered by the reference bearer API."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-041.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "cross-product",
+        "security-boundaries"
+      ],
+      "title": "CSRF"
+    },
+    {
+      "id": "ID-042",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-042.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries"
+      ],
+      "title": "XSS"
+    },
+    {
+      "id": "ID-043",
+      "prerequisites": [
+        "Hosted consumer storage and signed-device sessions need separate acceptance."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-043.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries"
+      ],
+      "title": "Session fixation prevention"
+    },
+    {
+      "id": "ID-044",
+      "prerequisites": [
+        "Hosted cross-device and installed product logout acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-044.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Logout"
+    },
+    {
+      "id": "ID-045",
+      "prerequisites": [
+        "Hosted cross-device and installed product logout acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-045.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Global logout"
+    },
+    {
+      "id": "ID-046",
+      "prerequisites": [
+        "Signed-device, installed-product, and hosted session inventory acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-046.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "native-devices",
+        "security-boundaries",
+        "capacity-and-resilience",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Device inventory and revocation"
+    },
+    {
+      "id": "ID-047",
+      "prerequisites": [
+        "Qualify protected per-installation Ed25519 key storage, enrollment UI, rotation and device loss in the installed products."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-047.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Trusted devices"
+    },
+    {
+      "id": "ID-048",
+      "prerequisites": [
+        "Hosted policy, external API consumers and provider session behavior on signed devices remain unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-048.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Concurrent session caps"
+    },
+    {
+      "id": "ID-049",
+      "prerequisites": [
+        "Signed Android/iOS hosts must separately verify actual Keystore/Keychain protection, Android backup exclusions, locked-device behavior, and upgrade/logout on the intended devices."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-049.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "native-devices",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Mobile Keychain/Keystore"
+    },
+    {
+      "id": "ID-050",
+      "prerequisites": [
+        "Hosted and installed product browser behavior remains unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-050.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "capacity-and-resilience",
+        "user-experience-and-policy"
+      ],
+      "title": "Multi-tab sync"
+    },
+    {
+      "id": "ID-051",
+      "prerequisites": [
+        "Hosted policy parity and installed application acceptance remain unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-051.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "user-experience-and-policy"
+      ],
+      "title": "Password rules"
+    },
+    {
+      "id": "ID-052",
+      "prerequisites": [
+        "Hosted forms, installed products and real signed-device input remain unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-052.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "user-experience-and-policy"
+      ],
+      "title": "Strength meter"
+    },
+    {
+      "id": "ID-053",
+      "prerequisites": [
+        "Hosted forms, installed products and real signed-device input remain unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-053.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "user-experience-and-policy"
+      ],
+      "title": "Show/hide password"
+    },
+    {
+      "id": "ID-054",
+      "prerequisites": [
+        "Acceptance with installed password managers and signed host applications remains external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-054.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "native-devices",
+        "user-experience-and-policy"
+      ],
+      "title": "Password manager support"
+    },
+    {
+      "id": "ID-055",
+      "prerequisites": [
+        "The hosted provider and its operational configuration are outside this disposable result."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-055.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "One-way password hashing"
+    },
+    {
+      "id": "ID-056",
+      "prerequisites": [
+        "The hosted provider and its operational configuration are outside this disposable result."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-056.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "Password salting"
+    },
+    {
+      "id": "ID-057",
+      "prerequisites": [
+        "The configured breach-detection service, data policy and hosted outage behavior remain unverified. No external provider was contacted by this fixture."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-057.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Leaked password checks"
+    },
+    {
+      "id": "ID-058",
+      "prerequisites": [
+        "Hosted real mailbox, installed callback and device acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-058.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Forgot password"
+    },
+    {
+      "id": "ID-059",
+      "prerequisites": [
+        "Actual hosted expiry settings, signed-device and installed-product acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-059.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Expiring reset links"
+    },
+    {
+      "id": "ID-060",
+      "prerequisites": [
+        "Configured security notices and actual installed-product/device change and sign-out acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-060.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Current-password change"
+    },
+    {
+      "id": "ID-061",
+      "prerequisites": [
+        "The canonical provider exposes password verification and committed change auditing, but no pre-write password-history hook covering signup, recovery, direct SDK updates and administrative writes. Approve and supply an equivalent provider enforcement contract before storing any history."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-061.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "confirmed missing",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Password history"
+    },
+    {
+      "id": "ID-062",
+      "prerequisites": [
+        "Supply approved tenant policy, enrolled customers and a verified provider password-change audit source. Enable the official verification hook and complete independent recovery checks."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-062.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Optional enterprise password expiry"
+    },
+    {
+      "id": "ID-063",
+      "prerequisites": [
+        "Approve the SMS provider and participating customers, then configure delivery, rate and expiry policy and host SDK challenge presentation. Privileged TOTP stays mandatory."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-063.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "hosted-providers",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "SMS MFA"
+    },
+    {
+      "id": "ID-064",
+      "prerequisites": [
+        "The canonical provider supports email as first-factor proof. It does not provide an issuer-verified email second-factor method in the pinned MFA API. A provider-supported second-factor contract is required."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-064.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "confirmed missing",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "Email MFA"
+    },
+    {
+      "id": "ID-065",
+      "prerequisites": [
+        "Hosted provider configuration and signed-device integration remain external; this does not validate enrolled real accounts or remote readiness."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-065.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "native-devices",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "TOTP"
+    },
+    {
+      "id": "ID-066",
+      "prerequisites": [
+        "Approve a delivery and transaction binding contract for push approval while preserving independent privileged TOTP."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-066.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "not applicable",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "hosted-providers",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Push approval"
+    },
+    {
+      "id": "ID-067",
+      "prerequisites": [
+        "Physical key and signed provider/product acceptance require independent qualification."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-067.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "native-devices",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Hardware security keys"
+    },
+    {
+      "id": "ID-068",
+      "prerequisites": [
+        "Enable and qualify supported Auth recovery-code operations on the approved project and opt in the owning customer UI. Keep independent owner recovery and privileged TOTP."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-068.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "hosted-providers",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Backup codes"
+    },
+    {
+      "id": "ID-069",
+      "prerequisites": [
+        "Hosted provider configuration and signed-device integration remain external; this does not validate enrolled real accounts or remote readiness."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-069.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "MFA enrollment/removal"
+    },
+    {
+      "id": "ID-070",
+      "prerequisites": [
+        "Independent custodian selection and actual enrollment require approval. Configured provider, real operator procedures, and incident handling when the held session is lost remain externally pending."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-070.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Lost factor recovery"
+    },
+    {
+      "id": "ID-071",
+      "prerequisites": [
+        "Hosted provider controls and signed-device owner MFA behavior remain outside this disposable browser qualification."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-071.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Step-up authentication"
+    },
+    {
+      "id": "ID-072",
+      "prerequisites": [
+        "Hosted provider reauthentication policy, actual installed-product enrollment and removal flows, and signed devices remain unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-072.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Reauthentication"
+    },
+    {
+      "id": "ID-073",
+      "prerequisites": [
+        "Direct provider endpoints are not governed by this middleware; configured hosted controls, quota capacity, proxy policy and installed acceptance require final qualification."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-073.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Rate limits"
+    },
+    {
+      "id": "ID-074",
+      "prerequisites": [
+        "Authorize the password verification hook and configure the threshold, window and duration under approved policy."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-074.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Account lockout"
+    },
+    {
+      "id": "ID-075",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-075.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Brute-force protection"
+    },
+    {
+      "id": "ID-076",
+      "prerequisites": [
+        "Real externally configured defenses are an acceptance dependency, not permission to run probes against live accounts or spend."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-076.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "hosted-providers",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Credential stuffing protection"
+    },
+    {
+      "id": "ID-077",
+      "prerequisites": [
+        "Authorize the provider hook and route the private audit signal to the approved recipient or monitoring consumer."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-077.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Suspicious login detection"
+    },
+    {
+      "id": "ID-078",
+      "prerequisites": [
+        "Use a separately approved network or provider policy if the environment requires IP restrictions."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-078.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "IP restrictions"
+    },
+    {
+      "id": "ID-079",
+      "prerequisites": [
+        "Actual bot challenge behavior and permitted host domains require configured Auth and TestLab."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-079.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "hosted-providers",
+        "security-boundaries",
+        "capacity-and-resilience",
+        "user-experience-and-policy"
+      ],
+      "title": "Bot detection"
+    },
+    {
+      "id": "ID-080",
+      "prerequisites": [
+        "Connect an approved source of verified credential-compromise events, exact principal matching and authorized alert/containment operations. The operator intake is available."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-080.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "partial",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Breach monitoring"
+    },
+    {
+      "id": "ID-081",
+      "prerequisites": [
+        "The approved host must install and verify the profile on all real origins."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-081.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries"
+      ],
+      "title": "Security headers"
+    },
+    {
+      "id": "ID-082",
+      "prerequisites": [
+        "Comprehensive negative-path qualification remains independent."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-082.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries"
+      ],
+      "title": "Injection protection"
+    },
+    {
+      "id": "ID-083",
+      "prerequisites": [
+        "Real product callbacks and provider policy qualification remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-083.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "One-time code/link security"
+    },
+    {
+      "id": "ID-084",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-084.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "hosted-providers",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Secret management and rotation"
+    },
+    {
+      "id": "ID-085",
+      "prerequisites": [
+        "Hosted event activation, sender-domain and deliverability evidence, additional alert types and signed-client acceptance need approved configuration and verification."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-085.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "hosted-providers",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Security alerts by email"
+    },
+    {
+      "id": "ID-086",
+      "prerequisites": [
+        "Direct provider and installed-product history aggregation, hosted acceptance and signed-device use remain outside this verified Identity API projection."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-086.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Login history"
+    },
+    {
+      "id": "ID-087",
+      "prerequisites": [
+        "Live approved provider/event coverage, independent witness custody, actual retained exports and restore drills still require configured environments and authorized operators."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-087.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "capacity-and-resilience",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Audit logs"
+    },
+    {
+      "id": "ID-088",
+      "prerequisites": [
+        "Authorized domain and mail owners must supply SPF, DKIM and DMARC plus delivered-message evidence."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-088.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "not applicable",
+      "status": "pending",
+      "suite_ids": [
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "SPF DKIM DMARC"
+    },
+    {
+      "id": "ID-089",
+      "prerequisites": [
+        "Actual template installation, hosted sender and SMTP verification, and signed product callback qualification remain separate."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-089.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "hosted-providers",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Email templates"
+    },
+    {
+      "id": "ID-090",
+      "prerequisites": [
+        "An approved SMS sender and actual delivery/verification are external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-090.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "Optional SMS provider"
+    },
+    {
+      "id": "ID-091",
+      "prerequisites": [
+        "Hosted and signed-device profile editing still need installed-client verification."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-091.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Profile editing"
+    },
+    {
+      "id": "ID-092",
+      "prerequisites": [
+        "Hosted mail transport and callbacks plus signed mobile-device acceptance require configured test environments and authorization."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-092.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Change email with confirmation"
+    },
+    {
+      "id": "ID-093",
+      "prerequisites": [
+        "Configured SMS delivery, hosted provider settings, and signed-device acceptance not tested; no provider was enabled or bought."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-093.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "native-devices",
+        "hosted-providers",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Change phone with verification"
+    },
+    {
+      "id": "ID-094",
+      "prerequisites": [
+        "Approve identifier lifecycle with ID-002 and ID-026. Display-name changes remain available."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-094.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "not applicable",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Change username"
+    },
+    {
+      "id": "ID-095",
+      "prerequisites": [
+        "Approve the contact invitation channel, privacy policy and staffed review workflow. The contact may request review but never changes authentication."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-095.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Recovery contacts"
+    },
+    {
+      "id": "ID-096",
+      "prerequisites": [
+        "Hosted third-party consent, configured direct-provider assurance and signed mobile behavior remain unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-096.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Connected accounts"
+    },
+    {
+      "id": "ID-097",
+      "prerequisites": [
+        "Hosted consent installation and downstream mail delivery that consumes the preference were not established."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-097.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "user-experience-and-policy"
+      ],
+      "title": "Communication preferences"
+    },
+    {
+      "id": "ID-098",
+      "prerequisites": [
+        "Enable authorized owner restoration and the approved customer action in installed products."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-098.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Deactivate account"
+    },
+    {
+      "id": "ID-099",
+      "prerequisites": [
+        "Configured hosted operator use and installed product acceptance remain external. No real account state changed."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-099.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Reactivate account"
+    },
+    {
+      "id": "ID-100",
+      "prerequisites": [
+        "Configured billing cancellation, product-owned erasure, retention and real installed workflows require separate authorized acceptance."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-100.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "capacity-and-resilience",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Permanent deletion"
+    },
+    {
+      "id": "ID-101",
+      "prerequisites": [
+        "Hosted delivery, approved operational support procedures and real product acceptance are not proven by synthetic qualification. Global owner custody and enrollment are tracked separately under ID-070."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-101.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Support-assisted recovery"
+    },
+    {
+      "id": "ID-102",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-102.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Account states"
+    },
+    {
+      "id": "ID-103",
+      "prerequisites": [
+        "Real operator environment and installed product acceptance remain pending. The feature stays off by default."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-103.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "User search"
+    },
+    {
+      "id": "ID-104",
+      "prerequisites": [
+        "Configured hosted operator use and installed product acceptance remain external. No real account state changed."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-104.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Suspend/ban"
+    },
+    {
+      "id": "ID-105",
+      "prerequisites": [
+        "The current self-deletion API deliberately rejects privileged and arbitrary account deletion. Authorize independently verified deletion authority, exact subject approval, product/billing cleanup finality and a freeze on concurrent asset grants before exposing this irreversible operation."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-105.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "confirmed missing",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Admin deletion"
+    },
+    {
+      "id": "ID-106",
+      "prerequisites": [
+        "Hosted delivery and real product/device security acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-106.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "cross-product",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Force reset/logout"
+    },
+    {
+      "id": "ID-107",
+      "prerequisites": [
+        "Real product/device acceptance, hosted retention and actual operator use are not proven by the local receipt fixture. Do not build broader impersonation."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-107.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Audited constrained support impersonation"
+    },
+    {
+      "id": "ID-108",
+      "prerequisites": [
+        "Provide the approved source signature key, exact inventory and product mappings. Activate verified re-enrollment in the named project. Direct transfer of authenticators or existing credentials requires separately approved provider contracts."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-108.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "capacity-and-resilience",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Bulk migration"
+    },
+    {
+      "id": "ID-109",
+      "prerequisites": [
+        "Approve soft-hold and restoration policy. Existing hard deletion needs real product erasure and billing receipts."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-109.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Soft/hard deletion"
+    },
+    {
+      "id": "ID-110",
+      "prerequisites": [
+        "No configured Google, Apple or other provider consent or hosted MFA enforcement was exercised."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-110.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "Account linking"
+    },
+    {
+      "id": "ID-111",
+      "prerequisites": [
+        "Hosted social provider credential and callback configuration remains pending; no real identities were unlinked."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-111.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "Safe unlinking"
+    },
+    {
+      "id": "ID-112",
+      "prerequisites": [
+        "Installed-product tenancy, real-account operations and signed-device acceptance are not established by focused offline tests."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-112.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "capacity-and-resilience"
+      ],
+      "title": "Organisations and teams"
+    },
+    {
+      "id": "ID-113",
+      "prerequisites": [
+        "Installed product acceptance and signed-device callback evidence remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-113.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Team invites"
+    },
+    {
+      "id": "ID-114",
+      "prerequisites": [
+        "Configured domains, hosted product membership enforcement and signed-device flows remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-114.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Domain joining"
+    },
+    {
+      "id": "ID-115",
+      "prerequisites": [
+        "Approve enterprise provisioning scope, organization binding and supported provider. Tenant invites and service keys currently cover separate workflows."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-115.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "not applicable",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "hosted-providers"
+      ],
+      "title": "SCIM provisioning"
+    },
+    {
+      "id": "ID-116",
+      "prerequisites": [
+        "Product-specific tenant data store isolation and production configuration remain installed-product acceptance; no other repository changed."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-116.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries"
+      ],
+      "title": "Tenant isolation"
+    },
+    {
+      "id": "ID-117",
+      "prerequisites": [
+        "Signed-device and integrated-product account switching remain unverified."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-117.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "cross-product",
+        "native-devices",
+        "user-experience-and-policy"
+      ],
+      "title": "Account switching"
+    },
+    {
+      "id": "ID-118",
+      "prerequisites": [
+        "Owner-approved legal document text and installed-client delivery, retention and hosted acceptance require separate evidence."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-118.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Consent records"
+    },
+    {
+      "id": "ID-119",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-119.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Terms reacceptance"
+    },
+    {
+      "id": "ID-120",
+      "prerequisites": [
+        "Product owners must qualify their own analytics and consent policy."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-120.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "not applicable",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "user-experience-and-policy"
+      ],
+      "title": "Nonessential cookie consent"
+    },
+    {
+      "id": "ID-121",
+      "prerequisites": [
+        "Hosted acceptance, authorised product-owned data and retention/export evidence remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-121.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "capacity-and-resilience",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Data export"
+    },
+    {
+      "id": "ID-122",
+      "prerequisites": [
+        "Each product must supply authoritative mapping, deletion evidence and retention rules before enabling the destructive operation."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-122.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "capacity-and-resilience",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Erasure"
+    },
+    {
+      "id": "ID-123",
+      "prerequisites": [
+        "Approve the dataset-specific legal schedule, hold policy, governed invocation and independent audit and product retention."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-123.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "capacity-and-resilience",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Retention"
+    },
+    {
+      "id": "ID-124",
+      "prerequisites": [
+        "Provide legally approved guardian verification, age classification, child-account privacy/retention and installed product restrictions and evidence."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-124.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "partial",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "recovery-and-lifecycle",
+        "user-experience-and-policy"
+      ],
+      "title": "Child protection"
+    },
+    {
+      "id": "ID-125",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-125.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "native-devices",
+        "user-experience-and-policy"
+      ],
+      "title": "Accessibility"
+    },
+    {
+      "id": "ID-126",
+      "prerequisites": [
+        "Hosted project schema and account lifecycle evidence require authorized provider qualification."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-126.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "provider-delegated",
+      "status": "pending",
+      "suite_ids": [
+        "security-boundaries",
+        "capacity-and-resilience",
+        "recovery-and-lifecycle"
+      ],
+      "title": "User database"
+    },
+    {
+      "id": "ID-127",
+      "prerequisites": [
+        "Hosted allowlist and association deployment and signed product devices remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-127.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "native-devices",
+        "hosted-providers",
+        "security-boundaries"
+      ],
+      "title": "Redirect allowlist"
+    },
+    {
+      "id": "ID-128",
+      "prerequisites": [
+        "Actual environment separation and secret-provenance evidence require owner-authorized systems."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-128.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "hosted-providers",
+        "security-boundaries",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Environment separation"
+    },
+    {
+      "id": "ID-129",
+      "prerequisites": [
+        "Rendered browser/signed native and product-dependent acceptance remain separate; no live provider state changes or deployments are authorized."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-129.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "native-devices",
+        "capacity-and-resilience",
+        "user-experience-and-policy"
+      ],
+      "title": "Errors/loading"
+    },
+    {
+      "id": "ID-130",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-130.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "native-devices",
+        "capacity-and-resilience"
+      ],
+      "title": "Flow regression tests"
+    },
+    {
+      "id": "ID-131",
+      "prerequisites": [
+        "Monitoring destination and hosted delivery require an approved operating environment."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-131.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "hosted-providers",
+        "security-boundaries",
+        "capacity-and-resilience",
+        "recovery-and-lifecycle"
+      ],
+      "title": "Monitoring/alerts"
+    },
+    {
+      "id": "ID-132",
+      "prerequisites": [],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-132.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "authentication",
+        "cross-product"
+      ],
+      "title": "Provider selection"
+    },
+    {
+      "id": "ID-133",
+      "prerequisites": [
+        "Actual consuming product authorization and hosted policies remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-133.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "session-and-assurance",
+        "cross-product",
+        "security-boundaries"
+      ],
+      "title": "Authorization and permissions"
+    },
+    {
+      "id": "ID-134",
+      "prerequisites": [
+        "Approved host vault, external consumer cutover, configured entitlements and hosted acceptance remain external."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-134.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "API keys and service accounts"
+    },
+    {
+      "id": "ID-135",
+      "prerequisites": [
+        "Configured provider and installed product entitlement enforcement, pricing, and actual checkout acceptance are outside this offline evidence."
+      ],
+      "qualification_evidence_required": [
+        "Exact source and installed configuration revision",
+        "Executed command or user journey and observed result",
+        "Environment, outcome, and safe evidence reference"
+      ],
+      "review_record": "docs/engineering/focused-reviews/ID-135.json",
+      "reviewed_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "source_status": "implemented",
+      "status": "pending",
+      "suite_ids": [
+        "cross-product",
+        "security-boundaries",
+        "capacity-and-resilience"
+      ],
+      "title": "Subscription entitlements"
+    }
+  ],
+  "suites": [
+    {
+      "environment": "configured browser, Flutter, and backend",
+      "id": "authentication",
+      "prerequisites": [
+        "Authorized disposable or hosted Auth project",
+        "Provider settings and test mailbox/SMS test destination"
+      ],
+      "requirements": [
+        "ID-001",
+        "ID-002",
+        "ID-003",
+        "ID-004",
+        "ID-005",
+        "ID-006",
+        "ID-007",
+        "ID-008",
+        "ID-009",
+        "ID-010",
+        "ID-011",
+        "ID-012",
+        "ID-013",
+        "ID-014",
+        "ID-015",
+        "ID-016",
+        "ID-017",
+        "ID-018",
+        "ID-019",
+        "ID-020",
+        "ID-021",
+        "ID-022",
+        "ID-023",
+        "ID-024",
+        "ID-025",
+        "ID-026",
+        "ID-027",
+        "ID-028",
+        "ID-029",
+        "ID-031",
+        "ID-032",
+        "ID-033",
+        "ID-055",
+        "ID-056",
+        "ID-057",
+        "ID-058",
+        "ID-059",
+        "ID-060",
+        "ID-061",
+        "ID-062",
+        "ID-092",
+        "ID-093",
+        "ID-094",
+        "ID-096",
+        "ID-110",
+        "ID-111",
+        "ID-132"
+      ],
+      "scenarios": [
+        "Exercise enabled sign-up, verification, passwordless, social, passkey and configured federation with exact callbacks.",
+        "Verify abort, denial, expiry, replay, duplicate handling, password validation, recovery and same-account continuity.",
+        "Verify guest signup and conversion preserve the same account, pending credentials stay denied and protected hosts recheck the promoted session.",
+        "Qualify customer username alias isolation, provider-password denial, an expired enterprise password and canonical recovery-based renewal."
+      ],
+      "status": "pending"
+    },
+    {
+      "environment": "web, native, API and provider session inventory",
+      "id": "session-and-assurance",
+      "prerequisites": [
+        "Synthetic customer, administrator and owner roles",
+        "Separate approved recovery custodian for authorized rehearsal"
+      ],
+      "requirements": [
+        "ID-030",
+        "ID-034",
+        "ID-035",
+        "ID-036",
+        "ID-037",
+        "ID-038",
+        "ID-039",
+        "ID-040",
+        "ID-041",
+        "ID-042",
+        "ID-043",
+        "ID-044",
+        "ID-045",
+        "ID-046",
+        "ID-047",
+        "ID-048",
+        "ID-049",
+        "ID-050",
+        "ID-063",
+        "ID-064",
+        "ID-065",
+        "ID-066",
+        "ID-067",
+        "ID-068",
+        "ID-069",
+        "ID-070",
+        "ID-071",
+        "ID-072",
+        "ID-095",
+        "ID-098",
+        "ID-099",
+        "ID-101",
+        "ID-102",
+        "ID-103",
+        "ID-104",
+        "ID-106",
+        "ID-107",
+        "ID-117",
+        "ID-133"
+      ],
+      "scenarios": [
+        "Check OAuth and first-party bearer scope, global and local logout, revocation, expiration, rotation, device limits and account switching.",
+        "Exercise configured MFA enrollment, removal, backup and step-up. Confirm weaker proofs never satisfy privileged TOTP.",
+        "Verify scoped operator lookup, suspension, restoration and consented support across tenants and expired sessions.",
+        "Qualify customer recovery codes, accepted and replayed device proofs, and that an ordinary recovery proof cannot satisfy privileged TOTP.",
+        "Rehearse independent owner factor replacement, failed and interrupted holds, proof challenge expiry/replay, revocation and required audit."
+      ],
+      "status": "pending"
+    },
+    {
+      "environment": "read-only installed web, Flutter and backend consumers",
+      "id": "cross-product",
+      "prerequisites": [
+        "Authorized product mappings, origins, callbacks, tenant roles, entitlement and lifecycle receipts",
+        "TestLab consumer dependency compatibility"
+      ],
+      "requirements": [
+        "ID-029",
+        "ID-030",
+        "ID-032",
+        "ID-039",
+        "ID-040",
+        "ID-041",
+        "ID-083",
+        "ID-084",
+        "ID-097",
+        "ID-100",
+        "ID-106",
+        "ID-108",
+        "ID-109",
+        "ID-112",
+        "ID-113",
+        "ID-114",
+        "ID-115",
+        "ID-116",
+        "ID-117",
+        "ID-118",
+        "ID-119",
+        "ID-120",
+        "ID-121",
+        "ID-122",
+        "ID-123",
+        "ID-127",
+        "ID-128",
+        "ID-130",
+        "ID-132",
+        "ID-133",
+        "ID-134",
+        "ID-135"
+      ],
+      "scenarios": [
+        "Run enabled build with exact source pair. Exercise each approved relying product with same issuer, distinct audience/tenant and separately bound callbacks.",
+        "Verify verified-domain review, invitation consumption, multi-tenant scope, provider/service credentials, entitlements, export, deletion holds and auditable erasure.",
+        "Verify a signed bulk migration admission batch leaves provider confirmation, eligibility, tenant ownership and product asset permissions intact.",
+        "Confirm lifecycle failure, unavailable delegated dependencies, wrong product receipts, billing denials and expired operator approval fail closed."
+      ],
+      "status": "pending"
+    },
+    {
+      "environment": "signed Android and iOS devices",
+      "id": "native-devices",
+      "prerequisites": [
+        "Approved package/team IDs and signing identities",
+        "Hosted link associations and registered relying-party origin"
+      ],
+      "requirements": [
+        "ID-007",
+        "ID-008",
+        "ID-015",
+        "ID-016",
+        "ID-019",
+        "ID-022",
+        "ID-028",
+        "ID-029",
+        "ID-038",
+        "ID-040",
+        "ID-046",
+        "ID-049",
+        "ID-054",
+        "ID-065",
+        "ID-067",
+        "ID-093",
+        "ID-117",
+        "ID-125",
+        "ID-127",
+        "ID-129",
+        "ID-130"
+      ],
+      "scenarios": [
+        "Exercise cold and warm launches, exact Android and iOS callbacks, interruption, secure credential migration, locked-device and backup exclusions.",
+        "Verify native passkeys, supported local unlock, cross-account transitions and signed application logout.",
+        "Verify assistive input, clipboard/autofill, email/SMS delivery, CAPTCHA presentation and native offline/error feedback."
+      ],
+      "status": "pending"
+    },
+    {
+      "environment": "approved hosted provider, mail, webhook and proxy configurations",
+      "id": "hosted-providers",
+      "prerequisites": [
+        "Owner-authorized provider fixtures, mail authentication and abuse control policy",
+        "Callback and issuer key custody and test accounts"
+      ],
+      "requirements": [
+        "ID-003",
+        "ID-004",
+        "ID-005",
+        "ID-006",
+        "ID-007",
+        "ID-016",
+        "ID-017",
+        "ID-018",
+        "ID-019",
+        "ID-020",
+        "ID-022",
+        "ID-023",
+        "ID-024",
+        "ID-029",
+        "ID-032",
+        "ID-033",
+        "ID-035",
+        "ID-036",
+        "ID-038",
+        "ID-055",
+        "ID-056",
+        "ID-057",
+        "ID-059",
+        "ID-063",
+        "ID-064",
+        "ID-066",
+        "ID-068",
+        "ID-076",
+        "ID-079",
+        "ID-083",
+        "ID-084",
+        "ID-085",
+        "ID-088",
+        "ID-089",
+        "ID-090",
+        "ID-092",
+        "ID-093",
+        "ID-110",
+        "ID-111",
+        "ID-115",
+        "ID-127",
+        "ID-128",
+        "ID-131"
+      ],
+      "scenarios": [
+        "Qualify actual configured CAPTCHA success, missing and invalid proof, provider direct-password and OTP abuse controls, disabled optional paths and isolation.",
+        "Verify approved SMS, SMTP delivery and templates, SPF/DKIM/DMARC and configured federation.",
+        "Record secret rotation and provider key cutover, real origins and redirect allowlists, failure modes and monitoring delivery."
+      ],
+      "status": "pending"
+    },
+    {
+      "environment": "isolated security harness plus installed clients",
+      "id": "security-boundaries",
+      "prerequisites": [
+        "Authorized synthetic roles, test tenants and accounts",
+        "Approved security and privacy policies including optional capabilities"
+      ],
+      "requirements": [
+        "ID-011",
+        "ID-012",
+        "ID-013",
+        "ID-014",
+        "ID-021",
+        "ID-022",
+        "ID-024",
+        "ID-027",
+        "ID-034",
+        "ID-035",
+        "ID-036",
+        "ID-037",
+        "ID-038",
+        "ID-039",
+        "ID-040",
+        "ID-041",
+        "ID-042",
+        "ID-043",
+        "ID-044",
+        "ID-045",
+        "ID-046",
+        "ID-047",
+        "ID-048",
+        "ID-049",
+        "ID-050",
+        "ID-055",
+        "ID-056",
+        "ID-057",
+        "ID-058",
+        "ID-059",
+        "ID-060",
+        "ID-061",
+        "ID-062",
+        "ID-063",
+        "ID-064",
+        "ID-065",
+        "ID-066",
+        "ID-067",
+        "ID-068",
+        "ID-069",
+        "ID-070",
+        "ID-071",
+        "ID-072",
+        "ID-073",
+        "ID-074",
+        "ID-075",
+        "ID-076",
+        "ID-077",
+        "ID-078",
+        "ID-079",
+        "ID-080",
+        "ID-081",
+        "ID-082",
+        "ID-083",
+        "ID-084",
+        "ID-085",
+        "ID-086",
+        "ID-087",
+        "ID-088",
+        "ID-089",
+        "ID-090",
+        "ID-091",
+        "ID-092",
+        "ID-093",
+        "ID-094",
+        "ID-095",
+        "ID-096",
+        "ID-100",
+        "ID-101",
+        "ID-103",
+        "ID-104",
+        "ID-105",
+        "ID-106",
+        "ID-107",
+        "ID-110",
+        "ID-111",
+        "ID-113",
+        "ID-114",
+        "ID-116",
+        "ID-118",
+        "ID-119",
+        "ID-120",
+        "ID-121",
+        "ID-122",
+        "ID-123",
+        "ID-124",
+        "ID-126",
+        "ID-127",
+        "ID-128",
+        "ID-131",
+        "ID-133",
+        "ID-134",
+        "ID-135"
+      ],
+      "scenarios": [
+        "Trace protected HTTP and browser origins, input, session binding, nonce/replay, injection, script policy, RLS, privilege, tenant and data isolation.",
+        "Verify fail-closed authorization and required audit on policy, callback, OAuth, account mutation and erasure paths. Evidence excludes secrets and real customer data.",
+        "Test cross-account/tenant denial, mixed-factor rules, isolated owner recovery, independent retention and credential handling."
+      ],
+      "status": "pending"
+    },
+    {
+      "environment": "disposable multi-process provider/API/PostgreSQL and approved performance environment",
+      "id": "capacity-and-resilience",
+      "prerequisites": [
+        "Agreed traffic, data, latency and concurrency budgets",
+        "Approved fault-injection environment with independent audit storage"
+      ],
+      "requirements": [
+        "ID-017",
+        "ID-027",
+        "ID-034",
+        "ID-036",
+        "ID-037",
+        "ID-038",
+        "ID-046",
+        "ID-048",
+        "ID-050",
+        "ID-073",
+        "ID-074",
+        "ID-075",
+        "ID-076",
+        "ID-077",
+        "ID-078",
+        "ID-079",
+        "ID-080",
+        "ID-084",
+        "ID-086",
+        "ID-087",
+        "ID-100",
+        "ID-108",
+        "ID-112",
+        "ID-113",
+        "ID-114",
+        "ID-121",
+        "ID-122",
+        "ID-123",
+        "ID-126",
+        "ID-129",
+        "ID-130",
+        "ID-131",
+        "ID-134",
+        "ID-135"
+      ],
+      "scenarios": [
+        "Measure concurrent authentication and cross-process quotas, session-cap races, long histories, audit writes and bounded paging.",
+        "Interrupt Auth, PostgREST, shared rate state, mail, database and lifecycle systems. Verify fail-closed responses and recovery without unintended retries or writes.",
+        "Run backup and restore, signer turnover, recoverability and operator alert tests at the agreed limits.",
+        "Exercise concurrent password lockout and bounded evidence deduplication, timed expiry and an operator-approved transient retention schedule."
+      ],
+      "status": "pending"
+    },
+    {
+      "environment": "authorized synthetic accounts, audit witness and canonical Auth project",
+      "id": "recovery-and-lifecycle",
+      "prerequisites": [
+        "Approved owner recovery roles and custody enrollment",
+        "Configured product lifecycle authority and schedules"
+      ],
+      "requirements": [
+        "ID-014",
+        "ID-044",
+        "ID-045",
+        "ID-046",
+        "ID-047",
+        "ID-058",
+        "ID-059",
+        "ID-060",
+        "ID-061",
+        "ID-062",
+        "ID-065",
+        "ID-066",
+        "ID-067",
+        "ID-068",
+        "ID-069",
+        "ID-070",
+        "ID-071",
+        "ID-072",
+        "ID-085",
+        "ID-087",
+        "ID-092",
+        "ID-093",
+        "ID-095",
+        "ID-098",
+        "ID-099",
+        "ID-100",
+        "ID-101",
+        "ID-102",
+        "ID-104",
+        "ID-105",
+        "ID-106",
+        "ID-107",
+        "ID-108",
+        "ID-109",
+        "ID-118",
+        "ID-119",
+        "ID-121",
+        "ID-122",
+        "ID-123",
+        "ID-124",
+        "ID-126",
+        "ID-128",
+        "ID-131"
+      ],
+      "scenarios": [
+        "Exercise account recovery, lost MFA, interrupted and expired owner replacement and safe reactivation.",
+        "Verify expected-generation rotation, key revocation, conflicting or self-approved credentials, audit continuity and scoped session invalidation.",
+        "Verify owner-approved export, restoration, retention and governed deletion with independent provider and product evidence.",
+        "Verify both consenting contacts, revocation and independent review without credential changes. Qualify age policy changes, guardian consent withdrawal, soft deletion and restoration."
+      ],
+      "status": "pending"
+    },
+    {
+      "environment": "mounted web, Flutter and authorized embedding reference applications",
+      "id": "user-experience-and-policy",
+      "prerequisites": [
+        "Approved product text, privacy and consent policy",
+        "Accessibility users or representative assistive-technology matrix"
+      ],
+      "requirements": [
+        "ID-008",
+        "ID-011",
+        "ID-012",
+        "ID-013",
+        "ID-014",
+        "ID-015",
+        "ID-016",
+        "ID-017",
+        "ID-022",
+        "ID-023",
+        "ID-027",
+        "ID-028",
+        "ID-030",
+        "ID-049",
+        "ID-050",
+        "ID-051",
+        "ID-052",
+        "ID-053",
+        "ID-054",
+        "ID-057",
+        "ID-063",
+        "ID-065",
+        "ID-067",
+        "ID-068",
+        "ID-072",
+        "ID-079",
+        "ID-085",
+        "ID-089",
+        "ID-091",
+        "ID-092",
+        "ID-093",
+        "ID-094",
+        "ID-095",
+        "ID-096",
+        "ID-097",
+        "ID-098",
+        "ID-099",
+        "ID-103",
+        "ID-107",
+        "ID-117",
+        "ID-118",
+        "ID-119",
+        "ID-120",
+        "ID-121",
+        "ID-123",
+        "ID-124",
+        "ID-125",
+        "ID-129"
+      ],
+      "scenarios": [
+        "Check explicit text, keyboard/screen readers, input handling and credential managers.",
+        "Verify account-safe disclosure, deterministic form feedback and pending/failed/outage semantics.",
+        "Verify policy updates and distinct terms/privacy receipts in installed products."
+      ],
+      "status": "pending"
+    }
+  ],
+  "version": 1
+}

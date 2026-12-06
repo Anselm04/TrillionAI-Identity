@@ -74,7 +74,12 @@ provenance. Reviewers establish whether the cited evidence actually proves
 the requirement and whether the declared dependency scope is complete.
 
 Use the machine-readable status output for the engineering backlog,
-uninspected queue, and qualification pipeline. Record targeted checks in
+uninspected queue, and qualification pipeline. For current qualification use
+`current_qualification`: if tracked paths affected a review, it reports
+`refresh required` and the changed paths, rather than passing through old
+test results as current. The separate `qualification` field preserves
+historical evidence for audit and existing readers. Refresh required means
+evidence is stale, not that a test failed. Record targeted checks in
 execution order. The engineering gate reports unresolved implementation
 states and missing or failing targeted checks independently of TestLab.
 A passing rerun clears a targeted failure for the same command or stable
@@ -131,3 +136,57 @@ search stays pinned to the existing evidence checkpoint. Use the scoped
 queue and exact search together before deciding a stale finding is missing.
 Neither command changes implementation status, historical evidence, or the
 engineering completion gate.
+
+The queue also reports the working closeout row committed at the selected
+revision. For example, run
+`python3 scripts/engineering-evidence.py queue ID-048 --at HEAD` to see
+the exact checklist revision, row location and current lead beside the
+historical review and affected paths. A specific ID can be looked up
+even when its review is current. No uncommitted checklist text is used,
+and the row is not interpreted as an automated qualification result.
+
+### Commit a focused review without rewriting the historical index
+
+The historical checkpoint is nearly 10 MB. Advancing one verified
+requirement should not require rewriting it or invalidating/re-labelling
+unrelated reviews. Put a single complete review record at
+`docs/engineering/focused-reviews/<requirement-ID>.json`. The filename
+must be a registered ID. Use the existing review fields described above,
+including exact Git SHA, scope, inspected chunks, citations, review status
+and independently attributable qualification. This is an alternative
+storage location, not a lower standard or an instructions file.
+
+`validate`, `status` and `queue` read these records from the selected
+committed Git tree, not the worktree. Each record must pin an ancestor of
+that tree and cannot predate a prior reviewed revision. It passes the
+same structural and exact Git source validation as a legacy review.
+The gate still reopens it on any affected path. Wrong IDs, symbolic
+links, invalid citations, a non-ancestor revision and unsupported
+qualification claims stop validation. The legacy review and historical
+qualification remain unchanged; `current_implementation`,
+`current_qualification` and the queue use the applicable focused evidence.
+`focused_review_revisions` and the queue identify exactly which records
+are active. To try the exact record before publishing, commit it in a
+local disposable branch and run the existing validation commands there.
+
+The pinned MIT GitHub Actions setup-node reference
+`49933ea5288caeca8642d1e84afbd3f7d6820020`, `src/cache-restore.ts`
+blob `af12ad83c205c6a94ec01c302e2e4e7b4fd08280`, keys a cache from
+declared input files. Identity similarly ties an increment to its reviewed
+input revision instead of automatically reusing an older result. No code
+was copied. Synthetic Git tests exercise committed vs working-tree
+evidence, an unrelated change, scoped drift, invalid citations and
+unrelated Git histories. This workflow does not mark any requirement
+complete by itself.
+
+Focused positive/delegated reviews now open only their exact cited and
+inspected Git objects, batched by reviewed commit. Exact filenames are
+passed to Git as literals; special characters do not broaden lookup.
+A confirmed-missing claim still checks the whole relevant tree, including
+uncited files. Global drift rules and evidence validation are unchanged.
+In the existing 16-review fixture, two identical status runs took
+2.83–2.91 seconds before and 1.64–1.76 seconds after; complete status
+JSON including the gate was identical. This is a local observation, not a
+performance guarantee. The same MIT setup-node revision and
+`src/cache-restore.ts` above was reinspected for its declared input
+selection; no source was copied.

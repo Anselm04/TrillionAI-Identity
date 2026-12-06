@@ -80,7 +80,7 @@ try {
   const read=async(data,id=subject)=>{
     await field.fill(id);
     await check.click();
-    await page.evaluate(value=>fixture.finish({ok:true,data:value}),data);
+    await page.evaluate(value=>fixture.finish({ok:true,status:200,data:value}),data);
   };
   assert.deepEqual(await page.evaluate(()=>fixture.calls),[]);
   await field.fill(owner);
@@ -112,21 +112,21 @@ try {
     },
   });
   await page.getByRole("button",{name:"Switch fixture session"}).click();
-  await page.evaluate(()=>fixture.finish({ok:true,data:{state:"restored"}}));
+  await page.evaluate(()=>fixture.finish({ok:true,status:200,data:{state:"restored"}}));
   assert.equal(await page.getByText("Customer access restored.",{exact:false}).count(),0);
   assert.equal(await field.inputValue(),"");
   await read({state:"not_suspended_by_workflow"});
   await review.click();
   await page.getByRole("button",{name:"Confirm suspension"}).click();
   await page.getByText("Submitting the confirmed action.",{exact:true}).waitFor();
-  await page.evaluate(value=>fixture.finish({ok:true,data:{state:"suspended",suspension_id:value}}),hold);
+  await page.evaluate(value=>fixture.finish({ok:true,status:200,data:{state:"suspended",suspension_id:value}}),hold);
   await page.getByText("Customer suspended. Existing Identity sessions were revoked.",{exact:true}).waitFor();
 
   await read({state:"suspended",suspension_id:hold});
   await page.getByRole("button",{name:"Review restoration"}).click();
   await page.getByRole("button",{name:"Confirm restoration"}).click();
   await page.getByText("Submitting the confirmed action.",{exact:true}).waitFor();
-  await page.evaluate(()=>fixture.finish({ok:true,data:{state:"restored"}}));
+  await page.evaluate(()=>fixture.finish({ok:true,status:200,data:{state:"restored"}}));
   await page.getByText("Customer access restored. They must sign in again.",{exact:true}).waitFor();
   console.log("PASS owner suspension console: exact customer, explicit cancel/confirm, provider restriction, no retry on uncertainty, exact restoration, session isolation");
 } finally {

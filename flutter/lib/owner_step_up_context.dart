@@ -1,3 +1,7 @@
+/// The read-only owner ping confirms only a final, exact acknowledgement.
+bool ownerStepUpReceiptConfirmed(int status, Map<String, dynamic> data) =>
+    status == 200 && data.length == 1 && data['ok'] == true;
+
 /// Keeps the reference UI's verification and server confirmation in one
 /// current login context. The provider and API still make authorization
 /// decisions independently.

@@ -1,0 +1,250 @@
+{
+  "blockers": [
+    "Hosted provider controls and signed-device owner MFA behavior remain outside this disposable browser qualification."
+  ],
+  "dependencies": [
+    {
+      "end": 675,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "symbol": "Disposable private owner confirmation runner"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/authz.ts",
+      1,
+      29
+    ],
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/mfa.ts",
+      1,
+      43
+    ],
+    [
+      "backend/src/server.ts",
+      1601,
+      1675
+    ],
+    [
+      "flutter/lib/main.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/lib/owner_step_up_context.dart",
+      1,
+      23
+    ],
+    [
+      "flutter/test/owner_step_up_context_test.dart",
+      1,
+      82
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      675
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      481,
+      638
+    ],
+    [
+      "web/src/App.tsx",
+      161,
+      320
+    ],
+    [
+      "web/test/owner-stepup-context.test.mjs",
+      1,
+      106
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/owner-stepup-context.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/owner_step_up_context_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/owner_step_up_context_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/owner-stepup-context.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Owner access is server-authorized by actual provider assurance and database role. The web and native UI use exact final confirmation only for the active initiating login.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/guards.ts",
+    "backend/src/mfa.ts",
+    "backend/src/server.ts",
+    "flutter/lib/main.dart",
+    "flutter/lib/owner_step_up_context.dart",
+    "flutter/test/owner_step_up_context_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/test/owner-stepup-context.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 79,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Provider verification, active session, assigned owner role and assurance checks"
+    },
+    {
+      "end": 29,
+      "path": "backend/src/authz.ts",
+      "start": 1,
+      "symbol": "Requires assigned owner role and fresh verified MFA"
+    },
+    {
+      "end": 15,
+      "path": "backend/src/mfa.ts",
+      "start": 1,
+      "symbol": "Trusted provider authenticator timestamp"
+    },
+    {
+      "end": 1661,
+      "path": "backend/src/server.ts",
+      "start": 1661,
+      "symbol": "Read-only final owner acknowledgement"
+    },
+    {
+      "end": 271,
+      "path": "web/src/App.tsx",
+      "start": 248,
+      "symbol": "Browser requires exact final owner receipt for the initiating session"
+    },
+    {
+      "end": 511,
+      "path": "flutter/lib/main.dart",
+      "start": 488,
+      "symbol": "Flutter binds provider and server confirmation to the initiating session"
+    },
+    {
+      "end": 23,
+      "path": "flutter/lib/owner_step_up_context.dart",
+      "start": 1,
+      "symbol": "Flutter current context and exact HTTP 200 acknowledgement"
+    }
+  ],
+  "tests": [
+    {
+      "end": 638,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 1,
+      "symbol": "Exact mounted owner form, provider challenge, and final receipt"
+    },
+    {
+      "end": 106,
+      "path": "web/test/owner-stepup-context.test.mjs",
+      "start": 1,
+      "symbol": "Pending, partial, contradictory and outdated receipts do not confirm access"
+    },
+    {
+      "end": 82,
+      "path": "flutter/test/owner_step_up_context_test.dart",
+      "start": 1,
+      "symbol": "Native requires final exact receipt and active initiating login"
+    }
+  ]
+}

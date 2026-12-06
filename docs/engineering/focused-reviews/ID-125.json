@@ -1,0 +1,209 @@
+{
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "docs/engineering/web-keyboard-focus.md",
+      1,
+      110
+    ],
+    [
+      "flutter/lib/profile_editor.dart",
+      1,
+      119
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      1,
+      160
+    ],
+    [
+      "web/src/App.tsx",
+      1,
+      160
+    ],
+    [
+      "web/src/IdentityAuth.tsx",
+      1,
+      96
+    ],
+    [
+      "web/src/style.css",
+      1,
+      7
+    ],
+    [
+      "web/src/vendor/supabase/forgot-password-form.tsx",
+      1,
+      51
+    ],
+    [
+      "web/src/vendor/supabase/login-form.tsx",
+      1,
+      53
+    ],
+    [
+      "web/src/vendor/supabase/password-field.tsx",
+      1,
+      50
+    ],
+    [
+      "web/src/vendor/supabase/sign-up-form.tsx",
+      1,
+      81
+    ],
+    [
+      "web/test/authenticator-code-form.test.mjs",
+      1,
+      61
+    ],
+    [
+      "web/test/keyboard-focus-policy.test.mjs",
+      1,
+      43
+    ]
+  ],
+  "integration": [
+    {
+      "end": 63,
+      "path": "docs/engineering/web-keyboard-focus.md",
+      "start": 1,
+      "symbol": "Evidence and remaining accessibility qualification"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/authenticator-code-form.test.mjs",
+        "web/test/keyboard-focus-policy.test.mjs"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/authenticator-code-form.test.mjs",
+        "web/test/keyboard-focus-policy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The reference forms supply labels, actionable focus on view transitions and confirmation/error semantics. Product and assistive-technology coverage remain for TestLab.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "web/src/style.css",
+    "web/src/vendor/supabase/password-field.tsx",
+    "flutter/lib/profile_editor.dart",
+    "web/test/keyboard-focus-policy.test.mjs",
+    "web/src/App.tsx",
+    "web/test/authenticator-code-form.test.mjs",
+    "web/src/IdentityAuth.tsx",
+    "web/src/vendor/supabase/forgot-password-form.tsx",
+    "web/src/vendor/supabase/sign-up-form.tsx",
+    "web/src/vendor/supabase/login-form.tsx",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "docs/engineering/web-keyboard-focus.md"
+  ],
+  "source": [
+    {
+      "end": 7,
+      "path": "web/src/style.css",
+      "start": 1,
+      "symbol": "light surfaces and contrasting offset focus policy"
+    },
+    {
+      "end": 47,
+      "path": "web/src/vendor/supabase/password-field.tsx",
+      "start": 32,
+      "symbol": "password labels, reveal action name and meter semantics"
+    },
+    {
+      "end": 107,
+      "path": "flutter/lib/profile_editor.dart",
+      "start": 93,
+      "symbol": "display-name label and live profile status"
+    },
+    {
+      "end": 72,
+      "path": "web/src/App.tsx",
+      "start": 69,
+      "symbol": "labeled authenticator input with numeric keyboard and one-time-code hints"
+    },
+    {
+      "end": 96,
+      "path": "web/src/IdentityAuth.tsx",
+      "start": 3,
+      "symbol": "Just-in-time focus on form-local transitions only"
+    },
+    {
+      "end": 51,
+      "path": "web/src/vendor/supabase/forgot-password-form.tsx",
+      "start": 1,
+      "symbol": "Distinct recovery and resend headings"
+    },
+    {
+      "end": 81,
+      "path": "web/src/vendor/supabase/sign-up-form.tsx",
+      "start": 1,
+      "symbol": "Signup heading and form-local transition"
+    },
+    {
+      "end": 53,
+      "path": "web/src/vendor/supabase/login-form.tsx",
+      "start": 1,
+      "symbol": "Sign-in heading and form-local transition"
+    }
+  ],
+  "tests": [
+    {
+      "end": 43,
+      "path": "web/test/keyboard-focus-policy.test.mjs",
+      "start": 18,
+      "symbol": "actual built stylesheet contrast and keyboard focus selectors"
+    },
+    {
+      "end": 61,
+      "path": "web/test/authenticator-code-form.test.mjs",
+      "start": 31,
+      "symbol": "reference form and input markup evidence"
+    },
+    {
+      "end": 43,
+      "path": "web/test/keyboard-focus-policy.test.mjs",
+      "start": 1,
+      "symbol": "Built stylesheet focus contrast"
+    },
+    {
+      "end": 154,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 107,
+      "symbol": "Mounted Tab and Enter, navigation retention, and next form control"
+    }
+  ]
+}

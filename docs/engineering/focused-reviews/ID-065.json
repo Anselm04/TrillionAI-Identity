@@ -1,0 +1,193 @@
+{
+  "blockers": [
+    "Hosted provider configuration and signed-device integration remain external; this does not validate enrolled real accounts or remote readiness."
+  ],
+  "dependencies": [
+    {
+      "end": 675,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "symbol": "Disposable provider and database runner"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/mfa.test.ts",
+      1,
+      18
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      675
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      641,
+      800
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      481,
+      638
+    ],
+    [
+      "web/src/App.tsx",
+      161,
+      320
+    ],
+    [
+      "web/src/App.tsx",
+      321,
+      480
+    ],
+    [
+      "web/src/authenticator-code-form.ts",
+      1,
+      8
+    ],
+    [
+      "web/src/mfa-factor-selection.ts",
+      1,
+      17
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "mounted-primary-authenticator",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "date": "2026-12-05",
+      "evidence": "Mounted client enrolled primary TOTP, withheld protected UI after password-only sign-in, then verified a fresh provider code and restored the requested account.",
+      "exit_code": 0,
+      "record_tree": "9ce9a3ddcdc8d3edd7e711067eec31766587c099",
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "provider-independent-backup-authenticator",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-backup-totp",
+      "date": "2026-12-05",
+      "evidence": "Actual disposable Auth rejected AAL1 factor changes and accepted the independent backup proof; after authorized primary removal, the verified backup remained.",
+      "exit_code": 0,
+      "record_tree": "9ce9a3ddcdc8d3edd7e711067eec31766587c099",
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 124,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "Primary and backup TOTP verified against disposable Auth. [Separate reference web code inputs](web-authenticator-code-inputs.md) have offline tests. [Mounted disposable browser](focused-reviews/ID-065.json) enrolled and verified a primary authenticator before showing protected pages. Hosted and signed-device acceptance remain open.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "current engineering fixture passed"
+  },
+  "qualification": [
+    {
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/mfa.test.ts"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Pinned Auth provides TOTP. The browser enrols a primary factor and checks a real factor challenge before opening private screens.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/src/authenticator-code-form.ts",
+    "web/src/mfa-factor-selection.ts",
+    "backend/src/mfa.test.ts"
+  ],
+  "source": [
+    {
+      "end": 342,
+      "path": "web/src/App.tsx",
+      "start": 232,
+      "symbol": "Web enrolls, verifies, and removes a selected authenticator through the identity client"
+    },
+    {
+      "end": 8,
+      "path": "web/src/authenticator-code-form.ts",
+      "start": 1,
+      "symbol": "Distinct authenticator code input and acknowledgement"
+    },
+    {
+      "end": 17,
+      "path": "web/src/mfa-factor-selection.ts",
+      "start": 1,
+      "symbol": "Select a verified factor without conflating current and backup authenticators"
+    }
+  ],
+  "tests": [
+    {
+      "end": 497,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 432,
+      "symbol": "Mounted primary authenticator enrollment, sign-in challenge and protected UI"
+    },
+    {
+      "end": 782,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 691,
+      "symbol": "Actual disposable provider primary and backup factor lifecycle"
+    },
+    {
+      "end": 9,
+      "path": "backend/src/mfa.test.ts",
+      "start": 4,
+      "symbol": "accepts a timestamped TOTP challenge"
+    }
+  ]
+}

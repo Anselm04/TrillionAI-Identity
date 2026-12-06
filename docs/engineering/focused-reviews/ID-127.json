@@ -1,0 +1,269 @@
+{
+  "blockers": [
+    "Hosted allowlist and association deployment and signed product devices remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "flutter/lib/auth_callbacks.dart",
+      1,
+      40
+    ],
+    [
+      "flutter/lib/developer_client_receipt.dart",
+      1,
+      126
+    ],
+    [
+      "flutter/test/developer_client_receipt_test.dart",
+      1,
+      86
+    ],
+    [
+      "scripts/generate-native-auth-associations.py",
+      1,
+      142
+    ],
+    [
+      "scripts/test-native-auth-associations.py",
+      1,
+      88
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      1,
+      160
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      161,
+      320
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      321,
+      480
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      481,
+      640
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      641,
+      788
+    ],
+    [
+      "sdk/typescript/oauth.ts",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-developer-client-receipts.mjs",
+      1,
+      129
+    ],
+    [
+      "web/src/developer-client-receipt.ts",
+      1,
+      67
+    ],
+    [
+      "web/src/oauth-consent.ts",
+      1,
+      91
+    ],
+    [
+      "web/test/oauth-consent.test.mjs",
+      1,
+      82
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/oauth-consent.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/developer_client_receipt_test.dart"
+      ]
+    },
+    {
+      "check_id": "OAuth SDK node --test",
+      "command": "OAuth SDK node --test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "sdk/test/oauth.test.mts"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "OAuth SDK node --test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "sdk/test/oauth.test.mts"
+      ]
+    },
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/developer_client_receipt_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/oauth-consent.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity validates configured OAuth callback identity and emits explicit native association artifacts. The shipped product must own and install its actual domain, app identity and callback allowlist.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/config.ts",
+    "backend/src/developer-client.ts",
+    "backend/src/managed-oauth-provider.ts",
+    "backend/src/oauth-client-reconciliation.ts",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/developer_client_receipt.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/developer_client_receipt_test.dart",
+    "scripts/generate-native-auth-associations.py",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-native-auth-associations.py",
+    "sdk/test/oauth.test.mts",
+    "sdk/typescript/oauth.ts",
+    "web/scripts/qualify-developer-client-receipts.mjs",
+    "web/src/auth-project-config.ts",
+    "web/src/developer-client-receipt.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/oauth-consent.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "web/test/oauth-consent.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 142,
+      "path": "scripts/generate-native-auth-associations.py",
+      "start": 1,
+      "symbol": "Generate scoped native app and domain associations from exact inputs"
+    },
+    {
+      "end": 40,
+      "path": "flutter/lib/auth_callbacks.dart",
+      "start": 1,
+      "symbol": "Exact validated HTTPS native callback"
+    },
+    {
+      "end": 91,
+      "path": "web/src/oauth-consent.ts",
+      "start": 1,
+      "symbol": "Validate provider redirect against exact approved callback"
+    },
+    {
+      "end": 149,
+      "path": "sdk/typescript/oauth.ts",
+      "start": 57,
+      "symbol": "Exact trusted OAuth redirect and issuer checks"
+    },
+    {
+      "end": 67,
+      "path": "web/src/developer-client-receipt.ts",
+      "start": 1,
+      "symbol": "Strict application registration and revocation receipt (browser)"
+    },
+    {
+      "end": 126,
+      "path": "flutter/lib/developer_client_receipt.dart",
+      "start": 1,
+      "symbol": "Strict application registration and revocation receipt (Flutter)"
+    }
+  ],
+  "tests": [
+    {
+      "end": 788,
+      "path": "sdk/test/oauth.test.mts",
+      "start": 1,
+      "symbol": "PKCE, trusted stored transaction, destination, timeout, superseded response and replay regression"
+    },
+    {
+      "end": 88,
+      "path": "scripts/test-native-auth-associations.py",
+      "start": 1,
+      "symbol": "Reject unapproved apps, domains and callback input"
+    },
+    {
+      "end": 82,
+      "path": "web/test/oauth-consent.test.mjs",
+      "start": 1,
+      "symbol": "Exact callback destination check"
+    },
+    {
+      "end": 129,
+      "path": "web/scripts/qualify-developer-client-receipts.mjs",
+      "start": 1,
+      "symbol": "Mounted confirmation rejects ambiguous and malformed registry replies"
+    },
+    {
+      "end": 86,
+      "path": "flutter/test/developer_client_receipt_test.dart",
+      "start": 1,
+      "symbol": "Flutter checks the registered application and status"
+    }
+  ]
+}

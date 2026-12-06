@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { authenticatedIdentityTokenAudience, authenticatedSessionId } from "./session-id.js";
+import { authenticatedIdentityTokenAudience, authenticatedPermanentIdentity, authenticatedSessionId } from "./session-id.js";
 
 // Supabase Auth accepts compact refresh credentials for existing sessions.
 // The provider, not this shape check, authenticates and rotates credentials.
@@ -18,10 +18,12 @@ export function refreshedSessionBinding(input: {
   refreshUserId: string | undefined;
   verifiedUserId: string | undefined;
   verifiedContactConfirmed: boolean;
+  verifiedUserAnonymous?: unknown;
 }): { userId: string; sessionId: string } | null {
   if (!input.refreshUserId || !input.verifiedUserId ||
       input.refreshUserId !== input.verifiedUserId || !input.verifiedContactConfirmed ||
-      !authenticatedIdentityTokenAudience(input.accessToken, input.verifiedUserId)) return null;
+      !authenticatedIdentityTokenAudience(input.accessToken, input.verifiedUserId) ||
+      !authenticatedPermanentIdentity(input.accessToken, input.verifiedUserId, input.verifiedUserAnonymous)) return null;
   const sessionId=authenticatedSessionId(input.accessToken,input.verifiedUserId);
   return sessionId ? {userId:input.verifiedUserId,sessionId} : null;
 }

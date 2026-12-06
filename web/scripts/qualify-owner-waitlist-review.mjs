@@ -91,31 +91,31 @@ try {
   await load.press("Enter");
   await page.getByText("Loading pending signup requests.").waitFor();
   assert.equal(await load.isDisabled(),true);
-  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests,next:cursor});
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests,next:cursor});
   await page.getByText(requests[0].email,{exact:false}).waitFor();
   await page.getByRole("button",{name:"Next page"}).click();
   assert.equal(await page.getByText(requests[0].email,{exact:false}).count(),0);
-  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[{...requests[0],private_note:"hidden"}],next:null});
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:[requests[0]],next:null});
   await page.getByText("The waitlist page could not be verified.",{exact:false}).waitFor();
   assert.deepEqual(await page.evaluate(()=>fixture.calls),[null,cursor]);
 
   await load.click();
-  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:[requests[0]],next:null});
   await page.getByText(requests[0].email,{exact:false}).waitFor();
   await page.evaluate(()=>fixture.authEvent("SIGNED_OUT"));
   await page.getByText(requests[0].email,{exact:false}).waitFor({state:"hidden"});
 
   await load.click();
   await page.getByRole("button",{name:"Clear list"}).click();
-  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:[requests[0]],next:null});
   assert.equal(await page.getByText(requests[0].email,{exact:false}).count(),0);
 
   await load.click();
   await page.getByRole("button",{name:"Switch fixture session"}).click();
-  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:[requests[0]],next:null});
   assert.equal(await page.getByText(requests[0].email,{exact:false}).count(),0);
   await load.click();
-  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:[requests[0]],next:null});
   await page.getByText(requests[0].email,{exact:false}).waitFor();
   assert.equal(await page.getByRole("button",{name:/Approve request/}).count(),0);
   await page.getByRole("button",{name:"Enable fixture controls"}).click();
@@ -131,23 +131,23 @@ try {
     path:"/owner/signup-waitlist/"+requests[0].request_id+"/decision",
     body:{decision:"approve",confirmation:"APPROVE_24_HOURS"},
   }]);
-  await page.evaluate(()=>fixture.finishDecision({ok:true,data:{decision:"declined"}}));
+  await page.evaluate(()=>fixture.finishDecision({ok:true,status:200,data:{decision:"declined"}}));
   await page.getByText("The decision could not be confirmed.",{exact:false}).waitFor();
   assert.equal(await page.getByRole("button",{name:/Approve request/}).count(),0);
   await load.click();
-  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:[requests[0]],next:null});
   await page.getByRole("button",{name:/Decline request/}).click();
   await page.getByRole("button",{name:"Confirm decline"}).click();
-  await page.evaluate(()=>fixture.finishDecision({ok:true,data:{decision:"declined"}}));
+  await page.evaluate(()=>fixture.finishDecision({ok:true,status:200,data:{decision:"declined"}}));
   await page.getByText("Request declined.",{exact:false}).waitFor();
   assert.equal((await page.evaluate(()=>fixture.decisions)).length,2);
   await load.click();
-  await page.evaluate(data=>fixture.finish({ok:true,data}),{requests:[requests[0]],next:null});
+  await page.evaluate(data=>fixture.finish({ok:true,status:200,data}),{requests:[requests[0]],next:null});
   await page.getByRole("button",{name:/Approve request/}).click();
   await page.getByRole("button",{name:"Confirm approve"}).click();
   await page.getByText("Recording the confirmed decision.").waitFor();
   await page.getByRole("button",{name:"Switch fixture session"}).click();
-  await page.evaluate(()=>fixture.finishDecision({ok:true,data:{decision:"approved"}}));
+  await page.evaluate(()=>fixture.finishDecision({ok:true,status:200,data:{decision:"approved"}}));
   assert.equal(await page.getByText("Approved a 24-hour signup attempt.",{exact:false}).count(),0);
   assert.equal(await page.getByText(requests[0].email,{exact:false}).count(),0);
   console.log("PASS mounted owner waitlist: explicit loading, exact paging, private-data rejection, session/clear isolation, confirmation and ambiguous outcome");

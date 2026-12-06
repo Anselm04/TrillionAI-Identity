@@ -179,3 +179,25 @@ The Identity query uses the same owner/session-bound factor semantics as
 the already-qualified completion command; no upstream code was copied.
 An actually lost held session remains an incident, not an automated
 recovery path. Hosting, custody, and incident exercise remain separate.
+
+### Disposable provider-backed owner replacement
+
+The existing loopback harness can exercise the real pinned Auth process
+and disposable PostgreSQL instead of inserting a verified factor by hand:
+
+```sh
+npm run build --prefix backend
+bash scripts/qualify-email-change-loopback.sh --qualify-owner-factor-replacement
+```
+
+Use the existing pinned local Auth, PostgreSQL, PostgREST and Mailpit
+binaries. The fixture creates two synthetic accounts and ephemeral Ed25519
+keys, calls the production proof verifier, and uses the provider's regular
+TOTP enrollment and verification on the exact held session. It checks
+that new owner sessions cannot be issued during the hold, that the
+verified TOTP does not lift the hold before authorized completion, and
+that only the verified replacement survives completion. Ordinary owner
+access again requires fresh MFA; another account stays unaffected and
+the two start/completion audit events are recorded. No credential material
+is logged. This does not qualify configured/hosted Auth, separate operator
+custody or real enrollment. The fixture provisions none of those.

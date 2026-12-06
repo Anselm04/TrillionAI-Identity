@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 16
     env:
-      TESTLAB_SOURCE_REVISION: '9ebf3f01949926a23ebe6a69f3129ff8324349cb'
+      TESTLAB_SOURCE_REVISION: 'ea4e59c734a82beb7bc92ac8172c2b314970b3f6'
       IDENTITY_SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Deny runner link-local egress before toolchain setup

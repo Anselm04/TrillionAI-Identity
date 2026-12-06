@@ -3,15 +3,12 @@ import {api} from "./api";
 import {supabase} from "./supabase";
 import {RequestGeneration} from "./request-generation";
 
-type Readiness={
-  ownershipConflicts:{id:string;name:string}[];
-  productCleanupPending:boolean;
-  billingConnected:boolean;
-  storeAcknowledgementRequired:boolean|null;
-  canRequestDeletion:boolean;
-};
+import type {ClientSessionSnapshot} from "./session-continuity";
+import {readDeletionReadiness} from "./deletion-readiness-receipt";
+type Readiness=NonNullable<ReturnType<typeof readDeletionReadiness>>;
+
 /** Readiness is advisory only; the backend rechecks all deletion conditions. */
-export function DeletionReadiness(){
+export function DeletionReadiness({session}:{session:ClientSessionSnapshot}){
  const [value,setValue]=useState<Readiness|null>(null);
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
@@ -35,14 +32,11 @@ export function DeletionReadiness(){
    const ticket=generation.current.begin();
    setBusy(true);setMessage("");setValue(null);
    try{
-     const r=await api<Readiness>("/account/deletion-readiness");
+     const r=await api("/account/deletion-readiness","GET",undefined,session);
      if(!generation.current.isCurrent(ticket))return;
-     if(!r.ok)throw Error(r.error);
-     if(!Array.isArray(r.data.ownershipConflicts)||
-         typeof r.data.productCleanupPending!=="boolean"||
-         typeof r.data.billingConnected!=="boolean"||
-         typeof r.data.canRequestDeletion!=="boolean")throw Error("Invalid deletion-readiness response");
-     setValue(r.data);
+     const verified=r.ok?readDeletionReadiness(r.status,r.data):null;
+     if(!verified)throw Error("Deletion requirements could not be verified.");
+     setValue(verified);
    }catch(e){
      if(generation.current.isCurrent(ticket))
        setMessage(e instanceof Error?e.message:"Unable to check account");

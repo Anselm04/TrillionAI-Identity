@@ -1,0 +1,422 @@
+{
+  "blockers": [
+    "Independent custodian selection and actual enrollment require approval. Configured provider, real operator procedures, and incident handling when the held session is lost remain externally pending."
+  ],
+  "dependencies": [
+    {
+      "end": 79,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Identity verifies account session and MFA"
+    },
+    {
+      "end": 93,
+      "path": "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql",
+      "start": 1,
+      "symbol": "Owner challenge storage and atomic receipt"
+    },
+    {
+      "end": 3632,
+      "path": "backend/package-lock.json",
+      "start": 1,
+      "symbol": "Pinned provider and operator SDK"
+    },
+    {
+      "end": 2077,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1629,
+      "symbol": "Synthetic confirmed owner and control account"
+    },
+    {
+      "end": 675,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "symbol": "Isolated loopback provider, database and mailbox bootstrap"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/package-lock.json",
+      1,
+      160
+    ],
+    [
+      "backend/package-lock.json",
+      161,
+      320
+    ],
+    [
+      "backend/package-lock.json",
+      321,
+      480
+    ],
+    [
+      "backend/package-lock.json",
+      481,
+      640
+    ],
+    [
+      "backend/package-lock.json",
+      641,
+      800
+    ],
+    [
+      "backend/package-lock.json",
+      801,
+      960
+    ],
+    [
+      "backend/package-lock.json",
+      961,
+      1120
+    ],
+    [
+      "backend/package-lock.json",
+      1121,
+      1280
+    ],
+    [
+      "backend/package-lock.json",
+      1281,
+      1440
+    ],
+    [
+      "backend/package-lock.json",
+      1441,
+      1600
+    ],
+    [
+      "backend/package-lock.json",
+      1601,
+      1760
+    ],
+    [
+      "backend/package-lock.json",
+      1761,
+      1920
+    ],
+    [
+      "backend/package-lock.json",
+      1921,
+      2080
+    ],
+    [
+      "backend/package-lock.json",
+      2081,
+      2240
+    ],
+    [
+      "backend/package-lock.json",
+      2241,
+      2400
+    ],
+    [
+      "backend/package-lock.json",
+      2401,
+      2560
+    ],
+    [
+      "backend/package-lock.json",
+      2561,
+      2720
+    ],
+    [
+      "backend/package-lock.json",
+      2721,
+      2880
+    ],
+    [
+      "backend/package-lock.json",
+      2881,
+      3040
+    ],
+    [
+      "backend/package-lock.json",
+      3041,
+      3200
+    ],
+    [
+      "backend/package-lock.json",
+      3201,
+      3360
+    ],
+    [
+      "backend/package-lock.json",
+      3361,
+      3520
+    ],
+    [
+      "backend/package-lock.json",
+      3521,
+      3632
+    ],
+    [
+      "backend/scripts/qualify-owner-factor-replacement.mjs",
+      1,
+      98
+    ],
+    [
+      "backend/scripts/replace-owner-factor.ts",
+      1,
+      109
+    ],
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/owner-recovery-proof.test.ts",
+      1,
+      84
+    ],
+    [
+      "backend/src/owner-recovery-proof.ts",
+      1,
+      82
+    ],
+    [
+      "backend/src/owner-recovery-record.test.ts",
+      1,
+      103
+    ],
+    [
+      "backend/src/owner-recovery-record.ts",
+      1,
+      126
+    ],
+    [
+      "backend/src/server.ts",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      675
+    ],
+    [
+      "scripts/test-owner-factor-replacement.sql",
+      1,
+      134
+    ],
+    [
+      "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql",
+      1,
+      93
+    ],
+    [
+      "supabase/migrations/20261205120000_identity_owner_recovery_lifecycle.sql",
+      1,
+      101
+    ],
+    [
+      "supabase/migrations/20261206120000_identity_owner_factor_replacement.sql",
+      1,
+      160
+    ],
+    [
+      "supabase/migrations/20261206120000_identity_owner_factor_replacement.sql",
+      161,
+      200
+    ],
+    [
+      "supabase/migrations/20261206120006_identity_owner_replacement_status.sql",
+      1,
+      40
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1601,
+      1760
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1761,
+      1920
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1921,
+      2080
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "backend npm test",
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/owner-recovery-proof.test.ts",
+        "backend/src/owner-recovery-record.test.ts"
+      ]
+    },
+    {
+      "check_id": "disposable-postgresql",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-owner-factor-replacement.sql"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/owner-recovery-proof.test.ts",
+        "backend/src/owner-recovery-record.test.ts"
+      ]
+    },
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-owner-factor-replacement.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The independent, default-unenrolled owner TOTP replacement path exists; a separate governed non-owner recovery path is tracked under ID-101. Provider-backed synthetic verification does not authorize use on real accounts.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/package-lock.json",
+    "backend/scripts/qualify-owner-factor-replacement.mjs",
+    "backend/scripts/replace-owner-factor.ts",
+    "backend/src/guards.ts",
+    "backend/src/owner-recovery-proof.test.ts",
+    "backend/src/owner-recovery-proof.ts",
+    "backend/src/owner-recovery-record.test.ts",
+    "backend/src/owner-recovery-record.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-owner-factor-replacement.sql",
+    "supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql",
+    "supabase/migrations/20261205120000_identity_owner_recovery_lifecycle.sql",
+    "supabase/migrations/20261206120000_identity_owner_factor_replacement.sql",
+    "supabase/migrations/20261206120006_identity_owner_replacement_status.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 82,
+      "path": "backend/src/owner-recovery-proof.ts",
+      "start": 1,
+      "symbol": "Distinct, issuer-bound, expiring Ed25519 proofs"
+    },
+    {
+      "end": 126,
+      "path": "backend/src/owner-recovery-record.ts",
+      "start": 1,
+      "symbol": "Production verifier and atomic same-transaction recovery start"
+    },
+    {
+      "end": 109,
+      "path": "backend/scripts/replace-owner-factor.ts",
+      "start": 1,
+      "symbol": "Operator-only issue, verified start, read-only status and finish"
+    },
+    {
+      "end": 101,
+      "path": "supabase/migrations/20261205120000_identity_owner_recovery_lifecycle.sql",
+      "start": 1,
+      "symbol": "Independent enrollment, rotation, retirement and challenge issuance"
+    },
+    {
+      "end": 200,
+      "path": "supabase/migrations/20261206120000_identity_owner_factor_replacement.sql",
+      "start": 1,
+      "symbol": "Same-session hold, actual MFA linkage, revocation and audited completion"
+    },
+    {
+      "end": 40,
+      "path": "supabase/migrations/20261206120006_identity_owner_replacement_status.sql",
+      "start": 1,
+      "symbol": "Exact operator status for hold"
+    },
+    {
+      "end": 497,
+      "path": "backend/src/server.ts",
+      "start": 481,
+      "symbol": "Bounded reviewed request only; never unlocks or replaces factors"
+    }
+  ],
+  "tests": [
+    {
+      "end": 98,
+      "path": "backend/scripts/qualify-owner-factor-replacement.mjs",
+      "start": 1,
+      "symbol": "Real loopback provider and independently signed fixture"
+    },
+    {
+      "end": 134,
+      "path": "scripts/test-owner-factor-replacement.sql",
+      "start": 1,
+      "symbol": "Disposable SQL replay, transaction and hold diagnostics"
+    },
+    {
+      "end": 84,
+      "path": "backend/src/owner-recovery-proof.test.ts",
+      "start": 1,
+      "symbol": "Distinct and current signature unit contracts"
+    },
+    {
+      "end": 103,
+      "path": "backend/src/owner-recovery-record.test.ts",
+      "start": 1,
+      "symbol": "Transactional verification unit contracts"
+    }
+  ]
+}

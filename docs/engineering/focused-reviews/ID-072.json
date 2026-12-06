@@ -1,0 +1,161 @@
+{
+  "blockers": [
+    "Hosted provider reauthentication policy, actual installed-product enrollment and removal flows, and signed devices remain unverified."
+  ],
+  "dependencies": [
+    {
+      "end": 675,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "symbol": "Disposable provider runner with notification policy enabled"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "backend/test/account-http.test.mjs",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      675
+    ],
+    [
+      "scripts/test-password-reauth-session-fixture.sql",
+      1,
+      19
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1281,
+      1440
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "disposable-provider-sensitive-action-reauthentication",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-security-notifications",
+      "date": "2026-12-05",
+      "evidence": "The real disposable provider rejected password change below AAL2 and returned reauthentication required with an aged authorized session. No notice for rejected attempts. Correct password on the checked session changed the same account and retired prior sessions; one notification and audit event.",
+      "exit_code": 0,
+      "record_tree": "79f88c387c29d4f44bbb813ec386f1eb71ee1ebe",
+      "revision": "1a86e3cc1669b473dec0fed3897079a8d5a15027",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 131,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "[Disposable password-change reauthentication](focused-reviews/ID-072.json) verified the provider denial for an aged session and the guarded successful flow. Hosted policy, installed-product enrollment/removal and signed devices remain open.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "current engineering fixture passed"
+  },
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "A password change requires proof of the current password and the originally guarded session. The provider can independently require recent reauthentication; no administrator fallback is used.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-password-reauth-session-fixture.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "backend/test/account-http.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 475,
+      "path": "backend/src/server.ts",
+      "start": 406,
+      "symbol": "Password check and provider reauthentication use the originally guarded session"
+    },
+    {
+      "end": 79,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Provider-verified active account and authenticator assurance"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1406,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1297,
+      "symbol": "Disposable AAL1 refusal, provider reauthentication, notice and session lifecycle"
+    },
+    {
+      "end": 19,
+      "path": "scripts/test-password-reauth-session-fixture.sql",
+      "start": 1,
+      "symbol": "Only the disposable provider session age is adjusted for a bounded policy test"
+    },
+    {
+      "end": 22,
+      "path": "backend/test/account-http.test.mjs",
+      "start": 17,
+      "symbol": "account HTTP routes enforce session scope"
+    }
+  ]
+}

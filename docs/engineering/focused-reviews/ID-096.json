@@ -1,0 +1,248 @@
+{
+  "blockers": [
+    "Hosted third-party consent, configured direct-provider assurance and signed mobile behavior remain unverified."
+  ],
+  "dependencies": [
+    {
+      "end": 24,
+      "path": "web/src/session-continuity.ts",
+      "start": 1,
+      "symbol": "Session continuity, allowing same-session token rotation"
+    },
+    {
+      "end": 31,
+      "path": "flutter/lib/session_continuity.dart",
+      "start": 1,
+      "symbol": "Native session continuity"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "flutter/lib/connected_accounts.dart",
+      1,
+      65
+    ],
+    [
+      "flutter/lib/main.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/lib/session_continuity.dart",
+      1,
+      36
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/test/connected_accounts_test.dart",
+      1,
+      111
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      321,
+      480
+    ],
+    [
+      "web/src/App.tsx",
+      1,
+      160
+    ],
+    [
+      "web/src/ConnectedAccounts.tsx",
+      1,
+      29
+    ],
+    [
+      "web/src/connected-account-load.ts",
+      1,
+      27
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ],
+    [
+      "web/src/session-continuity.ts",
+      1,
+      32
+    ],
+    [
+      "web/test/connected-account-load.test.mjs",
+      1,
+      40
+    ],
+    [
+      "web/test/connected-accounts.test.mjs",
+      1,
+      73
+    ]
+  ],
+  "integration": [
+    {
+      "end": 81,
+      "path": "web/src/App.tsx",
+      "start": 73,
+      "symbol": "Reference view accesses same-session provider SDK method"
+    },
+    {
+      "end": 599,
+      "path": "flutter/lib/main.dart",
+      "start": 587,
+      "symbol": "Flutter binds current provider session"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/connected-account-load.test.mjs",
+        "web/test/connected-accounts.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/connected_accounts_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Supabase Auth verified current user and provider identity list; optional provider social configuration remains off until qualified.",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/connected_accounts_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/connected-account-load.test.mjs",
+        "web/test/connected-accounts.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The reference clients use the captured session to display only fixed identity-provider labels. The bounded screen wait does not change provider transport, session or mutation behavior.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "flutter/lib/connected_accounts.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/connected_accounts_test.dart",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/ConnectedAccounts.tsx",
+    "web/src/connected-account-load.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/session-continuity.ts",
+    "web/test/connected-account-load.test.mjs",
+    "web/test/connected-accounts.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 421,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 395,
+      "symbol": "Respond only with bounded fixed provider labels for the verified current session"
+    },
+    {
+      "end": 456,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 409,
+      "symbol": "Signed-in provider list, verified ownership and fixed categorization"
+    },
+    {
+      "end": 29,
+      "path": "web/src/ConnectedAccounts.tsx",
+      "start": 1,
+      "symbol": "Reference web view reports unavailable and supports manual refresh"
+    },
+    {
+      "end": 27,
+      "path": "web/src/connected-account-load.ts",
+      "start": 1,
+      "symbol": "Eight-second view limit, no automatic retry, ignore disposed or late results"
+    },
+    {
+      "end": 65,
+      "path": "flutter/lib/connected_accounts.dart",
+      "start": 1,
+      "symbol": "Native view deadline with explicit retry"
+    }
+  ],
+  "tests": [
+    {
+      "end": 73,
+      "path": "web/test/connected-accounts.test.mjs",
+      "start": 1,
+      "symbol": "Pinned SDK fixtures validate current ownership, empty vs unavailable and caller continuity"
+    },
+    {
+      "end": 40,
+      "path": "web/test/connected-account-load.test.mjs",
+      "start": 1,
+      "symbol": "Web bounded wait, late and disposed response rejection"
+    },
+    {
+      "end": 111,
+      "path": "flutter/test/connected_accounts_test.dart",
+      "start": 1,
+      "symbol": "Mobile scoped list and after-timeout label regression"
+    },
+    {
+      "end": 358,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 274,
+      "symbol": "Disposable provider separately confirms scoped unlink and verified email fallback"
+    }
+  ]
+}

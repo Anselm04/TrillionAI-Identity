@@ -26,3 +26,14 @@ export function customerSuspensionAction(state: CustomerSuspensionState): Custom
   if (state.state==="not_suspended_by_workflow") return {action:"suspend",confirmation:"SUSPEND_CUSTOMER"};
   return null;
 }
+
+export function verifiedCustomerSuspension(
+  status:number|undefined,data:unknown,requested:"inspect"|"suspend"|"restore",
+):CustomerSuspensionState|null{
+  if(status!==200)return null;
+  const state=parseCustomerSuspension(data);
+  if(!state)return null;
+  if(requested==="inspect")return state.state==="restored"?null:state;
+  if(requested==="suspend")return state.state==="suspended"?state:null;
+  return state.state==="restored"?state:null;
+}

@@ -5,6 +5,9 @@ umask 077
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NODE_USE_ENV_PROXY
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 otp_mode=false
+provider_captcha_mode=false
+api_denial_signal_mode=false
+api_guest_boundary_mode=false
 email_templates_mode=false
 totp_mode=false
 recovery_mode=false
@@ -14,20 +17,30 @@ signup_link_mode=false
 domain_mode=false
 admission_mode=false
 scope_mode=false
+api_logout_scopes_mode=false
 api_session_mode=false
+api_session_metadata_mode=false
+api_access_windows_mode=false
+user_database_restore_mode=false
 api_password_mode=false
 api_export_mode=false
 policy_receipt_mode=false
 api_owner_mode=false
+api_owner_replacement_mode=false
+api_privileged_network_mode=false
 api_owner_revoke_mode=false
 api_owner_lookup_mode=false
+api_support_view_mode=false
 api_owner_suspension_mode=false
 api_owner_waitlist_mode=false
 api_assisted_mode=false
 session_expiry_mode=none
 api_tenant_mode=false
+api_domain_join_mode=false
 api_readiness_mode=false
+api_readiness_events_mode=false
 api_account_state_mode=false
+api_social_unlink_mode=false
 managed_oauth_mode=false
 oauth_consent_mode=false
 oidc_claims_mode=false
@@ -42,6 +55,7 @@ browser_passkey_mode=false
 browser_passkey_transport=internal
 magic_link_mode=false
 mounted_magic_link_mode=false
+mounted_owner_stepup_mode=false
 security_notification_mode=false
 recovery_notice_mode=false
 assisted_notice_mode=false
@@ -50,7 +64,12 @@ for option in "$@"; do
     --include-email-templates) email_templates_mode=true; otp_mode=true; recovery_mode=true ;;
     --include-security-notifications) security_notification_mode=true; api_session_mode=true; api_password_mode=true; totp_mode=true ;;
     --include-mounted-magic-link) mounted_magic_link_mode=true; magic_link_mode=true; api_session_mode=true ;;
+    --include-mounted-owner-stepup) mounted_owner_stepup_mode=true; mounted_magic_link_mode=true; magic_link_mode=true; api_session_mode=true ;;
     --include-magic-link) magic_link_mode=true; api_session_mode=true ;;
+    --include-magic-link-lifecycle) magic_link_mode=true; api_session_mode=true; email_link_ttl=15 ;;
+    --qualify-api-guest-boundary) api_session_mode=true; api_guest_boundary_mode=true ;;
+    --qualify-api-password-denial-signal) api_session_mode=true; api_denial_signal_mode=true ;;
+    --qualify-provider-captcha-required) provider_captcha_mode=true ;;
     --include-email-otp) otp_mode=true ;;
     --include-browser-passkey) browser_passkey_mode=true; api_session_mode=true ;;
     --include-browser-security-key) browser_passkey_mode=true; browser_passkey_transport=usb; api_session_mode=true ;;
@@ -62,19 +81,30 @@ for option in "$@"; do
     --include-signup-link-lifecycle) signup_link_mode=true; email_link_ttl=15 ;;
     --include-signup-domains) domain_mode=true ;;
     --include-signup-admission) domain_mode=true; admission_mode=true ;;
+    --qualify-api-logout-scopes) scope_mode=true; api_session_mode=true; api_logout_scopes_mode=true ;;
     --include-session-scopes) scope_mode=true ;;
     --include-api-sessions) api_session_mode=true ;;
+    --qualify-api-session-metadata) api_session_mode=true; api_session_metadata_mode=true ;;
+    --qualify-identity-access-windows) api_session_mode=true; api_access_windows_mode=true ;;
     --include-api-password-change) api_session_mode=true; api_password_mode=true ;;
     --include-policy-receipts) policy_receipt_mode=true; api_session_mode=true ;;
     --include-api-export) api_session_mode=true; api_export_mode=true ;;
+    --qualify-api-privileged-networks) api_session_mode=true; api_owner_mode=true; api_privileged_network_mode=true ;;
+    --qualify-owner-factor-replacement)
+      [[ "$#" = 1 ]] || { echo 'Run disposable owner factor replacement separately.' >&2; exit 2; }
+      api_session_mode=true; api_owner_mode=true; api_owner_replacement_mode=true ;;
     --include-api-owner-stepup) api_session_mode=true; api_owner_mode=true ;;
     --include-api-owner-suspension) api_session_mode=true; api_owner_mode=true; api_owner_suspension_mode=true ;;
     --include-api-owner-lookup) api_session_mode=true; api_owner_mode=true; api_owner_lookup_mode=true ;;
+    --qualify-api-support-view) api_session_mode=true; api_owner_mode=true; api_support_view_mode=true ;;
     --include-api-owner-waitlist) domain_mode=true; api_session_mode=true; api_owner_mode=true; api_owner_waitlist_mode=true ;;
     --include-api-owner-revoke) api_session_mode=true; api_owner_mode=true; api_owner_revoke_mode=true ;;
+    --qualify-api-social-unlink) api_session_mode=true; api_social_unlink_mode=true ;;
     --qualify-api-account-state) api_session_mode=true; api_account_state_mode=true ;;
     --qualify-api-readiness) api_session_mode=true; api_readiness_mode=true ;;
+    --qualify-api-readiness-events) api_session_mode=true; api_readiness_mode=true; api_readiness_events_mode=true ;;
     --include-api-tenant) api_session_mode=true; api_tenant_mode=true ;;
+    --qualify-api-domain-join) api_session_mode=true; api_tenant_mode=true; api_domain_join_mode=true ;;
     --include-api-assisted-email) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true ;;
     --include-assisted-recovery-notice) api_session_mode=true; api_owner_mode=true; api_assisted_mode=true; security_notification_mode=true; assisted_notice_mode=true ;;
     --qualify-session-timebox) [[ "$session_expiry_mode" = none ]] || exit 2; session_expiry_mode=timebox ;;
@@ -86,6 +116,7 @@ for option in "$@"; do
     --include-managed-oauth) api_session_mode=true; managed_oauth_mode=true ;;
     --include-oauth-consent) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true ;;
     --include-oidc-claims) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true; oidc_claims_mode=true ;;
+    --qualify-user-database-restore) api_session_mode=true; user_database_restore_mode=true ;;
     --include-api-deletion) api_session_mode=true; api_deletion_mode=true ;;
     --include-testlab-boundary) testlab_mode=true ;;
     --include-password-storage) password_storage_mode=true ;;
@@ -129,8 +160,28 @@ if "$signup_link_mode" && [[ "$#" != 1 ]]; then
   echo 'Run disposable signup link lifetime qualification separately.' >&2
   exit 2
 fi
-if "$api_account_state_mode" && [[ "$#" != 1 ]]; then
-  echo 'Run disposable account-state qualification by itself.' >&2
+if { "$api_account_state_mode" || "$api_social_unlink_mode"; } && [[ "$#" != 1 ]]; then
+  echo 'Run disposable account-state or social-unlink qualification by itself.' >&2
+  exit 2
+fi
+if "$api_privileged_network_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run disposable privileged networks by itself.' >&2
+  exit 2
+fi
+if "$api_logout_scopes_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run disposable API logout scopes by itself.' >&2
+  exit 2
+fi
+if "$api_guest_boundary_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run the disposable guest boundary fixture separately.' >&2
+  exit 2
+fi
+if "$api_denial_signal_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run the disposable password-denial signal fixture separately.' >&2
+  exit 2
+fi
+if "$provider_captcha_mode" && [[ "$#" != 1 ]]; then
+  echo 'Run the disposable CAPTCHA-required fixture separately.' >&2
   exit 2
 fi
 if "$api_readiness_mode" && [[ "$#" != 1 ]]; then
@@ -203,6 +254,21 @@ if "$api_session_mode"; then
   : "${POSTGREST_BIN:?set POSTGREST_BIN to the pinned PostgREST executable}"
   : "${PSQL_BIN:?set PSQL_BIN to the PostgreSQL client executable}"
   [[ "$POSTGREST_BIN" = /* && -x "$POSTGREST_BIN" && "$PSQL_BIN" = /* && -x "$PSQL_BIN" ]] || exit 2
+fi
+if "$user_database_restore_mode"; then
+  [[ "$#" = 1 ]] || { echo 'Run the disposable user database restore check separately.' >&2; exit 2; }
+  : "${PG_DUMP_BIN:?set PG_DUMP_BIN to the pinned PostgreSQL dump executable}"
+  : "${PG_RESTORE_BIN:?set PG_RESTORE_BIN to the pinned PostgreSQL restore executable}"
+  [[ "$PG_DUMP_BIN" = /* && -x "$PG_DUMP_BIN" && "$PG_RESTORE_BIN" = /* && -x "$PG_RESTORE_BIN" ]] || exit 2
+  postgres_major() {
+    "$1" --version | sed -nE 's/^[^ ]+ \(PostgreSQL\) ([0-9]+)\..*$/\1/p'
+  }
+  restore_major="$(postgres_major "$PG_BIN/postgres")"
+  [[ -n "$restore_major" && "$(postgres_major "$PG_DUMP_BIN")" = "$restore_major" &&
+    "$(postgres_major "$PG_RESTORE_BIN")" = "$restore_major" ]] || {
+    echo 'Use dump and restore tools with the disposable PostgreSQL server major version.' >&2
+    exit 2
+  }
 fi
 # Refuse to start if a test port already belongs to another process.
 LOCAL_API_SESSIONS="$api_session_mode" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" node --input-type=module <<'JS'
@@ -379,7 +445,13 @@ JS
   jwt_fixture=(GOTRUE_JWT_ISSUER=https://127.0.0.1:38444/auth/v1 GOTRUE_JWT_KEYS="$fixture_jwks")
   unset fixture_jwks
 fi
-env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
+captcha_config=()
+if "$provider_captcha_mode"; then
+  # The fixture sends no proof. Auth refuses before consulting a verifier.
+  captcha_config=(GOTRUE_SECURITY_CAPTCHA_ENABLED=true GOTRUE_SECURITY_CAPTCHA_PROVIDER=turnstile
+    GOTRUE_SECURITY_CAPTCHA_SECRET=only-a-disposable-placeholder)
+fi
+env -i PATH="$PATH" HOME="$run" "${captcha_config[@]}" GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED="$api_guest_boundary_mode" GOTRUE_SECURITY_MANUAL_LINKING_ENABLED="$api_social_unlink_mode" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
   DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic" \
   API_EXTERNAL_URL=https://127.0.0.1:38444/auth/v1 GOTRUE_SITE_URL=https://127.0.0.1:38444 \
   GOTRUE_URI_ALLOW_LIST="$allow_redirects" GOTRUE_JWT_SECRET="$auth_secret" GOTRUE_JWT_ADMIN_ROLES=service_role \
@@ -415,6 +487,13 @@ if "$api_session_mode"; then
         "$root/supabase/migrations/20261203000003_identity_confirm_session_revocation.sql" \
         "$root/supabase/migrations/20261204000004_identity_recorded_password_signins.sql" \
         "$root/supabase/migrations/20261205000001_identity_communication_preferences.sql"
+    if "$api_session_metadata_mode"; then
+      cat "$root/supabase/migrations/20261206120016_identity_session_inventory_metadata.sql"
+    fi
+    if "$api_access_windows_mode"; then
+      cat "$root/supabase/migrations/20261206120014_identity_access_session_windows.sql" \
+          "$root/supabase/migrations/20261206120015_identity_access_session_capacity.sql"
+    fi
     if "$policy_receipt_mode" || "$api_export_mode"; then
       cat "$root/supabase/migrations/20261205000002_identity_policy_receipts.sql" \
           "$root/supabase/migrations/20261205000003_identity_policy_receipt_status.sql" \
@@ -428,19 +507,31 @@ insert into public.identity_policy_documents(kind,version,document_sha256,is_cur
  ('privacy_notice','fixture-v1',repeat('c',64),true);
 SQL
     fi
+    if "$api_owner_replacement_mode"; then
+      cat "$root/supabase/migrations/20261203000001_identity_owner_recovery_ceremony.sql" \
+          "$root/supabase/migrations/20261205120000_identity_owner_recovery_lifecycle.sql" \
+          "$root/supabase/migrations/20261206120000_identity_owner_factor_replacement.sql" \
+          "$root/supabase/migrations/20261206120006_identity_owner_replacement_status.sql"
+    fi
     if "$api_owner_lookup_mode"; then
       cat "$root/supabase/migrations/20261206120001_identity_owner_customer_lookup.sql"
     fi
-    if "$api_owner_waitlist_mode"; then
+    if "$api_owner_waitlist_mode" || "$api_denial_signal_mode"; then
       cat "$root/supabase/migrations/20261128000003_identity_rate_windows.sql" \
-          "$root/supabase/migrations/20261128000004_identity_rate_rolling.sql" \
-          "$root/supabase/migrations/20261206120002_identity_signup_admission.sql" \
+          "$root/supabase/migrations/20261128000004_identity_rate_rolling.sql"
+    fi
+    if "$api_owner_waitlist_mode"; then
+      cat "$root/supabase/migrations/20261206120002_identity_signup_admission.sql" \
           "$root/supabase/migrations/20261206120003_identity_signup_waitlist.sql" \
           "$root/supabase/migrations/20261206120004_identity_signup_waitlist_owner_page.sql" \
           "$root/supabase/migrations/20261206120005_identity_waitlist_decisions.sql"
     fi
-    if "$api_owner_revoke_mode" || "$api_assisted_mode" || "$api_owner_lookup_mode"; then
+    if "$api_owner_revoke_mode" || "$api_assisted_mode" || "$api_owner_lookup_mode" || "$api_support_view_mode"; then
       cat "$root/supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql"
+    fi
+    if "$api_support_view_mode"; then
+      cat "$root/supabase/migrations/20261206120017_identity_customer_support_view.sql" \
+          "$root/supabase/migrations/20261206120018_identity_support_view_retention.sql"
     fi
     if "$api_owner_suspension_mode"; then
       cat "$root/supabase/migrations/20261113000001_identity_organisations.sql" \
@@ -465,7 +556,21 @@ SQL
       cat "$root/supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql" \
           "$root/supabase/migrations/20261128000001_identity_invitation_audit.sql"
     fi
-    if "$api_deletion_mode"; then cat "$root/supabase/migrations/20261130000002_identity_product_erasure_barrier.sql"; fi
+    if "$api_tenant_mode"; then
+      cat "$root/supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql" \
+          "$root/supabase/migrations/20261206120020_identity_private_organisation_page.sql"
+    fi
+    if "$api_domain_join_mode"; then
+      cat "$root/supabase/migrations/20261206120011_identity_domain_join_requests.sql" \
+          "$root/supabase/migrations/20261206120012_identity_domain_join_owner_review.sql" \
+          "$root/supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql"
+    fi
+    if "$api_deletion_mode"; then
+      cat "$root/supabase/migrations/20261130000002_identity_product_erasure_barrier.sql" \
+          "$root/supabase/migrations/20261130000004_identity_product_account_mapping.sql" \
+          "$root/supabase/migrations/20261206120008_identity_erasure_operator_boundary.sql" \
+          "$root/supabase/migrations/20261206120009_identity_product_mapping_operator_boundary.sql"
+    fi
   } | env -i PATH="$PATH" HOME="$run" PGPASSWORD="$(cat "$run/pg-password")" \
     "$PSQL_BIN" -h 127.0.0.1 -p 38432 -U postgres -d postgres -X -v ON_ERROR_STOP=1 >"$run/install-sessions.log" 2>&1 || {
     echo 'Could not install Identity session migrations in the disposable database.' >&2
@@ -495,9 +600,15 @@ JS
   "$rest_ready" || { echo 'Disposable PostgREST did not start.' >&2; exit 1; }
 fi
 cd -- "$run"
-env -i PATH="$PATH" HOME="$run" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
-  LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_REGISTRATION_PASSWORD_POLICY="$registration_password_policy_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
-  LOCAL_API_OWNER_SUSPENSION="$api_owner_suspension_mode" LOCAL_API_OWNER_WAITLIST="$api_owner_waitlist_mode" LOCAL_WAITLIST_PSQL="${PSQL_BIN:-}" \
+restore_account_env=()
+if "$user_database_restore_mode"; then
+  restore_fixture_password="$(openssl rand -hex 32)"
+  restore_account_env=(LOCAL_RESTORE_ACCOUNT_FILE="$run/restore-account.json"
+    LOCAL_RESTORE_FIXTURE_PASSWORD="$restore_fixture_password")
+fi
+env -i PATH="$PATH" HOME="$run" "${restore_account_env[@]}" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_LOGOUT_SCOPES="$api_logout_scopes_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_SESSION_METADATA="$api_session_metadata_mode" LOCAL_API_ACCESS_WINDOWS="$api_access_windows_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_PRIVILEGED_NETWORKS="$api_privileged_network_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_SUPPORT_VIEW="$api_support_view_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_DOMAIN_JOIN="$api_domain_join_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_READINESS_EVENTS="$api_readiness_events_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_API_SOCIAL_UNLINK="$api_social_unlink_mode" LOCAL_PROVIDER_CAPTCHA_REQUIRED="$provider_captcha_mode" LOCAL_API_DENIAL_SIGNAL="$api_denial_signal_mode" LOCAL_API_GUEST_BOUNDARY="$api_guest_boundary_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+  LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_REGISTRATION_PASSWORD_POLICY="$registration_password_policy_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MOUNTED_OWNER_STEPUP="$mounted_owner_stepup_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
+  LOCAL_API_OWNER_REPLACEMENT="$api_owner_replacement_mode" LOCAL_API_OWNER_SUSPENSION="$api_owner_suspension_mode" LOCAL_API_OWNER_WAITLIST="$api_owner_waitlist_mode" LOCAL_WAITLIST_PSQL="${PSQL_BIN:-}" LOCAL_EVIDENCE_PSQL="${PSQL_BIN:-}" \
   "${recovery_audit_env[@]}" timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
 
 if "$password_storage_mode"; then
@@ -509,4 +620,56 @@ if "$password_storage_mode"; then
   )" || { echo 'Disposable password storage check did not execute.' >&2; exit 1; }
   [[ "$password_check" = t ]] || { echo 'Disposable password verifiers did not meet the expected storage boundary.' >&2; exit 1; }
   echo 'PASS disposable Auth stores independently salted one-way password verifiers'
+fi
+
+if "$user_database_restore_mode"; then
+  # Only connect to this run's PostgreSQL. The archive contains synthetic
+  # provider state and is private to the directory removed by the EXIT trap.
+  fixture_pg() {
+    local executable="$1"
+    shift
+    env -i PATH="$PATH" HOME="$run" PGPASSWORD="$(cat "$run/pg-password")" \
+      PGOPTIONS='-c statement_timeout=18000 -c lock_timeout=3000' \
+      timeout 30s "$executable" -h 127.0.0.1 -p 38432 -U postgres "$@"
+  }
+  restore_step() {
+    local description="$1"
+    shift
+    if ! fixture_pg "$@" >>"$run/check-user-restore.log" 2>&1; then
+      printf 'Disposable Identity database %s failed.\n' "$description" >&2
+      return 1
+    fi
+  }
+  restore_step 'fixture seeding' "$PSQL_BIN" -d postgres -X -v ON_ERROR_STOP=1 \
+    -f "$root/scripts/test-user-database-restore-seed.sql"
+  restore_step 'archive' "$PG_DUMP_BIN" -d postgres --format=custom --file="$run/users.dump"
+  restore_step 'target creation' "$PSQL_BIN" -d postgres -X -v ON_ERROR_STOP=1 \
+    -c 'CREATE DATABASE identity_restore_fixture TEMPLATE template0'
+  restore_step 'restore' "$PG_RESTORE_BIN" -d identity_restore_fixture --exit-on-error --single-transaction "$run/users.dump"
+  restore_step 'verification' "$PSQL_BIN" -d identity_restore_fixture -X -v ON_ERROR_STOP=1 \
+    -f "$root/scripts/test-user-database-restore-check.sql"
+  echo 'PASS disposable user database restore preserves provider accounts, profile and role links, and access boundaries'
+
+  # Reattach a fresh process to the restored database, not the original.
+  # This test creates a new password session; it makes no claims about
+  # restoring, revoking, or reusing any pre-restore access or refresh token.
+  kill "$auth_pid"
+  wait "$auth_pid" 2>/dev/null || :
+  auth_pid=''
+  env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
+    DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/identity_restore_fixture?sslmode=disable&search_path=auth%2Cpublic" \
+    API_EXTERNAL_URL=http://127.0.0.1:38881 GOTRUE_SITE_URL=http://127.0.0.1:38881 \
+    GOTRUE_JWT_SECRET="$(openssl rand -hex 32)" GOTRUE_JWT_AUD=authenticated \
+    GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_DISABLE_SIGNUP=true \
+    "$AUTH_BIN" >"$run/restored-auth.log" 2>&1 &
+  auth_pid=$!
+  ready=false
+  for ((i=0; i<120; i++)); do
+    if ! kill -0 "$auth_pid" 2>/dev/null; then break; fi
+    if curl -fsS --max-time 1 http://127.0.0.1:38881/health -o /dev/null 2>/dev/null; then ready=true; break; fi
+    sleep 0.15
+  done
+  "$ready" || { echo 'Restored disposable Auth did not start.' >&2; exit 1; }
+  env -i PATH="$PATH" HOME="$run" "${restore_account_env[@]}" timeout 20s \
+    node "$root/web/scripts/qualify-restored-auth.mjs"
 fi

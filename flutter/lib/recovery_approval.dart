@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'identity_api.dart';
 import 'session_continuity.dart';
+import 'recovery_approval_receipt.dart';
 
 class RecoveryApproval extends StatefulWidget {
-  const RecoveryApproval({super.key, required this.api});
+  const RecoveryApproval({super.key, required this.api,
+    required this.sessionAccessToken,required this.sessionUserId});
 
   final IdentityApi api;
+  final String sessionAccessToken,sessionUserId;
 
   @override
   State<RecoveryApproval> createState() => _RecoveryApprovalState();
@@ -23,11 +26,10 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
   Future<void> _run({bool preview = false, bool reset = false}) async {
     if (_busy) return;
     final id = _case.text.trim();
-    final initialSession = widget.api.client.auth.currentSession;
     bool current() {
       final latest = widget.api.client.auth.currentSession;
       return mounted && sameIdentitySession(
-        initialSession?.accessToken, initialSession?.user.id,
+        widget.sessionAccessToken, widget.sessionUserId,
         latest?.accessToken, latest?.user.id,
       );
     }
@@ -54,37 +56,33 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
           ),
         );
         if (confirm != true || !current()) return;
-        final result = await widget.api.request(
-          'POST', '/owner/mfa-recovery/requests/$id/reset', {'confirm': 'RESET_TOTP'},
+        final result = await widget.api.requestRecoveryReview(
+          'POST', '/owner/mfa-recovery/requests/$id/reset', 200, {'confirm': 'RESET_TOTP'},
         );
         if (!current()) return;
-        if (result['resetRecorded'] != true || result['sessionsRevokedAtReset'] != true) {
+        if (!confirmedRecoveryReset(result)) {
           throw StateError('Unexpected reset response.');
         }
         setState(() => _status = 'TOTP reset recorded and existing sessions revoked.');
         return;
       }
       if (preview) {
-        final inventory = await widget.api.request(
-          'GET', '/owner/mfa-recovery/requests/$id/reset-preview',
+        final inventory = await widget.api.requestRecoveryReview(
+          'GET', '/owner/mfa-recovery/requests/$id/reset-preview', 200,
         );
         if (!current()) return;
-        final totp = inventory['totpCount'];
-        final other = inventory['otherFactorCount'];
-        if (totp is! int || other is! int ||
-            inventory['mfaChanged'] != false || inventory['unlockAuthorized'] != false) {
+        final counts=readRecoveryInventory(inventory);
+        if (counts==null) {
           throw StateError('Unexpected factor inventory response.');
         }
-        setState(() => _status = 'Current inventory: $totp TOTP factor(s), $other other factor(s).');
+        setState(() => _status = 'Current inventory: ${counts.totp} TOTP factor(s), ${counts.other} other factor(s).');
         return;
       }
-      final assessment = await widget.api.request(
-        'GET', '/admin/mfa-recovery/requests/$id/assessment',
+      final assessment = await widget.api.requestRecoveryReview(
+        'GET', '/admin/mfa-recovery/requests/$id/assessment', 200,
       );
       if (!current()) return;
-      if (assessment['status'] != 'independent_review_recorded' ||
-          assessment['unlockAuthorized'] != false ||
-          assessment['mfaResetAuthorized'] != false) {
+      if (!confirmedRecoveryAssessment(assessment)) {
         setState(() => _status = 'The case does not meet the review requirements.');
         return;
       }
@@ -100,19 +98,18 @@ class _RecoveryApprovalState extends State<RecoveryApproval> {
         ),
       );
       if (confirm != true || !current()) return;
-      final result = await widget.api.request(
-        'POST', '/owner/mfa-recovery/requests/$id/approve', {'confirm': 'APPROVE'},
+      final result = await widget.api.requestRecoveryReview(
+        'POST', '/owner/mfa-recovery/requests/$id/approve', 201, {'confirm': 'APPROVE'},
       );
       if (!current()) return;
-      if (result['decision'] != 'approved' || result['mfaChanged'] != false ||
-          result['unlockAuthorized'] != false) {
+      if (!confirmedRecoveryApproval(result)) {
         throw StateError('Unexpected recovery response.');
       }
       setState(() => _status = 'Approval recorded. Account access and MFA are unchanged.');
     } catch (_) {
       if (current()) {
         setState(() => _status = reset
-            ? 'Reset could not be confirmed. Check approval or retry from this session.'
+            ? 'Reset could not be confirmed. Refresh the case before retrying.'
             : preview
             ? 'Unable to load the factor inventory. An active approval from this session is required.'
             : 'Unable to record a recovery approval.');

@@ -1,0 +1,432 @@
+{
+  "blockers": [
+    "Hosted anonymous signup and a product-specific guest permissions/UI policy are not enabled or authorized by this review."
+  ],
+  "dependencies": [
+    {
+      "end": 36,
+      "path": "backend/src/refresh-session-guard.ts",
+      "start": 1,
+      "symbol": "Verified refresh acceptance boundary"
+    },
+    {
+      "end": 3632,
+      "path": "backend/package-lock.json",
+      "start": 1,
+      "symbol": "Pinned backend provider SDK"
+    },
+    {
+      "end": 1849,
+      "path": "web/package-lock.json",
+      "start": 1,
+      "symbol": "Pinned browser provider SDK"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/package-lock.json",
+      1,
+      160
+    ],
+    [
+      "backend/package-lock.json",
+      161,
+      320
+    ],
+    [
+      "backend/package-lock.json",
+      321,
+      480
+    ],
+    [
+      "backend/package-lock.json",
+      481,
+      640
+    ],
+    [
+      "backend/package-lock.json",
+      641,
+      800
+    ],
+    [
+      "backend/package-lock.json",
+      801,
+      960
+    ],
+    [
+      "backend/package-lock.json",
+      961,
+      1120
+    ],
+    [
+      "backend/package-lock.json",
+      1121,
+      1280
+    ],
+    [
+      "backend/package-lock.json",
+      1281,
+      1440
+    ],
+    [
+      "backend/package-lock.json",
+      1441,
+      1600
+    ],
+    [
+      "backend/package-lock.json",
+      1601,
+      1760
+    ],
+    [
+      "backend/package-lock.json",
+      1761,
+      1920
+    ],
+    [
+      "backend/package-lock.json",
+      1921,
+      2080
+    ],
+    [
+      "backend/package-lock.json",
+      2081,
+      2240
+    ],
+    [
+      "backend/package-lock.json",
+      2241,
+      2400
+    ],
+    [
+      "backend/package-lock.json",
+      2401,
+      2560
+    ],
+    [
+      "backend/package-lock.json",
+      2561,
+      2720
+    ],
+    [
+      "backend/package-lock.json",
+      2721,
+      2880
+    ],
+    [
+      "backend/package-lock.json",
+      2881,
+      3040
+    ],
+    [
+      "backend/package-lock.json",
+      3041,
+      3200
+    ],
+    [
+      "backend/package-lock.json",
+      3201,
+      3360
+    ],
+    [
+      "backend/package-lock.json",
+      3361,
+      3520
+    ],
+    [
+      "backend/package-lock.json",
+      3521,
+      3632
+    ],
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/refresh-session-guard.ts",
+      1,
+      36
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "backend/src/session-id.ts",
+      1,
+      69
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      161,
+      320
+    ],
+    [
+      "flutter/test/identity_auth_test.dart",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "web/package-lock.json",
+      1,
+      160
+    ],
+    [
+      "web/package-lock.json",
+      161,
+      320
+    ],
+    [
+      "web/package-lock.json",
+      321,
+      480
+    ],
+    [
+      "web/package-lock.json",
+      481,
+      640
+    ],
+    [
+      "web/package-lock.json",
+      641,
+      800
+    ],
+    [
+      "web/package-lock.json",
+      801,
+      960
+    ],
+    [
+      "web/package-lock.json",
+      961,
+      1120
+    ],
+    [
+      "web/package-lock.json",
+      1121,
+      1280
+    ],
+    [
+      "web/package-lock.json",
+      1281,
+      1440
+    ],
+    [
+      "web/package-lock.json",
+      1441,
+      1600
+    ],
+    [
+      "web/package-lock.json",
+      1601,
+      1760
+    ],
+    [
+      "web/package-lock.json",
+      1761,
+      1849
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      161,
+      320
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      1,
+      160
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      161,
+      320
+    ],
+    [
+      "web/test/guest-account.test.mjs",
+      1,
+      69
+    ]
+  ],
+  "integration": [
+    {
+      "end": 461,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 452,
+      "symbol": "Anonymous sign in enabled only for selected disposable mode"
+    },
+    {
+      "end": 195,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 167,
+      "symbol": "Provider updateUser and PKCE email callback own conversion"
+    },
+    {
+      "end": 146,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 139,
+      "symbol": "export function createGuestEnabledSupabaseClient"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/guest-account.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_auth_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Pinned Supabase Auth loopback and Supabase SDK; no hosted guest enablement or embedded product guest surface claimed.",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_auth_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/guest-account.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Default-off embedded guest sign-in and mailbox-verified conversion use the pinned Supabase Auth provider. The API refuses guest credentials and refresh, and the SDK requires a same-account pending conversion.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/package-lock.json",
+    "backend/src/guards.ts",
+    "backend/src/refresh-session-guard.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/package-lock.json",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/identity-auth-client.ts",
+    "flutter/lib/trillionai_identity.dart",
+    "web/test/guest-account.test.mjs",
+    "flutter/test/identity_auth_test.dart"
+  ],
+  "source": [
+    {
+      "end": 69,
+      "path": "backend/src/session-id.ts",
+      "start": 1,
+      "symbol": "Authenticated permanent session and guest claim predicate"
+    },
+    {
+      "end": 79,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Provider-verified guest credentials excluded from protected routes"
+    },
+    {
+      "end": 373,
+      "path": "backend/src/server.ts",
+      "start": 252,
+      "symbol": "Password credential issuance and refresh require permanent identity"
+    },
+    {
+      "end": 274,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 267,
+      "symbol": "signInAsGuest: ()"
+    },
+    {
+      "end": 160,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 153,
+      "symbol": "Future<Session> signInAsGuest()"
+    },
+    {
+      "end": 178,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 171,
+      "symbol": "Future<void> requestGuestConversion("
+    }
+  ],
+  "tests": [
+    {
+      "end": 197,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 130,
+      "symbol": "Actual provider guest isolation and email-verified same-principal conversion"
+    },
+    {
+      "end": 53,
+      "path": "web/test/guest-account.test.mjs",
+      "start": 46,
+      "symbol": "test(\"guest signup is opt-in"
+    },
+    {
+      "end": 73,
+      "path": "flutter/test/identity_auth_test.dart",
+      "start": 66,
+      "symbol": "test('guest signup is opt-in"
+    }
+  ]
+}

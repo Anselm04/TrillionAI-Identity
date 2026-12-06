@@ -2,6 +2,42 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createIdentityAuth, createPasswordRecovery, passwordSignInMessage } from "../src/identity-auth-client.ts";
 
+test("optional SMS MFA enrolls a phone and submits each real challenge once", async () => {
+  const id = "10a93949-13ea-46bf-a422-19df6ce911ef";
+  const factorId = "121dcb42-78e1-4ce2-b8f4-044935af3271";
+  const challengeId = "3bfcbfc2-ca57-41ae-a044-badcea500cef";
+  const user = { id, factors: [{ id: factorId, factor_type: "phone" }] };
+  const session = { user, access_token: "header." + Buffer.from(JSON.stringify({ session_id: id })).toString("base64url") + ".fixture" };
+  let current = session;
+  const calls = [];
+  const provider = {
+    getSession: async () => ({ data: { session: current } }),
+    getUser: async token => { assert.equal(token, session.access_token); return { data: { user } }; },
+    mfa: {
+      enroll: async input => { calls.push(input); return { data: { id: factorId, type: "phone" } }; },
+      challenge: async input => {
+        calls.push(input);
+        return { data: { id: challengeId, expires_at: Math.floor(Date.now() / 1000) + 30 } };
+      },
+      verify: async input => { calls.push(input); return { data: {} }; },
+    },
+  };
+  const options = { supabase: { auth: provider }, verificationUrl: "https://product.example/verified", recoveryUrl: "https://product.example/reset" };
+  await assert.rejects(createIdentityAuth(options).mfa.enrollSms(session, "+15551234567"), /unavailable/);
+  const { mfa } = createIdentityAuth({ ...options, enableSmsMfa: true });
+  assert.equal(await mfa.enrollSms(session, " +15551234567 "), factorId);
+  const confirm = await mfa.requestSmsChallenge(session, factorId);
+  await confirm(" 123456 ");
+  await assert.rejects(confirm("123456"), /new SMS challenge/);
+  const stale = await mfa.requestSmsChallenge(session, factorId);
+  current = null;
+  await assert.rejects(stale("123456"), /session changed/);
+  assert.deepEqual(calls, [
+    { factorType: "phone", phone: "+15551234567" }, { factorId, channel: "sms" },
+    { factorId, challengeId, code: "123456" }, { factorId, channel: "sms" },
+  ]);
+});
+
 test("the embeddable client delegates auth to the product client and uses product callbacks", async () => {
   const calls = [];
   const provider = {};

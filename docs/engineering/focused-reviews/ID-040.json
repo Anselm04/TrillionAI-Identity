@@ -1,0 +1,195 @@
+{
+  "blockers": [
+    "Hosted endpoint TLS, certificate and reverse-proxy operations, signed-device runtime and differently embedded products require separate acceptance."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/config.ts",
+      1,
+      108
+    ],
+    [
+      "flutter/lib/identity_api.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/identity_api.dart",
+      161,
+      280
+    ],
+    [
+      "flutter/test/identity_api_transport_test.dart",
+      1,
+      66
+    ],
+    [
+      "web/src/api.ts",
+      1,
+      67
+    ],
+    [
+      "web/src/email-link-transport.ts",
+      1,
+      40
+    ],
+    [
+      "web/src/identity-api-origin.ts",
+      1,
+      29
+    ],
+    [
+      "web/test/email-link-transport.test.mjs",
+      1,
+      29
+    ],
+    [
+      "web/test/identity-api-origin.test.mjs",
+      1,
+      34
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/email-link-transport.test.mjs",
+        "web/test/identity-api-origin.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_api_transport_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_api_transport_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/email-link-transport.test.mjs",
+        "web/test/identity-api-origin.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The supplied browser and Flutter API clients require HTTPS outside explicit development and restrict destinations to the configured origin. End-to-end hosted TLS depends on the host.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    ".github/workflows/identity-validation.yml",
+    "backend/src/config.ts",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/test/identity_api_transport_test.dart",
+    "web/src/api.ts",
+    "web/src/auth-project-config.ts",
+    "web/src/email-link-transport.ts",
+    "web/src/identity-api-origin.ts",
+    "web/src/supabase.ts",
+    "web/test/email-link-transport.test.mjs",
+    "web/test/identity-api-origin.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 29,
+      "path": "web/src/identity-api-origin.ts",
+      "start": 1,
+      "symbol": "Explicit HTTPS browser API policy and same-origin target resolution"
+    },
+    {
+      "end": 29,
+      "path": "web/src/api.ts",
+      "start": 1,
+      "symbol": "Browser bearer API validates destination and rejects redirects"
+    },
+    {
+      "end": 10,
+      "path": "web/src/email-link-transport.ts",
+      "start": 1,
+      "symbol": "Opt-in email delivery uses the same validated HTTPS origin"
+    },
+    {
+      "end": 56,
+      "path": "flutter/lib/identity_api.dart",
+      "start": 23,
+      "symbol": "Flutter rejects release cleartext and preserves configured origin"
+    },
+    {
+      "end": 223,
+      "path": "flutter/lib/identity_api.dart",
+      "start": 205,
+      "symbol": "Native authenticated requests use the verified target without redirects"
+    },
+    {
+      "end": 108,
+      "path": "backend/src/config.ts",
+      "start": 95,
+      "symbol": "Production web origins must be HTTPS"
+    }
+  ],
+  "tests": [
+    {
+      "end": 34,
+      "path": "web/test/identity-api-origin.test.mjs",
+      "start": 1,
+      "symbol": "Defensive release versus development validation"
+    },
+    {
+      "end": 29,
+      "path": "web/test/email-link-transport.test.mjs",
+      "start": 1,
+      "symbol": "Exact callback and no credentials on email-link delivery"
+    },
+    {
+      "end": 66,
+      "path": "flutter/test/identity_api_transport_test.dart",
+      "start": 1,
+      "symbol": "Pinned Flutter transport tests"
+    }
+  ]
+}

@@ -92,6 +92,29 @@ protected-storage change. Do not reuse it as a pass for a newer revision.
 This preflight does not change TestLab or establish an enabled build,
 protected host storage, or signed-device acceptance for the newer revision.
 
+## TestLab integration handover
+
+Identity [PR #254](https://github.com/Anselm04/TrillionAI-Identity/pull/254) is
+open at `ba5e627475acf366a093451b25a3a2fbed79205d`. The enabled consumer build
+[run 47506071000](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47506071000)
+reached Dart package resolution. TestLab's `frontend/pubspec.yaml` fixes
+`supabase_flutter` at `2.15.4` while Identity requires `^2.18.3`. Those
+constraints cannot resolve together. The failure is the recorded starting point
+for TestLab's integration phase.
+
+After approval in the TestLab phase, pin a compatible TestLab toolchain and
+Supabase Flutter resolution, verify protected PKCE storage, and rerun the
+enabled web build against the exact Identity candidate. Retain both source
+SHAs, the resolved lock digest, build output and test outcomes. Then exercise
+the browser, backend and signed-device scenarios in the
+[qualification backlog](testlab-qualification-backlog.json).
+
+The RC2 source tag adds opt-in Identity capabilities and retains the same
+dependency requirement. The enabled TestLab build remains pending against
+RC2 after a separately authorized compatible consumer resolution. The
+[RC2 checkpoint](rc2-engineering-checkpoint.json) pins the exact source and
+the historical and current engineering evidence available to TestLab.
+
 ### Exact build inputs
 
 The enabled TestLab web qualification now materializes both package trees
@@ -110,3 +133,6 @@ upstream code or relying on a cache. Local fixture tests demonstrate exact
 bytes, exclusion of dirty and untracked input, and safe refusal of a link.
 The full enabled Flutter build still runs only on the restricted standard
 public runner.
+
+
+Compatibility repair: TestLab PR #124 supplies the updated consumer manifest, toolchain and protected storage. The enabled qualification is pinned to that exact candidate, not a silently overridden dependency. Merge of this Identity PR requires the enabled build to pass.

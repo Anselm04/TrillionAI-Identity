@@ -1,19 +1,15 @@
 import { supabase } from "./supabase";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity";
 import { IdentityApiDeadlineExceeded, identityApiDeadlineMessage, readIdentityApiResponse } from "./api-deadline";
-import { acceptedPasswordlessEmailReceipt } from "./passwordless-email-request-result";
-const apiUrl = import.meta.env.VITE_IDENTITY_API_URL ?? "http://localhost:3000";
+import { acceptedPasswordlessEmailReceipt, acceptedSignupWaitlistReceipt } from "./passwordless-email-request-result";
+import { resolveBrowserIdentityApiOrigin, resolveBrowserIdentityApiTarget } from "./identity-api-origin.ts";
 function endpoint(path: string): URL {
-  const base = new URL(apiUrl);
-  if (base.protocol !== "https:" && !(base.protocol === "http:" && ["localhost","127.0.0.1","[::1]"].includes(base.hostname))) {
-    throw new Error("Identity API requires HTTPS");
-  }
-  if (base.username || base.password || base.search || base.hash || !/^\/(?![\/\\])/.test(path)) throw new Error("Invalid API endpoint");
-  const target = new URL(path, base.origin);
-  if (target.origin !== base.origin) throw new Error("Cross-origin API path");
-  return target;
+  const origin = resolveBrowserIdentityApiOrigin(
+    import.meta.env.VITE_IDENTITY_API_URL, import.meta.env.DEV === true,
+  );
+  return resolveBrowserIdentityApiTarget(origin, path);
 }
-export type ApiResult<T=unknown> = { ok: true; data: T } | { ok: false; status: number; error: string; data?: unknown; timedOut?: true };
+export type ApiResult<T=unknown> = { ok: true; data: T; status?: number } | { ok: false; status: number; error: string; data?: unknown; timedOut?: true };
 export async function api<T=unknown>(path: string, method="GET", body?: unknown,
   expectedSession?: ClientSessionSnapshot): Promise<ApiResult<T>> {
   try {
@@ -40,7 +36,7 @@ export async function api<T=unknown>(path: string, method="GET", body?: unknown,
         ? data.error : "Request failed";
       return { ok: false, status: response.status, error, data };
     }
-    return { ok: true, data: data as T };
+    return { ok: true, data: data as T, status: response.status };
   } catch (error) {
     return { ok: false, status: 0, error: error instanceof IdentityApiDeadlineExceeded
       ? identityApiDeadlineMessage(method) : "Cannot reach the Identity server" };
@@ -57,7 +53,10 @@ export async function publicPost(path:string, body:unknown):Promise<ApiResult> {
     },20_000);
     const error = typeof data === "object" && data !== null && "error" in data && typeof data.error === "string"
       ? data.error : "Request failed";
-    if (acceptedPasswordlessEmailReceipt(res.status,data)) return {ok:true,data};
+    const accepted=emailCode
+      ? acceptedPasswordlessEmailReceipt(res.status,data)
+      : acceptedSignupWaitlistReceipt(res.status,data);
+    if (accepted) return {ok:true,data};
     return res.ok ? {ok:false,status:0,error:emailCode?"Email delivery unavailable.":"Waitlist requests are unavailable."} : {ok:false,status:res.status,error};
   } catch (error) {
     if (error instanceof IdentityApiDeadlineExceeded) {

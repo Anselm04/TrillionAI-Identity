@@ -1,0 +1,158 @@
+{
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "docs/engineering/versioned-policy-receipts.md",
+      1,
+      115
+    ],
+    [
+      "flutter/lib/identity_policy_review.dart",
+      1,
+      135
+    ],
+    [
+      "scripts/test-policy-receipts.sql",
+      1,
+      144
+    ],
+    [
+      "supabase/migrations/20261205000002_identity_policy_receipts.sql",
+      1,
+      77
+    ],
+    [
+      "supabase/migrations/20261205000003_identity_policy_receipt_status.sql",
+      1,
+      28
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1281,
+      1440
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1441,
+      1600
+    ],
+    [
+      "web/src/IdentityPolicyReview.tsx",
+      1,
+      92
+    ]
+  ],
+  "integration": [
+    {
+      "end": 98,
+      "path": "docs/engineering/versioned-policy-receipts.md",
+      "start": 1,
+      "symbol": "Hosting and legal product limits"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "disposable-postgresql",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-policy-receipts.sql"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-policy-receipts.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Versioned receipt storage and embedded review require explicit reacceptance for new approved digests. Host enforcement and actual policy publication remain external.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "supabase/migrations/20261205000002_identity_policy_receipts.sql",
+    "supabase/migrations/20261205000003_identity_policy_receipt_status.sql",
+    "backend/src/server.ts",
+    "scripts/test-policy-receipts.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "docs/engineering/versioned-policy-receipts.md",
+    "web/src/IdentityPolicyReview.tsx",
+    "flutter/lib/identity_policy_review.dart"
+  ],
+  "source": [
+    {
+      "end": 77,
+      "path": "supabase/migrations/20261205000002_identity_policy_receipts.sql",
+      "start": 1,
+      "symbol": "Exact publication, single receipt and atomic audit"
+    },
+    {
+      "end": 28,
+      "path": "supabase/migrations/20261205000003_identity_policy_receipt_status.sql",
+      "start": 1,
+      "symbol": "Caller-scoped current status in one snapshot"
+    },
+    {
+      "end": 764,
+      "path": "backend/src/server.ts",
+      "start": 719,
+      "symbol": "Default-off authenticated policy receipt endpoints"
+    },
+    {
+      "end": 22,
+      "path": "web/src/IdentityPolicyReview.tsx",
+      "start": 15,
+      "symbol": "export function IdentityPolicyReview"
+    },
+    {
+      "end": 16,
+      "path": "flutter/lib/identity_policy_review.dart",
+      "start": 9,
+      "symbol": "class IdentityPolicyReview"
+    }
+  ],
+  "tests": [
+    {
+      "end": 144,
+      "path": "scripts/test-policy-receipts.sql",
+      "start": 1,
+      "symbol": "Disposable real database receipt, status, role and rollback tests"
+    },
+    {
+      "end": 1496,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1409,
+      "symbol": "Actual disposable provider and Identity API qualification"
+    }
+  ]
+}

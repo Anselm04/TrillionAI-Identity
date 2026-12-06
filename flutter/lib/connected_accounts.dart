@@ -14,6 +14,7 @@ class ConnectedAccounts extends StatefulWidget {
 class _ConnectedAccountsState extends State<ConnectedAccounts> {
   List<ConnectedAccountProvider>? accounts;
   bool unavailable = false;
+  bool _loading = false;
 
   @override
   void initState() {
@@ -22,11 +23,13 @@ class _ConnectedAccountsState extends State<ConnectedAccounts> {
   }
 
   Future<void> refresh() async {
+    if (!mounted || _loading) return;
+    setState(() { _loading = true; accounts = null; unavailable = false; });
     try {
-      final result = await widget.load();
-      if (mounted) setState(() => accounts = result);
+      final result = await widget.load().timeout(const Duration(seconds: 8));
+      if (mounted) setState(() { accounts = result; _loading = false; });
     } catch (_) {
-      if (mounted) setState(() => unavailable = true);
+      if (mounted) setState(() { unavailable = true; _loading = false; });
     }
   }
 
@@ -42,7 +45,7 @@ class _ConnectedAccountsState extends State<ConnectedAccounts> {
   @override
   Widget build(BuildContext context) {
     final current = accounts;
-    final loading = !unavailable && current == null;
+    final loading = _loading;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Connected accounts', style: Theme.of(context).textTheme.titleMedium),
       if (loading)
@@ -54,10 +57,7 @@ class _ConnectedAccountsState extends State<ConnectedAccounts> {
       else if (current != null)
         for (final provider in current) Text(label(provider)),
       TextButton(
-        onPressed: loading ? null : () {
-          setState(() { accounts = null; unavailable = false; });
-          refresh();
-        },
+        onPressed: loading ? null : refresh,
         child: Text(unavailable ? 'Retry' : 'Refresh connected accounts'),
       ),
     ]);

@@ -1,0 +1,232 @@
+{
+  "blockers": [
+    "Provider-direct pathways and timing policy require configured-host acceptance."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/passwordless.ts",
+      1,
+      39
+    ],
+    [
+      "backend/src/registration-privacy.test.ts",
+      1,
+      10
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/main.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/test/registration_privacy_test.dart",
+      1,
+      51
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2401,
+      2560
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      1,
+      160
+    ],
+    [
+      "web/src/vendor/supabase/sign-up-form.tsx",
+      1,
+      81
+    ],
+    [
+      "web/test/registration-privacy.test.mjs",
+      1,
+      12
+    ]
+  ],
+  "integration": [
+    {
+      "end": 65,
+      "path": "web/src/vendor/supabase/sign-up-form.tsx",
+      "start": 30,
+      "symbol": "Same conditional next-step feedback"
+    },
+    {
+      "end": 360,
+      "path": "flutter/lib/main.dart",
+      "start": 350,
+      "symbol": "Current native UI operation owns confirmation"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "backend npm test",
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/registration-privacy.test.ts"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/registration-privacy.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/registration_privacy_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/registration-privacy.test.ts"
+      ]
+    },
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/registration_privacy_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/registration-privacy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity email delivery responses preserve account privacy and apply shared limits.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/server.ts",
+    "backend/src/passwordless.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/vendor/supabase/sign-up-form.tsx",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/lib/main.dart",
+    "backend/src/registration-privacy.test.ts",
+    "web/test/registration-privacy.test.mjs",
+    "flutter/test/registration_privacy_test.dart",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 206,
+      "path": "backend/src/server.ts",
+      "start": 170,
+      "symbol": "Account throttle, exact provider callback and neutral API receipt"
+    },
+    {
+      "end": 33,
+      "path": "backend/src/passwordless.ts",
+      "start": 27,
+      "symbol": "Explicit allowlist of account-specific outcomes"
+    },
+    {
+      "end": 28,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 14,
+      "symbol": "Allowlisted web feedback without raw provider text"
+    },
+    {
+      "end": 394,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 362,
+      "symbol": "Neutral native replies; safe error messages for other outcomes"
+    }
+  ],
+  "tests": [
+    {
+      "end": 10,
+      "path": "backend/src/registration-privacy.test.ts",
+      "start": 1,
+      "symbol": "Unknown provider outcomes fail closed"
+    },
+    {
+      "end": 12,
+      "path": "web/test/registration-privacy.test.mjs",
+      "start": 1,
+      "symbol": "Web known-outcome and generic-error fixture"
+    },
+    {
+      "end": 51,
+      "path": "flutter/test/registration_privacy_test.dart",
+      "start": 1,
+      "symbol": "Locked Flutter SDK transport fixture"
+    },
+    {
+      "end": 2521,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2483,
+      "symbol": "Disposable provider explicit duplicate and existing credential proof"
+    },
+    {
+      "end": 2522,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2422,
+      "symbol": "Provider-only weak password rejection and no-mail results were identical for an unused synthetic address and a confirmed account; normal duplicate handling stayed neutral. Other routes and hosted behavior remain separate."
+    }
+  ]
+}

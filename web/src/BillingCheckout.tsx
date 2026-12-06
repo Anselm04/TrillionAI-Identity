@@ -1,33 +1,36 @@
 import { useRef, useState } from "react";
 import { useScopedOperation } from "./use-scoped-operation";
 import { api } from "./api";
+import type { ClientSessionSnapshot } from "./session-continuity";
+import {readBillingEntitlements,readCheckoutPlans,readCheckoutDestination,type Entitlements} from "./billing-entitlement-receipt";
 type Plan={id:string};
-export function BillingCheckout(){
+export function BillingCheckout({session}:{session:ClientSessionSnapshot}){
  const [plans,setPlans]=useState<Plan[]|null>(null);
- const [entitlements,setEntitlements]=useState<{active:boolean;grants:{subscriptionId:string;plan:string;accessUntil:string}[]}|null>(null);
+ const [entitlements,setEntitlements]=useState<Entitlements|null>(null);
  const attempts=useRef(new Map<string,string>());
  const {busy,message,run,current}=useScopedOperation(()=>{setPlans(null);setEntitlements(null);attempts.current.clear();});
  async function load(ticket:number){
-  const r=await api<{plans:Plan[]}>("/account/billing/plans");
+  const r=await api("/account/billing/plans","GET",undefined,session);
   if(!current(ticket))return;
-  if(!r.ok)throw Error(r.error);
-  if(!Array.isArray(r.data.plans))throw Error("Invalid plan response");
-  setPlans(r.data.plans);
+  const verified=r.ok?readCheckoutPlans(r.status,r.data):null;
+  setPlans(verified);
+  if(!verified)throw Error("Available plans could not be verified.");
  }
  async function loadEntitlements(ticket:number){
-  const r=await api<{active:boolean;grants:{subscriptionId:string;plan:string;accessUntil:string}[]}>("/account/entitlements");
+  const r=await api("/account/entitlements","GET",undefined,session);
   if(!current(ticket))return;
-  if(!r.ok){setEntitlements(null);throw Error(r.error);}
-  setEntitlements(r.data);
+  const verified=r.ok?readBillingEntitlements(r.status,r.data):null;
+  setEntitlements(verified);
+  if(!verified)throw Error("Subscription access could not be verified.");
  }
  async function checkout(ticket:number,plan:string){
   let attempt=attempts.current.get(plan);
   if(!attempt){attempt=crypto.randomUUID();attempts.current.set(plan,attempt);}
-  const r=await api<{url:string}>("/account/billing/checkout","POST",{plan,attempt});
+  const r=await api<{url:string}>("/account/billing/checkout","POST",{plan,attempt},session);
   if(!current(ticket))return;
   if(!r.ok)throw Error(r.error);
-  const url=new URL(r.data.url);
-  if(url.protocol!=="https:"||url.hostname!=="checkout.stripe.com"||url.username||url.password||url.port)throw Error("Invalid checkout destination");
+  const url=readCheckoutDestination(r.status,r.data);
+  if(!url)throw Error("Checkout could not be verified.");
   window.location.assign(url.href);
  }
  return <div>

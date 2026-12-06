@@ -28,6 +28,10 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261113000001_identity_organi
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261128000001_identity_invitation_audit.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-invitation-atomic-audit.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-organisation-detail.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120020_identity_private_organisation_page.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-private-organisation-page.sql
 
 # F-08: reproduce installation-order differences in separate disposable databases.
 bash scripts/qualify-stripe-fk-histories.sh
@@ -83,11 +87,59 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120004_identity_signup
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-signup-waitlist-owner-page.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120005_identity_waitlist_decisions.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-signup-waitlist-decisions.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120010_identity_expired_signup_admission_cleanup.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-expired-signup-admission-cleanup.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120007_identity_owner_customer_suspension.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-owner-customer-suspension.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120008_identity_erasure_operator_boundary.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-erasure-operator-boundary.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120009_identity_product_mapping_operator_boundary.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-product-mapping-operator-boundary.sql
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000002_identity_audit_capture.sql
 bash scripts/qualify-audit-capture.sh
 
 psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000003_identity_confirm_session_revocation.sql
 psql -X -v ON_ERROR_STOP=1 -f scripts/test-confirm-session-revocation.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120021_identity_password_risk_policy.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-password-risk-policy.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120022_identity_customer_username.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-customer-username.sql
+psql -X -v ON_ERROR_STOP=1 -c 'alter table auth.sessions add column refreshed_at timestamp without time zone'
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120023_identity_account_eligibility.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-account-eligibility.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120024_identity_customer_account_pause.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-customer-account-pause.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120025_identity_transient_retention.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-transient-retention.sql
+psql -X -v ON_ERROR_STOP=1 -c 'create table auth.audit_log_entries (payload json not null)'
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120026_identity_enterprise_password_expiry.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-enterprise-password-expiry.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120027_identity_trusted_devices.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-trusted-devices.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120028_identity_credential_breach_evidence.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-credential-breach-evidence.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120029_identity_customer_recovery_contact.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-customer-recovery-contact.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120030_identity_migration_signup_admissions.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-migration-signup-admissions.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120031_identity_breach_response_policy.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-breach-response-policy.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120032_identity_guardian_revocation.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-guardian-revocation.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120033_identity_bound_eligibility_retention.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-bound-eligibility-retention.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120034_identity_child_product_access.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-child-product-access.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120035_identity_admin_erasure_approval.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-admin-erasure-approval.sql
+
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120036_identity_admin_erasure_freeze.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206120037_identity_admin_erasure_prepare.sql
+psql -X -v ON_ERROR_STOP=1 -f scripts/test-admin-erasure-freeze.sql

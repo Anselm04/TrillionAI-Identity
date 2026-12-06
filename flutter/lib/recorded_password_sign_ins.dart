@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'identity_operation_status.dart';
+import 'recorded_password_sign_ins_receipt.dart';
+
 class RecordedPasswordSignIns extends StatefulWidget {
   const RecordedPasswordSignIns({super.key, required this.load});
 
@@ -23,17 +26,9 @@ class _RecordedPasswordSignInsState extends State<RecordedPasswordSignIns> {
     });
     try {
       final data = await widget.load();
-      final rows = data['entries'];
-      if (data['source'] != 'identity_api_password' || data['days'] != 30 ||
-          rows is! List || rows.length > 25) {
+      final result = recordedPasswordSignInDates(data);
+      if (result == null) {
         throw const FormatException('Invalid recorded sign-in list');
-      }
-      final result = <DateTime>[];
-      for (final row in rows) {
-        final stamp = row is Map ? row['signed_in_at'] : null;
-        final date = stamp is String ? DateTime.tryParse(stamp) : null;
-        if (date == null) throw const FormatException('Invalid sign-in timestamp');
-        result.add(date.toLocal());
       }
       if (mounted) setState(() => dates = result);
     } catch (_) {
@@ -47,6 +42,12 @@ class _RecordedPasswordSignInsState extends State<RecordedPasswordSignIns> {
   Widget build(BuildContext context) {
     final current = dates;
     final format = MaterialLocalizations.of(context);
+    final status = loading ? 'Loading recorded sign-ins.'
+        : unavailable ? 'Recorded sign-ins couldn’t be loaded. Try again.'
+        : current == null ? ''
+        : current.isEmpty ? 'No sign-ins were recorded from this source in the last 30 days.'
+        : current.length == 1 ? '1 recorded sign-in loaded.'
+        : '${current.length} recorded sign-ins loaded.';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Recorded password sign-ins',
           style: Theme.of(context).textTheme.titleMedium),
@@ -56,10 +57,7 @@ class _RecordedPasswordSignInsState extends State<RecordedPasswordSignIns> {
         onPressed: loading ? null : refresh,
         child: Text(loading ? 'Loading…' : 'View recorded sign-ins'),
       ),
-      if (unavailable)
-        const Text('Recorded sign-ins couldn’t be loaded. Try again.'),
-      if (current != null && current.isEmpty)
-        const Text('No sign-ins were recorded from this source in the last 30 days.'),
+      IdentityOperationStatus(message: status),
       if (current != null)
         for (final stamp in current)
           Text('${format.formatMediumDate(stamp)} · '

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient, type SupabaseClientOptions } from "@supabase/supabase-js";
 import { captchaFields, type CaptchaAction, type RequestIdentityCaptcha } from "./captcha.ts";
 import { validateNewPassword } from "./validation.ts";
 import { sameClientSession, type ClientSessionSnapshot } from "./session-continuity.ts";
@@ -96,6 +96,8 @@ type Options = {
   recoveryUrl: string;
   requestCaptcha?: RequestIdentityCaptcha;
   accountLinkUrl?: string;
+  enableGuestAccounts?: boolean;
+  enableSmsMfa?: boolean;
   saml?: { providerId: string; redirectTo: string };
   social?: { providers: readonly SocialProvider[]; redirectTo: string };
 };
@@ -120,6 +122,9 @@ function samlConfiguration({ providerId, redirectTo }: NonNullable<Options["saml
 }
 
 const socialProviders = new Set<SocialProvider>(["google", "apple", "facebook"]);
+const guestOperations = new WeakSet<SupabaseClient>();
+type GuestWrite = { bearer: string; email: string; password: string; redirect: string };
+const guestConversions = new WeakMap<SupabaseClient, { write?: GuestWrite }>();
 
 function authCallback(redirectTo: string) {
   const url = URL.canParse(redirectTo) ? new URL(redirectTo) : null;
@@ -130,8 +135,45 @@ function authCallback(redirectTo: string) {
   return redirectTo;
 }
 
+/** Initialise a product's existing Supabase client with a PKCE guest-write guard. */
+export function createGuestEnabledSupabaseClient(
+  url: string, publicKey: string, options: SupabaseClientOptions<"public"> = {},
+) {
+  const userEndpoint = new URL(`${url.replace(/\/+$/, "")}/auth/v1/user`);
+  if (userEndpoint.protocol !== "https:" || userEndpoint.username || userEndpoint.password ||
+      userEndpoint.search || userEndpoint.hash) throw Error("Use an HTTPS authentication provider URL.");
+  const outbound = options.global?.fetch ?? globalThis.fetch.bind(globalThis);
+  const conversion: { write?: GuestWrite } = {};
+  const client = createClient(url, publicKey, {
+    ...options,
+    auth: { ...options.auth, flowType: "pkce" },
+    global: { ...options.global, fetch: async (input, init) => {
+      const target = new URL(input instanceof Request ? input.url : String(input));
+      const method = init?.method ?? (input instanceof Request ? input.method : "GET");
+      if (target.origin !== userEndpoint.origin || target.pathname !== userEndpoint.pathname ||
+          method.toUpperCase() !== "PUT") return outbound(input, init);
+      const request = new Request(input, init);
+      const data = await request.clone().json();
+      if (typeof data?.email === "string" && typeof data?.password === "string") {
+        const write = conversion.write;
+        if (!write || request.headers.get("authorization") !== write.bearer ||
+            data.email !== write.email || data.password !== write.password ||
+            target.searchParams.getAll("redirect_to").length !== 1 || target.searchParams.get("redirect_to") !== write.redirect ||
+            data.code_challenge_method !== "s256" || typeof data.code_challenge !== "string" ||
+            !/^[A-Za-z0-9_-]{43}$/.test(data.code_challenge)) {
+          return Response.json({ error_code: "guest_write_denied", msg: "Guest operation rejected." }, { status: 403 });
+        }
+        delete conversion.write;
+      }
+      return outbound(request, { redirect: "error" });
+    } },
+  });
+  guestConversions.set(client, conversion);
+  return client;
+}
+
 /** Bind the product's existing Auth client to its registered callbacks. */
-export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml, social, requestCaptcha, accountLinkUrl }: Options) {
+export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, saml, social, requestCaptcha, accountLinkUrl, enableGuestAccounts = false, enableSmsMfa = false }: Options) {
   const { auth } = supabase;
   const sso = saml ? samlConfiguration(saml) : undefined;
   const socialRedirect = social && authCallback(social.redirectTo);
@@ -199,7 +241,64 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
     }
     return { url: url.href, accountId: expectedSession.user.id };
   }
+  async function requireGuestSession(expected: ClientSessionSnapshot) {
+    const current = await auth.getSession();
+    if (current.error || !sameClientSession(expected, current.data.session) ||
+        current.data.session?.user.is_anonymous !== true) {
+      throw Error("The guest session changed.");
+    }
+    return current.data.session;
+  }
+  async function runGuest<T>(work: () => Promise<T>) {
+    if (!enableGuestAccounts || guestOperations.has(supabase)) throw Error("Guest account operation is unavailable.");
+    guestOperations.add(supabase);
+    try { return await work(); }
+    finally { guestOperations.delete(supabase); }
+  }
+  async function requireSmsSession(expected: ClientSessionSnapshot) {
+    if (!enableSmsMfa) throw Error("SMS verification is unavailable.");
+    const { data, error } = await auth.getSession();
+    const session = data.session;
+    if (error || !session || session.user.is_anonymous || !sameClientSession(expected, session)) {
+      throw Error("The authentication session changed.");
+    }
+  }
   return {
+    signInAsGuest: () => runGuest(async () => {
+      const options = await proofFor("sign-up");
+      const current = await auth.getSession();
+      if (current.error || current.data.session) throw Error("Sign out before starting a guest session.");
+      const result = await auth.signInAnonymously({ options }).catch(() => null);
+      const session = result?.data.session;
+      if (!result || result.error || !session || result.data.user?.id !== session.user.id ||
+          result.data.user.is_anonymous !== true) throw Error("Guest sign-in could not be confirmed.");
+      await requireGuestSession(session);
+      return session;
+    }),
+    requestGuestConversion: (expected: ClientSessionSnapshot, email: string, password: string, confirmation: string) =>
+      runGuest(async () => {
+        const conversion = guestConversions.get(supabase);
+        if (!conversion) throw Error("Guest conversion requires a guest-enabled authentication client.");
+        const address = email.trim();
+        if (address.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw Error("Enter a valid email address.");
+        const validation = validateNewPassword(password, confirmation);
+        if (validation) throw Error(validation);
+        const redirect = authCallback(verificationUrl);
+        await requireGuestSession(expected);
+        const verified = await auth.getUser(expected.access_token).catch(() => null);
+        if (!verified || verified.error || verified.data.user?.id !== expected.user.id ||
+            verified.data.user.is_anonymous !== true) throw Error("The guest account could not be verified.");
+        const current = await requireGuestSession(expected);
+        conversion.write = { bearer: `Bearer ${current.access_token}`, email: address, password, redirect };
+        const result = await auth.updateUser({ email: address, password }, { emailRedirectTo: redirect })
+          .catch(() => null).finally(() => { delete conversion.write; });
+        await requireGuestSession(expected);
+        if (!result || result.error || result.data.user?.id !== expected.user.id ||
+            result.data.user.is_anonymous !== true || result.data.user.email_confirmed_at) {
+          throw Error("Guest conversion could not be confirmed as pending.");
+        }
+        return { pending: true } as const;
+      }),
     async signInWithSocial(provider: SocialProvider) {
       if (!socialRedirect || !enabledSocialProviders.has(provider)) {
         throw Error("This social sign-in provider is not configured.");
@@ -400,6 +499,39 @@ export function createIdentityAuth({ supabase, verificationUrl, recoveryUrl, sam
       assurance: () => auth.mfa.getAuthenticatorAssuranceLevel(),
       listFactors: () => auth.mfa.listFactors(),
       enrollTotp: (friendlyName: string) => auth.mfa.enroll({ factorType: "totp", friendlyName }),
+      async enrollSms(expected: ClientSessionSnapshot, phone: string) {
+        await requireSmsSession(expected);
+        const { data, error } = await auth.mfa.enroll({ factorType: "phone", phone: internationalPhone(phone) });
+        await requireSmsSession(expected);
+        if (error || data.type !== "phone" || !identityUuid.test(data.id)) throw Error("Unable to start SMS enrollment.");
+        return data.id;
+      },
+      async requestSmsChallenge(expected: ClientSessionSnapshot, factorId: string) {
+        await requireSmsSession(expected);
+        // Enrollment may not refresh the local user. Verify the ownership and type against Auth.
+        const { data: user, error: denied } = await auth.getUser(expected.access_token);
+        if (denied || user.user?.id !== expected.user.id || user.user.is_anonymous ||
+            !identityUuid.test(factorId) || !user.user.factors?.some(row => row.id === factorId && row.factor_type === "phone")) {
+          throw Error("The SMS factor is unavailable.");
+        }
+        await requireSmsSession(expected);
+        const { data, error } = await auth.mfa.challenge({ factorId, channel: "sms" });
+        await requireSmsSession(expected);
+        if (error || !identityUuid.test(data.id) || !Number.isSafeInteger(data.expires_at)) {
+          throw Error("Unable to request an SMS challenge.");
+        }
+        let submitted = false;
+        return async (value: string) => {
+          const code = smsCode(value);
+          if (submitted || Date.now() >= data.expires_at * 1000) throw Error("Request a new SMS challenge.");
+          submitted = true;
+          await requireSmsSession(expected);
+          const result = await auth.mfa.verify({ factorId, challengeId: data.id, code });
+          await requireSmsSession(expected);
+          if (result.error) throw Error("Could not verify the SMS code.");
+          return result.data;
+        };
+      },
       // Adapted from Supabase Studio's mfaUnenroll mutation. The host owns UI refresh.
       async unenrollFactor(factorId: string) {
         const { error, data } = await auth.mfa.unenroll({ factorId });

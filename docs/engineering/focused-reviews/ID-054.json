@@ -1,0 +1,176 @@
+{
+  "blockers": [
+    "Acceptance with installed password managers and signed host applications remains external."
+  ],
+  "dependencies": [
+    {
+      "end": 675,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "symbol": "Disposable provider/browser runner"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "flutter/lib/identity_credential_fields.dart",
+      1,
+      62
+    ],
+    [
+      "flutter/lib/password_field.dart",
+      1,
+      100
+    ],
+    [
+      "flutter/test/identity_credential_fields_test.dart",
+      1,
+      52
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      675
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-password-field.mjs",
+      1,
+      112
+    ],
+    [
+      "web/src/vendor/supabase/login-form.tsx",
+      1,
+      53
+    ],
+    [
+      "web/src/vendor/supabase/sign-up-form.tsx",
+      1,
+      81
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_credential_fields_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_credential_fields_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Reference forms identify account email and current/new passwords for OS or browser autofill without implying username sign-in.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "flutter/lib/identity_credential_fields.dart",
+    "flutter/lib/password_field.dart",
+    "flutter/test/identity_credential_fields_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/scripts/qualify-password-field.mjs",
+    "web/src/vendor/supabase/login-form.tsx",
+    "web/src/vendor/supabase/sign-up-form.tsx"
+  ],
+  "source": [
+    {
+      "end": 53,
+      "path": "web/src/vendor/supabase/login-form.tsx",
+      "start": 1,
+      "symbol": "Account identifier and current-password hints"
+    },
+    {
+      "end": 81,
+      "path": "web/src/vendor/supabase/sign-up-form.tsx",
+      "start": 1,
+      "symbol": "Account identifier and new-password hints"
+    },
+    {
+      "end": 62,
+      "path": "flutter/lib/identity_credential_fields.dart",
+      "start": 1,
+      "symbol": "Native autofill groups and cancellation on disposal"
+    },
+    {
+      "end": 100,
+      "path": "flutter/lib/password_field.dart",
+      "start": 1,
+      "symbol": "Native field masks credentials and exposes optional local feedback"
+    }
+  ],
+  "tests": [
+    {
+      "end": 52,
+      "path": "flutter/test/identity_credential_fields_test.dart",
+      "start": 1,
+      "symbol": "Native autofill group and hints"
+    },
+    {
+      "end": 147,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 106,
+      "symbol": "Mounted reference login and signup autofill attributes"
+    },
+    {
+      "end": 112,
+      "path": "web/scripts/qualify-password-field.mjs",
+      "start": 1,
+      "symbol": "Mounted keyboard controls, remask and locally estimated strength"
+    }
+  ]
+}

@@ -11,6 +11,14 @@ authorization. Its private database function checks that session again
 against the requested account and projects only the existing `login` records
 for that account. The response is not cached. Both reference screens bind the
 result to the current session and remove it on sign-out or account switch.
+The read has a four-second database deadline. An unavailable or malformed
+response never becomes an empty history, and a revoked session stays distinct.
+The API also requires a final HTTP 200 from its PostgREST RPC: partial,
+deferred, or bodyless replies cannot be translated into a completed list
+or a revoked-session result.
+The web and Flutter references accept only a final HTTP 200 with the bounded date-only
+envelope. A partial response clears the old list and is shown as unavailable,
+not as an empty history. This does not change what the server records.
 There is no exposure of raw audit payloads, IP addresses, browser details,
 provider identifiers, or another account's data.
 
@@ -42,6 +50,18 @@ documented in the project.
   revoked-session denial; direct Auth sign-in does not appear in this view.
 - `bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link`:
   browser loads the empty view, refreshes after an actual recorded password
-  sign-in, and hides the data on sign-out.
+  sign-in, distinguishes an unavailable refresh from an empty result, and
+  hides the data on sign-out.
 - The Flutter GitHub job executes a network-free refresh/same-session widget
   regression. No signed device, provider log retention, or deployment tested.
+
+### Accessible refresh feedback
+
+The existing reference status components remain mounted within this
+panel before its first request. They present loading, unavailable,
+empty or loaded-count feedback without moving focus or placing sign-in
+timestamps in the announcement. The mounted Chromium check confirms
+the original status region survives empty, populated and failed
+refreshes. The Flutter widget regression checks the stable status
+widget and preserves replacement-session behavior. This is DOM and
+Flutter widget evidence, not a physical screen-reader qualification.

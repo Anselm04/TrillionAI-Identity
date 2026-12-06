@@ -63,3 +63,19 @@ The web integration follows the locked Supabase SDK
 Supabase Auth's router does not apply this challenge to OTP redemption,
 refresh, PKCE code exchange or social redirect initiation. Those flows
 keep their existing controls.
+
+## Required-proof boundary in disposable Auth
+
+Run `bash scripts/qualify-email-change-loopback.sh --qualify-provider-captcha-required`
+with the pinned disposable binaries. This mode enables the provider's
+CAPTCHA requirement only in the temporary loopback Auth instance. It
+sends no proof and uses no real verification secret. The Auth source
+above rejects a missing proof before calling any CAPTCHA verifier.
+
+Disposable signup, resend, password recovery, email-code and password
+sign-in requests returned the provider's missing-proof rejection. No
+credentials were returned and no fixture mail was sent. This complements
+the separate Identity API transport test that forwards an opaque proof
+without displaying it; neither test contacts a CAPTCHA verification
+service, proves a valid challenge, installs a widget, enables a hosted
+project or qualifies an installed product.

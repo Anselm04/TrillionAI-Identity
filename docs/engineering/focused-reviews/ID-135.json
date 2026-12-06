@@ -1,0 +1,210 @@
+{
+  "blockers": [
+    "Configured provider and installed product entitlement enforcement, pricing, and actual checkout acceptance are outside this offline evidence."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "backend/src/stripe-billing.ts",
+      1,
+      99
+    ],
+    [
+      "backend/test/account-http.test.mjs",
+      321,
+      480
+    ],
+    [
+      "backend/test/stripe-billing.test.mjs",
+      1,
+      75
+    ],
+    [
+      "web/src/BillingCheckout.tsx",
+      1,
+      44
+    ],
+    [
+      "web/src/billing-entitlement-receipt.ts",
+      1,
+      42
+    ],
+    [
+      "web/src/subscription-list-receipt.ts",
+      1,
+      35
+    ],
+    [
+      "web/test/billing-entitlement-receipt.test.mjs",
+      1,
+      28
+    ],
+    [
+      "web/test/subscription-list-receipt.test.mjs",
+      1,
+      17
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs",
+        "backend/test/stripe-billing.test.mjs"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/billing-entitlement-receipt.test.mjs",
+        "web/test/subscription-list-receipt.test.mjs"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs",
+        "backend/test/stripe-billing.test.mjs"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/billing-entitlement-receipt.test.mjs",
+        "web/test/subscription-list-receipt.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The Identity API derives access from authenticated provider account state; the reference browser binds requests to that signed-in session and shows access only for a complete verified response. Display does not grant access to any product.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/hooks.ts",
+    "backend/src/server.ts",
+    "backend/src/stripe-billing.ts",
+    "backend/test/account-http.test.mjs",
+    "backend/test/stripe-billing.test.mjs",
+    "web/src/App.tsx",
+    "web/src/BillingCheckout.tsx",
+    "web/src/api.ts",
+    "web/src/billing-entitlement-receipt.ts",
+    "web/src/subscription-list-receipt.ts",
+    "web/src/use-scoped-operation.ts",
+    "web/test/billing-entitlement-receipt.test.mjs",
+    "web/test/subscription-list-receipt.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 794,
+      "path": "backend/src/server.ts",
+      "start": 764,
+      "symbol": "Caller-scoped plan display and existing checkout acknowledgment"
+    },
+    {
+      "end": 820,
+      "path": "backend/src/server.ts",
+      "start": 811,
+      "symbol": "Access derives from authenticated provider access, not checkout"
+    },
+    {
+      "end": 99,
+      "path": "backend/src/stripe-billing.ts",
+      "start": 1,
+      "symbol": "Caller mapping and complete unique scoped provider reads"
+    },
+    {
+      "end": 44,
+      "path": "web/src/BillingCheckout.tsx",
+      "start": 1,
+      "symbol": "Captured session, verified access and plan display"
+    },
+    {
+      "end": 42,
+      "path": "web/src/billing-entitlement-receipt.ts",
+      "start": 1,
+      "symbol": "Exact receipt shapes and pinned destination projection"
+    },
+    {
+      "end": 35,
+      "path": "web/src/subscription-list-receipt.ts",
+      "start": 1,
+      "symbol": "Captured session list consumes only verified subscription projection"
+    }
+  ],
+  "tests": [
+    {
+      "end": 421,
+      "path": "backend/test/account-http.test.mjs",
+      "start": 373,
+      "symbol": "Synthetic route tests scoped access and refuses incomplete listing"
+    },
+    {
+      "end": 75,
+      "path": "backend/test/stripe-billing.test.mjs",
+      "start": 1,
+      "symbol": "Mocked provider listing and caller scope"
+    },
+    {
+      "end": 28,
+      "path": "web/test/billing-entitlement-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Browser access/plan/checkout receipt contract"
+    },
+    {
+      "end": 17,
+      "path": "web/test/subscription-list-receipt.test.mjs",
+      "start": 1,
+      "symbol": "Browser subscription list and management link projection"
+    }
+  ]
+}

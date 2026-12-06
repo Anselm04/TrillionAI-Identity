@@ -1,0 +1,315 @@
+{
+  "blockers": [
+    "Configured SAML IdP acceptance, actual product integration and signed-device callbacks remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/scripts/manage-oauth-client.ts",
+      1,
+      109
+    ],
+    [
+      "backend/src/managed-oauth-provider.ts",
+      1,
+      95
+    ],
+    [
+      "backend/src/oauth-client-reconciliation.ts",
+      1,
+      54
+    ],
+    [
+      "flutter/lib/developer_client_receipt.dart",
+      1,
+      126
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      161,
+      320
+    ],
+    [
+      "flutter/test/developer_client_receipt_test.dart",
+      1,
+      86
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      1,
+      160
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      161,
+      320
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      321,
+      480
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      481,
+      640
+    ],
+    [
+      "sdk/test/oauth.test.mts",
+      641,
+      788
+    ],
+    [
+      "sdk/typescript/oauth.ts",
+      1,
+      160
+    ],
+    [
+      "sdk/typescript/oauth.ts",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-developer-client-receipts.mjs",
+      1,
+      129
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2561,
+      2720
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2721,
+      2880
+    ],
+    [
+      "web/src/developer-client-receipt.ts",
+      1,
+      67
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ],
+    [
+      "web/src/oauth-consent.ts",
+      1,
+      91
+    ],
+    [
+      "web/test/oauth-consent.test.mjs",
+      1,
+      82
+    ]
+  ],
+  "integration": [
+    {
+      "end": 348,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 342,
+      "symbol": "Configured provider SAML initiation"
+    },
+    {
+      "end": 216,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 206,
+      "symbol": "Configured Flutter SAML initiation through provider"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/oauth-consent.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/developer_client_receipt_test.dart"
+      ]
+    },
+    {
+      "check_id": "OAuth SDK node --test",
+      "command": "OAuth SDK node --test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "sdk/test/oauth.test.mts"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "command": "OAuth SDK node --test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "sdk/test/oauth.test.mts"
+      ]
+    },
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/developer_client_receipt_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/oauth-consent.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "OIDC authorization and SAML initiation delegate to the approved Supabase provider. Identity manages its public-client registry, keeps provider callbacks bound, and exposes opt-in host-specific SAML initiation; the repository does not certify federation deployment.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/scripts/manage-oauth-client.ts",
+    "backend/src/config.ts",
+    "backend/src/developer-client.ts",
+    "backend/src/managed-oauth-provider.ts",
+    "backend/src/oauth-client-reconciliation.ts",
+    "flutter/lib/developer_client_receipt.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/developer_client_receipt_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "sdk/test/oauth.test.mts",
+    "sdk/typescript/oauth.ts",
+    "supabase/migrations/20261130000001_identity_managed_oauth.sql",
+    "web/scripts/qualify-developer-client-receipts.mjs",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/OAuthConsent.tsx",
+    "web/src/auth-project-config.ts",
+    "web/src/developer-client-receipt.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/oauth-consent.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "web/test/oauth-consent.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 109,
+      "path": "backend/scripts/manage-oauth-client.ts",
+      "start": 1,
+      "symbol": "Managed public OAuth reconciliation and lifecycle"
+    },
+    {
+      "end": 95,
+      "path": "backend/src/managed-oauth-provider.ts",
+      "start": 1,
+      "symbol": "Provider-facing OAuth registration and revocation contract"
+    },
+    {
+      "end": 54,
+      "path": "backend/src/oauth-client-reconciliation.ts",
+      "start": 1,
+      "symbol": "Pinned provider client comparison"
+    },
+    {
+      "end": 286,
+      "path": "sdk/typescript/oauth.ts",
+      "start": 115,
+      "symbol": "Trusted callback and one-time authorization exchange"
+    },
+    {
+      "end": 91,
+      "path": "web/src/oauth-consent.ts",
+      "start": 1,
+      "symbol": "Validate provider redirect against exact approved callback"
+    },
+    {
+      "end": 67,
+      "path": "web/src/developer-client-receipt.ts",
+      "start": 1,
+      "symbol": "Strict application registration and revocation receipt (browser)"
+    },
+    {
+      "end": 126,
+      "path": "flutter/lib/developer_client_receipt.dart",
+      "start": 1,
+      "symbol": "Strict application registration and revocation receipt (Flutter)"
+    }
+  ],
+  "tests": [
+    {
+      "end": 788,
+      "path": "sdk/test/oauth.test.mts",
+      "start": 1,
+      "symbol": "PKCE, trusted stored transaction, destination, timeout, superseded response and replay regression"
+    },
+    {
+      "end": 2853,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2714,
+      "symbol": "Disposable OAuth registration, consent, issuer ID token evidence and revocation"
+    },
+    {
+      "end": 82,
+      "path": "web/test/oauth-consent.test.mjs",
+      "start": 1,
+      "symbol": "Provider consent success and safe decline"
+    },
+    {
+      "end": 129,
+      "path": "web/scripts/qualify-developer-client-receipts.mjs",
+      "start": 1,
+      "symbol": "Mounted confirmation rejects ambiguous and malformed registry replies"
+    },
+    {
+      "end": 86,
+      "path": "flutter/test/developer_client_receipt_test.dart",
+      "start": 1,
+      "symbol": "Flutter checks the registered application and status"
+    }
+  ]
+}

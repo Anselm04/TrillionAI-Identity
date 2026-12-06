@@ -186,6 +186,23 @@ class EngineeringEvidence(unittest.TestCase):
         self.assertEqual(result["reviews_needing_refresh"], {"ID-001": ["src/a.ts"]})
         self.assertEqual(result["implementation"]["implemented"], ["ID-001"])
 
+    def test_current_qualification_does_not_present_a_stale_pass_as_current(self):
+        targeted = {"status": "targeted pass", "command": "fixture check"}
+        external = {"status": "external pending"}
+        self.review["qualification"] = [targeted, external]
+        self.old["reviews"]["ID-002"] = {
+            **self.review, "scope": ["src/b.ts"], "qualification": [targeted, external],
+        }
+        Path("src/a.ts").write_text("export const a = 15;\n")
+        self.commit()
+        result = tool["summary"](self.old, self.ids)
+        self.assertEqual(result["qualification"]["ID-001"], [targeted, external])
+        self.assertEqual(result["current_qualification"]["ID-001"], [
+            {"status": "refresh required", "changed_paths": ["src/a.ts"]},
+        ])
+        self.assertEqual(result["current_qualification"]["ID-002"], [targeted, external])
+        self.assertEqual(self.old["reviews"]["ID-001"]["qualification"], [targeted, external])
+
     def test_current_gate_flags_new_source_paths_matching_the_review_scope(self):
         self.review["scope"] = ["src/a*.ts"]
         Path("src/added.ts").write_text("export const added = 1;\n")
@@ -243,6 +260,114 @@ class EngineeringEvidence(unittest.TestCase):
         self.assertEqual(queue["ID-002"]["pinned_paths"], {"src/b.ts": self.old["files"]["src/b.ts"]["oid"]})
         self.assertEqual(queue["ID-002"]["historical_locations"]["src/b.ts:2-3"], "src/b.ts")
         self.assertEqual(queue["ID-002"]["unresolved_historical_paths"], ["src/removed.ts:1"])
+
+    def test_queue_includes_committed_working_checklist_without_inventing_qualification(self):
+        path = Path(tool["CHECKLIST"])
+        path.parent.mkdir(parents=True)
+        path.write_text("# Closeout\n\n| 1 | Example | Partial | Targeted path passed; installed acceptance open. |\n")
+        tracked = self.commit()
+        path.write_text("| 1 | Example | Qualified | This edit is not committed. |\n")
+        register = {"requirements": [
+            {"id": "ID-001", "title": "Example", "historical_ids": [1],
+             "historical_lead": {"action": "Trace initial source."}},
+        ]}
+        queue = tool["trace_queue"](
+            self.old, register, "ID-001", head=tracked["revision"],
+            closeout=tool["tracked_closeout_at"](tracked["revision"]),
+        )
+        self.assertEqual(queue["ID-001"]["queue_reason"], "current review")
+        self.assertEqual(queue["ID-001"]["committed_checklist"], {
+            "revision": tracked["revision"], "path": tool["CHECKLIST"],
+            "rows": [{"historical_id": 1, "line": 3, "status": "Partial",
+                      "action": "Targeted path passed; installed acceptance open."}],
+            "qualification_inferred": False,
+        })
+        self.assertEqual(self.old["reviews"]["ID-001"], self.review)
+        self.assertEqual(tool["summary"](self.old, self.ids)["current_qualification"]["ID-001"], [{"status": "not run"}])
+
+    def write_focused_review(self, requirement, review):
+        folder = Path(tool["FOCUSED_REVIEWS"])
+        folder.mkdir(parents=True, exist_ok=True)
+        tool["write"](folder / (requirement + ".json"), review)
+
+    def test_committed_focused_review_updates_only_its_requirement_and_can_go_stale(self):
+        Path("src/a.ts").write_text("export const a = 3;\n")
+        current = self.commit()["revision"]
+        record = {
+            **self.review, "revision": current, "inspected": [["src/a.ts", 1, 1]],
+            "tests": [{"path": "src/a.ts", "start": 1, "end": 1, "symbol": "fixture value"}],
+            "qualification": [{
+                "status": "targeted pass", "command": "git show fixture:src/a.ts",
+                "evidence": "Synthetic Git fixture, not a product result.",
+                "date": "2026-12-05", "revision": current, "exit_code": 0,
+            }],
+        }
+        self.write_focused_review("ID-001",record)
+        # A worktree edit is not evidence and a past selection cannot see it.
+        self.assertEqual(tool["focused_reviews"](current,self.ids,self.old["reviews"]),{})
+        with_record = self.commit()["revision"]
+        records = tool["focused_reviews"](with_record,self.ids,self.old["reviews"])
+        report = tool["summary"](self.old,self.ids,focused=records)
+        self.assertEqual(report["focused_review_revisions"],{"ID-001":current})
+        self.assertIn("ID-001",report["current_implementation"]["implemented"])
+        self.assertEqual(report["qualification"]["ID-001"],[{"status":"not run"}])
+        self.assertEqual(report["current_qualification"]["ID-001"][0]["status"],"targeted pass")
+        self.assertEqual(report["engineering_gate"]["blockers"],{"ID-002":"uninspected"})
+
+        Path("src/b.ts").write_text("export const b = 4;\n")
+        changed_other = self.commit()["revision"]
+        self.assertEqual(tool["review_drift"](self.old,changed_other,records),{})
+        Path("src/a.ts").write_text("export const a = 5;\n")
+        changed_own = self.commit()["revision"]
+        self.assertEqual(tool["review_drift"](self.old,changed_own,records),{"ID-001":["src/a.ts"]})
+        report = tool["summary"](self.old,self.ids,focused=records)
+        self.assertEqual(report["current_qualification"]["ID-001"][0]["status"],"refresh required")
+        self.assertEqual(report["engineering_gate"]["blockers"]["ID-001"],"checkpoint refresh required")
+
+    def test_focused_review_rejects_invalid_citation_and_nonancestor_revision(self):
+        broken = {**self.review,"source":[{"path":"src/a.ts","start":333,"end":333,"symbol":"missing"}]}
+        self.write_focused_review("ID-001",broken)
+        bad_head = self.commit()["revision"]
+        with self.assertRaisesRegex(ValueError,"Invalid citation"):
+            tool["focused_reviews"](bad_head,self.ids,self.old["reviews"])
+        subprocess.run(["git","checkout","--detach",self.old["revision"]],check=True,capture_output=True)
+        Path("src/b.ts").write_text("export const b = 9;\n")
+        unrelated = self.commit()["revision"]
+        subprocess.run(["git","checkout","--detach",bad_head],check=True,capture_output=True)
+        self.write_focused_review("ID-001",{**self.review,"revision":unrelated})
+        other_head = self.commit()["revision"]
+        with self.assertRaisesRegex(ValueError,"must pin an ancestor"):
+            tool["focused_reviews"](other_head,self.ids,self.old["reviews"])
+
+    def test_focused_inventory_reads_only_literal_exact_cited_files(self):
+        unusual = "src/a[1].ts"
+        Path(unusual).write_text("export const scoped = true;\n")
+        Path("src/a1.ts").write_text("export const separate = true;\n")
+        base = self.commit()
+        selected = tool["index"](base["revision"], {unusual})
+        self.assertEqual(selected["files"], {unusual: base["files"][unusual]})
+        self.assertEqual(tool["index"](base["revision"], set())["files"], {})
+
+    def test_focused_absence_still_requires_uncited_files_in_its_scope(self):
+        missing = {
+            **self.review, "implementation": "confirmed missing", "scope": ["src/*.ts"],
+            "inspected": [["src/a.ts",1,160], ["src/a.ts",161,161]],
+            "searches": ["synthetic scoped search"],
+            "aliases": ["syntheticAlias"], "provider_search": ["synthetic provider"],
+            "prior_pr_search": ["synthetic history"],
+        }
+        self.write_focused_review("ID-001", missing)
+        head = self.commit()["revision"]
+        with self.assertRaisesRegex(ValueError, "Uninspected or excluded scope"):
+            tool["focused_reviews"](head, self.ids, self.old["reviews"])
+
+    def test_focused_review_never_reads_a_symbolic_link(self):
+        path = Path(tool["FOCUSED_REVIEWS"]) / "ID-001.json"
+        path.parent.mkdir(parents=True)
+        path.symlink_to("../../auth-unrelated.json")
+        at = self.commit()["revision"]
+        with self.assertRaisesRegex(ValueError,"non-regular focused review"):
+            tool["focused_reviews"](at,self.ids,self.old["reviews"])
 
     def test_manifest_and_qualification_validation(self):
         self.review["qualification"] = [{"status": "targeted pass"}]

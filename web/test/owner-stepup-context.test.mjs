@@ -53,7 +53,7 @@ function fixture() {
 test("owner step-up checks the server for the starting session", async () => {
   const f = fixture();
   f.confirm.resolve({ error: null });
-  f.server.resolve({ ok: true, data: { ok: true } });
+  f.server.resolve({ ok: true, status: 200, data: { ok: true } });
   await f.run();
   assert.deepEqual(f.calls, [["factor", "synthetic factor", "012345"], ["/owner/ping", "GET", undefined, f.session]]);
   assert.equal(f.resets(), 1);
@@ -66,14 +66,14 @@ test("owner step-up cannot publish a success after the form's login context chan
   const work = f.run();
   await f.pingStarted.promise;
   f.invalidate();
-  f.server.resolve({ ok: true, data: { ok: true } });
+  f.server.resolve({ ok: true, status: 200, data: { ok: true } });
   await work;
   assert.deepEqual(f.messages, []);
 });
 
 test("owner step-up stops before a server check if its context ends during provider verification", async () => {
   const f = fixture();
-  f.server.resolve({ ok: true, data: { ok: true } });
+  f.server.resolve({ ok: true, status: 200, data: { ok: true } });
   const work = f.run();
   f.invalidate();
   f.confirm.resolve({ error: null });
@@ -86,7 +86,21 @@ test("owner step-up stops before a server check if its context ends during provi
 test("owner step-up cannot report success without an explicit server confirmation", async () => {
   const f = fixture();
   f.confirm.resolve({ error: null });
-  f.server.resolve({ ok: true, data: {} });
+  f.server.resolve({ ok: true, status: 200, data: {} });
   await assert.rejects(f.run(), /not confirmed/);
   assert.deepEqual(f.messages, []);
+});
+
+test("pending, partial or ambiguous owner receipts never report confirmation", async () => {
+  for (const receipt of [
+    { ok: true, status: 202, data: { ok: true } },
+    { ok: true, status: 206, data: { ok: true } },
+    { ok: true, status: 200, data: { ok: true, pending: true } },
+  ]) {
+    const f = fixture();
+    f.confirm.resolve({ error: null });
+    f.server.resolve(receipt);
+    await assert.rejects(f.run(), /not confirmed/);
+    assert.deepEqual(f.messages, []);
+  }
 });

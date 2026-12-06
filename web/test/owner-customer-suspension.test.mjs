@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { customerSuspensionAction, customerSuspensionPath, parseCustomerSuspension } from "../src/owner-customer-suspension.ts";
+import { customerSuspensionAction, customerSuspensionPath, parseCustomerSuspension, verifiedCustomerSuspension } from "../src/owner-customer-suspension.ts";
 
 const owner = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const customer = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -20,4 +20,13 @@ test("only exact inspected states allow explicit actions", () => {
     {action:"suspend",confirmation:"SUSPEND_CUSTOMER"});
   assert.equal(customerSuspensionAction(parseCustomerSuspension({state:"restricted_by_provider_or_conflict"})),null);
   assert.equal(customerSuspensionAction(parseCustomerSuspension({state:"restored"})),null);
+});
+
+test("only operation-specific confirmed results report a customer hold change",()=>{
+  const suspended={state:"suspended",suspension_id:hold};
+  assert.deepEqual(verifiedCustomerSuspension(200,suspended,"suspend"),suspended);
+  assert.equal(verifiedCustomerSuspension(201,suspended,"suspend"),null);
+  assert.equal(verifiedCustomerSuspension(200,suspended,"restore"),null);
+  assert.equal(verifiedCustomerSuspension(200,{state:"restored"},"inspect"),null);
+  assert.deepEqual(verifiedCustomerSuspension(200,{state:"restored"},"restore"),{state:"restored"});
 });

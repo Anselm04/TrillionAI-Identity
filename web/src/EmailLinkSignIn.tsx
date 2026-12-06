@@ -1,3 +1,4 @@
+import { IdentityStatus } from "./IdentityStatus";
 import { captchaFields, type RequestIdentityCaptcha } from "./captcha";
 import { useState, type FormEvent } from "react";
 import { useLoginIntent } from "./login-intent";
@@ -39,6 +40,6 @@ export function EmailLinkSignIn({requestCaptcha}: {requestCaptcha?: RequestIdent
         disabled={Boolean(intent?.active)} onChange={event => setEmail(event.target.value)}/></label>
       <button disabled={Boolean(intent?.active)}>Send sign-in link</button>
     </form>
-    {message && <p role="status">{message}</p>}
+    <IdentityStatus message={message}/>
   </section>;
 }

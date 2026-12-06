@@ -78,3 +78,135 @@ owner remains signed in, and the audit records one authorization with the
 exact actor and subject. This proves the configured disposable email and
 SDK flow, not browser rendering, real SMTP delivery, mobile callback
 behavior, or the distinct owner all-factor-loss recovery process.
+
+The owner-assisted request uses bounded waits for the authorization and
+audit RPC and for the provider email request. It does not follow a redirect
+or repeat delivery automatically. A provider outage reports delivery as
+unavailable, not successful. The selected verified address and reset
+credentials remain absent from the API response.
+
+## Mounted browser recovery
+
+The reference web fixture exercises the normal reset from the visible
+sign-in form. It requests mail without signing in, follows the actual
+captured provider link to the exact loopback HTTPS `/reset` route, and
+waits for the web SDK recovery event to mount the password form. The
+callback leaves no query or fragment in navigation and the recovery
+view does not mount the ordinary profile controls. Saving the new
+password completes sign-out and returns the browser to sign-in. A
+separate, earlier session cannot renew; the former password fails and
+the replacement signs in the same synthetic account.
+
+Run `bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link`
+with the reviewed local Chromium, Playwright, and provider toolchain.
+The browser blocks off-origin requests, uses a disposable inbox and
+does not share the account used for magic-link testing because Auth
+shares their per-account mail timer. This is reference browser evidence,
+not hosted delivery, installed products, signed devices, already-issued
+access-token invalidation, or owner recovery.
+
+### Unavailable links in the reference browser
+
+The pinned Auth implementation's `prepErrorRedirectURL` in
+`internal/api/verify.go` (blob `90708b9efd374de55dca7c11c6e0727f8bd12afd`)
+may return the same PKCE denial code in the query and fragment. The
+reference browser recognizes only a consistent `otp_expired` indication
+on the exact standard reset route, without credentials or ambiguous
+parameters. It clears provider URL details, displays fixed guidance to
+request a fresh link, and does not show the password form. The denial is
+only a UI state; it cannot create a browser session or grant access.
+Valid standard callback handling and the assisted route are unchanged.
+
+The mounted disposable provider returned this denial for a previously
+used link. The browser showed the guidance and returned to sign-in.
+Separate provider-only expiry evidence remains documented above.
+
+### Neutral account email receipts
+
+The supported web and Flutter password recovery and verification resend
+forms display the same conditional guidance after normal responses,
+not-found responses, and mail throttling. The provider still enforces
+its cooldown. The forms do not retry automatically, claim a message was
+sent, expose address-specific diagnostics, or hide a known service
+failure. This prevents the fixed form text from making an eligible
+address's cooldown distinguishable from ordinary request handling; it
+does not assert that raw provider responses are equivalent.
+
+The mounted browser fixture asserts the neutral receipt for a controlled
+429 and then performs the real disposable-provider reset. Focused web
+and Dart tests cover the status policy. No hosted SMTP or signed-device
+acceptance is established.
+
+### Flutter recovery sign-out retry
+
+The reference Flutter app retains a recovery completion operation bound
+to the original SDK recovery session. Once the provider acknowledges the
+password change, the app clears both password fields. If global sign-out
+is not confirmed, the next action retries only sign-out after checking
+the same session. It does not write the password again or sign out a
+replacement session discovered after the password write. The existing
+one-shot SDK method remains available; hosts that need explicit retry
+can retain the operation returned by `beginRecovery`.
+
+Focused Dart tests cover one confirmed update across a temporary
+sign-out failure, no sign-out after a lost session binding, and no
+revocation after an unconfirmed update. This does not prove a hosted
+provider outage, signed-device behavior, or invalidation of access
+tokens already issued before sign-out.
+
+### Browser recovery and resend deadlines
+
+Reinspected the pinned MIT Auth provider's
+`internal/api/recover.go` (blob `7c967aaf009624b5479080292904650c3789806c`)
+and `internal/api/resend.go` (blob `22bac98ece6a6bf916b7bdda08b21479796ea20c`)
+at `de07a71a7245e11076c5cc385afd6cd55b71ef76`. They own request
+handling, mail policy and verification. The reference browser adds a
+transport bound only to POST requests on the exact configured provider
+recovery/resend paths. It rejects redirects, preserves caller
+cancellation, and makes no retry. It does not choose the callback,
+change PKCE state handling or imply that a timed-out request did not
+send email. The form asks the user to check their inbox before retrying.
+
+Offline tests exercise the actual pinned browser SDK against synthetic
+stalled requests. Mounted disposable provider recovery still passes.
+Hosted delivery and native-device acceptance are not certified.
+
+### Flutter recovery and resend deadlines
+
+The Flutter reference HTTP client applies its existing cancellable
+request/body bound to direct provider recovery and verification resend
+POSTs as well as the separately bounded password grant. The mail
+deadline is tied to the exact configured provider and path; unrelated
+auth requests, refresh and OTP calls still pass through unchanged.
+Provider PKCE/callback and CAPTCHA handling are not replaced. A timeout
+leaves delivery unconfirmed; the form asks the user to check their inbox
+before trying again.
+
+The pinned Flutter SDK regression uses a synthetic stalled response body
+to verify cancellation, one request per action, and no resulting session.
+This does not qualify hosted SMTP, signed-device callbacks, or release
+environment behavior.
+
+### Passwordless sign-in email link lifetime
+
+The disposable harness now covers the passwordless sign-in email as
+well as the signup and recovery link classes. Run
+`bash scripts/qualify-email-change-loopback.sh --include-magic-link-lifecycle`
+after building the local API. The fixture waits only for the configured
+15-second disposable lifetime. It verifies that a previously consumed
+link cannot issue another credential inside its lifetime, and that a
+distinct verified synthetic account's unused expired link produces
+no code, access or refresh token, or new session at its exact callback.
+
+Reference-first: Supabase Auth MIT
+`de07a71a7245e11076c5cc385afd6cd55b71ef76`, `internal/api/verify.go`
+blob `90708b9efd374de55dca7c11c6e0727f8bd12afd` checks the provider
+send time and configured lifetime. The Identity provider remains
+responsible for issuance and use-once semantics; no provider code was
+copied, no runtime or compatibility settings changed. Baseline had
+no disposable test mode for the unused magic-link expiry.
+
+The new mode, `--include-signup-link-lifecycle` and
+`--include-recovery-link-lifecycle` all passed against actual disposable
+Auth and synthetic email. This does not attest any hosted expiry policy
+or product/device rollout.

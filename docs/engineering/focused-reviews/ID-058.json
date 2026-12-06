@@ -1,0 +1,194 @@
+{
+  "blockers": [
+    "Hosted real mailbox, installed callback and device acceptance remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/native_recovery_completion.dart",
+      1,
+      61
+    ],
+    [
+      "flutter/lib/password_grant_http_client.dart",
+      1,
+      90
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      481,
+      640
+    ],
+    [
+      "flutter/test/identity_auth_test.dart",
+      481,
+      618
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      801,
+      960
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      961,
+      1120
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ],
+    [
+      "web/src/recovery-callback.ts",
+      1,
+      26
+    ],
+    [
+      "web/src/recovery-mail-transport.ts",
+      1,
+      28
+    ]
+  ],
+  "integration": [
+    {
+      "end": 259,
+      "path": "backend/src/server.ts",
+      "start": 244,
+      "symbol": "Existing guarded provider reset call and neutral public outcome"
+    },
+    {
+      "end": 480,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 476,
+      "symbol": "Browser direct provider request through the scoped client"
+    },
+    {
+      "end": 567,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 552,
+      "symbol": "Native provider verification resend and recovery methods"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_auth_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_auth_test.dart"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The browser and Flutter reference use Supabase Auth for password recovery and keep client callback and account binding intact. Recovery changes only the authenticated proof account and does not disable MFA.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/server.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/identity_captcha.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/native_recovery_completion.dart",
+    "flutter/lib/password_grant_http_client.dart",
+    "flutter/lib/recovery_email_receipt.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/templates/standard-password-recovery.html",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/IdentityAuth.tsx",
+    "web/src/auth-project-config.ts",
+    "web/src/captcha.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/recovery-callback.ts",
+    "web/src/recovery-mail-transport.ts",
+    "web/src/recovery-request-receipt.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "flutter/test/identity_auth_test.dart"
+  ],
+  "source": [
+    {
+      "end": 28,
+      "path": "web/src/recovery-mail-transport.ts",
+      "start": 1,
+      "symbol": "Exact bounded browser recovery/resend POST"
+    },
+    {
+      "end": 90,
+      "path": "flutter/lib/password_grant_http_client.dart",
+      "start": 1,
+      "symbol": "Exact configured-provider mail request and bounded body"
+    },
+    {
+      "end": 26,
+      "path": "web/src/recovery-callback.ts",
+      "start": 1,
+      "symbol": "Exact browser recovery callback"
+    },
+    {
+      "end": 61,
+      "path": "flutter/lib/native_recovery_completion.dart",
+      "start": 1,
+      "symbol": "Same-session native provider password update and separate cleanup"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1003,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 926,
+      "symbol": "Actual expired, consumed and valid scoped password recovery"
+    },
+    {
+      "end": 608,
+      "path": "flutter/test/identity_auth_test.dart",
+      "start": 601,
+      "symbol": "requires a current recovery event"
+    }
+  ]
+}

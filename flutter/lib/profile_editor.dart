@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
+import 'identity_operation_status.dart';
+import 'identity_api.dart' show IdentityRequestException;
+
 typedef ProfileRequest = Future<Map<String, dynamic>> Function(
   String method, [Object? body]);
 
@@ -53,16 +56,33 @@ class _ProfileEditorState extends State<ProfileEditor> {
     if (name == null || _working || widget.accountBusy) return;
     setState(() { _working = true; _message = ''; });
     try {
-      await widget.request('PATCH', {'display_name': name});
+      final response = await widget.request('PATCH', {'display_name': name});
       if (!mounted) return;
+      if (response['display_name'] != name) {
+        _saveUnconfirmed();
+        return;
+      }
       setState(() {
         _saved = name; _name.text = name; _message = 'Profile saved.'; _working = false;
       });
-    } catch (_) {
-      if (mounted) setState(() {
-        _message = 'Could not save your profile. Please retry.'; _working = false;
-      });
+    } catch (error) {
+      if (!mounted) return;
+      if (error is IdentityRequestException && error.status >= 400 && error.status < 500) {
+        setState(() {
+          _message = 'Could not save your profile. Please retry.'; _working = false;
+        });
+      } else {
+        _saveUnconfirmed();
+      }
     }
+  }
+
+  void _saveUnconfirmed() {
+    setState(() {
+      _saved = null;
+      _message = 'The change could not be confirmed. Reload to see your saved profile.';
+      _working = false;
+    });
   }
 
   @override
@@ -85,11 +105,9 @@ class _ProfileEditorState extends State<ProfileEditor> {
           onPressed: widget.accountBusy ? null : _load,
           child: const Text('Retry profile load'),
         ),
-      if (_working || _message.isNotEmpty)
-        Semantics(
-          liveRegion: true,
-          child: Text(_working ? (_saved == null ? 'Loading profile…' : 'Saving profile…') : _message),
-        ),
+      IdentityOperationStatus(
+        message: _working ? (_saved == null ? 'Loading profile…' : 'Saving profile…') : _message,
+      ),
     ],
   );
 

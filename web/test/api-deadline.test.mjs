@@ -33,3 +33,20 @@ test("authenticated fetch deadline covers the response body and never repeats an
   assert.equal(identityApiDeadlineMessage("GET"),"The Identity server took too long to respond.");
   assert.match(identityApiDeadlineMessage("DELETE"),/Check the current state before retrying/);
 });
+
+test("Identity browser transport omits ambient credentials and preserves the explicit bearer", async (t) => {
+  const url = new URL("https://identity.example.invalid/v1/me");
+  const authorization = "Bearer synthetic-test-token";
+  const fetch = t.mock.method(globalThis, "fetch", async (input, init) => {
+    assert.equal(input, url);
+    assert.equal(init.credentials, "omit");
+    assert.equal(new Headers(init.headers).get("authorization"), authorization);
+    assert.equal(init.redirect, "error");
+    return Response.json({ confirmed: true });
+  });
+  const { data } = await readIdentityApiResponse(url, {
+    headers: { Authorization: authorization }, redirect: "error",
+  });
+  assert.deepEqual(data, { confirmed: true });
+  assert.equal(fetch.mock.callCount(), 1);
+});

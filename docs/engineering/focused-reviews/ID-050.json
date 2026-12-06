@@ -1,0 +1,186 @@
+{
+  "blockers": [
+    "Hosted and installed product browser behavior remains unverified."
+  ],
+  "dependencies": [
+    {
+      "end": 675,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "symbol": "Disposable provider with mounted Chromium mode"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      675
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/src/App.tsx",
+      1,
+      160
+    ],
+    [
+      "web/src/browser-session-policy.ts",
+      1,
+      38
+    ],
+    [
+      "web/src/observe-browser-session.ts",
+      1,
+      22
+    ],
+    [
+      "web/src/supabase.ts",
+      1,
+      28
+    ],
+    [
+      "web/test/browser-session-policy.test.mjs",
+      1,
+      39
+    ],
+    [
+      "web/test/observe-browser-session.test.mjs",
+      1,
+      52
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "mounted-tab-storage-isolation",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "date": "2026-12-05",
+      "evidence": "Pinned mounted Chromium on actual disposable provider synchronized shared sign-in/sign-out without reload, removed private preferences on sign-out, and preserved a separately signed-in private tab across reload.",
+      "exit_code": 0,
+      "record_tree": "9ce9a3ddcdc8d3edd7e711067eec31766587c099",
+      "revision": "b5dd654af6a9fa34236471c27767fcb3452704a0",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 109,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "[Mounted disposable Chromium](browser-session-preference.md#shared-tab-session-synchronization-id-050) verifies shared sign-in and sign-out without reload, with a different tab-private account unaffected. Hosted and installed browsers remain open.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "current engineering fixture passed"
+  },
+  "qualification": [
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/browser-session-policy.test.mjs",
+        "web/test/observe-browser-session.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The pinned Auth SDK publishes state for shared storage sessions. A separately opted-out tab retains its own session. Identity updates signed-in account presentation from observed state.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-mounted-email-link.mjs",
+    "web/src/App.tsx",
+    "web/src/browser-session-policy.ts",
+    "web/src/observe-browser-session.ts",
+    "web/src/supabase.ts",
+    "web/test/browser-session-policy.test.mjs",
+    "web/test/observe-browser-session.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 38,
+      "path": "web/src/browser-session-policy.ts",
+      "start": 1,
+      "symbol": "Select shared SDK storage or isolated session storage"
+    },
+    {
+      "end": 28,
+      "path": "web/src/supabase.ts",
+      "start": 1,
+      "symbol": "Configures one exact provider and storage policy"
+    },
+    {
+      "end": 158,
+      "path": "web/src/App.tsx",
+      "start": 119,
+      "symbol": "Processes current SDK auth state and clears previous presentation"
+    },
+    {
+      "end": 22,
+      "path": "web/src/observe-browser-session.ts",
+      "start": 1,
+      "symbol": "Observe SDK auth state with startup ordering"
+    }
+  ],
+  "tests": [
+    {
+      "end": 429,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 391,
+      "symbol": "Shared tabs synchronize without reload, independent tab account unchanged"
+    },
+    {
+      "end": 19,
+      "path": "web/test/browser-session-policy.test.mjs",
+      "start": 14,
+      "symbol": "tab choice stays isolated"
+    },
+    {
+      "end": 28,
+      "path": "web/test/observe-browser-session.test.mjs",
+      "start": 23,
+      "symbol": "late startup state"
+    }
+  ]
+}

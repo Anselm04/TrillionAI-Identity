@@ -24,6 +24,14 @@ describe("refreshed bearer session binding",()=>{
     expect(binding({...valid,accessToken:jwt({sub:user,session_id:session,client_id:"external-app"})})).toBeNull();
     expect(binding({...valid,accessToken:"not-a-jwt"})).toBeNull();
   });
+  it("does not return a guest credential for a permanent account",()=>{
+    const claims={sub:user,session_id:session,aud:"authenticated"};
+    expect(binding({...valid,accessToken:jwt({...claims,is_anonymous:true})})).toBeNull();
+    expect(binding({...valid,accessToken:jwt({...claims,is_anonymous:"false"})})).toBeNull();
+    expect(binding({...valid,verifiedUserAnonymous:true})).toBeNull();
+    expect(binding({...valid,accessToken:jwt({...claims,is_anonymous:false}),verifiedUserAnonymous:false}))
+      .toEqual({userId:user,sessionId:session});
+  });
   it("refuses revoked and unavailable DB inventory, including undefined responses",()=>{
     expect(decision(true,false)).toBe("active");
     expect(decision(false,false)).toBe("revoked");

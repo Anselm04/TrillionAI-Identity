@@ -1,0 +1,91 @@
+{
+  "blockers": [
+    "The canonical provider accepts configured Entra SAML but has no native LDAP authentication backend. Supply an approved directory-to-SAML bridge, entity IDs, metadata, mapping and tests before enabling direct directory-dependent claims."
+  ],
+  "dependencies": [
+    {
+      "end": 95,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "start": 92,
+      "symbol": "| 33 |"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "There is no LDAP connector, and the current SAML adapter does not establish actual Entra compatibility by itself.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "docs/engineering/identity-closeout-checklist.md",
+      1,
+      160
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      161,
+      320
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The existing configured SAML connector can use an approved Entra SAML application. Identity does not access a directory directly.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "docs/engineering/identity-closeout-checklist.md",
+    "flutter/lib/trillionai_identity.dart",
+    "web/src/identity-auth-client.ts"
+  ],
+  "searches": [
+    {
+      "expression": "ldap|entra|getSSOSignInUrl|signInWithSSO",
+      "matches": 5,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 350,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 344,
+      "symbol": "auth.signInWithSSO"
+    },
+    {
+      "end": 215,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 209,
+      "symbol": "getSSOSignInUrl"
+    }
+  ],
+  "source_blocker": "The canonical provider accepts configured Entra SAML but has no native LDAP authentication backend. Supply an approved directory-to-SAML bridge, entity IDs, metadata, mapping and tests before enabling direct directory-dependent claims.",
+  "tests": []
+}

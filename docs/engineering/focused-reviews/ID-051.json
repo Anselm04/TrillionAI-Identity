@@ -1,0 +1,249 @@
+{
+  "blockers": [
+    "Hosted policy parity and installed application acceptance remain unverified."
+  ],
+  "dependencies": [
+    {
+      "end": 675,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "symbol": "Pinned disposable Supabase Auth and PostgreSQL runner"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "backend/test/new-password-boundary.test.mjs",
+      1,
+      57
+    ],
+    [
+      "flutter/lib/validation.dart",
+      1,
+      20
+    ],
+    [
+      "flutter/test/validation_test.dart",
+      1,
+      24
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      675
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      641,
+      800
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      801,
+      960
+    ],
+    [
+      "web/src/validation.ts",
+      1,
+      15
+    ],
+    [
+      "web/test/validation.test.mjs",
+      1,
+      18
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/new-password-boundary.test.mjs"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/validation.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/validation_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/new-password-boundary.test.mjs"
+      ]
+    },
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/validation_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/validation.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The Identity new-password boundary uses Unicode code points and an independent UTF-8 byte limit.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/server.ts",
+    "backend/test/new-password-boundary.test.mjs",
+    "flutter/lib/validation.dart",
+    "flutter/test/validation_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/validation.ts",
+    "web/test/validation.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 116,
+      "path": "backend/src/server.ts",
+      "start": 107,
+      "symbol": "New password server rule"
+    },
+    {
+      "end": 193,
+      "path": "backend/src/server.ts",
+      "start": 170,
+      "symbol": "Identity forwards only validated signup through the configured Auth service"
+    },
+    {
+      "end": 413,
+      "path": "backend/src/server.ts",
+      "start": 406,
+      "symbol": "Current-password change uses the same new-password rule"
+    },
+    {
+      "end": 15,
+      "path": "web/src/validation.ts",
+      "start": 1,
+      "symbol": "Web Unicode and UTF-8 validation"
+    },
+    {
+      "end": 20,
+      "path": "flutter/lib/validation.dart",
+      "start": 1,
+      "symbol": "Flutter Unicode and UTF-8 validation"
+    }
+  ],
+  "tests": [
+    {
+      "end": 57,
+      "path": "backend/test/new-password-boundary.test.mjs",
+      "start": 1,
+      "symbol": "Synthetic registration boundary and provider refusal responses"
+    },
+    {
+      "end": 18,
+      "path": "web/test/validation.test.mjs",
+      "start": 1,
+      "symbol": "Web character and byte boundaries"
+    },
+    {
+      "end": 24,
+      "path": "flutter/test/validation_test.dart",
+      "start": 1,
+      "symbol": "Flutter character and byte boundaries"
+    },
+    {
+      "end": 835,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 786,
+      "symbol": "Disposable provider qualification of new passwords"
+    }
+  ]
+}

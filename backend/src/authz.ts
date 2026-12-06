@@ -1,5 +1,14 @@
 export type Role = "customer" | "admin" | "owner";
 export type AccessDecision = { ok: true } | { ok: false; status: number; code: string };
+export function checkFreshAuthenticator(input: {
+  aal: string | undefined; mfaEnrolled: boolean; recentMfaAt?: number; now?: number;
+}): AccessDecision {
+  if (!input.mfaEnrolled || input.aal !== "aal2") return { ok: false, status: 401, code: "mfa_required" };
+  const now = input.now ?? Math.floor(Date.now() / 1000);
+  if (!Number.isSafeInteger(now) || !input.recentMfaAt || !Number.isSafeInteger(input.recentMfaAt) || input.recentMfaAt < 1 || input.recentMfaAt > now || now - input.recentMfaAt > 15 * 60)
+    return { ok: false, status: 401, code: "reauth_required" };
+  return { ok: true };
+}
 export function checkAccess(input: {
   role: Role; required: Role; emailConfirmed: boolean; aal: string | undefined;
   mfaEnrolled: boolean; recentMfaAt?: number; now?: number;
@@ -15,11 +24,6 @@ export function checkAccess(input: {
     return input.mfaEnrolled && input.aal !== "aal2"
       ? { ok: false, status: 401, code: "mfa_required" } : { ok: true };
   }
-  if (!input.mfaEnrolled || input.aal !== "aal2") return { ok: false, status: 401, code: "mfa_required" };
-  // AAL2 alone is not evidence of a fresh challenge. Privileged mutations also
-  // require a recent verified authenticator event, if an audit-safe proof exists.
-  const now = input.now ?? Math.floor(Date.now() / 1000);
-  if (!Number.isSafeInteger(now) || !input.recentMfaAt || !Number.isSafeInteger(input.recentMfaAt) || input.recentMfaAt < 1 || input.recentMfaAt > now || now - input.recentMfaAt > 15 * 60)
-    return { ok: false, status: 401, code: "reauth_required" };
-  return { ok: true };
+  // AAL2 alone is not evidence of a fresh challenge.
+  return checkFreshAuthenticator(input);
 }

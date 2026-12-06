@@ -1,0 +1,165 @@
+{
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "backend/src/session-id.ts",
+      1,
+      69
+    ],
+    [
+      "backend/src/supabase.ts",
+      1,
+      8
+    ],
+    [
+      "backend/test/session-id.test.mjs",
+      1,
+      29
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2881,
+      3040
+    ],
+    [
+      "web/test/production-web-policy.test.mjs",
+      1,
+      106
+    ]
+  ],
+  "integration": [
+    {
+      "end": 4,
+      "path": "backend/src/supabase.ts",
+      "start": 3,
+      "symbol": "public Supabase Auth client"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/session-id.test.mjs"
+      ]
+    },
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/production-web-policy.test.mjs"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/session-id.test.mjs"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/production-web-policy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Supabase issues and independently verifies the exact bearer. Identity binds returned claims to that verified account and restricts this API to ordinary account sessions.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "backend/test/session-id.test.mjs",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/test/production-web-policy.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 289,
+      "path": "backend/src/server.ts",
+      "start": 259,
+      "symbol": "provider-issued token response"
+    },
+    {
+      "end": 35,
+      "path": "backend/src/guards.ts",
+      "start": 16,
+      "symbol": "validate exact access token and active session"
+    },
+    {
+      "end": 28,
+      "path": "backend/src/session-id.ts",
+      "start": 1,
+      "symbol": "session and client binding"
+    }
+  ],
+  "tests": [
+    {
+      "end": 15,
+      "path": "backend/test/session-id.test.mjs",
+      "start": 7,
+      "symbol": "same authenticated subject and malformed claim checks"
+    },
+    {
+      "end": 2996,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2940,
+      "symbol": "expired credentials and trusted renewal on same session"
+    },
+    {
+      "end": 37,
+      "path": "web/test/production-web-policy.test.mjs",
+      "start": 11,
+      "symbol": "reference HTML production/serve boundary only"
+    }
+  ]
+}

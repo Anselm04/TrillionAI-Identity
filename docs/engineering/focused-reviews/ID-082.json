@@ -1,0 +1,136 @@
+{
+  "blockers": [
+    "Comprehensive negative-path qualification remains independent."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
+    ],
+    [
+      "backend/test/account-http.test.mjs",
+      161,
+      320
+    ],
+    [
+      "sdk/typescript/oauth.ts",
+      161,
+      320
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "backend npm run test:offline",
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Trust boundaries use checked input schemas, bound PostgREST/RPC parameters and parsed origin/URL objects. This review covers those implementation patterns and does not claim every future extension is safe.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "sdk/typescript/oauth.ts",
+    "backend/test/account-http.test.mjs"
+  ],
+  "searches": [
+    {
+      "expression": "parameter|p_user|rpc\\(|strictObject|safeParse",
+      "matches": 272,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 119,
+      "path": "backend/src/server.ts",
+      "start": 111,
+      "symbol": "const email"
+    },
+    {
+      "end": 364,
+      "path": "backend/src/server.ts",
+      "start": 362,
+      "symbol": "identity_session_active"
+    },
+    {
+      "end": 43,
+      "path": "backend/src/guards.ts",
+      "start": 41,
+      "symbol": "identity_session_active"
+    },
+    {
+      "end": 201,
+      "path": "sdk/typescript/oauth.ts",
+      "start": 195,
+      "symbol": "URLSearchParams"
+    }
+  ],
+  "tests": [
+    {
+      "end": 293,
+      "path": "backend/test/account-http.test.mjs",
+      "start": 286,
+      "symbol": "unknown profile fields are rejected"
+    }
+  ]
+}

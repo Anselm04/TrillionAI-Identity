@@ -1,0 +1,515 @@
+{
+  "engineering_batches": [
+    {
+      "ci": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47591352971",
+      "merged_revision": "918435e6703392c8d3df8d9eda579c86bf764c80",
+      "pr": 429,
+      "requirements": [
+        "ID-026",
+        "ID-068",
+        "ID-074",
+        "ID-077"
+      ]
+    },
+    {
+      "ci": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47591793412",
+      "merged_revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "outcome": "historical disposable provider verification",
+      "pr": 430,
+      "requirements": [
+        "ID-016",
+        "ID-017",
+        "ID-024",
+        "ID-055",
+        "ID-056",
+        "ID-089"
+      ]
+    },
+    {
+      "ci": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592284360",
+      "merged_revision": "9449cf388256614d1cfde6e5707c11a7299eff91",
+      "pr": 431,
+      "requirements": [
+        "ID-014",
+        "ID-062",
+        "ID-098",
+        "ID-109",
+        "ID-123",
+        "ID-124"
+      ]
+    },
+    {
+      "ci": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "merged_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "pr": 432,
+      "requirements": [
+        "ID-047",
+        "ID-080",
+        "ID-095",
+        "ID-108"
+      ]
+    }
+  ],
+  "engineering_ci": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+  "engineering_decision": "open for the six documented provider, contract and authority dependencies",
+  "exact_candidate_disposable_reruns": {
+    "ID-016": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-017": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-048": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --qualify-identity-access-windows",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-055": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-056": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-password-storage",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-085": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-recovery-notice",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      },
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-assisted-recovery-notice",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-089": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --include-email-templates",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-111": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-social-unlink",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ],
+    "ID-126": [
+      {
+        "command": "bash scripts/qualify-email-change-loopback.sh --qualify-user-database-restore",
+        "scope": "disposable; independent installed-product acceptance remains pending"
+      }
+    ]
+  },
+  "independent_testlab_backlog": "testlab-qualification-backlog.json",
+  "preceding_milestone": "4b7a8d90d97df3875e52b8be0ce3d76a2f98b99f",
+  "prior_targeted_verification": {
+    "ID-016": {
+      "historical_checklist": {
+        "line": 75,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable API rejects sign-in until a synthetic email verification reaches the exact HTTPS landing. [Evidence](api-signup-resend-qualification.md); hosted and rendered callbacks remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "prior evidence retained; provider/product rerun pending"
+    },
+    "ID-017": {
+      "historical_checklist": {
+        "line": 76,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable API keeps resend cooldown neutral and verifies delivery after cooldown. [Public form receipts](password-recovery-qualification.md#neutral-account-email-receipts) keep guidance neutral. Bounded [browser](password-recovery-qualification.md#browser-recovery-and-resend-deadlines) and [Flutter](password-recovery-qualification.md#flutter-recovery-and-resend-deadlines) requests stop waiting without automatic resend. Hosted mail remains open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "prior evidence retained; provider/product rerun pending"
+    },
+    "ID-018": {
+      "historical_checklist": {
+        "line": 77,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable Auth enforces configured recovery-link expiry and single use; [evidence](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59). Other link classes and hosted acceptance remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-024": {
+      "historical_checklist": {
+        "line": 83,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable Auth denied configured-deny and unlisted domains and confirmed signup only for the configured allow domain. Hosted enforcement remains open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-038": {
+      "historical_checklist": {
+        "line": 97,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable Auth enforces configured absolute and idle expiry on refresh, with in-window controls. [Evidence](session-expiry-qualification.md), including ordinary access expiry at the Identity API. Optional Identity API windows reject already-issued bearer access after expiry. Hosted policy alignment and installed acceptance remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-043": {
+      "historical_checklist": {
+        "line": 102,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "A new disposable login receives a distinct session; renewal stays bound to its original session. [Evidence](session-expiry-qualification.md#concurrent-session-policy-43-48); browser/native storage and hosted acceptance remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-048": {
+      "historical_checklist": {
+        "line": 107,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "The opt-in provider policy denies older-session renewal. A separately configurable [Identity API cap](session-expiry-qualification.md#optional-identity-api-session-cap) also rejects older unexpired access without revoking provider sessions. Hosted policy and installed products remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "prior evidence retained; provider/product rerun pending"
+    },
+    "ID-050": {
+      "historical_checklist": {
+        "line": 109,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "[Mounted disposable Chromium](browser-session-preference.md#shared-tab-session-synchronization-id-050) verifies shared sign-in and sign-out without reload, with a different tab-private account unaffected. Hosted and installed browsers remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-055": {
+      "historical_checklist": {
+        "line": 114,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable Supabase Auth stores bcrypt verifiers and validates matching passwords. [Evidence](password-storage-qualification.md); hosted configuration remains unverified.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "prior evidence retained; provider/product rerun pending"
+    },
+    "ID-056": {
+      "historical_checklist": {
+        "line": 115,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Equal synthetic passwords produce different salts in disposable Supabase Auth. [Evidence](password-storage-qualification.md); hosted configuration remains unverified.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "prior evidence retained; provider/product rerun pending"
+    },
+    "ID-059": {
+      "historical_checklist": {
+        "line": 118,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "[Disposable Auth](password-recovery-qualification.md#link-lifetime-and-use-once-boundary-18-59) denies expired and consumed links without a credential. The [mounted browser](password-recovery-qualification.md#unavailable-links-in-the-reference-browser) shows fixed guidance for a used link; hosted and signed-device expiry remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-065": {
+      "historical_checklist": {
+        "line": 124,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Primary and backup TOTP verified against disposable Auth. [Separate reference web code inputs](web-authenticator-code-inputs.md) have offline tests. [Mounted disposable browser](focused-reviews/ID-065.json) enrolled and verified a primary authenticator before showing protected pages. Hosted and signed-device acceptance remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-067": {
+      "historical_checklist": {
+        "line": 126,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "[Disposable virtual USB key](usb-security-key-qualification.md) passed enrollment, verified sign-in and removal in the mounted web app. Physical keys and hosted or signed-device acceptance remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": false,
+      "state": "current engineering fixture passed"
+    },
+    "ID-069": {
+      "historical_checklist": {
+        "line": 128,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable Auth denied AAL1 add/remove and preserved the verified backup after AAL2 primary removal. Hosted and signed-device acceptance remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-072": {
+      "historical_checklist": {
+        "line": 131,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "[Disposable password-change reauthentication](focused-reviews/ID-072.json) verified the provider denial for an aged session and the guarded successful flow. Hosted policy, installed-product enrollment/removal and signed devices remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-084": {
+      "historical_checklist": {
+        "line": 143,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable service-key issue, cutover and revocation verified. [Evidence](service-credential-qualification.md); production vault, provider secrets and signing-key rollover unverified.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": false,
+      "state": "current engineering fixture passed"
+    },
+    "ID-085": {
+      "historical_checklist": {
+        "line": 144,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "[Disposable provider notices](security-notifications.md) cover verified TOTP enrollment/removal, the guarded password-change route and customer-completed password recovery, with or without owner assistance. Hosted delivery, direct administrator mutation notices and other alerts remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "prior evidence retained; provider/product rerun pending"
+    },
+    "ID-089": {
+      "historical_checklist": {
+        "line": 148,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable Auth rendered tracked signup, recovery, email-change and numeric-code templates. [Evidence](email-template-qualification.md); hosted delivery and installed templates remain unverified.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "prior evidence retained; provider/product rerun pending"
+    },
+    "ID-106": {
+      "historical_checklist": {
+        "line": 165,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "Disposable Identity API verifies fresh owner MFA, scoped customer force-logout with an audit record, and unaffected accounts. [Evidence](api-owner-stepup-qualification.md#owner-initiated-customer-session-revocation-106). Disposable [assisted email](password-recovery-qualification.md#owner-assisted-customer-email-101-106) also passed; hosted and signed-device acceptance remain open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "current engineering fixture passed"
+    },
+    "ID-111": {
+      "historical_checklist": {
+        "line": 170,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "[Disposable provider and Identity API](connected-accounts.md#disposable-provider-qualification-id-111) preserved the original email sign-in, scoped removal and revocation, denied unsafe selections and missing proof, and recorded provider and Identity audit. Removal stops if password proof is unavailable or the temporary sign-out is unconfirmed. Hosted manual linking, real provider callbacks and concurrent changes remain unverified.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": true,
+      "state": "prior evidence retained; provider/product rerun pending"
+    },
+    "ID-126": {
+      "historical_checklist": {
+        "line": 185,
+        "path": "docs/engineering/identity-closeout-checklist.md",
+        "qualification_lead": "[Disposable PostgreSQL restore](user-database-restore-qualification.md) preserved account, profile and owner links and role boundaries. Fresh local Auth verified sign-in to the original restored account. Hosted restore remains open.",
+        "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+      },
+      "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+      "prior_execution_recorded": false,
+      "state": "prior evidence retained; provider/product rerun pending"
+    }
+  },
+  "release_tag": "identity-0.1.0-rc.2",
+  "remaining_scope": [
+    {
+      "blockers": [
+        "Provide the approved age classification and guardian evidence policy, custody and issuer before activating a version."
+      ],
+      "requirement_id": "ID-014",
+      "review_path": "focused-reviews/ID-014.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "Enable approved customer username presentation and shared rate controls for the configured product."
+      ],
+      "requirement_id": "ID-026",
+      "review_path": "focused-reviews/ID-026.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "The canonical provider accepts configured Entra SAML but has no native LDAP authentication backend. Supply an approved directory-to-SAML bridge, entity IDs, metadata, mapping and tests before enabling direct directory-dependent claims."
+      ],
+      "requirement_id": "ID-033",
+      "review_path": "focused-reviews/ID-033.json",
+      "source_status": "partial"
+    },
+    {
+      "blockers": [
+        "Qualify protected per-installation Ed25519 key storage, enrollment UI, rotation and device loss in the installed products."
+      ],
+      "requirement_id": "ID-047",
+      "review_path": "focused-reviews/ID-047.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "The canonical provider exposes password verification and committed change auditing, but no pre-write password-history hook covering signup, recovery, direct SDK updates and administrative writes. Approve and supply an equivalent provider enforcement contract before storing any history."
+      ],
+      "requirement_id": "ID-061",
+      "review_path": "focused-reviews/ID-061.json",
+      "source_status": "confirmed missing"
+    },
+    {
+      "blockers": [
+        "Supply approved tenant policy, enrolled customers and a verified provider password-change audit source. Enable the official verification hook and complete independent recovery checks."
+      ],
+      "requirement_id": "ID-062",
+      "review_path": "focused-reviews/ID-062.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "The canonical provider supports email as first-factor proof. It does not provide an issuer-verified email second-factor method in the pinned MFA API. A provider-supported second-factor contract is required."
+      ],
+      "requirement_id": "ID-064",
+      "review_path": "focused-reviews/ID-064.json",
+      "source_status": "confirmed missing"
+    },
+    {
+      "blockers": [
+        "Enable and qualify supported Auth recovery-code operations on the approved project and opt in the owning customer UI. Keep independent owner recovery and privileged TOTP."
+      ],
+      "requirement_id": "ID-068",
+      "review_path": "focused-reviews/ID-068.json",
+      "source_status": "provider-delegated"
+    },
+    {
+      "blockers": [
+        "Authorize the password verification hook and configure the threshold, window and duration under approved policy."
+      ],
+      "requirement_id": "ID-074",
+      "review_path": "focused-reviews/ID-074.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "Authorize the provider hook and route the private audit signal to the approved recipient or monitoring consumer."
+      ],
+      "requirement_id": "ID-077",
+      "review_path": "focused-reviews/ID-077.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "Connect an approved source of verified credential-compromise events, exact principal matching and authorized alert/containment operations. The operator intake is available."
+      ],
+      "requirement_id": "ID-080",
+      "review_path": "focused-reviews/ID-080.json",
+      "source_status": "partial"
+    },
+    {
+      "blockers": [
+        "Approve the contact invitation channel, privacy policy and staffed review workflow. The contact may request review but never changes authentication."
+      ],
+      "requirement_id": "ID-095",
+      "review_path": "focused-reviews/ID-095.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "Enable authorized owner restoration and the approved customer action in installed products."
+      ],
+      "requirement_id": "ID-098",
+      "review_path": "focused-reviews/ID-098.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "The current self-deletion API deliberately rejects privileged and arbitrary account deletion. Authorize independently verified deletion authority, exact subject approval, product/billing cleanup finality and a freeze on concurrent asset grants before exposing this irreversible operation."
+      ],
+      "requirement_id": "ID-105",
+      "review_path": "focused-reviews/ID-105.json",
+      "source_status": "confirmed missing"
+    },
+    {
+      "blockers": [
+        "Provide the approved source signature key, exact inventory and product mappings. Activate verified re-enrollment in the named project. Direct transfer of authenticators or existing credentials requires separately approved provider contracts."
+      ],
+      "requirement_id": "ID-108",
+      "review_path": "focused-reviews/ID-108.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "Approve soft-hold and restoration policy. Existing hard deletion needs real product erasure and billing receipts."
+      ],
+      "requirement_id": "ID-109",
+      "review_path": "focused-reviews/ID-109.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "Approve the dataset-specific legal schedule, hold policy, governed invocation and independent audit and product retention."
+      ],
+      "requirement_id": "ID-123",
+      "review_path": "focused-reviews/ID-123.json",
+      "source_status": "implemented"
+    },
+    {
+      "blockers": [
+        "Provide legally approved guardian verification, age classification, child-account privacy/retention and installed product restrictions and evidence."
+      ],
+      "requirement_id": "ID-124",
+      "review_path": "focused-reviews/ID-124.json",
+      "source_status": "partial"
+    }
+  ],
+  "requirements_reconciled": 135,
+  "resume_actions": {
+    "ID-033": "Qualify the supplied directory-to-SAML bridge, metadata, claim mapping and isolation using the existing federation adapter.",
+    "ID-061": "Verify a canonical pre-write provider contract for all password writers before designing history storage or retaining additional verifiers.",
+    "ID-064": "Verify that the selected provider emits an enforceable email second-factor assurance method before exposing enrollment or acceptance.",
+    "ID-080": "Bind an authorized feed and subject mapping to the implemented operator intake, then qualify alert delivery and approved responses.",
+    "ID-105": "Obtain the approved independent destructive authority and final asset-cleanup/freeze contract, then bind an execution workflow to exact subject evidence.",
+    "ID-124": "Apply an authorized versioned eligibility policy and verified guardian authority. Qualify product-side rules and retention in the installed products."
+  },
+  "source_candidate": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "source_counts": {
+    "confirmed missing": 3,
+    "implemented": 85,
+    "not applicable": 9,
+    "partial": 3,
+    "provider-delegated": 35
+  },
+  "version": 1
+}

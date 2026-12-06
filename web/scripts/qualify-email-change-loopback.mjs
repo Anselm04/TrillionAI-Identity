@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { request } from 'node:http';
 import { createHmac, createPublicKey, randomUUID, verify as verifySignature } from 'node:crypto';
@@ -22,10 +22,16 @@ const callback = base + '/verified';
 const get = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
 let readinessUnavailablePath = '';
 let deletionAuditUnavailable = false;
+let deletionLogoutUnconfirmed = false;
 let mountedEmailLinkFixture;
 const server = createServer({key:readFileSync(process.env.LOCAL_KEY),cert:readFileSync(process.env.LOCAL_CERT)}, (req,res)=>{
   const url = new URL(req.url, callback);
   if (mountedEmailLinkFixture?.serve(req, res, url)) return;
+  if (process.env.LOCAL_API_DELETION === 'true' && deletionLogoutUnconfirmed &&
+      req.method === 'POST' && url.pathname === '/auth/v1/logout' && url.searchParams.get('scope') === 'others') {
+    res.writeHead(200,{'content-type':'application/json'}).end('{}');
+    return;
+  }
   if (process.env.LOCAL_API_DELETION === 'true' && deletionAuditUnavailable &&
       req.method === 'POST' && url.pathname === '/rest/v1/identity_audit_log') {
     res.writeHead(503,{'content-type':'application/json'}).end('{"message":"disposable audit unavailable"}');
@@ -91,7 +97,11 @@ async function openFixtureIdentityApi() {
       NODE_ENV: 'test', APP_URL: base, SUPABASE_URL: base,
       SUPABASE_PUBLISHABLE_KEY: 'synthetic-local-publishable-key',
       SUPABASE_SERVICE_ROLE_KEY: process.env.LOCAL_PGRST_SERVICE_KEY || 'synthetic-unused-fixture-admin-key',
-      IDENTITY_RATE_MODE: process.env.LOCAL_API_OWNER_WAITLIST === 'true' ? 'shared' : 'local', TRUST_PROXY_HOPS: '0',
+      IDENTITY_RATE_MODE: process.env.LOCAL_API_OWNER_WAITLIST === 'true' || process.env.LOCAL_API_DENIAL_SIGNAL === 'true'
+        ? 'shared' : 'local',
+      IDENTITY_LOGIN_DENIAL_SIGNAL: String(process.env.LOCAL_API_DENIAL_SIGNAL === 'true'),
+      IDENTITY_PRIVILEGED_NETWORKS: process.env.LOCAL_API_PRIVILEGED_NETWORKS === 'true' ? '127.0.0.1/32' : '',
+      TRUST_PROXY_HOPS: process.env.LOCAL_API_PRIVILEGED_NETWORKS === 'true' ? '1' : '0',
       IDENTITY_RATE_SECRET: randomUUID() + randomUUID(),
       IDENTITY_SIGNUP_WAITLIST: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
       IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW: String(process.env.LOCAL_API_OWNER_WAITLIST === 'true'),
@@ -99,7 +109,14 @@ async function openFixtureIdentityApi() {
       IDENTITY_OWNER_EMAIL_RECOVERY: String(process.env.LOCAL_API_ASSISTED === 'true'),
       IDENTITY_OWNER_CUSTOMER_SUSPENSION: String(process.env.LOCAL_API_OWNER_SUSPENSION === 'true'),
       IDENTITY_OWNER_CUSTOMER_LOOKUP: String(process.env.LOCAL_API_OWNER_LOOKUP === 'true'),
+      IDENTITY_CUSTOMER_SUPPORT_VIEW: String(process.env.LOCAL_API_SUPPORT_VIEW === 'true'),
       IDENTITY_EMAIL_LINK_SIGN_IN: String(process.env.LOCAL_MAGIC_LINK === 'true'),
+      IDENTITY_SOCIAL_UNLINK: String(process.env.LOCAL_API_SOCIAL_UNLINK === 'true'),
+      IDENTITY_DOMAIN_JOIN_INTAKE: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
+      IDENTITY_DATABASE_ACCESS_WINDOWS: String(process.env.LOCAL_API_ACCESS_WINDOWS === 'true'),
+      IDENTITY_READINESS_EVENTS: String(process.env.LOCAL_API_READINESS_EVENTS === 'true'),
+      IDENTITY_SESSION_INVENTORY_METADATA: String(process.env.LOCAL_API_SESSION_METADATA === 'true'),
+      IDENTITY_DOMAIN_JOIN_REVIEW: String(process.env.LOCAL_API_DOMAIN_JOIN === 'true'),
       IDENTITY_POLICY_RECEIPTS: String(process.env.LOCAL_POLICY_RECEIPTS === 'true'),
     });
     const { app } = await import('../../backend/dist/server.js');
@@ -108,6 +125,237 @@ async function openFixtureIdentityApi() {
       api = app.listen(0, '127.0.0.1', resolve).once('error', reject);
     });
     return api;
+}
+
+async function qualifyGuestAccountBoundary() {
+  const api = await openFixtureIdentityApi();
+  const apiBase = `http://127.0.0.1:${api.address().port}`;
+  const client = () => createClient(base,'synthetic-local-publishable-key',{
+    auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+  });
+  const me = token => get(apiBase+'/me',{headers:{authorization:'Bearer '+token}});
+  try {
+    const guest = await client().auth.signInAnonymously();
+    const session = guest.data.session;
+    assertState(!guest.error && session && guest.data.user?.is_anonymous===true,
+      'the pinned disposable provider issues an explicitly anonymous test session');
+    const protectedReply = await me(session.access_token);
+    const body = await protectedReply.json();
+    assertState(protectedReply.status===403 && Object.keys(body).join()==='error'
+      && body.error==='verified_account_session_required','the guest cannot access verified account data');
+    const refresh = await get(apiBase+'/auth/refresh',{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({refresh_token:session.refresh_token}),
+    });
+    const renewal = await refresh.json();
+    assertState(refresh.status===401 && Object.keys(renewal).join()==='error','Identity does not issue guest refresh credentials');
+
+    const flow = createIdentityAuth({supabase:client(),verificationUrl:callback,recoveryUrl:base+'/reset'});
+    const email = `permanent-boundary-${randomUUID()}@identity.invalid`;
+    const signup = await flow.signUp(email,randomUUID()+'B8!');
+    assertState(!signup.error && signup.data.user?.id,'separate synthetic signup succeeds');
+    const landing = await follow((await localMail([email],'signup')).get(email));
+    const permanent = await flow.exchangeCallbackCode(landing.searchParams.get('code')??'');
+    assertState(!permanent.error && permanent.data.session?.user.id===signup.data.user.id,
+      'verified test account is not the guest');
+    const allowed = await me(permanent.data.session.access_token);
+    const account = await allowed.json();
+    assertState(allowed.ok && account.id===signup.data.user.id && account.role==='customer',
+      'the permanent test account retains its existing scoped access');
+    console.log('PASS disposable Auth guest boundary: provider guest refused protected access and renewal; verified customer unchanged');
+
+    // A separate guest exercises the provider's verified conversion,
+    // without enabling an anonymous signup or conversion UI in Identity.
+    const converting = client();
+    const before = await converting.auth.signInAnonymously();
+    const beforeSession = before.data.session;
+    assertState(!before.error && beforeSession && before.data.user?.is_anonymous===true,
+      'a separate disposable provider guest exists for conversion');
+    const originalId = beforeSession.user.id;
+    const convertedEmail = `verified-guest-${randomUUID()}@identity.invalid`;
+    const pending = await converting.auth.updateUser({email:convertedEmail,password:randomUUID()+'G7!'},
+      {emailRedirectTo:callback});
+    assertState(!pending.error && pending.data.user?.id===originalId && pending.data.user.is_anonymous===true,
+      'requesting conversion does not make the guest permanent');
+    const stillGuest = await me(beforeSession.access_token);
+    assertState(stillGuest.status===403,'pending confirmation cannot authorize account access');
+    const conversionLink=(await localMail([convertedEmail],'email_change')).get(convertedEmail);
+    const conversion = await follow(conversionLink);
+    const code = conversion.searchParams.get('code');
+    assertState(typeof code==='string' && code.length>0,'provider completed its PKCE email callback');
+    const complete = await converting.auth.exchangeCodeForSession(code);
+    const convertedSession = complete.data.session;
+    assertState(!complete.error && convertedSession?.user.id===originalId
+      && convertedSession.user.email===convertedEmail && convertedSession.user.email_confirmed_at
+      && convertedSession.user.is_anonymous===false,'provider confirms the mailbox and converts the same account');
+    const verifiedAccount = await me(convertedSession.access_token);
+    const details=await verifiedAccount.json();
+    assertState(verifiedAccount.ok && details.id===originalId && details.role==='customer',
+      'only the verified permanent credential reaches the same scoped account');
+    console.log('PASS disposable guest conversion: pending guest refused, verified provider callback yields same-account customer access');
+  } finally { await new Promise(resolve=>api.close(resolve)); }
+}
+
+async function qualifyPasswordDenialSignal() {
+  let api;
+  const originalWarning = console.warn;
+  const notices = [];
+  try {
+    const provider = createClient(base,'synthetic-local-publishable-key',{
+      auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+    });
+    const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+    const email = `denial-signal-${randomUUID()}@identity.invalid`;
+    const password = randomUUID()+'A8!';
+    const signup = await flow.signUp(email,password);
+    assertState(!signup.error && signup.data.user?.id,'synthetic signup succeeds');
+    const landing = await follow((await localMail([email],'signup')).get(email));
+    const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code')??'');
+    assertState(!confirmed.error && confirmed.data.session?.user.id===signup.data.user.id,
+      'the expected test account is verified');
+    console.warn = (...args) => {
+      if(typeof args[0]==='string' && args[0].includes('identity.repeated_password_denials')) notices.push(args);
+      else originalWarning(...args);
+    };
+    api = await openFixtureIdentityApi();
+    const login = candidate => get(`http://127.0.0.1:${api.address().port}/auth/login`, {
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:candidate}),
+    });
+    const denied = async () => {
+      const response = await login(randomUUID()+'B8!');
+      const body = await response.json();
+      assertState(response.status===401 && Object.keys(body).join()==='error' && body.error==='invalid_credentials',
+        'the signal does not change the synthetic public credential response');
+    };
+    for(let i=0;i<4;i++) { await denied(); await sleep(75); }
+    assertState(notices.length===0,'the provider denial threshold has not been reached');
+    await denied();
+    for(let i=0;i<40&&notices.length===0;i++)await sleep(25);
+    assertState(notices.length===1 && notices[0].length===1 &&
+      notices[0][0]===JSON.stringify({event:'identity.repeated_password_denials'}),
+      'only a fixed event is emitted by the exact threshold');
+    await denied();
+    const success = await login(password);
+    const result = await success.json();
+    const after = await provider.auth.getUser(result.access_token);
+    assertState(success.ok && !after.error && after.data.user?.id===signup.data.user.id,
+      'the same synthetic account still signs in with verified credentials');
+    assertState(notices.length===1,'the signal does not repeat in the same count progression');
+    console.log('PASS disposable password-denial signal: fixed threshold event, unchanged denials, no lockout, same verified account signs in');
+  } finally {
+    console.warn = originalWarning;
+    if(api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
+async function qualifyRequiredProviderCaptcha() {
+  const email = `captcha-required-${randomUUID()}@identity.invalid`;
+  const password = randomUUID() + 'T8!';
+  for (const [path, fields] of [
+    ['/signup', {password}],
+    ['/resend', {type:'signup'}],
+    ['/recover', {}],
+    ['/otp', {create_user:false}],
+    ['/token?grant_type=password', {password}],
+  ]) {
+    const response = await get(base+'/auth/v1'+path,{
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,...fields}),
+    });
+    const result = await response.json();
+    assertState(response.status===400 && result.error_code==='captcha_failed'
+      && !result.access_token && !result.refresh_token,
+      'configured disposable Auth refuses the request without a proof: '+path);
+  }
+  const mailbox = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+  assertState(mailbox.total===0,'no protected request sent any fixture mail');
+  console.log('PASS disposable Auth requires CAPTCHA proof before signup, resend, recovery, email code or password login');
+}
+
+async function qualifyApiSocialUnlink() {
+  const api = await openFixtureIdentityApi();
+  const apiUrl = `http://127.0.0.1:${api.address().port}`;
+  const publicClient = () => createClient(base, 'synthetic-local-publishable-key', {
+    auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+  });
+  const headers = token => ({authorization:'Bearer '+token,'content-type':'application/json'});
+  const db = async sql => (await promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL, [
+    '-XwAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432','-U','postgres','-d','postgres','-c',sql,
+  ], {env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+    PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096})).stdout.trim();
+  let step = 'create and verify disposable accounts';
+  try {
+    const makeAccount = async () => {
+      const provider = publicClient();
+      const flow = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `unlink-${randomUUID()}@identity.invalid`;
+      const password = randomUUID()+'A8!';
+      const signup = await flow.signUp(email,password);
+      const uid = signup.data.user?.id;
+      assertState(!signup.error && /^[0-9a-f-]{36}$/.test(uid),'synthetic account was provisioned');
+      const landing = await follow((await localMail([email],'signup')).get(email));
+      const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===uid,'synthetic mailbox confirms the same account');
+      const identityId = randomUUID();
+      // Seed only the post-link state in this disposable database; no contact
+      // with a social provider and no bypass in the Identity unlink entry point.
+      await db(`insert into auth.identities(id,provider_id,user_id,identity_data,provider,created_at,updated_at)
+        select '${identityId}'::uuid, '${identityId}',id,
+          jsonb_build_object('sub','${identityId}','email',email,'email_verified',true),
+          'google',now(),now() from auth.users where id='${uid}'::uuid`);
+      const user = await provider.auth.getUser(confirmed.data.session.access_token);
+      const emailIdentity = user.data.user?.identities?.find(x=>x.provider==='email')?.identity_id;
+      assertState(!user.error && emailIdentity &&
+        user.data.user.identities.some(x=>x.identity_id===identityId),'provider sees both expected identities');
+      return {provider,flow,email,password,uid,identityId,emailIdentity,session:confirmed.data.session};
+    };
+    const subject = await makeAccount(), peer = await makeAccount();
+    const remove = (token, identity, password) => get(apiUrl+'/account/connected-identities/'+identity,{
+      method:'DELETE',headers:headers(token),body:JSON.stringify({current_password:password}),
+    });
+    const check = async (response,status,code) => {
+      assertState(response.status===status && (await response.json()).error===code,
+        'safe-unlink denied the synthetic request at the expected boundary: '+code);
+    };
+    step = 'verify provider MFA and exact identity selection';
+    const factor = await subject.flow.mfa.enrollTotp('Disposable unlink authenticator');
+    assertState(!factor.error && factor.data?.type==='totp','test authenticator is enrolled');
+    const verified = await subject.flow.mfa.verifyTotp(factor.data.id,
+      fixtureAuthenticatorCode(factor.data.totp.secret,Math.floor(Date.now()/30_000)));
+    assertState(!verified.error,'provider accepts the subject’s authenticator');
+    const session = (await subject.flow.getSession()).data.session;
+    const token = session.access_token;
+    const withoutMfa = await remove(subject.session.access_token,subject.identityId,subject.password);
+    assertState(withoutMfa.status===401 || withoutMfa.status===403,'password-only session cannot unlink');
+    await check(await remove(token,subject.emailIdentity,subject.password),409,'identity_unlink_unavailable');
+    await check(await remove(token,peer.identityId,subject.password),409,'identity_unlink_unavailable');
+    await check(await remove(token,subject.identityId,randomUUID()),401,'current_password_invalid');
+    const pre = await subject.provider.auth.getUser(token);
+    assertState(pre.data.user?.identities?.some(x=>x.identity_id===subject.identityId),'all denials leave the target identity attached');
+    step = 'remove only the selected link and revoke old target sessions';
+    const removed = await remove(token,subject.identityId,subject.password);
+    assertState(removed.ok,'Identity confirms provider removal and global sign-out (HTTP '+removed.status+')');
+    const result = await removed.json();
+    assertState(result.unlinked===true && result.signedOut===true,'API confirms both postconditions');
+    const old = await get(apiUrl+'/account/sessions',{headers:headers(token)});
+    const refresh = await get(apiUrl+'/auth/refresh',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({refresh_token:session.refresh_token})});
+    assertState(old.status===401 && refresh.status===401,'previous target access and refresh no longer work');
+    const peerUser = await peer.provider.auth.getUser(peer.session.access_token);
+    assertState(!peerUser.error && peerUser.data.user?.identities?.some(x=>x.identity_id===peer.identityId),
+      'unrelated account and its social link are unchanged');
+    step = 'verify the same account can still use its original email and password';
+    const fresh = await publicClient().auth.signInWithPassword({email:subject.email,password:subject.password});
+    const user = fresh.data.user;
+    assertState(!fresh.error && user?.id===subject.uid && user.identities?.some(x=>x.identity_id===subject.emailIdentity)
+      && !user.identities.some(x=>x.identity_id===subject.identityId),'same-account fallback survives and removed link stays absent');
+    const audit = await db(`select exists(select 1 from auth.audit_log_entries
+      where payload->>'action'='identity_unlinked' and payload->'traits'->>'identity_id'='${subject.identityId}')
+      and exists(select 1 from public.identity_audit_log where user_id='${subject.uid}'::uuid and action='social_identity_unlinked')`);
+    assertState(audit==='t','provider and Identity recorded the successful scoped action');
+    console.log('PASS disposable Auth safe unlink: exact social link only, password and MFA gates, old sessions revoked, email fallback and peer unaffected, both audit records present');
+  } catch (error) {
+    throw new Error('Disposable social unlink failed at '+step+': '+error.message);
+  } finally { await new Promise(resolve=>api.close(resolve)); }
 }
 
 async function qualifyApiAccountState() {
@@ -204,6 +452,65 @@ async function qualifyApiReadiness() {
       await status('/ready',200,'ready');
     }
     console.log('PASS readiness requires disposable Auth and role store; liveness and recovery remain independent');
+    if (process.env.LOCAL_API_READINESS_EVENTS === 'true') {
+      const warn = console.warn;
+      const events = [];
+      console.warn = value => events.push(JSON.parse(value));
+      try {
+        readinessUnavailablePath='/auth/v1/health';
+        await status('/ready',503,'not_ready');
+        assert.deepEqual(events,[], 'a single failed probe is not a stable outage signal');
+        await status('/ready',503,'not_ready');
+        await status('/ready',503,'not_ready');
+        readinessUnavailablePath='';
+        await status('/ready',200,'ready');
+        await status('/ready',200,'ready');
+        await status('/health',200,'ok');
+        assert.deepEqual(events,[{event:'identity_readiness_unavailable'},{event:'identity_readiness_restored'}],
+          'only one fixed event is emitted for each real transition');
+        console.log('PASS private readiness events: two probes confirm each transition with no provider or account details');
+      } finally {
+        console.warn=warn;
+        readinessUnavailablePath='';
+      }
+    }
+
+    step = 'confirm a synthetic customer through the real provider';
+    const client = createClient(base,'synthetic-local-publishable-key',{
+      auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+    });
+    const flow = createIdentityAuth({supabase:client,verificationUrl:callback,recoveryUrl:base+'/reset'});
+    const email = `protected-readiness-${randomUUID()}@identity.invalid`;
+    const signup = await flow.signUp(email,randomUUID()+'R5!');
+    assertState(!signup.error && signup.data.user?.id,'synthetic customer registration succeeds');
+    const verified = await follow((await localMail([email],'signup')).get(email));
+    const signedIn = await flow.exchangeCallbackCode(verified.searchParams.get('code')??'');
+    const session = signedIn.data.session;
+    assertState(!signedIn.error && session?.user.id===signup.data.user.id,'same synthetic customer confirmed');
+    const me = () => get(apiUrl+'/me',{headers:{authorization:'Bearer '+session.access_token}});
+    const accountIsAccessible = async () => {
+      const response = await me();
+      const body = await response.json();
+      assertState(response.ok && body.id===session.user.id && body.role==='customer',
+        'the same first-party session has only its expected customer access');
+    };
+    await accountIsAccessible();
+    for (const [path,error] of [
+      ['/auth/v1/user','authentication_unavailable'],
+      ['/rest/v1/rpc/identity_session_active','session_validation_unavailable'],
+      ['/rest/v1/identity_global_roles','authorization_unavailable'],
+    ]) {
+      step = 'interrupt a dependency while checking protected account access: '+path;
+      readinessUnavailablePath = path;
+      const response = await me();
+      const body = await response.json();
+      assertState(response.status===503 && response.headers.get('cache-control')==='no-store'
+        && Object.keys(body).join()==='error' && body.error===error,
+        'a dependency outage withholds account data and does not claim the session was rejected');
+      readinessUnavailablePath = '';
+      await accountIsAccessible();
+    }
+    console.log('PASS disposable protected-route outages: Auth, session and role interruptions remain unavailable, same session recovered each time');
   } catch (error) {
     console.error(`FAIL Identity readiness during ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode=1;
@@ -280,7 +587,8 @@ const oneOrder = async (first) => {
     const nonce = randomUUID();
     const old = `old-${nonce}@identity.invalid`;
     const next = `new-${nonce}@identity.invalid`;
-    const password = randomUUID() + 'F9!';
+    const restoreFixture = first === 'old' && Boolean(process.env.LOCAL_RESTORE_ACCOUNT_FILE);
+    const password = restoreFixture ? process.env.LOCAL_RESTORE_FIXTURE_PASSWORD : randomUUID() + 'F9!';
     const supabase = createClient(base,'synthetic-local-publishable-key',{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false}});
     const identity = createIdentityAuth({supabase,verificationUrl:callback,recoveryUrl:base + '/reset'});
     const signup = await identity.signUp(old,password);
@@ -316,6 +624,10 @@ const oneOrder = async (first) => {
     const result = await identity.exchangeCallbackCode(code);
     assertState(!result.error && result.data.user?.id === original.user.id && result.data.user.email === next && !!result.data.user.email_confirmed_at, 'Identity exchanges callback code for same verified principal with new address');
     await same(next);
+    if (restoreFixture) {
+      writeFileSync(process.env.LOCAL_RESTORE_ACCOUNT_FILE,
+        JSON.stringify({ accountId: original.user.id, email: next }), { mode: 0o600, flag: 'wx' });
+    }
     console.log(`PASS ${first}-address-first: separate synthetic mail, unchanged after first, verified new address on same principal after second + SDK exchange`);
   } catch (error) {
     console.error(`FAIL ${first}-address-first at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
@@ -769,7 +1081,9 @@ async function qualifySignupDomains(admission = false) {
 
 async function qualifySessionScopes() {
   let step = 'create separate synthetic accounts and provider sessions';
+  let api;
   try {
+    if(process.env.LOCAL_API_LOGOUT_SCOPES==='true')api=await openFixtureIdentityApi();
     const newClient = () => {
       const provider = createClient(base, 'synthetic-local-publishable-key', {
         auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
@@ -803,6 +1117,15 @@ async function qualifySessionScopes() {
       const refresh = await client.provider.auth.refreshSession(client.session);
       assertState(Boolean(refresh.error) && !refresh.data.session, 'signed-out session does not refresh');
     };
+    const logout=async (client,scope)=>{
+      if(!api){assertState(!(await client.flow.signOut(scope)).error,'direct provider logout succeeds');return;}
+      const response=await get(`http://127.0.0.1:${api.address().port}/auth/logout`,{
+        method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+client.session.access_token},
+        body:JSON.stringify({scope}),
+      });
+      const body=await response.json();
+      assertState(response.ok && body.scope===scope,'Identity accepts only the requested confirmed scope');
+    };
     const account = await register();
     const separate = await register();
     const a = await signIn(account);
@@ -811,8 +1134,8 @@ async function qualifySessionScopes() {
     const unrelated = await signIn(separate);
 
     step = 'sign out only the current session';
-    assertState(!(await a.flow.signOut('local')).error, 'local logout succeeds');
-    assertState(!(await a.flow.getSession()).data.session, 'local client session clears');
+    await logout(a,'local');
+    if(!api)assertState(!(await a.flow.getSession()).data.session, 'local SDK session clears');
     await noLongerRefreshes(a);
     await stillRefreshes(b);
     await stillRefreshes(c);
@@ -821,14 +1144,28 @@ async function qualifySessionScopes() {
     c.session = (await c.flow.getSession()).data.session;
 
     step = 'sign out other sessions of the same account';
-    assertState(!(await b.flow.signOut('others')).error, 'others logout succeeds');
+    b.session = (await b.flow.getSession()).data.session;
+    await logout(b,'others');
     await noLongerRefreshes(c);
     await stillRefreshes(b);
     await stillRefreshes(unrelated);
-    console.log('PASS scoped sign-out: local affects only current session; others affects only other sessions of the same account; separate account remains active');
+    if(api){
+      step='sign out all sessions of the same account';
+      const d=await signIn(account);
+      b.session=(await b.flow.getSession()).data.session;
+      await logout(b,'global');
+      await noLongerRefreshes(b);
+      await noLongerRefreshes(d);
+      await stillRefreshes(unrelated);
+      console.log('PASS Identity API scoped sign-out: local, others and global affect only intended sessions; separate account stays usable');
+    } else {
+      console.log('PASS scoped sign-out: local affects only current session; others affects only other sessions of the same account; separate account remains active');
+    }
   } catch (error) {
     console.error(`FAIL scoped sign-out at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
+  } finally {
+    if(api)await new Promise(resolve=>{api.close(resolve);api.closeAllConnections();});
   }
 }
 
@@ -884,7 +1221,9 @@ async function qualifyApiSessions() {
     const calling = await inventory(caller);
     const targetId = sessionId(await inventory(intended));
     const foreignId = sessionId(await inventory(foreign));
-    const anonymousRpc = await get(base+'/rest/v1/rpc/identity_list_sessions', {
+    const metadata = process.env.LOCAL_API_SESSION_METADATA === 'true';
+    const inventoryRpc = metadata ? 'identity_list_session_metadata' : 'identity_list_sessions';
+    const anonymousRpc = await get(base+'/rest/v1/rpc/'+inventoryRpc, {
       method: 'POST', headers: {'content-type':'application/json'},
       body: JSON.stringify({p_user:subject.uid,p_current:sessionId(calling)}),
     });
@@ -892,6 +1231,18 @@ async function qualifyApiSessions() {
       'the anonymous database role cannot call the session inventory RPC');
     assertState(calling.some(row=>row.id===targetId) && !calling.some(row=>row.id===foreignId),
       'the first account lists its own other session but not another account');
+    if (metadata) {
+      assertState(calling.every(row=>row.session_kind==='account' &&
+        Object.keys(row).sort().join(',')==='created_at,current_session,id,last_refreshed_at,session_kind,updated_at'),
+        'metadata exposes only approved session fields');
+      const rotated = await intended.provider.auth.refreshSession(intended.session);
+      assertState(!rotated.error && rotated.data.session?.user.id===subject.uid,'provider refreshes only the same subject');
+      intended.session = rotated.data.session;
+      const refreshed = (await inventory(caller)).find(row=>row.id===targetId);
+      assertState(typeof refreshed?.last_refreshed_at==='string' &&
+        Number.isFinite(Date.parse(refreshed.last_refreshed_at)),'scope-limited inventory records the provider refresh time');
+      console.log('PASS private session metadata: exact field projection, same-account last refresh, and peer exclusion');
+    }
     step = 'verify own recorded sign-in dates without treating provider-only sessions as history';
     const path = '/account/recorded-password-sign-ins';
     const recorded = async (client, expected) => {
@@ -1328,9 +1679,117 @@ async function qualifyOwnerStepup() {
     assertState(accepted.ok && (await accepted.json()).ok===true,'owner with fresh provider-verified TOTP can use the owner route');
     step = 'verify genuine TOTP does not grant owner privileges to a customer';
     const ordinaryToken = await stepUp(ordinary);
+    if (process.env.LOCAL_API_OWNER_REPLACEMENT === 'true') {
+      step = 'verify the dual-authorized owner replacement against running disposable Auth';
+      const { qualifyOwnerReplacement } = await import('../../backend/scripts/qualify-owner-factor-replacement.mjs');
+      const additionalClient = createClient(base,'synthetic-local-publishable-key',{
+        auth:{detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      await qualifyOwnerReplacement({ owner, ownerToken, ordinaryToken, additionalClient,
+        ordinaryAccountUrl: new URL('/me', apiUrl).href, ping, fixtureAuthenticatorCode });
+      return;
+    }
+    if (process.env.LOCAL_API_SUPPORT_VIEW === 'true') {
+      step = 'require explicit customer consent and return only two booleans to fresh owner';
+      const root = new URL(apiUrl).origin;
+      const submit = (token,path,method,body) => get(root+path,{
+        method,headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+        ...(body ? {body:JSON.stringify(body)} : {}),
+      });
+      const path = '/account/support-view';
+      const consent = {confirmation:'ALLOW_READ_ONLY_SUPPORT'};
+      const open = () => submit(ordinaryToken,path,'POST',consent);
+      const read = (token,grant_id) => submit(token,'/owner/support-view/read','POST',{grant_id});
+      assertState((await submit(ordinaryToken,path,'POST',{confirmation:'wrong'})).status===400,
+        'grant needs the explicit confirmation');
+      const ready = await open();
+      const grant = await ready.json();
+      assertState(ready.status===201 && /^[0-9a-f-]{36}$/.test(grant.grant_id) &&
+        Object.keys(grant).sort().join(',')==='expires_at,grant_id','customer receives only a limited lookup handle');
+      const repeat = await open();
+      assertState(repeat.status===201 && (await repeat.json()).grant_id===grant.grant_id,
+        'repeating within the original session does not extend consent');
+      assertState((await read(owner.session.access_token,grant.grant_id)).status===401,'owner without fresh MFA is denied');
+      assertState((await read(ordinaryToken,grant.grant_id)).status===403,'customer with MFA is not a support owner');
+      const view = await read(ownerToken,grant.grant_id);
+      assertState(view.ok && view.headers.get('cache-control')==='no-store','owner receives uncached read-only state');
+      assert.deepEqual(await view.json(),{email_verified:true,authenticator_configured:true});
+      const runOperator = sql => promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL,[
+        '-XwAtq','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432','-U','postgres','-d','postgres','-c',sql,
+      ], {cwd:process.cwd(),env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+        PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096});
+      await runOperator(`create function public.fixture_support_audit_deny() returns trigger language plpgsql
+        as $fixture$begin if new.action='support_view_read' then raise exception 'synthetic audit unavailable'; end if;
+        return new; end;$fixture$;
+        create trigger fixture_support_audit_deny before insert on public.identity_audit_log
+          for each row execute function public.fixture_support_audit_deny();`);
+      try {
+        const blocked = await read(ownerToken,grant.grant_id);
+        assertState(blocked.status===503,'audit outage withholds the support view');
+        assert.deepEqual(await blocked.json(),{error:'support_view_unavailable'});
+      } finally {
+        await runOperator('drop trigger fixture_support_audit_deny on public.identity_audit_log; drop function public.fixture_support_audit_deny();');
+      }
+      const peer = await createFixtureAccount();
+      assertState((await submit(peer.session.access_token,path,'DELETE')).status===204,'peer can only revoke own request');
+      assertState((await read(ownerToken,grant.grant_id)).ok,'peer revocation cannot change another consent');
+      assertState((await submit(ordinaryToken,path,'DELETE')).status===204 &&
+        (await read(ownerToken,grant.grant_id)).status===404,'customer revoke removes owner access immediately');
+
+      step = 'invalidate support views on expiry and customer sign-out';
+      const reissued = await open();
+      const expiring = await reissued.json();
+      assertState(reissued.status===201 && /^[0-9a-f-]{36}$/.test(expiring.grant_id),'a fresh grant is synthetic');
+      await runOperator(`update public.identity_customer_support_views set created_at=now()-interval '20 minutes',
+        expires_at=now()-interval '10 minutes' where grant_id='${expiring.grant_id}'::uuid;`);
+      assertState((await read(ownerToken,expiring.grant_id)).status===404,'expired reference cannot be read');
+      const permission = await runOperator("select has_function_privilege('service_role','public.identity_purge_expired_support_views(integer)','execute')");
+      assertState(permission.stdout.trim()==='f','support housekeeping is not a runtime permission');
+      const peerSession = JSON.parse(Buffer.from(peer.session.access_token.split('.')[1],'base64url')).session_id;
+      assertState(/^[0-9a-f-]{36}$/.test(peerSession) && /^[0-9a-f-]{36}$/.test(peer.uid),'second cleanup row uses synthetic IDs');
+      await runOperator(`insert into public.identity_customer_support_views(customer_id,customer_session,created_at,expires_at)
+        values ('${peer.uid}'::uuid,'${peerSession}'::uuid,now()-interval '20 minutes',now()-interval '10 minutes');`);
+      const pruned = await runOperator('select public.identity_purge_expired_support_views(1)');
+      const remaining = await runOperator('select count(*) from public.identity_customer_support_views;');
+      assertState(pruned.stdout.trim()==='1' && remaining.stdout.trim()==='1','one-row limit is enforced with two expired references');
+      const nextBatch = await runOperator('select public.identity_purge_expired_support_views(1)');
+      assertState(nextBatch.stdout.trim()==='1','a later bounded batch removes the other stale reference');
+      const last = await open();
+      const fresh = await last.json();
+      assertState(last.status===201 && fresh.grant_id!==expiring.grant_id,'new eligible consent gets a different reference');
+      const current = await runOperator('select public.identity_purge_expired_support_views(1)');
+      assertState(current.stdout.trim()==='0','bounded housekeeping keeps live consent');
+      assertState(!(await ordinary.flow.signOut('local')).error,'customer signs out of the original session');
+      assertState((await read(ownerToken,fresh.grant_id)).status===404,'customer sign-out removes support consent');
+      const audit = await get(base+"/rest/v1/identity_audit_log?select=action,user_id,subject_user_id&action=in.(support_view_opened,support_view_read,support_view_revoked)",{
+        headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+      });
+      const entries = await audit.json();
+      assertState(audit.ok && entries.length===6 &&
+        entries.filter(e=>e.action==='support_view_opened' && e.user_id===ordinary.uid).length===3 &&
+        entries.filter(e=>e.action==='support_view_read' && e.user_id===owner.uid && e.subject_user_id===ordinary.uid).length===2 &&
+        entries.filter(e=>e.action==='support_view_revoked' && e.user_id===ordinary.uid).length===1,
+        'audit records consent, real reads and customer revocation without storing the grant handle');
+      console.log('PASS customer-consented support: fresh owner MFA, fixed read-only state, explicit revocation, expiry, sign-out and scoped audit');
+      return;
+    }
     const denied = await ping(ordinaryToken);
     assertState(denied.status===403 && (await denied.json()).error==='forbidden','fresh MFA alone does not change role');
     console.log('PASS Identity API owner guard: no bearer or AAL1 denied, fresh verified TOTP admits only the synthetic database owner');
+    if (process.env.LOCAL_API_PRIVILEGED_NETWORKS === 'true') {
+      step = 'require the allowlisted source as well as the same verified owner proof';
+      const headers = {authorization:'Bearer '+ownerToken,'x-forwarded-for':'192.0.2.23'};
+      const outside = await get(apiUrl,{headers});
+      const outsideBody = await outside.json();
+      assertState(outside.status===403 && Object.keys(outsideBody).join()==='error'
+        && outsideBody.error==='privileged_network_required','the same verified owner is denied outside the fixture network');
+      const restored = await ping(ownerToken);
+      assertState(restored.ok && (await restored.json()).ok===true,'the same owner remains eligible from the allowed loopback source');
+      const customerRoute = await get(new URL('/me',apiUrl),{headers});
+      const profile = await customerRoute.json();
+      assertState(customerRoute.ok && profile.id===owner.uid,'ordinary account access is unchanged');
+      console.log('PASS disposable privileged network: actual verified owner, outside-source denial, permitted loopback, ordinary account unaffected');
+    }
     if (process.env.LOCAL_API_OWNER_WAITLIST === 'true') {
       step = 'open only the dedicated disposable database gates';
       const psql = process.env.LOCAL_WAITLIST_PSQL;
@@ -1635,7 +2094,7 @@ async function qualifyApiTenant() {
       const landing = await follow(mail.get(email));
       const confirmed = await flow.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
       assertState(!confirmed.error && confirmed.data.session?.user.id===uid,'expected synthetic tenant account confirmed');
-      return {email,uid,token:confirmed.data.session.access_token};
+      return {email,uid,token:confirmed.data.session.access_token,flow};
     };
     const call = (account,path,method='GET',body) => get(apiUrl+path,{
       method,
@@ -1663,6 +2122,118 @@ async function qualifyApiTenant() {
     const invites = team+'/invitations';
     const members = team+'/members';
     const accept = '/v1/invitations/accept';
+    if (process.env.LOCAL_API_DOMAIN_JOIN === 'true') {
+      step = 'request verified exact-domain joining without exposing or granting membership';
+      const intake = '/v1/domain-join-requests';
+      const request = (account,body) => call(account,intake,'POST',body);
+      const runSql = async (sql) => (await promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL,[
+        '-XwAtq','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432',
+        '-U','postgres','-d','postgres','-c',sql,
+      ],{cwd:process.cwd(),env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+        PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096})).stdout.trim();
+      assertState(/^[0-9a-f-]{36}$/.test(first) && /^[0-9a-f-]{36}$/.test(invitee.uid),'synthetic UUIDs only');
+      const receipts = [];
+      const receive = async (account) => {
+        const answer = await request(account,{});
+        assertState(answer.status===202,'request receives a neutral receipt');
+        receipts.push(await answer.text());
+      };
+      assertState((await request(null,{})).status===401,'no bearer cannot request joining');
+      assertState((await request(invitee,{organisation_id:first})).status===400,'request cannot choose a tenant');
+      await receive(invitee);
+      const seedDomain = (domain) => runSql(
+        `insert into public.identity_organisation_join_domains(organisation_id,domain,verification_sha256,verified_at,expires_at)
+        values ('${first}'::uuid,'${domain}',repeat('a',64),now()-interval '1 hour',now()+interval '1 hour');`);
+      await seedDomain('sub.identity.invalid');
+      await receive(invitee);
+      assertState(await runSql('select count(*) from public.identity_organisation_join_requests')==='0','no record for missing or different domain');
+      await seedDomain('identity.invalid');
+      await receive(owner);
+      await receive(invitee);
+      await receive(invitee);
+      assertState(receipts.every(receipt=>receipt===receipts[0]),'all recognized requests share one neutral receipt');
+      const exact = await runSql(`select (count(*)=1 and bool_and(organisation_id='${first}'::uuid and user_id='${invitee.uid}'::uuid))
+        from public.identity_organisation_join_requests;`);
+      assertState(exact==='t','one request for only the matching account and organisation');
+      const visible = await call(invitee,team);
+      assertState(visible.status===404,'pending request grants no tenant access');
+      const audit = await runSql("select count(*) from public.identity_audit_log where action='organisation_domain_join_requested'");
+      assertState(audit==='1','duplicate requests do not multiply audit events');
+      const runtimeTable = await get(base+'/rest/v1/identity_organisation_join_domains?select=id',{
+        headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
+      });
+      assertState(!runtimeTable.ok,'service API cannot inspect or claim domains');
+      console.log('PASS verified-domain intake: exact match, neutral receipt, idempotence and no tenant membership');
+
+      step = 'review pending requests as the actual tenant owner with fresh provider TOTP';
+      const page = team+'/domain-join-requests';
+      assertState((await call(owner,page)).status===401,'tenant owner needs fresh MFA');
+      const elevate = async account => {
+        const factor = await account.flow.mfa.enrollTotp('Synthetic domain review');
+        assertState(!factor.error && factor.data?.type === 'totp','provider enrolls synthetic authenticator');
+        const totp = fixtureAuthenticatorCode(factor.data.totp.secret,Math.floor(Date.now()/30_000));
+        assertState(!(await account.flow.mfa.verifyTotp(factor.data.id,totp)).error,'provider verifies synthetic owner proof');
+        const session = (await account.flow.getSession()).data.session;
+        assertState(session?.user.id===account.uid,'proof is bound to the intended account');
+        return {...account,token:session.access_token};
+      };
+      const wrongOwner = await elevate(independent);
+      assertState((await call(wrongOwner,page)).status===404,'another organisation owner cannot see this queue');
+      const steppedOwner = await elevate(owner);
+      const visiblePage = await call(steppedOwner,page+'?limit=1');
+      const mine = await visiblePage.json();
+      assertState(visiblePage.ok && mine.requests.length===1 && mine.requests[0].email===invitee.email &&
+        typeof mine.next==='string' && !Object.hasOwn(mine.requests[0],'verification_sha256'),
+        'authorized owner can review only the pending verified contact, not proof material');
+      const nextPage = await call(steppedOwner,page+'?after='+encodeURIComponent(mine.next));
+      assertState(nextPage.ok && (await nextPage.json()).requests.length===0,'cursor excludes the returned request');
+      await runSql("update public.identity_organisation_join_domains set verified_at=now()-interval '2 hours',expires_at=now()-interval '1 hour' where domain='identity.invalid';");
+      const expired = await call(steppedOwner,page);
+      assertState(expired.ok && (await expired.json()).requests.length===0,'expired domain evidence hides requests');
+      const audits = await runSql(`select count(*) from public.identity_audit_log
+        where action='organisation_domain_join_queue_viewed' and user_id='${owner.uid}'::uuid`);
+      assertState(audits==='3','only the authorized owner reads three audited pages');
+      assertState((await call(invitee,team)).status===404,'owner review never creates membership');
+
+      step = 'renew domain evidence without reviving previous requests or weakening retention';
+      await runSql("update public.identity_organisation_join_domains set verified_at=now(),expires_at=now()+interval '1 hour',verification_sha256=repeat('b',64) where domain='identity.invalid';");
+      const renewed = await call(steppedOwner,page);
+      assertState(renewed.ok && (await renewed.json()).requests.length===0,
+        'renewal does not revive a prior request');
+      const purgePermission = await runSql("select has_function_privilege('service_role','public.identity_purge_expired_domain_join_requests(integer)','execute')");
+      assertState(purgePermission==='f','application service cannot purge');
+      assertState(/^[0-9a-f-]{36}$/.test(independent.uid),'second cleanup control is a synthetic UUID');
+      await runSql(`insert into public.identity_organisation_join_requests
+        (organisation_id,domain_id,user_id,expires_at,approval_verified_at,approval_evidence_digest)
+        select organisation_id,id,'${independent.uid}'::uuid,now()-interval '1 minute',verified_at,verification_sha256
+        from public.identity_organisation_join_domains where domain='identity.invalid';`);
+      const pruned = await runSql('select public.identity_purge_expired_domain_join_requests(1)');
+      assertState(pruned==='1' && await runSql('select count(*) from public.identity_organisation_join_requests')==='1',
+        'purge is bounded with two eligible synthetic rows');
+      assertState(await runSql('select public.identity_purge_expired_domain_join_requests(1)')==='1',
+        'a later operator batch can prune the second eligible row');
+      await receive(invitee);
+      await receive(invitee);
+      const current = await call(steppedOwner,page);
+      const freshPage = await current.json();
+      assertState(current.ok && freshPage.requests.length===1 &&
+        freshPage.requests[0].request_id!==mine.requests[0].request_id &&
+        freshPage.requests[0].email===mine.requests[0].email,'a new request binds to current evidence');
+      assertState(await runSql('select public.identity_purge_expired_domain_join_requests(1)')==='0',
+        'operator purge keeps active evidence requests');
+      console.log('PASS domain request lifetime: no revival on renewal, fresh request and operator-only bounded cleanup');
+
+      const explicit = await call(steppedOwner,invites,'POST',{email:mine.requests[0].email,role:'customer'});
+      const invitation = await explicit.json();
+      assertState(explicit.status===201 && typeof invitation.token==='string',
+        'the owner can separately issue a normal verified-recipient invitation');
+      const grant = await call(invitee,accept,'POST',{token:invitation.token});
+      assertState(grant.ok && (await grant.json()).organisation_id===first,'the intended recipient must accept explicitly');
+      const membership = await call(invitee,team);
+      assertState(membership.ok && (await membership.json()).role==='customer','only acceptance grants the chosen customer role');
+      console.log('PASS domain join review: provider MFA, owner isolation, paging, expired evidence hidden, audit and separate invitation');
+      return;
+    }
     const list = await call(independent,'/v1/organisations');
     const listed = (await list.json()).organisations;
     assertState(list.ok && listed.length===1 && listed[0].id===second,'the independent owner sees only their organisation');
@@ -1713,7 +2284,8 @@ async function qualifyApiTenant() {
     step = 'revoke a pending invitation and verify the audit trail';
     const pending = await issue(independent.email,'customer');
     assertState((await call(owner,invites+'/'+pending.id,'DELETE')).status===204,'owner can revoke a pending invitation');
-    assertState((await call(independent,accept,'POST',{token:pending.token})).status===404,'revoked invitation stays closed for its recipient');
+    const lateAccept = await call(independent,accept,'POST',{token:pending.token});
+    assertState(lateAccept.status===404,`revoked invitation stays closed for its recipient (actual HTTP ${lateAccept.status})`);
     const audit = await get(base+'/rest/v1/identity_audit_log?select=user_id,action&action=in.(invitation_created,invitation_accepted,invitation_revoked,membership_removed)',{
       headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY},
     });
@@ -2063,11 +2635,14 @@ async function qualifyApiDeletion() {
       ...options,headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY,...options.headers},
     });
     const blocked = await createAccount();
-    const seeded = await rest('identity_product_erasure_dependencies',{
-      method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({user_id:blocked.uid,product:'fixture-product'}),
-    });
-    assertState(seeded.ok,'the disposable registry contains an unresolved product dependency');
+    assertState(/^[0-9a-f-]{36}$/.test(blocked.uid),'the synthetic provider returned an account UUID');
+    // Only the separately trusted fixture database operator seeds this row.
+    // The app's service provider connection cannot register product mappings.
+    await promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL, [
+      '-XwAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432','-U','postgres','-d','postgres','-c',
+      `insert into public.identity_product_erasure_dependencies(user_id,product) values ('${blocked.uid}'::uuid,'fixture-product')`,
+    ], {cwd:process.cwd(),env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+      PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096});
     await checkError(await attempt(blocked),409,'product_cleanup_pending');
     assertState(hookCalls.length===0,'no billing or cleanup executes for any denied request');
 
@@ -2089,6 +2664,21 @@ async function qualifyApiDeletion() {
       hooks.cancelSubscription = cancelWithoutFixtureSubscription;
     }
 
+    step = 'stop before cancellation or cleanup when other-session logout is not confirmed';
+    hooks.listSubscriptions = async () => [{id:'synthetic-direct-subscription',store:'direct',status:'active',accessUntil:null}];
+    hooks.cancelSubscription = async () => { cancellationCalls++; throw Error('unexpected cancellation without logout confirmation'); };
+    deletionLogoutUnconfirmed = true;
+    try {
+      await checkError(await attempt(clear),502,'session_revoke_unconfirmed');
+      assertState(cancellationCalls===0 && hookCalls.length===0 &&
+        (await call(clear,'GET','/account/sessions')).ok,
+        'uncertain logout leaves current account active and prevents cancellation and cleanup');
+    } finally {
+      deletionLogoutUnconfirmed = false;
+      hooks.listSubscriptions = listWithoutFixtureSubscription;
+      hooks.cancelSubscription = cancelWithoutFixtureSubscription;
+    }
+
     step = 'delete only the independent eligible synthetic account';
     const deleted = await attempt(clear);
     assertState(deleted.ok && (await deleted.json()).deleted===true,'Identity confirms hard deletion of the eligible account');
@@ -2104,9 +2694,9 @@ async function qualifyApiDeletion() {
     assertState(audit.ok && entries.length===1 && entries[0].user_id===null,'only completed deletion produces anonymized audit');
     const intent = await rest('identity_audit_log?select=user_id&action=eq.account_deletion_intent_recorded');
     const attempts = await intent.json();
-    assertState(intent.ok && attempts.length===1 && attempts[0].user_id===null,
-      'successful preflight records exactly one separately anonymized intent');
-    console.log('PASS Identity API deletion: missing hooks, wrong password, last owner and pending product and unavailable audit blocked; only eligible synthetic identity removed');
+    assertState(intent.ok && attempts.length===2 && attempts.every(row=>row.user_id===null),
+      'both preflight-approved requests record separate anonymized intents, not completion');
+    console.log('PASS Identity API deletion: missing hooks, wrong password, last owner and pending product, unavailable audit and unconfirmed logout blocked; only eligible synthetic identity removed');
   } catch (error) {
     console.error(`FAIL Identity API deletion at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
@@ -2269,6 +2859,81 @@ async function qualifyManagedOAuth() {
   } finally {
     api?.closeAllConnections();
     if (api) await new Promise(resolve=>api.close(resolve));
+  }
+}
+
+async function qualifyIdentityAccessWindows() {
+  const api = await openFixtureIdentityApi();
+  try {
+    const apiUrl = `http://127.0.0.1:${api.address().port}`;
+    const createAccount = async () => {
+      const provider = createClient(base,'synthetic-local-publishable-key',{
+        auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false},
+      });
+      const auth = createIdentityAuth({supabase:provider,verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const email = `window-${randomUUID()}@identity.invalid`;
+      const password = randomUUID()+'T9!';
+      const signup = await auth.signUp(email,password);
+      assertState(!signup.error && signup.data.user?.id,'synthetic sign-up accepted');
+      const landing = await follow((await localMail([email],'signup')).get(email));
+      const confirmed = await auth.exchangeCallbackCode(landing.searchParams.get('code')??'');
+      assertState(!confirmed.error && confirmed.data.session?.user.id===signup.data.user.id,'synthetic account confirmed');
+      const session = confirmed.data.session;
+      const claims = JSON.parse(Buffer.from(session.access_token.split('.')[1],'base64url'));
+      assertState(/^[0-9a-f-]{36}$/.test(claims.session_id) &&
+        claims.exp > Math.floor(Date.now()/1000)+120,'fixture uses a genuinely issued unexpired access token');
+      return {provider, session, id:claims.session_id, email,password};
+    };
+    const control = await createAccount();
+    const aged = await createAccount();
+    const idle = await createAccount();
+    const call = account => get(apiUrl+'/me',{headers:{authorization:'Bearer '+account.session.access_token}});
+    const check = async(response,status,error) => {
+      assertState(response.status===status && (await response.json()).error===error,
+        `Identity access window returns ${status} ${error}, observed ${response.status}`);
+    };
+    const runSql = async(sql)=>(await promisify(execFile)(process.env.LOCAL_EVIDENCE_PSQL,[
+      '-XwAtq','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','38432','-U','postgres','-d','postgres','-c',sql,
+    ],{cwd:process.cwd(),env:{HOME:process.cwd(),PGPASSWORD:readFileSync('pg-password','utf8').trim(),
+      PGOPTIONS:'-c statement_timeout=3000',PGCONNECT_TIMEOUT:'3'},timeout:4000,maxBuffer:4096})).stdout.trim();
+    await check(await call(control),503,'session_validation_unavailable');
+    await runSql('insert into public.identity_access_session_window(absolute_seconds,idle_seconds) values (60,30)');
+    assertState((await call(control)).ok,'current control session is usable');
+    await runSql(`update auth.sessions set created_at=now()-interval '100 seconds',
+      refreshed_at=timezone('UTC',now()) where id='${aged.id}'::uuid;`);
+    await runSql(`update auth.sessions set created_at=now()-interval '45 seconds',
+      refreshed_at=timezone('UTC',now()-interval '40 seconds') where id='${idle.id}'::uuid;`);
+    assertState(!(await aged.provider.auth.getUser(aged.session.access_token)).error,
+      'provider still verifies the unexpired bearer without this separate API policy');
+    await check(await call(aged),401,'session_expired');
+    await check(await call(idle),401,'session_expired');
+    const refresh = await get(apiUrl+'/auth/refresh',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({refresh_token:aged.session.refresh_token})});
+    await check(refresh,401,'session_expired');
+    assertState((await call(control)).ok,'unrelated active session remains usable');
+    const noPermission=await runSql("select not has_table_privilege('service_role','public.identity_access_session_window','INSERT,UPDATE,DELETE')");
+    assertState(noPermission==='t','the runtime cannot configure the access window');
+    console.log('PASS optional Identity API access windows: unavailable policy fails closed, idle and absolute expiry deny unexpired access, and absolute expiry withholds renewed credentials');
+
+    const next = await control.provider.auth.signInWithPassword({email:control.email,password:control.password});
+    assertState(!next.error && next.data.session?.user.id===control.session.user.id,
+      'the same synthetic user gets a new provider session');
+    const latest = {session:next.data.session};
+    assertState((await call(control)).ok && (await call(latest)).ok,
+      'both same-user accesses work before an API capacity is configured');
+    await runSql('update public.identity_access_session_window set absolute_seconds=null,idle_seconds=null,max_sessions=1 where singleton');
+    await check(await call(control),401,'session_limit_reached');
+    const older = await get(apiUrl+'/auth/refresh',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({refresh_token:control.session.refresh_token})});
+    await check(older,401,'session_limit_reached');
+    assertState((await call(latest)).ok && (await call(idle)).ok,
+      'newer session and unrelated account remain usable');
+    assertState(!(await control.provider.auth.getUser(control.session.access_token)).error,
+      'the capacity rule is an API boundary, not provider revocation');
+    console.log('PASS optional Identity API session cap: older bearer and renewal withheld; newer and unrelated sessions remain active');
+  } finally {
+    api.closeAllConnections();
+    await new Promise(resolve=>api.close(resolve));
   }
 }
 
@@ -2478,6 +3143,7 @@ async function qualifySessionExpiry(mode) {
 
 async function qualifyMagicLink() {
   const linkCallback = base + '/sign-in/link';
+  const ttl = Number(process.env.LOCAL_EMAIL_LINK_TTL ?? 0);
   const newClient = () => createClient(base, 'synthetic-local-publishable-key', {
     auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
   });
@@ -2505,7 +3171,7 @@ async function qualifyMagicLink() {
     });
     assertState(registration.status === 400, 'caller-supplied callback is rejected before delivery');
     const transport = emailLinkTransport({
-      providerUrl: base, apiUrl: `http://127.0.0.1:${api.address().port}`, callbackUrl: linkCallback,
+      providerUrl: base, apiUrl: `http://127.0.0.1:${api.address().port}`, callbackUrl: linkCallback, development: true,
       transport: async (input, init) => {
         const response = await fetch(input, init);
         const url = new URL(input instanceof Request ? input.url : String(input));
@@ -2523,6 +3189,7 @@ async function qualifyMagicLink() {
     });
     assertState(!unknown.error && !unknown.data.session, 'neutral API receipt for unregistered address');
     const browser = begin();
+    const issuedAfter = performance.now();
     const attempt = await browser.auth.signInWithOtp({
       email, options: { emailRedirectTo: linkCallback, shouldCreateUser: false },
     });
@@ -2550,9 +3217,50 @@ async function qualifyMagicLink() {
     assertState(usedLink.status >= 400 || (afterUse?.origin === base && !afterUse.searchParams.has('code') &&
       !afterUse.hash.includes('access_token')), 'the used email link does not issue another session credential');
     console.log('PASS disposable magic link: neutral API, verified account, same-client PKCE, no bearer in URL, and used link denied');
+    if (ttl > 0) {
+      assertState(Number.isSafeInteger(ttl) && ttl >= 10 && ttl <= 30,
+        'a bounded disposable magic-link lifetime is configured');
+      const hasNoCredentials = destination => {
+        const fragment = new URLSearchParams(destination.hash.slice(1));
+        return [destination.searchParams, fragment].every(part =>
+          ['code','access_token','refresh_token'].every(key => !part.has(key)));
+      };
+      assertState(performance.now() - issuedAfter < ttl * 1000,
+        'the consumed magic link is denied inside its original lifetime');
+      const replay = await follow(captured.get(email), linkCallback);
+      assertState(hasNoCredentials(replay),
+        'the consumed magic link does not return any callback credential');
+
+      const delayedAddress = `link-expiry-${randomUUID()}@identity.invalid`;
+      const delayedSignupClient = newClient();
+      const delayedIdentity = createIdentityAuth({supabase:delayedSignupClient,
+        verificationUrl:callback,recoveryUrl:base+'/reset'});
+      const delayedSignup = await delayedIdentity.signUp(delayedAddress,randomUUID()+'N5!');
+      assertState(!delayedSignup.error && delayedSignup.data.user?.id,
+        'a distinct synthetic signup exists before the expiry probe');
+      const signUpLink = (await localMail([delayedAddress],'signup')).get(delayedAddress);
+      const verifiedLink = await follow(signUpLink);
+      const verified = await delayedIdentity.exchangeCallbackCode(verifiedLink.searchParams.get('code') ?? '');
+      assertState(!verified.error &&
+        verified.data.user?.id === delayedSignup.data.user?.id,
+        'expiry probe has a distinct verified account');
+      const delayedBrowser = begin();
+      const delayed = await delayedBrowser.auth.signInWithOtp({email:delayedAddress,
+        options:{emailRedirectTo:linkCallback,shouldCreateUser:false}});
+      assertState(!delayed.error && !delayed.data.session,'an unused synthetic link is issued while signed out');
+      const unused = (await localMail([delayedAddress],'magiclink',linkCallback)).get(delayedAddress);
+      await sleep(ttl * 1000 + 250);
+      const expired = await follow(unused,linkCallback);
+      const fragment = new URLSearchParams(expired.hash.slice(1));
+      assertState((expired.searchParams.get('error_code') ?? fragment.get('error_code')) === 'otp_expired' &&
+        hasNoCredentials(expired) && !(await delayedBrowser.auth.getSession()).data.session,
+        'an unused expired magic link yields no callback credential and no session');
+      console.log('PASS magic-link lifecycle: consumed inside its lifetime and unused after expiry are both denied without credentials');
+    }
     if (process.env.LOCAL_MOUNTED_EMAIL_LINK === 'true') {
       const { createMountedEmailLinkFixture } = await import('./qualify-mounted-email-link.mjs');
-      mountedEmailLinkFixture = await createMountedEmailLinkFixture(api.address().port);
+      const verifyMountedOwner = process.env.LOCAL_MOUNTED_OWNER_STEPUP === 'true';
+      mountedEmailLinkFixture = await createMountedEmailLinkFixture(api.address().port, { verifyMountedOwner });
       try {
         const address = `mounted-link-${randomUUID()}@identity.invalid`;
         const newIdentity = createIdentityAuth({
@@ -2569,8 +3277,58 @@ async function qualifyMagicLink() {
         const previous = new Set((listed.messages ?? []).map(message => message.ID));
         const registrationEmail = `mounted-registration-${randomUUID()}@identity.invalid`;
         const registrationPassword = randomUUID() + 'W4!';
+        // The pinned provider shares a per-account mail clock between
+        // magic links and recovery. Use a separate confirmed fixture.
+        const recoveryEmail = `mounted-recovery-${randomUUID()}@identity.invalid`;
+        const recoveryPassword = randomUUID() + 'V7!';
+        const replacementPassword = randomUUID() + 'Z8!';
+        const recoverySignup = createIdentityAuth({
+          supabase: newClient(), verificationUrl: callback, recoveryUrl: base + '/reset',
+        });
+        const recoveryCreated = await recoverySignup.signUp(recoveryEmail,recoveryPassword);
+        const recoveryId = recoveryCreated.data.user?.id;
+        assertState(!recoveryCreated.error && recoveryId, 'browser recovery fixture signup succeeds');
+        const recoverySignupMail = await localMail([recoveryEmail],'signup');
+        const recoveryConfirmed = await follow(recoverySignupMail.get(recoveryEmail));
+        const recoveryVerified = await recoverySignup.exchangeCallbackCode(recoveryConfirmed.searchParams.get('code') ?? '');
+        assertState(!recoveryVerified.error && recoveryVerified.data.user?.id===recoveryId,
+          'browser recovery fixture account is confirmed');
+        const recovery = {
+          email:recoveryEmail,
+          replacementPassword,
+          capture: async () => (await localMail([recoveryEmail], 'recovery', base + '/reset')).get(recoveryEmail),
+          priorSession: async () => {
+            const previousClient = newClient();
+            const previous = await previousClient.auth.signInWithPassword({email:recoveryEmail,password:recoveryPassword});
+            assertState(!previous.error && previous.data.session?.user.id===recoveryId,
+              'a separate session for the same disposable account exists before browser recovery');
+            return async () => {
+              const refreshed = await previousClient.auth.refreshSession(previous.data.session);
+              assertState(refreshed.error && !refreshed.data.session,'the prior session cannot renew after browser recovery');
+              const old = await newClient().auth.signInWithPassword({email:recoveryEmail,password:recoveryPassword});
+              assertState(old.error && !old.data.session,'the old password no longer works');
+              const newLogin = await newClient().auth.signInWithPassword({email:recoveryEmail,password:replacementPassword});
+              assertState(!newLogin.error && newLogin.data.session?.user.id===recoveryId,
+                'the new password signs in only the recovered disposable account');
+            };
+          },
+        };
         await mountedEmailLinkFixture.run({ email: address, password: mountedPassword, authenticatorCode: fixtureAuthenticatorCode,
+          recovery,
           registration: { email: registrationEmail, password: registrationPassword,
+            grantSyntheticOwner: verifyMountedOwner ? async () => {
+              // This capability never enters the browser; the role lives only in the disposable database.
+              const signed = await newClient().auth.signInWithPassword({email:registrationEmail,password:registrationPassword});
+              const user = signed.data?.user;
+              assertState(!signed.error && user?.id && user.email === registrationEmail,
+                'owner fixture identifies exactly the newly registered synthetic account');
+              const granted = await get(base+'/rest/v1/identity_global_roles',{
+                method:'POST',headers:{authorization:'Bearer '+process.env.LOCAL_PGRST_SERVICE_KEY,'content-type':'application/json'},
+                body:JSON.stringify({user_id:user.id,role:'owner'}),
+              });
+              assertState(granted.ok,'the disposable database records the allowed synthetic owner');
+              await granted.body?.cancel();
+            } : undefined,
             capture: async () => (await localMail([registrationEmail], 'signup')).get(registrationEmail),
             recordSignIn: async () => {
               const response = await get(`http://127.0.0.1:${api.address().port}/auth/login`, {
@@ -2632,13 +3390,23 @@ async function qualifyBrowserPasskey() {
 }
 
 try {
-  if (process.env.LOCAL_MAGIC_LINK === 'true') {
+  if (process.env.LOCAL_API_ACCESS_WINDOWS === 'true') {
+    await qualifyIdentityAccessWindows();
+  } else if (process.env.LOCAL_API_GUEST_BOUNDARY === 'true') {
+    await qualifyGuestAccountBoundary();
+  } else if (process.env.LOCAL_API_DENIAL_SIGNAL === 'true') {
+    await qualifyPasswordDenialSignal();
+  } else if (process.env.LOCAL_PROVIDER_CAPTCHA_REQUIRED === 'true') {
+    await qualifyRequiredProviderCaptcha();
+  } else if (process.env.LOCAL_MAGIC_LINK === 'true') {
     await qualifyMagicLink();
     await qualifyEmailOtp();
   } else if (process.env.LOCAL_BROWSER_PASSKEY === 'true') {
     await qualifyBrowserPasskey();
   } else if (process.env.LOCAL_SIGNUP_LINK_LIFECYCLE === 'true') {
     await qualifySignupLinkLifecycle();
+  } else if (process.env.LOCAL_API_SOCIAL_UNLINK === 'true') {
+    await qualifyApiSocialUnlink();
   } else if (process.env.LOCAL_API_ACCOUNT_STATE === 'true') {
     await qualifyApiAccountState();
   } else if (process.env.LOCAL_API_READINESS === 'true') {
@@ -2659,7 +3427,9 @@ try {
   if (process.env.LOCAL_PASSWORD_RECOVERY === 'true') await qualifyPasswordRecovery();
   if (process.env.LOCAL_SIGNUP_DOMAINS === 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true') await qualifySignupDomains(process.env.LOCAL_SIGNUP_ADMISSION === 'true');
   if (process.env.LOCAL_SESSION_SCOPES === 'true') await qualifySessionScopes();
-  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
+  // The dedicated tenant fixture needs its own ordinary request budget;
+  // it must not drain or relax the same limiter via a second fixture.
+  if (process.env.LOCAL_API_SESSIONS === 'true' && process.env.LOCAL_API_SUPPORT_VIEW !== 'true' && process.env.LOCAL_API_ACCESS_WINDOWS !== 'true' && process.env.LOCAL_API_TENANT !== 'true' && process.env.LOCAL_API_OWNER_SUSPENSION !== 'true' && process.env.LOCAL_API_OWNER_WAITLIST !== 'true' && process.env.LOCAL_BROWSER_PASSKEY !== 'true' && process.env.LOCAL_MAGIC_LINK !== 'true' && process.env.LOCAL_SERVICE_CREDENTIALS !== 'true' && process.env.LOCAL_API_READINESS !== 'true' && process.env.LOCAL_API_EXPORT !== 'true' && process.env.LOCAL_POLICY_RECEIPTS !== 'true' && process.env.LOCAL_API_ACCOUNT_STATE !== 'true' && process.env.LOCAL_API_SOCIAL_UNLINK !== 'true' && process.env.LOCAL_API_DENIAL_SIGNAL !== 'true' && process.env.LOCAL_API_GUEST_BOUNDARY !== 'true' && process.env.LOCAL_API_LOGOUT_SCOPES !== 'true' && process.env.LOCAL_REGISTRATION_PASSWORD_POLICY !== 'true' && !['access','access-modern','single','multiple'].includes(process.env.LOCAL_SESSION_EXPIRY)) await qualifyApiSessions();
   if (process.env.LOCAL_API_PASSWORD_CHANGE === 'true') await qualifyApiPasswordChange();
   if (process.env.LOCAL_POLICY_RECEIPTS === 'true') await qualifyPolicyReceipts();
   if (process.env.LOCAL_API_EXPORT === 'true') await qualifyApiExport();

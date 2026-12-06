@@ -1,0 +1,131 @@
+{
+  "blockers": [
+    "Installed product and signed-device preference remain in TestLab scope."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      161,
+      320
+    ],
+    [
+      "web/src/BrowserSignInPreference.tsx",
+      1,
+      35
+    ],
+    [
+      "web/src/browser-session-policy.ts",
+      1,
+      38
+    ],
+    [
+      "web/src/supabase.ts",
+      1,
+      28
+    ],
+    [
+      "web/test/browser-session-policy.test.mjs",
+      1,
+      39
+    ]
+  ],
+  "integration": [
+    {
+      "end": 28,
+      "path": "web/src/supabase.ts",
+      "start": 1,
+      "symbol": "Same SDK client selects storage and keeps PKCE"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/browser-session-policy.test.mjs"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/browser-session-policy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Browser session persistence choice and session continuity are implemented. The provider owns credential refresh and expiry.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "web/src/browser-session-policy.ts",
+    "web/src/BrowserSignInPreference.tsx",
+    "web/src/supabase.ts",
+    "web/test/browser-session-policy.test.mjs",
+    "web/scripts/qualify-mounted-email-link.mjs"
+  ],
+  "source": [
+    {
+      "end": 38,
+      "path": "web/src/browser-session-policy.ts",
+      "start": 1,
+      "symbol": "Existing default, explicit tab namespace and nonpersistent fallback"
+    },
+    {
+      "end": 35,
+      "path": "web/src/BrowserSignInPreference.tsx",
+      "start": 1,
+      "symbol": "Signed-out preference and explicit reload"
+    }
+  ],
+  "tests": [
+    {
+      "end": 39,
+      "path": "web/test/browser-session-policy.test.mjs",
+      "start": 1,
+      "symbol": "Default, scope separation and blocked storage checks"
+    },
+    {
+      "end": 313,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 106,
+      "symbol": "Actual mounted choice/PKCE and lifecycle proof"
+    },
+    {
+      "end": 313,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 104,
+      "symbol": "Explicit tab persistence, same-tab reload, independent other tab and sign-out still passed"
+    }
+  ]
+}

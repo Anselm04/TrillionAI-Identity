@@ -97,6 +97,25 @@ unconfirmed removal responses and session revocation. The post-check
 does not make two provider calls atomic or establish production MFA
 enforcement, which remains a separate prerequisite for activation.
 
+### Disposable provider qualification (ID 111)
+
+`scripts/qualify-email-change-loopback.sh --qualify-api-social-unlink`
+runs the actual Identity API, pinned Auth, PostgreSQL, PostgREST and local
+mail. Two synthetic email accounts are confirmed via local mail. A
+synthetic secondary link is seeded directly in the fixture database to
+exercise removal without contacting a social provider. The provider's
+manual-linking flag and Identity's removal flag are enabled only in this
+isolated run.
+
+Password-only, wrong password, primary-email removal, and selection of
+the other account's link were denied. The verified TOTP session removed
+only the intended link. Old access and refresh stopped; a new password
+sign-in to the same account still worked with its original email identity.
+The peer account and its link remained unchanged, and both provider and
+Identity audit records were present. This verifies the local removal
+boundary, not real social linking, hosted activation, or concurrent
+direct-provider changes.
+
 ## Verified callback for embedded web and Flutter
 
 Use `prepareSocialAccountLink` instead of the initiation-only compatibility
@@ -127,3 +146,21 @@ pattern without copying source or duplicating the verifier. Baseline:
 `c3ce67ed708d67fb304806b56d485fcc481cde06`. Web and Flutter fixtures test
 the observed account boundary; configured-provider MFA, callback and
 collision acceptance remain separate. No hosted configuration is changed.
+
+The offline unlink contract additionally checks provider outage during
+password proof and requires confirmed temporary-session sign-out before
+removal. Unlink completion still depends on checking the remaining
+fallback identity and confirming sign-out of prior sessions.
+
+### Bound the reference views' wait
+
+After eight seconds without a confirmed read, the web and Flutter
+connected-account views show unavailable and offer an explicit retry.
+They do not automatically retry, treat timeout as an empty list, or
+display a late result. The provider SDK's read is not cancelled by this
+UI deadline. The account, token and projection checks are unchanged.
+
+Supabase Auth MIT `de07a71a7245e11076c5cc385afd6cd55b71ef76`
+`internal/api/user.go` blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`
+still owns the authenticated provider lookup. This is a reference-UI
+wait bound, not a provider transport or authorization change.

@@ -1,0 +1,174 @@
+{
+  "blockers": [
+    "Maintained real denylist contents, owner-approved rollout and hosted hook acceptance are operational prerequisites; nothing was applied."
+  ],
+  "dependencies": [
+    {
+      "end": 103,
+      "path": "backend/src/product-lifecycle-evidence.ts",
+      "start": 1,
+      "symbol": "Shared bounded local regular-file read only"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/scripts/check-signup-denylist.ts",
+      1,
+      14
+    ],
+    [
+      "backend/src/product-lifecycle-evidence.ts",
+      1,
+      103
+    ],
+    [
+      "backend/src/signup-denylist-preflight.test.ts",
+      1,
+      31
+    ],
+    [
+      "backend/src/signup-denylist-preflight.ts",
+      1,
+      28
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/test-signup-domain-policy.sql",
+      1,
+      57
+    ],
+    [
+      "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
+      1,
+      39
+    ]
+  ],
+  "integration": [
+    {
+      "end": 322,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 310,
+      "symbol": "Disposable hook migration and allow/deny fixture setup"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "backend npm test",
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/signup-denylist-preflight.test.ts"
+      ]
+    },
+    {
+      "check_id": "disposable-postgresql",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-signup-domain-policy.sql"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Supabase Auth Before User Created hook; never enabled against a hosted provider by this review.",
+  "qualification": [
+    {
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/signup-denylist-preflight.test.ts"
+      ]
+    },
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-signup-domain-policy.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The pinned provider uses an existing exact-domain check; an offline operator CLI validates a separately reviewed local snapshot. The implementation does not determine whether a domain is disposable or install a real list.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/scripts/check-signup-denylist.ts",
+    "backend/src/product-lifecycle-evidence.ts",
+    "backend/src/signup-denylist-preflight.test.ts",
+    "backend/src/signup-denylist-preflight.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-signup-domain-policy.sql",
+    "supabase/migrations/20261130000005_identity_signup_domain_policy.sql"
+  ],
+  "source": [
+    {
+      "end": 39,
+      "path": "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
+      "start": 1,
+      "symbol": "Provider-side exact signup domain deny before creating an account"
+    },
+    {
+      "end": 28,
+      "path": "backend/src/signup-denylist-preflight.ts",
+      "start": 1,
+      "symbol": "Validate reviewed snapshot digest, sorted unique canonical domain names and size"
+    },
+    {
+      "end": 14,
+      "path": "backend/scripts/check-signup-denylist.ts",
+      "start": 1,
+      "symbol": "Bounded offline operator preflight reports aggregate output with no writes"
+    }
+  ],
+  "tests": [
+    {
+      "end": 57,
+      "path": "scripts/test-signup-domain-policy.sql",
+      "start": 1,
+      "symbol": "Disposable policy grants, absence of allowlist, exact deny and allowlist interactions"
+    },
+    {
+      "end": 31,
+      "path": "backend/src/signup-denylist-preflight.test.ts",
+      "start": 1,
+      "symbol": "Pinned approved-input, format, digest and length checks"
+    }
+  ]
+}

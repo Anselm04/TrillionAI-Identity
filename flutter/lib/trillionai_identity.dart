@@ -6,7 +6,9 @@ import 'auth_callbacks.dart';
 import 'identity_captcha.dart';
 import 'session_continuity.dart';
 import 'validation.dart';
+import 'native_recovery_completion.dart';
 
+export 'native_recovery_completion.dart' show NativeRecoveryCompletion, RecoverySignOutUnconfirmed;
 export 'auth_callbacks.dart' show AuthCallbacks;
 export 'identity_captcha.dart';
 export 'identity_policy_receipts.dart';
@@ -97,6 +99,8 @@ class IdentityAuth {
     this.social,
     this.requestCaptcha,
     this.accountLinkUrl,
+    this.enableGuestAccounts = false,
+    this.enableSmsMfa = false,
   }) : _supabase = supabase;
 
   final SupabaseClient _supabase;
@@ -106,6 +110,21 @@ class IdentityAuth {
   final SocialSignInConfiguration? social;
   final RequestIdentityCaptcha? requestCaptcha;
   final String? accountLinkUrl;
+  final bool enableGuestAccounts;
+  final bool enableSmsMfa;
+  static final _guestOperations = Expando<bool>();
+
+  Future<T> _runGuest<T>(Future<T> Function() work) async {
+    if (!enableGuestAccounts || _guestOperations[_supabase] == true) {
+      throw StateError('Guest account operation is unavailable.');
+    }
+    _guestOperations[_supabase] = true;
+    try {
+      return await work();
+    } finally {
+      _guestOperations[_supabase] = null;
+    }
+  }
 
   Future<String?> _captcha(IdentityCaptchaAction action) async {
     final before = _supabase.auth.currentSession;
@@ -121,6 +140,67 @@ class IdentityAuth {
   Session? get session => _supabase.auth.currentSession;
 
   Stream<AuthState> get sessionChanges => _supabase.auth.onAuthStateChange;
+
+  void _requireGuestSession(Session expected) {
+    final current = _supabase.auth.currentSession;
+    if (!sameIdentitySession(expected.accessToken, expected.user.id,
+        current?.accessToken, current?.user.id) || current?.user.isAnonymous != true) {
+      throw StateError('The guest session changed.');
+    }
+  }
+
+  /// Start a guest session on an explicitly enabled product.
+  Future<Session> signInAsGuest() => _runGuest(() async {
+    final proof = requestCaptcha == null ? null : await _captcha(IdentityCaptchaAction.signUp);
+    if (_supabase.auth.currentSession != null) throw StateError('Sign out before starting a guest session.');
+    AuthResponse result;
+    try {
+      result = await _supabase.auth.signInAnonymously(captchaToken: proof);
+    } catch (_) {
+      throw StateError('Guest sign-in could not be confirmed.');
+    }
+    final started = result.session;
+    if (started == null || result.user?.id != started.user.id || result.user?.isAnonymous != true) {
+      throw StateError('Guest sign-in could not be confirmed.');
+    }
+    _requireGuestSession(started);
+    return started;
+  });
+
+  /// Request a verified email conversion while retaining the current guest account ID.
+  Future<void> requestGuestConversion(
+    Session expected, String email, String password, String confirmation,
+  ) => _runGuest(() async {
+    final validation = registrationValidation(email, password, confirmation);
+    if (validation != null) throw ArgumentError(validation);
+    final callback = verificationUrl;
+    if (callback == null) throw StateError('A guest verification callback is required.');
+    final redirect = validateAuthCallbackUrl(callback);
+    _requireGuestSession(expected);
+    User? verified;
+    try {
+      verified = (await _supabase.auth.getUser(expected.accessToken)).user;
+    } catch (_) {
+      throw StateError('The guest account could not be verified.');
+    }
+    if (verified?.id != expected.user.id || verified?.isAnonymous != true) {
+      throw StateError('The guest account could not be verified.');
+    }
+    _requireGuestSession(expected);
+    User? pending;
+    try {
+      pending = (await _supabase.auth.updateUser(
+        UserAttributes(email: email.trim(), password: password), emailRedirectTo: redirect,
+      )).user;
+    } catch (_) {
+      throw StateError('Guest conversion could not be confirmed as pending.');
+    }
+    _requireGuestSession(expected);
+    if (pending?.id != expected.user.id || pending?.isAnonymous != true ||
+        pending?.emailConfirmedAt != null) {
+      throw StateError('Guest conversion could not be confirmed as pending.');
+    }
+  });
 
   /// The host opens the URL in its browser and owns callback handling.
   Future<String> signInWithSaml() async {
@@ -514,12 +594,8 @@ class IdentityAuth {
     return user;
   }
 
-  /// Complete recovery using the event emitted by the product's Auth client.
-  Future<void> completeRecovery(
-    AuthState recovery,
-    String password,
-    String confirmation,
-  ) async {
+  /// Bind the retryable operation to the active provider recovery event.
+  NativeRecoveryCompletion beginRecovery(AuthState recovery) {
     final confirmedSession = recovery.session;
     bool matchesRecoverySession() {
       final current = session;
@@ -535,14 +611,25 @@ class IdentityAuth {
         !matchesRecoverySession()) {
       throw StateError('A current password recovery session is required.');
     }
-    final validation = newPasswordValidation(password, confirmation);
-    if (validation != null) throw ArgumentError(validation);
-    await _supabase.auth.updateUser(UserAttributes(password: password));
-    if (!matchesRecoverySession()) {
-      throw StateError('Password updated; session revocation was not confirmed.');
-    }
-    await _supabase.auth.signOut(scope: SignOutScope.global);
+    return NativeRecoveryCompletion(
+      isCurrent: matchesRecoverySession,
+      updatePassword: (password) async {
+        await _supabase.auth.updateUser(UserAttributes(password: password));
+      },
+      signOut: () => _supabase.auth.signOut(scope: SignOutScope.global),
+    );
   }
+
+  /// Complete recovery using the event emitted by the product's Auth client.
+  /// Hosts needing a safe sign-out retry can retain [beginRecovery]'s result.
+  Future<void> completeRecovery(
+    AuthState recovery,
+    String password,
+    String confirmation,
+  ) async => beginRecovery(recovery).complete(
+    password: password,
+    confirmation: confirmation,
+  );
 
   AuthMFAGetAuthenticatorAssuranceLevelResponse get assurance =>
       _supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -555,6 +642,54 @@ class IdentityAuth {
         factorType: FactorType.totp,
         friendlyName: friendlyName,
       );
+
+  void _requireSmsSession(Session expected) {
+    if (!enableSmsMfa) throw StateError('SMS verification is unavailable.');
+    final active = session;
+    if (active == null || active.user.isAnonymous || !sameIdentitySession(
+        expected.accessToken, expected.user.id, active.accessToken, active.user.id)) {
+      throw StateError('The authentication session changed.');
+    }
+  }
+
+  /// Enroll an optional customer SMS factor with the configured Auth provider.
+  Future<String> enrollSmsMfa(Session expected, String phone) async {
+    _requireSmsSession(expected);
+    final result = await _supabase.auth.mfa.enroll(
+      factorType: FactorType.phone, phone: _internationalPhone(phone),
+    );
+    _requireSmsSession(expected);
+    if (result.type != FactorType.phone || !_socialIdentityId.hasMatch(result.id)) {
+      throw StateError('Unable to start SMS enrollment.');
+    }
+    return result.id;
+  }
+
+  /// Send one SMS and return an expiring, single-submission verifier.
+  Future<Future<void> Function(String)> requestSmsMfaChallenge(Session expected, String factorId) async {
+    _requireSmsSession(expected);
+    if (!_socialIdentityId.hasMatch(factorId)) throw ArgumentError('The SMS factor is unavailable.');
+    final user = (await _supabase.auth.getUser(expected.accessToken)).user;
+    if (user == null || user.id != expected.user.id || user.isAnonymous ||
+        user.factors?.any((factor) => factor.id == factorId && factor.factorType == FactorType.phone) != true) {
+      throw StateError('The SMS factor is unavailable.');
+    }
+    _requireSmsSession(expected);
+    final challenge = await _supabase.auth.mfa.challenge(factorId: factorId, channel: OtpChannel.sms);
+    _requireSmsSession(expected);
+    if (!_socialIdentityId.hasMatch(challenge.id)) throw StateError('Unable to request an SMS challenge.');
+    var submitted = false;
+    return (String value) async {
+      final code = _smsCode(value);
+      if (submitted || !DateTime.now().isBefore(challenge.expiresAt)) {
+        throw StateError('Request a new SMS challenge.');
+      }
+      submitted = true;
+      _requireSmsSession(expected);
+      await _supabase.auth.mfa.verify(factorId: factorId, challengeId: challenge.id, code: code);
+      _requireSmsSession(expected);
+    };
+  }
 
   Future<AuthMFAVerifyResponse> verifyTotp(String factorId, String code) =>
       _supabase.auth.mfa.challengeAndVerify(

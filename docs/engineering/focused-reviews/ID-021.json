@@ -1,0 +1,191 @@
+{
+  "blockers": [
+    "Configured provider duplicate policy and installed signup acceptance remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "flutter/lib/trillionai_identity.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/test/registration_privacy_test.dart",
+      1,
+      51
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2401,
+      2560
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      1,
+      160
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      321,
+      480
+    ],
+    [
+      "web/test/registration-privacy.test.mjs",
+      1,
+      12
+    ]
+  ],
+  "integration": [
+    {
+      "end": 188,
+      "path": "backend/src/server.ts",
+      "start": 170,
+      "symbol": "Canonical provider signup with controlled callback"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/registration-privacy.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/registration_privacy_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Supabase Auth",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/registration_privacy_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/registration-privacy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The provider owns account uniqueness. Identity keeps duplicate display neutral and does not replace a verified principal.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/config.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/server.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/main.dart",
+    "flutter/lib/password_grant_http_client.dart",
+    "flutter/lib/session_continuity.dart",
+    "flutter/lib/trillionai_identity.dart",
+    "flutter/test/registration_privacy_test.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/templates/signup-confirmation.html",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/App.tsx",
+    "web/src/IdentityAuth.tsx",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/identity-api-origin.ts",
+    "web/src/identity-auth-client.ts",
+    "web/src/session-continuity.ts",
+    "web/src/supabase.ts",
+    "web/test/registration-privacy.test.mjs"
+  ],
+  "source": [
+    {
+      "end": 188,
+      "path": "backend/src/server.ts",
+      "start": 170,
+      "symbol": "Bound provider registration, neutral response and validation"
+    },
+    {
+      "end": 354,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 349,
+      "symbol": "Embedded web email and password registration"
+    },
+    {
+      "end": 394,
+      "path": "flutter/lib/trillionai_identity.dart",
+      "start": 358,
+      "symbol": "Native validation and provider registration with exact verified callback"
+    },
+    {
+      "end": 27,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 16,
+      "symbol": "Neutral duplicate registration feedback"
+    }
+  ],
+  "tests": [
+    {
+      "end": 2522,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2422,
+      "symbol": "Actual signup, confirmation, neutral duplicate and verified login"
+    },
+    {
+      "end": 12,
+      "path": "web/test/registration-privacy.test.mjs",
+      "start": 1,
+      "symbol": "Neutral browser outcomes for duplicate provider result"
+    },
+    {
+      "end": 51,
+      "path": "flutter/test/registration_privacy_test.dart",
+      "start": 1,
+      "symbol": "Native public registration response boundary"
+    }
+  ]
+}

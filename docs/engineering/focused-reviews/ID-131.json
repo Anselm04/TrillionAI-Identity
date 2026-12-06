@@ -1,0 +1,139 @@
+{
+  "blockers": [
+    "Monitoring destination and hosted delivery require an approved operating environment."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/readiness-events.test.ts",
+      1,
+      16
+    ],
+    [
+      "backend/src/readiness-events.ts",
+      1,
+      22
+    ],
+    [
+      "backend/src/readiness.ts",
+      1,
+      61
+    ],
+    [
+      "backend/src/server.ts",
+      1,
+      160
+    ],
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      481,
+      640
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "backend npm test",
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/readiness-events.test.ts"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/readiness-events.test.ts"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity implements app-owned readiness probes and optional bounded, deduplicated transition events. Actual alert destination, delivery and escalation need external setup.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/auth-provider-fetch.ts",
+    "backend/src/authz.ts",
+    "backend/src/checked-session-inventory.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/mfa.ts",
+    "backend/src/readiness-events.test.ts",
+    "backend/src/readiness-events.ts",
+    "backend/src/readiness.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "backend/src/verified-contact.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 169,
+      "path": "backend/src/server.ts",
+      "start": 145,
+      "symbol": "Liveness, bound dependency proofs and private readiness event wiring"
+    },
+    {
+      "end": 27,
+      "path": "backend/src/readiness.ts",
+      "start": 1,
+      "symbol": "Shared deadline and bounded simultaneous readiness probes"
+    },
+    {
+      "end": 22,
+      "path": "backend/src/readiness-events.ts",
+      "start": 1,
+      "symbol": "Qualified private deduplicated readiness transition event"
+    }
+  ],
+  "tests": [
+    {
+      "end": 490,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 432,
+      "symbol": "Real disposable Auth and role outages and safe log transition checks"
+    },
+    {
+      "end": 16,
+      "path": "backend/src/readiness-events.test.ts",
+      "start": 1,
+      "symbol": "Transition and debounce regression"
+    }
+  ]
+}

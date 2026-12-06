@@ -1,0 +1,126 @@
+{
+  "blockers": [
+    "Approved hosted domain policy and live delivery are not established by disposable provider evidence."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "scripts/test-signup-domain-policy.sql",
+      1,
+      57
+    ],
+    [
+      "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
+      1,
+      39
+    ],
+    [
+      "supabase/migrations/20261206120002_identity_signup_admission.sql",
+      1,
+      63
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      961,
+      1120
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "rc-domain-restrictions",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-domains",
+      "date": "2026-12-06",
+      "evidence": "Disposable installed Auth hook denied both explicitly denied and unlisted domains; permitted address confirmed on the same account.",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-provider-domain-policy",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-domains",
+      "date": "2026-12-05",
+      "evidence": "Actual disposable Auth rejected configured-deny and unlisted domains, and allowed signup still required same-account email verification.",
+      "exit_code": 0,
+      "record_tree": "1df9cc91d58b16117ffa84555097168ef6256910",
+      "revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 83,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "Disposable Auth denied configured-deny and unlisted domains and confirmed signup only for the configured allow domain. Hosted enforcement remains open.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "current engineering fixture passed"
+  },
+  "qualification": [
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-signup-domain-policy.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The configured deny/allow policy is enforced by the provider before user creation; the application does not derive membership from domain alone.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
+    "supabase/migrations/20261206120002_identity_signup_admission.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "scripts/test-signup-domain-policy.sql"
+  ],
+  "source": [
+    {
+      "end": 39,
+      "path": "supabase/migrations/20261130000005_identity_signup_domain_policy.sql",
+      "start": 1,
+      "symbol": "Configured domain policy and hook boundary"
+    },
+    {
+      "end": 63,
+      "path": "supabase/migrations/20261206120002_identity_signup_admission.sql",
+      "start": 1,
+      "symbol": "Current domain and separately admitted account policy"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1076,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1039,
+      "symbol": "Disposable provider evaluates domain and verification"
+    },
+    {
+      "end": 7,
+      "path": "scripts/test-signup-domain-policy.sql",
+      "start": 2,
+      "symbol": "do $"
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "blockers": [
+    "Hosted delivery and real product/device security acceptance remain external."
+  ],
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      1441,
+      1600
+    ],
+    [
+      "scripts/test-owner-customer-session-revocation.sql",
+      1,
+      94
+    ],
+    [
+      "scripts/test-owner-password-recovery.sql",
+      1,
+      79
+    ],
+    [
+      "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+      1,
+      48
+    ],
+    [
+      "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+      1,
+      47
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1601,
+      1760
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1921,
+      2080
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "disposable-owner-logout",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, both selected customer sessions ended, other customer and owner preserved, one scoped audit.",
+      "exit_code": 0,
+      "record_tree": "e5bfa25c32101de81a681e1c7822347a3167e25f",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-assisted-recovery",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, verified inbox only, passive GET preserved redemption and the same customer reset the password. One authorization audit.",
+      "exit_code": 0,
+      "record_tree": "e5bfa25c32101de81a681e1c7822347a3167e25f",
+      "revision": "a9edcedb060cc93602d99850db3d4d7163359d04",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-logout",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, both selected customer sessions ended, other customer and owner preserved, one scoped audit.",
+      "exit_code": 0,
+      "record_tree": "35176fdef853ec2baeb3ac8881df9720b543c83f",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-assisted-recovery",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, verified inbox only, passive GET preserved redemption and the same customer reset the password. One authorization audit.",
+      "exit_code": 0,
+      "record_tree": "35176fdef853ec2baeb3ac8881df9720b543c83f",
+      "revision": "fa9b4985a386d256d681209339d45eb4d33c86a2",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-logout",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, both selected customer sessions ended, other customer and owner preserved, one scoped audit.",
+      "exit_code": 0,
+      "record_tree": "f84a5ed9833c72fd84665188599b5203cced0c2e",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-assisted-recovery",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, verified inbox only, passive GET preserved redemption and the same customer reset the password. One authorization audit.",
+      "exit_code": 0,
+      "record_tree": "f84a5ed9833c72fd84665188599b5203cced0c2e",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-logout",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, both selected customer sessions ended, other customer and owner preserved, one scoped audit.",
+      "exit_code": 0,
+      "record_tree": "b0323929140942f8e8e6d85393d0e00a95ae2f45",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-assisted-recovery",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, verified inbox only, passive GET preserved redemption and the same customer reset the password. One authorization audit.",
+      "exit_code": 0,
+      "record_tree": "b0323929140942f8e8e6d85393d0e00a95ae2f45",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-logout",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, both selected customer sessions ended, other customer and owner preserved, one scoped audit.",
+      "exit_code": 0,
+      "record_tree": "e6cc2e3781fc9ee9e8982437aa6074e190715179",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-assisted-recovery",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, verified inbox only, passive GET preserved redemption and the same customer reset the password. One authorization audit.",
+      "exit_code": 0,
+      "record_tree": "e6cc2e3781fc9ee9e8982437aa6074e190715179",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-logout",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, both selected customer sessions ended, other customer and owner preserved, one scoped audit.",
+      "exit_code": 0,
+      "record_tree": "a6561cb514c49935da7bc307cc4f7809fc169cb3",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-assisted-recovery",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual owner MFA, verified inbox only, passive GET preserved redemption and the same customer reset the password. One authorization audit.",
+      "exit_code": 0,
+      "record_tree": "a6561cb514c49935da7bc307cc4f7809fc169cb3",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-logout",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-owner-revoke",
+      "date": "2026-12-05",
+      "evidence": "Fresh actual TOTP required; both selected customer sessions ended, owner and other customer stayed active, and one scoped audit was recorded.",
+      "exit_code": 0,
+      "record_tree": "45eb66b1f0991e1280439fcb9b812e952708437b",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-owner-assisted-recovery",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-assisted-email",
+      "date": "2026-12-05",
+      "evidence": "Fresh owner MFA required, only verified synthetic mailbox received the request, passive GET did not spend the link, same customer set the password, and one authorization audit was recorded.",
+      "exit_code": 0,
+      "record_tree": "45eb66b1f0991e1280439fcb9b812e952708437b",
+      "revision": "2a44c454efb410d05cd7fb88dd6e1cf741586fe9",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 165,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "Disposable Identity API verifies fresh owner MFA, scoped customer force-logout with an audit record, and unaffected accounts. [Evidence](api-owner-stepup-qualification.md#owner-initiated-customer-session-revocation-106). Disposable [assisted email](password-recovery-qualification.md#owner-assisted-customer-email-101-106) also passed; hosted and signed-device acceptance remain open.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "current engineering fixture passed"
+  },
+  "qualification": [
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-owner-customer-session-revocation.sql",
+        "scripts/test-owner-password-recovery.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "An independently verified owner may force logout for the selected customer, or request an audited recovery email to that customer\u2019s already verified contact. The owner never selects the replacement password.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/authz.ts",
+    "backend/src/config.ts",
+    "backend/src/guards.ts",
+    "backend/src/passwordless.ts",
+    "backend/src/required-audit.ts",
+    "backend/src/server.ts",
+    "backend/src/session-id.ts",
+    "backend/src/supabase.ts",
+    "flutter/lib/account_operation_generation.dart",
+    "flutter/lib/auth_callbacks.dart",
+    "flutter/lib/identity_api.dart",
+    "flutter/lib/session_continuity.dart",
+    "scripts/qualify-email-change-loopback.sh",
+    "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+    "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "web/src/account-operation-gate.ts",
+    "web/src/api-deadline.ts",
+    "web/src/api.ts",
+    "web/src/identity-api-origin.ts",
+    "web/src/recovery-callback.ts",
+    "web/src/request-generation.ts",
+    "web/src/session-continuity.ts",
+    "scripts/test-owner-customer-session-revocation.sql",
+    "scripts/test-owner-password-recovery.sql"
+  ],
+  "source": [
+    {
+      "end": 1578,
+      "path": "backend/src/server.ts",
+      "start": 1516,
+      "symbol": "Separate owner forced logout and verified-customer assisted email"
+    },
+    {
+      "end": 48,
+      "path": "supabase/migrations/20261202000001_identity_owner_customer_session_revocation.sql",
+      "start": 1,
+      "symbol": "Independent authorized owner customer logout and audit"
+    },
+    {
+      "end": 47,
+      "path": "supabase/migrations/20261202000002_identity_owner_password_recovery.sql",
+      "start": 1,
+      "symbol": "Authorized verified customer delivery and audit"
+    }
+  ],
+  "tests": [
+    {
+      "end": 1750,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1629,
+      "symbol": "Real owner MFA and non-owner denial"
+    },
+    {
+      "end": 2068,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 1940,
+      "symbol": "Real assisted email and independent scoped forced logout"
+    },
+    {
+      "end": 39,
+      "path": "scripts/test-owner-customer-session-revocation.sql",
+      "start": 34,
+      "symbol": "do $"
+    },
+    {
+      "end": 33,
+      "path": "scripts/test-owner-password-recovery.sql",
+      "start": 28,
+      "symbol": "do $"
+    }
+  ]
+}

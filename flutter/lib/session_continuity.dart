@@ -29,3 +29,8 @@ bool sameIdentitySession(String? oldToken, String? oldUser,
   final oldId = clientSessionId(oldToken);
   return oldId != null && oldId == clientSessionId(newToken);
 }
+
+/// A prior login's private presentation cannot carry into a replacement login.
+bool presentedIdentityLoginReplaced(String? oldToken, String? oldUser,
+    String? newToken, String? newUser) =>
+    oldToken != null && !sameIdentitySession(oldToken, oldUser, newToken, newUser);

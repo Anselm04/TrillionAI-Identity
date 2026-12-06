@@ -1,0 +1,255 @@
+{
+  "blockers": [
+    "Hosted social provider credential and callback configuration remains pending; no real identities were unlinked."
+  ],
+  "dependencies": [
+    {
+      "end": 79,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Provider-verified same-account authorization"
+    },
+    {
+      "end": 3632,
+      "path": "backend/package-lock.json",
+      "start": 1,
+      "symbol": "Pinned provider SDK transport"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "provider-delegated",
+  "inspected": [
+    [
+      "backend/package-lock.json",
+      1,
+      160
+    ],
+    [
+      "backend/package-lock.json",
+      161,
+      320
+    ],
+    [
+      "backend/package-lock.json",
+      321,
+      480
+    ],
+    [
+      "backend/package-lock.json",
+      481,
+      640
+    ],
+    [
+      "backend/package-lock.json",
+      641,
+      800
+    ],
+    [
+      "backend/package-lock.json",
+      801,
+      960
+    ],
+    [
+      "backend/package-lock.json",
+      961,
+      1120
+    ],
+    [
+      "backend/package-lock.json",
+      1121,
+      1280
+    ],
+    [
+      "backend/package-lock.json",
+      1281,
+      1440
+    ],
+    [
+      "backend/package-lock.json",
+      1441,
+      1600
+    ],
+    [
+      "backend/package-lock.json",
+      1601,
+      1760
+    ],
+    [
+      "backend/package-lock.json",
+      1761,
+      1920
+    ],
+    [
+      "backend/package-lock.json",
+      1921,
+      2080
+    ],
+    [
+      "backend/package-lock.json",
+      2081,
+      2240
+    ],
+    [
+      "backend/package-lock.json",
+      2241,
+      2400
+    ],
+    [
+      "backend/package-lock.json",
+      2401,
+      2560
+    ],
+    [
+      "backend/package-lock.json",
+      2561,
+      2720
+    ],
+    [
+      "backend/package-lock.json",
+      2721,
+      2880
+    ],
+    [
+      "backend/package-lock.json",
+      2881,
+      3040
+    ],
+    [
+      "backend/package-lock.json",
+      3041,
+      3200
+    ],
+    [
+      "backend/package-lock.json",
+      3201,
+      3360
+    ],
+    [
+      "backend/package-lock.json",
+      3361,
+      3520
+    ],
+    [
+      "backend/package-lock.json",
+      3521,
+      3632
+    ],
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/server.ts",
+      481,
+      640
+    ],
+    [
+      "backend/src/server.ts",
+      641,
+      800
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      321,
+      480
+    ]
+  ],
+  "integration": [
+    {
+      "end": 461,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 454,
+      "symbol": "Disposable Auth manual-link mode selected only by fixture"
+    },
+    {
+      "end": 635,
+      "path": "backend/src/server.ts",
+      "start": 601,
+      "symbol": "Exact provider endpoint, nonredirecting verified request and same-account postcondition"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "social-unlink-disposable",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-social-unlink",
+      "date": "2026-12-05",
+      "evidence": "Actual synthetic provider unlink preserved only the intended email fallback and isolated peer, revoked prior sessions and recorded scoped audit; fresh permission and password boundaries were verified.",
+      "exit_code": 0,
+      "record_tree": "140db67105b0cb56e6568edd859a03045ce3565c",
+      "revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 170,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "[Disposable provider and Identity API](connected-accounts.md#disposable-provider-qualification-id-111) preserved the original email sign-in, scoped removal and revocation, denied unsafe selections and missing proof, and recorded provider and Identity audit. Removal stops if password proof is unavailable or the temporary sign-out is unconfirmed. Hosted manual linking, real provider callbacks and concurrent changes remain unverified.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "prior evidence retained; provider/product rerun pending"
+  },
+  "provider": "Supabase Auth verified identity removal plus Identity API own-account proof, fallback and revocation handling.",
+  "qualification": [
+    {
+      "check_id": "rc2-qualify-api-social-unlink",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-api-social-unlink",
+      "date": "2026-12-06",
+      "evidence": "Only the intended social link was removed. Email sign-in and unrelated account were preserved; both audit records were present. See docs/engineering/rc2-disposable-auth-evidence.md.",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass"
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "The optional Identity route verifies fresh MFA and current password, keeps the exact verified email fallback, confirms the selected link was removed, and revokes prior sessions before reporting a confirmed result.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/package-lock.json",
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 653,
+      "path": "backend/src/server.ts",
+      "start": 566,
+      "symbol": "Narrow authenticated social unlink with current-password proof, correct retained email, no partial success and global sign-out"
+    }
+  ],
+  "tests": [
+    {
+      "end": 361,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 274,
+      "symbol": "Actual isolated Auth mock social identity relationship with normal unlink API and postconditions"
+    }
+  ]
+}

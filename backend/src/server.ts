@@ -1,12 +1,20 @@
+import { checkedSessionInventory } from "./checked-session-inventory.js";
+import { checkFreshAuthenticator } from "./authz.js";
+import { createPasswordDenialSignal } from "./password-denial-signal.js";
 import { verifiedContact } from "./verified-contact.js";
-import { createReadinessCheck } from "./readiness.js";
-import { passwordlessProviderFetch, passwordlessRequestOptions, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
+import { authHealthReceipt, createReadinessCheck } from "./readiness.js";
+import { createReadinessTransitions } from "./readiness-events.js";
+import { boundedAuthProviderFetch, refreshProviderDeadline } from "./auth-provider-fetch.js";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { passwordlessRequestOptions, passwordRecoveryRequestIsNeutral, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
 import { deliverEmailSignInLink } from "./email-link-delivery.js";
 import { requireAudit, AuditUnavailableError } from "./required-audit.js";
 import { credentialIssueInput, issueServiceKey, digestServiceKey } from "./service-credentials.js";
 import { developerClientInput } from "./developer-client.js";
 import { createCheckoutProvider, parseCheckoutPlans } from "./stripe-checkout.js";
 import { initializeAccountLifecycle } from "./account-lifecycle.js";
+import { createAccountExportReader } from "./account-export-reader.js";
+import { tenantMemberPage, tenantInvitationPage } from "./tenant-page-projection.js";
 import { verifyStripeEvent, subscriptionEvent } from "./stripe-webhook.js";
 import { issueInvitation, invitationDigest } from "./invitations.js";
 import { collectPages } from "./pagination.js";
@@ -19,17 +27,21 @@ import { z } from "zod";
 import { config } from "./config.js";
 import { admin, publicAuthClient } from "./supabase.js";
 import { guard, type AuthRequest } from "./guards.js";
-import { refreshCredentialSchema, refreshedSessionBinding, refreshedSessionDecision } from "./refresh-session-guard.js";
+import { authenticatedPermanentIdentity } from "./session-id.js";
+import { refreshCredentialSchema, refreshedSessionBinding } from "./refresh-session-guard.js";
 import { hooks } from "./hooks.js";
 import { initializeStripeBilling } from "./stripe-bootstrap.js";
 import { cancelDirectSubscriptionVerified, BillingVerificationError } from "./billing.js";
 import { directBillingIsCancelled, storeSubscriptionsRequireAcknowledgement } from "./deletion.js";
 import { canRequestLostMfaRecovery } from "./mfa-recovery.js";
-import { recoveryQueueQuery, recoveryQueuePage, type RecoveryQueueCase } from "./mfa-recovery-queue.js";
+import { recoveryQueueQuery, readRecoveryQueueRows } from "./mfa-recovery-queue.js";
 import { recoveryReviewInput, mayAttestRecoveryReview } from "./mfa-recovery-review.js";
 import { assessmentCaseId, assessRecoveryEvidence } from "./mfa-recovery-assessment.js";
 import { mayRejectRecovery, recoveryRejectionInput, recoveryRejectionCaseId } from "./mfa-recovery-rejection.js";
-import { recoveryFactorPreview } from "./mfa-recovery-reset-preview.js";
+import { loadRecoveryFactorPreview } from "./mfa-recovery-reset-preview.js";
+import { registerRecoveryCodeRoutes } from "./recovery-code-routes.js";
+import { registerTrustedDeviceRoutes } from "./trusted-device-routes.js";
+import { registerRecoveryContactRoutes } from "./recovery-contact-routes.js";
 
 class BrowserOriginDenied extends Error {}
 
@@ -74,6 +86,13 @@ const sharedRateCheck=createSharedRateCheck((key,signal)=>enforceCombinedRate(ke
   const {data,error}=await admin.rpc("identity_rate_rolling_hit",{p_key:key}).abortSignal(signal);
   return error?null:data;
  }));
+const observePasswordDenial = createPasswordDenialSignal(
+  createSharedRateCheck(async (key, signal) => {
+    const {data,error}=await admin.rpc("identity_rate_rolling_hit",{p_key:key}).abortSignal(signal);
+    return error?null:data;
+  }, 8, 1000),
+  name => { console.warn(JSON.stringify({event:name})); },
+);
 function distributedLimiter(req:Request,res:Response,next:NextFunction){
  if(config.IDENTITY_RATE_MODE!=="shared"){next();return;}
  void (async()=>{
@@ -86,7 +105,12 @@ function distributedLimiter(req:Request,res:Response,next:NextFunction){
  })().catch(next);
 }
 const limiter=[localLimiter,distributedLimiter];
+registerRecoveryCodeRoutes(app,limiter);
+registerTrustedDeviceRoutes(app,limiter);
+registerRecoveryContactRoutes(app,limiter);
 const email = z.string().trim().email().max(254).transform(v => v.toLowerCase());
+const username = z.string().trim().regex(/^[A-Za-z][A-Za-z0-9_]{2,31}$/).transform(value => value.toLowerCase());
+const usernameMapping = z.strictObject({ user_id: z.uuid(), email });
 const captchaToken = z.string().min(1).max(8192).refine(value => !/\s/.test(value)).optional();
 // Supabase Auth bcrypt accepts no more than 72 UTF-8 bytes for a new password.
 const newPassword = z.string().min(12).refine(value => Buffer.byteLength(value,"utf8") <= 72);
@@ -122,13 +146,14 @@ app.get("/health", (_req, res) => res.json({ status: "ok" }));
 // Both provider paths are needed for authentication. Neither response is
 // exposed by this endpoint; the Auth listener uses only the publishable key.
 const authHealthURL=config.SUPABASE_URL+"/auth/v1/health";
+const observeReadiness=config.IDENTITY_READINESS_EVENTS
+  ? createReadinessTransitions(event=>console.warn(JSON.stringify({event}))) : undefined;
 const checkReadiness=createReadinessCheck(async signal=>{
  const authProbe=async()=>{
   const response=await fetch(authHealthURL,{
    headers:{apikey:config.SUPABASE_PUBLISHABLE_KEY},signal,redirect:"error",cache:"no-store",
   });
-  await response.body?.cancel();
-  return response.ok;
+  return authHealthReceipt(response);
  };
  // Do not release the single-flight slot while a sibling probe still runs.
  const [auth,roles]=await Promise.allSettled([
@@ -137,7 +162,7 @@ const checkReadiness=createReadinessCheck(async signal=>{
  ]);
  return auth.status==="fulfilled"&&auth.value&&roles.status==="fulfilled"&&
   !roles.value.error&&Array.isArray(roles.value.data);
-});
+},2000,observeReadiness);
 app.get("/ready",wrap(async(_req,res)=>{
  const ready=await checkReadiness();
  res.status(ready?200:503).json({status:ready?"ready":"not_ready"});
@@ -147,7 +172,7 @@ app.post("/auth/register", limiter, wrap(async (req, res) => {
   if (!v.success) { res.status(400).json({ error: "Use a valid email and a password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
   const { email: address, password, captchaToken: proof } = v.data;
-  const { error } = await publicAuthClient().auth.signUp({ email: address, password,
+  const { error } = await publicAuthClient(boundedAuthProviderFetch()).auth.signUp({ email: address, password,
     options: { emailRedirectTo: new URL("/verified", config.APP_URL).href, captchaToken: proof } });
   // The pinned provider rejects weak signup passwords before any account lookup.
   // Report only the password policy outcome, not provider diagnostics or account state.
@@ -182,7 +207,7 @@ app.post("/auth/resend", limiter, wrap(async (req, res) => {
   const v = z.object({ email, captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Valid email required" }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
-  const { error } = await publicAuthClient().auth.resend({ email: v.data.email, type: "signup",
+  const { error } = await publicAuthClient(boundedAuthProviderFetch()).auth.resend({ email: v.data.email, type: "signup",
     options: { emailRedirectTo: new URL("/verified", config.APP_URL).href, captchaToken: v.data.captchaToken } });
   if (error) {
     if (verificationResendIsNeutral(error.code)) {
@@ -199,7 +224,7 @@ app.post("/auth/passwordless/email", limiter, wrap(async (req, res) => {
   if(!await permitAccountAttempt(req,res,"email-delivery",parsed.data.email))return;
   const options = passwordlessRequestOptions(new URL("/verified", config.APP_URL).href);
   try {
-    await publicAuthClient(passwordlessProviderFetch()).auth.signInWithOtp({ email: parsed.data.email,
+    await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithOtp({ email: parsed.data.email,
       options: { ...options, captchaToken: parsed.data.captchaToken } });
   } catch { /* Do not expose account-dependent delivery errors. */ }
   res.status(202).json(neutral);
@@ -220,11 +245,11 @@ app.post("/auth/forgot", limiter, wrap(async (req, res) => {
   const v = z.object({ email, captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Valid email required" }); return; }
   if(!await permitAccountAttempt(req,res,"email-delivery",v.data.email))return;
-  const { error } = await publicAuthClient().auth.resetPasswordForEmail(v.data.email, {
+  const { error } = await publicAuthClient(boundedAuthProviderFetch()).auth.resetPasswordForEmail(v.data.email, {
     redirectTo: new URL("/reset", config.APP_URL).href, captchaToken: v.data.captchaToken,
   });
   if (error) {
-    if (["user_not_found", "email_not_found"].includes(error.code ?? "")) {
+    if (passwordRecoveryRequestIsNeutral(error.code)) {
       res.status(202).json(neutral); return;
     }
     res.status(error.status === 429 ? 429 : 503).json({ error: "recovery_delivery_unavailable" }); return;
@@ -236,32 +261,92 @@ app.post("/auth/login", limiter, wrap(async (req, res) => {
   const denied = { error: "invalid_credentials" };
   if (!v.success) { res.status(401).json(denied); return; }
   if(!await permitAccountAttempt(req,res,"login",v.data.email))return;
-  const { email: address, password, captchaToken: proof } = v.data;
-  const { data, error } = await publicAuthClient().auth.signInWithPassword({ email: address, password,
+  await passwordSignIn(req,res,v.data);
+}));
+async function passwordSignIn(req:Request,res:Response,input:{email:string;password:string;captchaToken?:string},expectedId?:string) {
+  const denied = { error: "invalid_credentials" };
+  const { email: address, password, captchaToken: proof } = input;
+  const { data, error } = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({ email: address, password,
     options: { captchaToken: proof } });
   if (error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
-  if (error && (error.status ?? 0) >= 500) { res.status(503).json({ error: "authentication_unavailable" }); return; }
+  if (isAuthRetryableFetchError(error) || (error && (error.status ?? 0) >= 500)) {
+    res.status(503).json({ error: "authentication_unavailable" }); return;
+  }
   // Keep the public credential response uniform without weakening the provider's
   // verification gate or translating throttling and outages into bad passwords.
-  if (error || !data.session || !data.user?.email_confirmed_at) {
-    res.status(401).json(denied); return;
+  if (error || !data.session || !data.user?.email_confirmed_at ||
+      !authenticatedPermanentIdentity(data.session.access_token, data.user.id, data.user.is_anonymous) ||
+      (expectedId !== undefined && data.user.id !== expectedId)) {
+    if (expectedId && data.session) await confirmProviderLogout("local",data.session.access_token);
+    res.status(401).json(denied);
+    if (config.IDENTITY_LOGIN_DENIAL_SIGNAL) {
+      void observePasswordDenial(config.IDENTITY_RATE_SECRET??"",ipKeyGenerator(req.ip??""),error);
+    }
+    return;
   }
   await audit("login", data.user.id);
   res.json({ access_token: data.session.access_token, refresh_token: data.session.refresh_token,
     expires_at: data.session.expires_at });
-}));
+}
+if (config.IDENTITY_CUSTOMER_USERNAME) {
+  app.post("/auth/login/username", limiter, wrap(async (req,res) => {
+    const parsed = z.strictObject({ username, password:z.string().max(128), captchaToken }).safeParse(req.body);
+    if (!parsed.success) { res.status(401).json({error:"invalid_credentials"}); return; }
+    const input = parsed.data;
+    if (!await permitAccountAttempt(req,res,"login",input.username)) return;
+    const mapping = await admin.rpc("identity_resolve_customer_username",{p_username:input.username})
+      .abortSignal(AbortSignal.timeout(4000));
+    if (mapping.error) { res.status(503).json({error:"authentication_unavailable"}); return; }
+    if (mapping.data === null) { res.status(401).json({error:"invalid_credentials"}); return; }
+    const account = usernameMapping.safeParse(mapping.data);
+    if (!account.success) { res.status(503).json({error:"authentication_unavailable"}); return; }
+    if (!await permitAccountAttempt(req,res,"login",account.data.email)) return;
+    await passwordSignIn(req,res,{...input,email:account.data.email},account.data.user_id);
+  }));
+  app.put("/account/username", limiter, guard(), wrap(async (req,res) => {
+    const p = principal(req);
+    if (p.role !== "customer" || !("email" in p.contact)) { res.status(403).json({error:"username_unavailable"}); return; }
+    const parsed = z.strictObject({ username, password:z.string().min(1).max(128), captchaToken }).safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({error:"invalid_username_request"}); return; }
+    if (!await permitAccountAttempt(req,res,"login",p.contact.email)) return;
+    const proof = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
+      email:p.contact.email,password:parsed.data.password,options:{captchaToken:parsed.data.captchaToken},
+    });
+    if (proof.error?.status === 429) { res.status(429).json({error:"too_many_requests"}); return; }
+    if (isAuthRetryableFetchError(proof.error) || (proof.error && (proof.error.status??0)>=500)) {
+      res.status(503).json({error:"authentication_unavailable"}); return;
+    }
+    if (proof.data.session && !await confirmProviderLogout("local",proof.data.session.access_token)) {
+      res.status(502).json({error:"reauthentication_cleanup_failed"}); return;
+    }
+    if (proof.error || !proof.data.session || proof.data.user?.id !== p.uid) {
+      res.status(401).json({error:"current_password_invalid"}); return;
+    }
+    const result = await admin.rpc("identity_claim_customer_username",{
+      p_user:p.uid,p_session:p.sessionId,p_username:parsed.data.username,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error || typeof result.data !== "boolean") { res.status(503).json({error:"username_unavailable"}); return; }
+    if (!result.data) { res.status(409).json({error:"username_unavailable"}); return; }
+    res.json({username:parsed.data.username});
+  }));
+}
 app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   const v = z.object({ refresh_token: refreshCredentialSchema }).safeParse(req.body);
   if (!v.success) { res.status(401).json({ error: "session_expired" }); return; }
-  const { data, error } = await publicAuthClient().auth.refreshSession({ refresh_token: v.data.refresh_token });
-  if (error?.status && error.status >= 500) { res.status(503).json({ error: "authentication_unavailable" }); return; }
+  const deadline = refreshProviderDeadline();
+  const { data, error } = await publicAuthClient(deadline.request).auth.refreshSession({ refresh_token: v.data.refresh_token });
+  if (error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
+  if (deadline.signal.aborted || error?.status === 408 ||
+      isAuthRetryableFetchError(error) || (error && (error.status ?? 0) >= 500)) {
+    res.status(503).json({ error: "authentication_unavailable" }); return;
+  }
   if (error || !data.session || !data.user || !verifiedContact(data.user, config.IDENTITY_ALLOW_PHONE_ONLY)) { res.status(401).json({ error: "session_expired" }); return; }
   // A successful refresh by itself is insufficient: bind the returned JWT to
   // the provider-verified user, then require its session to remain active.
   // Never return freshly rotated credentials while this check is unresolved.
   const refreshedToken=data.session.access_token;
-  const {data:verified,error:verificationError}=await publicAuthClient().auth.getUser(refreshedToken);
-  if(verificationError?.status && verificationError.status>=500){
+  const {data:verified,error:verificationError}=await publicAuthClient(boundedAuthProviderFetch()).auth.getUser(refreshedToken);
+  if(isAuthRetryableFetchError(verificationError) || (verificationError && (verificationError.status??0)>=500)){
     res.status(503).json({error:"authentication_unavailable"});return;
   }
   if(verificationError||!verified.user){
@@ -269,26 +354,52 @@ app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   }
   const binding=refreshedSessionBinding({
     accessToken:refreshedToken,refreshUserId:data.user.id,
-    verifiedUserId:verified.user.id,verifiedContactConfirmed:Boolean(verifiedContact(verified.user, config.IDENTITY_ALLOW_PHONE_ONLY)),
+    verifiedUserId:verified.user.id,verifiedUserAnonymous:verified.user.is_anonymous,
+    verifiedContactConfirmed:Boolean(verifiedContact(verified.user, config.IDENTITY_ALLOW_PHONE_ONLY)),
   });
   if(!binding){res.status(401).json({error:"session_expired"});return;}
-  const {data:active,error:inventoryError}=await admin.rpc("identity_session_active",{
-    p_user:binding.userId,p_session:binding.sessionId,
-  });
-  const decision=refreshedSessionDecision(active,Boolean(inventoryError));
+  const decision=await checkedSessionInventory(binding.userId,binding.sessionId);
   if(decision==="unavailable"){res.status(503).json({error:"session_validation_unavailable"});return;}
-  if(decision==="revoked"){res.status(401).json({error:"session_revoked"});return;}
+  if(decision!=="active"){res.status(401).json({error:decision==="expired"?"session_expired":decision==="restricted"?"session_limit_reached":"session_revoked"});return;}
   res.json({ access_token:refreshedToken, refresh_token:data.session.refresh_token,
     expires_at:data.session.expires_at });
 }));
+async function confirmProviderLogout(scope: "local" | "global" | "others", token: string): Promise<boolean> {
+  try {
+    const reply = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=${scope}`, {
+      method: "POST",
+      headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (reply.status === 204) return true;
+    await reply.body?.cancel();
+  } catch { /* A failed request or redirect cannot confirm provider logout. */ }
+  return false;
+}
+async function proveLifecyclePassword(req:Request,res:Response,password:string,proof?:string):Promise<boolean> {
+  const p=principal(req);
+  const {data,error}=await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
+    ...p.contact,password,options:{captchaToken:proof},
+  });
+  if (error?.status===429) { res.status(429).json({error:"too_many_requests"}); return false; }
+  if (isAuthRetryableFetchError(error) || (error && (error.status??0)>=500)) {
+    res.status(503).json({error:"reauthentication_unavailable"}); return false;
+  }
+  if (data.session && !await confirmProviderLogout("local",data.session.access_token)) {
+    res.status(502).json({error:"reauthentication_cleanup_failed"}); return false;
+  }
+  if (error || !data.session || data.user?.id!==p.uid) {
+    res.status(401).json({error:"reauthentication_failed"}); return false;
+  }
+  return true;
+}
 app.post("/auth/logout", guard("customer", true), wrap(async (req, res) => {
   const parsed = z.object({ scope: z.enum(["local", "global", "others"]).default("local") }).safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "invalid_logout_scope" }); return; }
-  const response = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=${parsed.data.scope}`, {
-    method: "POST", headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${principal(req).token}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) { res.status(502).json({ error: "logout_not_confirmed" }); return; }
+  if (!await confirmProviderLogout(parsed.data.scope,principal(req).token)) {
+    res.status(502).json({ error: "logout_not_confirmed" }); return;
+  }
   await audit("logout", principal(req).uid);
   res.json({ message: parsed.data.scope === "others" ? "Other sessions signed out" : "Signed out", scope: parsed.data.scope });
 }));
@@ -297,22 +408,23 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
     new_password: newPassword, captchaToken }).safeParse(req.body);
   if (!valid.success) { res.status(400).json({ error: "Enter your current password and a new password of at least 12 characters and at most 72 UTF-8 bytes." }); return; }
   const p = principal(req);
-  const temporary = await publicAuthClient().auth.signInWithPassword({
+  const temporary = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
     ...p.contact, password: valid.data.current_password,
     options: { captchaToken: valid.data.captchaToken },
   });
-  if (temporary.error || !temporary.data.session?.access_token ||
+  const proofError = temporary.error;
+  if (proofError?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
+  if (isAuthRetryableFetchError(proofError) || (proofError && (proofError.status ?? 0) >= 500)) {
+    res.status(503).json({ error: "password_proof_unavailable" }); return;
+  }
+  if (proofError || !temporary.data.session?.access_token ||
       temporary.data.user.id !== p.uid) {
     res.status(401).json({ error: "current_password_invalid" }); return;
   }
   // Terminate the authentication session created solely to check the current password.
-  const tempLogout = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=local`, {
-    method: "POST",
-    headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${temporary.data.session.access_token}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!tempLogout.ok) { res.status(502).json({ error: "reauthentication_cleanup_failed" }); return; }
+  if (!await confirmProviderLogout("local",temporary.data.session.access_token)) {
+    res.status(502).json({ error: "reauthentication_cleanup_failed" }); return;
+  }
   // Use the guarded original session, never the short-lived password-proof
   // session or an admin key. Auth owns its own MFA/reauthentication policy and
   // can emit its configured password-change notice on this self-service path.
@@ -349,13 +461,7 @@ app.post("/auth/change-password", guard(), limiter, wrap(async (req, res) => {
   if (!owner.success || owner.data.id !== p.uid) {
     res.status(502).json({ error: "password_update_unconfirmed" }); return;
   }
-  const logout = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=global`, {
-    method: "POST",
-    headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${p.token}` },
-    signal: AbortSignal.timeout(8000),
-  }).catch(() => null);
-  let signedOut = logout?.ok === true;
+  let signedOut = await confirmProviderLogout("global",p.token);
   if (!signedOut) {
     // The provider may already have revoked the sessions. A refused
     // logout with the former bearer proves nothing by itself.
@@ -380,10 +486,13 @@ app.post("/account/mfa/recovery-request", limiter, guard("customer", true), wrap
     role:p.role, sessionId:p.sessionId, emailConfirmed:true,
     aal:p.aal, hasVerifiedTotp:Boolean(p.totpFactorId),
   })) { res.status(409).json({error:"mfa_recovery_not_applicable"}); return; }
-  const {data,error} = await admin.rpc("identity_request_mfa_recovery", {
+  const signal = AbortSignal.timeout(4_000);
+  const result = await admin.rpc("identity_request_mfa_recovery", {
     p_actor:p.uid,p_session:p.sessionId,p_role:p.role,
-  });
-  if (error || data !== true) { res.status(503).json({error:"recovery_intake_unavailable"}); return; }
+  }).abortSignal(signal).then(value => value, () => null);
+  if (signal.aborted || !result || result.error || result.data !== true) {
+    res.status(503).json({error:"recovery_intake_unavailable"}); return;
+  }
   res.status(202).json({requested:true,message:"Recovery request recorded. Access remains protected by MFA."});
 }));
 app.get("/me", guard("customer", true), (req, res) => {
@@ -391,15 +500,34 @@ app.get("/me", guard("customer", true), (req, res) => {
   if (p.totpFactorId && p.aal !== "aal2") {
     res.json({ mfa_required: true, mfa_factor_id: p.totpFactorId }); return;
   }
-  res.json({ id: p.uid, email: p.email, role: p.role, mfa_enabled: Boolean(p.totpFactorId) });
+  if (p.smsFactorId && p.aal !== "aal2") {
+    res.json({ mfa_required: true, mfa_factor_id: p.smsFactorId, mfa_factor_type: "sms" }); return;
+  }
+  res.json({ id: p.uid, email: p.email, role: p.role, mfa_enabled: Boolean(p.totpFactorId || p.smsFactorId) });
+});
+const accountSessionRow = z.object({
+  id:z.string().uuid(), created_at:z.iso.datetime({offset:true}).nullable(),
+  updated_at:z.iso.datetime({offset:true}).nullable(), current_session:z.boolean(),
+});
+const accountSessionMetadata = accountSessionRow.extend({
+  last_refreshed_at:z.iso.datetime({offset:true}).nullable(),
+  session_kind:z.enum(["account","connected_application"]),
 });
 app.get("/account/sessions", guard(), wrap(async (req, res) => {
   const current = principal(req).sessionId;
   if (!current) { res.status(401).json({error:"invalid_session"}); return; }
-  const {data,error} = await admin.rpc("identity_list_sessions", {p_user:principal(req).uid,p_current:current});
-  if (error || !Array.isArray(data)) { res.status(503).json({error:"sessions_unavailable"}); return; }
-  if (!data.some(row => row.current_session === true)) { res.status(401).json({error:"session_revoked"}); return; }
-  res.json({sessions:data});
+  const metadata = config.IDENTITY_SESSION_INVENTORY_METADATA;
+  const {data,error} = await admin.rpc(metadata ? "identity_list_session_metadata" : "identity_list_sessions",
+    {p_user:principal(req).uid,p_current:current}).abortSignal(AbortSignal.timeout(4000));
+  const rows = z.array(metadata ? accountSessionMetadata : accountSessionRow).safeParse(data);
+  if (error || !rows.success) { res.status(503).json({error:"sessions_unavailable"}); return; }
+  const currentRows = rows.data.filter(row=>row.current_session);
+  if (!currentRows.length) { res.status(401).json({error:"session_revoked"}); return; }
+  if (currentRows.length !== 1 || currentRows[0]?.id !== current ||
+      new Set(rows.data.map(row=>row.id)).size !== rows.data.length) {
+    res.status(503).json({error:"sessions_unavailable"}); return;
+  }
+  res.json({sessions:rows.data});
 }));
 // This scoped view deliberately excludes direct provider sign-ins and raw audit metadata.
 const recordedPasswordSignIns = z.array(z.strictObject({
@@ -409,12 +537,17 @@ app.get("/account/recorded-password-sign-ins", limiter, guard(), wrap(async (req
   res.set("Cache-Control", "no-store");
   const p = principal(req);
   if (!p.sessionId) { res.status(401).json({ error: "invalid_session" }); return; }
-  const { data, error } = await admin.rpc("identity_list_recorded_password_signins", {
+  const signal = AbortSignal.timeout(4_000);
+  const result = await admin.rpc("identity_list_recorded_password_signins", {
     p_user: p.uid, p_current: p.sessionId,
-  });
-  if (!error && data === null) { res.status(401).json({ error: "session_revoked" }); return; }
-  const entries = recordedPasswordSignIns.safeParse(data);
-  if (error || !entries.success) { res.status(503).json({ error: "recorded_sign_ins_unavailable" }); return; }
+  }).abortSignal(signal).then(value => value, () => null);
+  // This JSON RPC does not page: a partial or deferred result is not history.
+  if (signal.aborted || !result || result.error || result.status !== 200) {
+    res.status(503).json({ error: "recorded_sign_ins_unavailable" }); return;
+  }
+  if (result.data === null) { res.status(401).json({ error: "session_revoked" }); return; }
+  const entries = recordedPasswordSignIns.safeParse(result.data);
+  if (!entries.success) { res.status(503).json({ error: "recorded_sign_ins_unavailable" }); return; }
   res.json({ source: "identity_api_password", days: 30, entries: entries.data });
 }));
 app.delete("/account/sessions/:id", limiter, guard(), wrap(async (req,res) => {
@@ -441,8 +574,7 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
     }
 
     const authUrl = `${config.SUPABASE_URL}/auth/v1`;
-    const auth = publicAuthClient().auth;
-    const verified = await auth.getUser(p.token);
+    const verified = await publicAuthClient(boundedAuthProviderFetch()).auth.getUser(p.token);
     const user = verified.data.user;
     if (verified.error || user?.id !== p.uid || !Array.isArray(user.identities)) {
       res.status(503).json({ error: "connected_identities_unavailable" }); return;
@@ -454,21 +586,23 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
       res.status(409).json({ error: "identity_unlink_unavailable" }); return;
     }
 
-    const proof = await auth.signInWithPassword({
+    const proof = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
       email: p.email, password: input.data.current_password,
       options: { captchaToken: input.data.captchaToken },
     });
+    if (proof.error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
+    if (isAuthRetryableFetchError(proof.error) || (proof.error && (proof.error.status ?? 0) >= 500)) {
+      res.status(503).json({ error: "reauthentication_unavailable" }); return;
+    }
     if (proof.error || !proof.data.session?.access_token || proof.data.user?.id !== p.uid) {
       res.status(401).json({ error: "current_password_invalid" }); return;
     }
     const headers = (token: string) => ({
       apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`,
     });
-    const cleaned = await fetch(`${authUrl}/logout?scope=local`, {
-      method: "POST", headers: headers(proof.data.session.access_token),
-      redirect: "error", signal: AbortSignal.timeout(8000),
-    }).catch(() => null);
-    if (!cleaned?.ok) { res.status(502).json({ error: "reauthentication_cleanup_failed" }); return; }
+    if (!await confirmProviderLogout("local", proof.data.session.access_token)) {
+      res.status(502).json({ error: "reauthentication_cleanup_failed" }); return;
+    }
 
     const removed = await fetch(`${authUrl}/user/identities/${id.data}`, {
       method: "DELETE", headers: headers(p.token), redirect: "error", signal: AbortSignal.timeout(8000),
@@ -507,10 +641,7 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
         await fresh.body?.cancel();
       }
     } catch { /* Leave the account state unconfirmed and still revoke sessions. */ }
-    const revoked = await fetch(`${authUrl}/logout?scope=global`, {
-      method: "POST", headers: headers(p.token), redirect: "error", signal: AbortSignal.timeout(8000),
-    }).catch(() => null);
-    let signedOut = revoked?.ok === true;
+    let signedOut = await confirmProviderLogout("global", p.token);
     if (!signedOut) {
       try {
         const result = await admin.rpc("identity_confirm_no_sessions", { p_user: p.uid })
@@ -525,17 +656,36 @@ if (config.IDENTITY_SOCIAL_UNLINK) {
   }));
 }
 
+const storedProfileName = z.strictObject({display_name: z.string()});
+async function readIdentityProfile(uid: string) {
+  const signal = AbortSignal.timeout(4_000);
+  const result = await admin.from("identity_profiles").select("display_name")
+    .eq("user_id", uid).abortSignal(signal).maybeSingle().then(value => value, () => null);
+  if (signal.aborted || !result || result.error) return {ok:false} as const;
+  if (result.data === null) return {ok:true, data:null} as const;
+  const stored = storedProfileName.safeParse(result.data);
+  return stored.success ? {ok:true, data:stored.data} as const : {ok:false} as const;
+}
 app.get("/account/profile", guard(), wrap(async (req, res) => {
-  const { data, error } = await admin.from("identity_profiles").select("display_name").eq("user_id", principal(req).uid).maybeSingle();
-  if (error) { res.status(503).json({ error: "profile_unavailable" }); return; }
-  res.json({ display_name: data?.display_name ?? "" });
+  const stored = await readIdentityProfile(principal(req).uid);
+  if (!stored.ok || (stored.data !== null && stored.data.display_name.length > 80)) {
+    res.status(503).json({error:"profile_unavailable"}); return;
+  }
+  res.json(stored.data ?? {display_name:""});
 }));
 app.patch("/account/profile", limiter, guard(), wrap(async (req, res) => {
-  const v = z.object({ display_name: z.string().trim().max(80) }).safeParse(req.body);
+  const v = z.strictObject({ display_name: z.string().trim().max(80) }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Invalid display name" }); return; }
-  const { error } = await admin.from("identity_profiles").upsert({ user_id: principal(req).uid, display_name: v.data.display_name });
-  if (error) { res.status(503).json({ error: "profile_not_saved" }); return; }
-  res.json({ message: "Profile saved" });
+  const signal = AbortSignal.timeout(4_000);
+  const result = await admin.from("identity_profiles")
+    .upsert({user_id:principal(req).uid,display_name:v.data.display_name})
+    .select("display_name").abortSignal(signal).single().then(value => value, () => null);
+  const stored = storedProfileName.safeParse(result?.data);
+  if (signal.aborted || !result || result.error || !stored.success ||
+      stored.data.display_name !== v.data.display_name) {
+    res.status(503).json({error:"profile_save_not_confirmed"}); return;
+  }
+  res.json({message:"Profile saved",display_name:stored.data.display_name});
 }));
 const communicationPreferencesInput = z.object({ optional_email_updates: z.boolean() }).strict();
 async function readCommunicationPreferences(uid: string) {
@@ -691,7 +841,7 @@ const policyExportPage = z.array(z.strictObject({
   kind: z.enum(["terms", "privacy_notice"]), version: policyVersion,
   document_sha256: policyDigest, recorded_at: policyRecordedAt,
 })).max(200);
-async function exportPolicyReceipts(uid: string, session: string | undefined) {
+async function exportPolicyReceipts(uid: string, session: string | undefined, signal: AbortSignal) {
   if (!session) return null;
   try {
     const pages = [];
@@ -699,9 +849,9 @@ async function exportPolicyReceipts(uid: string, session: string | undefined) {
       pages.push(await collectPages(async after => {
         const { data, error } = await admin.rpc("identity_export_policy_receipt_page", {
           p_user: uid, p_session: session, p_kind: kind, p_after: after, p_limit: 200,
-        }).abortSignal(AbortSignal.timeout(4000));
+        }).abortSignal(signal);
         const parsed = policyExportPage.safeParse(data);
-        if (error || !parsed.success || parsed.data.some(row => row.kind !== kind)) {
+        if (signal.aborted || error || !parsed.success || parsed.data.some(row => row.kind !== kind)) {
           throw new Error("policy_receipt_export_unavailable");
         }
         return parsed.data;
@@ -713,28 +863,43 @@ async function exportPolicyReceipts(uid: string, session: string | undefined) {
   }
 }
 
+const readAccountExport = createAccountExportReader();
+const membershipExportPage = z.array(z.strictObject({
+  organisation_id: z.string().uuid(),
+  role: z.enum(["owner", "admin", "staff", "customer"]),
+  status: z.enum(["active", "invited", "suspended"]),
+  created_at: z.iso.datetime({offset:true}),
+})).max(200);
 app.get("/account/export", guard(), wrap(async (req, res) => {
   const p = principal(req);
-  const { data, error } = await admin.from("identity_profiles").select("display_name").eq("user_id", p.uid).maybeSingle();
-  if (error) { res.status(503).json({ error: "profile_export_unavailable" }); return; }
+  const profile = await readIdentityProfile(p.uid);
+  if (!profile.ok) { res.status(503).json({ error: "profile_export_unavailable" }); return; }
   const communicationPreferences = await readCommunicationPreferences(p.uid);
   if (!communicationPreferences) {
     res.status(503).json({ error: "communication_preferences_export_unavailable" }); return;
   }
+  // All export pages share one budget, rather than allowing each page
+  // and record kind to start a fresh timer.
+  const pagesSignal = AbortSignal.timeout(8_000);
   // Historical receipts remain exportable even if new records are disabled.
-  const policyReceipts = await exportPolicyReceipts(p.uid, p.sessionId ?? undefined);
+  const policyReceipts = await exportPolicyReceipts(p.uid, p.sessionId, pagesSignal);
   if (!policyReceipts) { res.status(503).json({ error: "policy_receipt_export_unavailable" }); return; }
   const ownMemberships = await collectPages(async after => {
     let query = admin.from("identity_memberships")
       .select("organisation_id,role,status,created_at").eq("user_id", p.uid)
       .order("organisation_id").limit(200);
     if (after !== null) query = query.gt("organisation_id", after);
-    const { data, error } = await query;
-    if (error || !data) throw new Error("membership_export_unavailable");
-    return data;
-  }, row => row.organisation_id as string);
+    const {data,error} = await query.abortSignal(pagesSignal);
+    const page = membershipExportPage.safeParse(data);
+    if (pagesSignal.aborted || error || !page.success) throw Error("membership_export_unavailable");
+    return page.data;
+  }, row => row.organisation_id).catch(() => null);
+  if (!ownMemberships) { res.status(503).json({ error: "membership_export_unavailable" }); return; }
   const exportAdapter = hooks.exportUserData;
-  const appData = exportAdapter ? await exportAdapter.call(hooks,p.uid) : {};
+  const appData = exportAdapter
+    ? await readAccountExport(signal => exportAdapter.call(hooks,p.uid,signal))
+    : {};
+  if (appData === null) { res.status(503).json({error:"additional_export_unavailable"}); return; }
   // An adapter may supply Identity-owned billing records or a host-defined
   // subset. Its presence does not attest to a complete ecosystem export.
   const exportScope = {
@@ -744,8 +909,28 @@ app.get("/account/export", guard(), wrap(async (req, res) => {
   };
   await audit("data_exported", p.uid);
   res.setHeader("Content-Disposition", 'attachment; filename="my-data.json"');
-  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: data ?? {}, communication_preferences: communicationPreferences, policy_receipts: policyReceipts, memberships: ownMemberships, app: appData, export_scope: exportScope });
+  res.json({ account: { id: p.uid, email: p.email, ...("phone" in p.contact ? { phone: p.contact.phone } : {}) }, profile: profile.data ?? {}, communication_preferences: communicationPreferences, policy_receipts: policyReceipts, memberships: ownMemberships, app: appData, export_scope: exportScope });
 }));
+for (const hold of [
+  {enabled:config.IDENTITY_CUSTOMER_DEACTIVATION,path:"/account/deactivate",confirm:"DEACTIVATE",state:"deactivated"},
+  {enabled:config.IDENTITY_CUSTOMER_SOFT_DELETION,path:"/account/soft-delete",confirm:"SOFT_DELETE",state:"soft_deleted"},
+] as const) {
+  if (!hold.enabled) continue;
+  app.post(hold.path,limiter,guard(),wrap(async(req,res)=>{
+    const p=principal(req);
+    if (p.role!=="customer") { res.status(403).json({error:"account_hold_unavailable"}); return; }
+    const input=z.strictObject({password:z.string().min(1).max(128),confirm:z.literal(hold.confirm),captchaToken}).safeParse(req.body);
+    if (!input.success) { res.status(400).json({error:"invalid_account_hold_request"}); return; }
+    if ("email" in p.contact && !await permitAccountAttempt(req,res,"login",p.contact.email)) return;
+    if (!await proveLifecyclePassword(req,res,input.data.password,input.data.captchaToken)) return;
+    const result=await admin.rpc("identity_customer_pause_account",{
+      p_user:p.uid,p_session:p.sessionId,p_disposition:hold.state,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error || typeof result.data!=="boolean") { res.status(503).json({error:"account_hold_unconfirmed"}); return; }
+    if (!result.data) { res.status(409).json({error:"account_hold_unavailable"}); return; }
+    res.json({state:hold.state,signedOut:true});
+  }));
+}
 app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const p = principal(req);
   if (p.role !== "customer") { res.status(403).json({ error: "owner_or_admin_delete_requires_privileged_process" }); return; }
@@ -755,20 +940,7 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   const v = z.object({ password: z.string().min(1).max(128), confirm: z.literal("DELETE"),
     acknowledge_store_subscriptions: z.boolean().default(false), captchaToken }).safeParse(req.body);
   if (!v.success) { res.status(400).json({ error: "Confirmation and password required" }); return; }
-  const { data: reauth, error: passwordError } = await publicAuthClient().auth.signInWithPassword({
-    ...p.contact, password: v.data.password, options: { captchaToken: v.data.captchaToken },
-  });
-  if (passwordError || !reauth.session?.access_token || reauth.user.id !== p.uid) {
-    res.status(401).json({ error: "reauthentication_failed" }); return;
-  }
-  // Revoke the short-lived password-check session so it cannot remain active.
-  const revoke = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=local`, {
-    method: "POST",
-    headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${reauth.session.access_token}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!revoke.ok) { res.status(502).json({ error: "reauthentication_cleanup_failed" }); return; }
+  if (!await proveLifecyclePassword(req,res,v.data.password,v.data.captchaToken)) return;
   const {data: conflicts,error: conflictError}=await admin.rpc("identity_deletion_conflicts",{p_user:p.uid});
   if(conflictError || !Array.isArray(conflicts)){res.status(503).json({error:"ownership_check_unavailable"});return;}
   if(conflicts.length){res.status(409).json({error:"transfer_organisation_ownership",organisations:conflicts});return;}
@@ -789,6 +961,11 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   // Identity's database. Require an anonymized intent record before either.
   // This event is not a completion receipt.
   await audit("account_deletion_intent_recorded");
+  // Confirm sign-out of other sessions before any billing or data mutation.
+  // The current session remains available if this or any later step fails.
+  if (!await confirmProviderLogout("others", p.token)) {
+    res.status(502).json({ error: "session_revoke_unconfirmed" }); return;
+  }
   for (const subscription of subscriptions.filter(x => x.store === "direct" && x.status !== "cancelled")) {
     try {
       await cancelDirectSubscriptionVerified(hooks, p.uid, subscription);
@@ -803,19 +980,53 @@ app.delete("/account", limiter, guard(), wrap(async (req, res) => {
   }
   // Apple/Google recurring billing must be cancelled in the relevant store.
   // The user may explicitly acknowledge that risk without losing deletion rights.
-  // Revoke other sessions before deletion while keeping the current session
-  // available for retries if the provider or cleanup fails.
-  const otherSessions = await fetch(`${config.SUPABASE_URL}/auth/v1/logout?scope=others`, {
-    method: "POST", headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${p.token}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!otherSessions.ok) { res.status(502).json({ error: "session_revoke_unconfirmed" }); return; }
   await hooks.deleteUserData(p.uid);
   const { error } = await admin.auth.admin.deleteUser(p.uid);
   if (error) { res.status(502).json({ error: "identity_deletion_not_confirmed" }); return; }
   await audit("account_deleted");
   res.json({ deleted: true });
 }));
+if (config.IDENTITY_DOMAIN_JOIN_REVIEW) {
+  app.get("/v1/organisations/:id/domain-join-requests", limiter, guard(), wrap(async (req, res) => {
+    const org = z.string().uuid().safeParse(req.params.id);
+    const input = z.strictObject({
+      after: z.string().uuid().optional(),
+      limit: z.string().regex(/^(?:[1-9]|1[0-9]|2[0-5])$/).transform(Number).optional(),
+    }).safeParse(req.query);
+    if (!org.success || !input.success) { res.status(400).json({ error: "invalid_query" }); return; }
+    const p = principal(req);
+    const proof = checkFreshAuthenticator({ aal:p.aal, mfaEnrolled:Boolean(p.totpFactorId), recentMfaAt:p.recentMfaAt });
+    if (!proof.ok) { res.status(proof.status).json({ error:proof.code }); return; }
+    const size = input.data.limit ?? 25;
+    const result = await admin.rpc("identity_review_domain_join_requests", {
+      p_actor:p.uid, p_session:p.sessionId, p_organisation:org.data,
+      p_after:input.data.after ?? null, p_limit:size,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error) { res.status(503).json({ error:"domain_join_review_unavailable" }); return; }
+    if (result.data === null) { res.status(404).json({ error:"not_found" }); return; }
+    const rows = z.array(z.object({
+      request_id:z.string().uuid(), email:z.string().email().max(254),
+      requested_at:z.string().datetime({ offset:true }),
+    })).max(size).safeParse(result.data);
+    if (!rows.success) { res.status(503).json({ error:"domain_join_review_unavailable" }); return; }
+    res.json({ requests:rows.data, next:rows.data.length===size ? rows.data.at(-1)?.request_id ?? null : null });
+  }));
+}
+if (config.IDENTITY_DOMAIN_JOIN_INTAKE) {
+  app.post("/v1/domain-join-requests", limiter, guard(), wrap(async (req, res) => {
+    if (!z.strictObject({}).safeParse(req.body ?? {}).success) {
+      res.status(400).json({ error: "invalid_domain_join_request" }); return;
+    }
+    const p = principal(req);
+    if (p.email) {
+      const result = await admin.rpc("identity_request_domain_join", {
+        p_actor: p.uid, p_session: p.sessionId, p_email: p.email.toLowerCase(),
+      }).abortSignal(AbortSignal.timeout(4000));
+      if (result.error) { res.status(503).json({ error: "domain_join_request_unavailable" }); return; }
+    }
+    res.status(202).json({ message: "If eligible, your request will be available for review." });
+  }));
+}
 app.post("/v1/organisations", limiter, guard(), wrap(async (req, res) => {
   const parsed = z.object({ name: z.string().trim().min(1).max(200) }).strict().safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "invalid_organisation_name" }); return; }
@@ -825,51 +1036,70 @@ app.post("/v1/organisations", limiter, guard(), wrap(async (req, res) => {
   if (error || typeof data !== "string") { res.status(503).json({ error: "organisation_not_created" }); return; }
   res.status(201).json({ organisation: { id: data, name: parsed.data.name }, role: "owner" });
 }));
+const activeMembershipDiscoveryPage = z.array(z.strictObject({
+  organisation_id:z.string().uuid(), role:z.enum(["owner","admin","staff","customer"]),
+  status:z.literal("active"),
+})).max(200);
+const organisationRecord = z.strictObject({
+  id:z.string().uuid(), name:z.string().min(1).refine(value=>[...value].length<=200),
+});
+const organisationDiscoveryPage = z.array(organisationRecord).max(100);
+const organisationDetail = z.strictObject({
+  organisation:organisationRecord, role:z.enum(["owner","admin","staff","customer"]),
+});
 app.get("/v1/organisations", guard(), wrap(async (req, res) => {
   const p = principal(req);
   // Cursor through all memberships; avoid PostgREST's implicit 1,000-row cap
   // and unbounded URL lengths from a single large IN filter.
+  const signal = AbortSignal.timeout(8_000);
   const memberships = await collectPages(async after => {
     let query = admin.from("identity_memberships")
       .select("organisation_id,role,status").eq("user_id", p.uid)
       .eq("status", "active").order("organisation_id").limit(200);
     if (after !== null) query = query.gt("organisation_id", after);
-    const { data, error } = await query;
-    if (error || !data) throw new Error("tenant_memberships_unavailable");
-    return data;
-  }, row => row.organisation_id as string);
+    const {data,error} = await query.abortSignal(signal);
+    const page = activeMembershipDiscoveryPage.safeParse(data);
+    if (signal.aborted || error || !page.success) throw Error("organisations_unavailable");
+    return page.data;
+  }, row => row.organisation_id).catch(() => null);
+  if (!memberships) { res.status(503).json({error:"organisations_unavailable"}); return; }
   const organisations: { id: string; name: string; role: string }[] = [];
   for (let offset = 0; offset < memberships.length; offset += 100) {
     const batch = memberships.slice(offset, offset + 100);
-    const { data, error } = await admin.from("identity_organisations")
-      .select("id,name").in("id", batch.map(m => m.organisation_id));
-    if (error || !data) throw new Error("organisations_unavailable");
     const roles = new Map(batch.map(m => [m.organisation_id, m.role]));
-    for (const org of data) {
+    const result = await admin.from("identity_organisations").select("id,name")
+      .in("id", [...roles.keys()]).abortSignal(signal).then(value=>value, () => null);
+    const page = organisationDiscoveryPage.safeParse(result?.data);
+    if (signal.aborted || !result || result.error || !page.success ||
+        page.data.length !== roles.size || new Set(page.data.map(row=>row.id)).size !== roles.size ||
+        page.data.some(row=>!roles.has(row.id))) {
+      res.status(503).json({error:"organisations_unavailable"}); return;
+    }
+    for (const org of page.data) {
       const role = roles.get(org.id);
-      if (role) organisations.push({ id: org.id, name: org.name, role });
+      if (role) organisations.push({id:org.id,name:org.name,role});
     }
   }
-  res.json({ organisations });
+  res.json({organisations});
 }));
 app.get("/v1/organisations/:id", guard(), wrap(async (req, res) => {
-  if (!z.string().uuid().safeParse(req.params.id).success) {
-    res.status(400).json({ error: "invalid_organisation_id" }); return;
+  const org=z.string().uuid().safeParse(req.params.id);
+  if (!org.success) { res.status(400).json({error:"invalid_organisation_id"}); return; }
+  const p=principal(req);
+  const id=org.data.toLowerCase();
+  const signal=AbortSignal.timeout(4_000);
+  const result=await admin.rpc("identity_organisation_detail",{
+    p_actor:p.uid,p_current:p.sessionId,p_organisation:id,
+  }).abortSignal(signal).then(value=>value,()=>null);
+  if (signal.aborted || !result || result.error) {
+    res.status(503).json({error:"organisation_unavailable"}); return;
   }
-  const p = principal(req);
-  const { canAccessOrganisation } = await import("./organisation.js");
-  const { data: member, error: memberError } = await admin.from("identity_memberships")
-    .select("role,status").eq("organisation_id",req.params.id).eq("user_id",p.uid).maybeSingle();
-  if (memberError) { res.status(503).json({ error: "tenant_membership_unavailable" }); return; }
-  const role = (member?.role ?? null) as import("./organisation.js").OrganisationRole | null;
-  if (!canAccessOrganisation(role,"organisation:read",member?.status ?? null)) {
-    res.status(404).json({ error: "not_found" }); return;
+  if (result.data===null) { res.status(404).json({error:"not_found"}); return; }
+  const detail=organisationDetail.safeParse(result.data);
+  if (!detail.success || detail.data.organisation.id!==id) {
+    res.status(503).json({error:"organisation_unavailable"}); return;
   }
-  const { data: org, error } = await admin.from("identity_organisations")
-    .select("id,name").eq("id",req.params.id).maybeSingle();
-  if (error) { res.status(503).json({ error: "organisation_unavailable" }); return; }
-  if (!org) { res.status(404).json({ error: "not_found" }); return; }
-  res.json({ organisation:org,role });
+  res.json(detail.data);
 }));
 // Tenant mutation authorization is checked again inside the serialized RPC.
 async function changeMembership(req: Request,res: Response,remove: boolean) {
@@ -892,19 +1122,33 @@ app.get("/v1/organisations/:id/members",guard(),wrap(async(req,res)=>{
  const org=z.string().uuid().safeParse(req.params.id);
  const cursor=z.object({after:z.string().uuid().optional()}).strict().safeParse(req.query);
  if(!org.success||!cursor.success){res.status(400).json({error:"invalid_query"});return;}
- const {data,error}=await admin.rpc("identity_list_members",{p_actor:principal(req).uid,p_org:org.data,p_after:cursor.data.after??null});
- if(error||!data){res.status(503).json({error:"members_unavailable"});return;}
- if(data.denied===true){res.status(404).json({error:"not_found"});return;}
- res.json(data);
+ const after=cursor.data.after??null;
+ const signal=AbortSignal.timeout(4_000);
+ const p=principal(req);
+ const result=await admin.rpc("identity_private_organisation_page",{
+   p_actor:p.uid,p_current:p.sessionId,p_org:org.data,p_after:after,p_kind:"members",
+ })
+   .abortSignal(signal).then(value=>value,()=>null);
+ const page=result && !signal.aborted && !result.error ? tenantMemberPage(result.data,after) : null;
+ if(!page){res.status(503).json({error:"members_unavailable"});return;}
+ if(page.kind==="denied"){res.status(404).json({error:"not_found"});return;}
+ res.json(page.data);
 }));
 app.get("/v1/organisations/:id/invitations",guard(),wrap(async(req,res)=>{
  const org=z.string().uuid().safeParse(req.params.id);
  const cursor=z.object({after:z.string().uuid().optional()}).strict().safeParse(req.query);
  if(!org.success||!cursor.success){res.status(400).json({error:"invalid_query"});return;}
- const {data,error}=await admin.rpc("identity_list_invitations",{p_actor:principal(req).uid,p_org:org.data,p_after:cursor.data.after??null});
- if(error||!data){res.status(503).json({error:"invitations_unavailable"});return;}
- if(data.denied===true){res.status(404).json({error:"not_found"});return;}
- res.json(data);
+ const after=cursor.data.after??null;
+ const signal=AbortSignal.timeout(4_000);
+ const p=principal(req);
+ const result=await admin.rpc("identity_private_organisation_page",{
+   p_actor:p.uid,p_current:p.sessionId,p_org:org.data,p_after:after,p_kind:"invitations",
+ })
+   .abortSignal(signal).then(value=>value,()=>null);
+ const page=result && !signal.aborted && !result.error ? tenantInvitationPage(result.data,after) : null;
+ if(!page){res.status(503).json({error:"invitations_unavailable"});return;}
+ if(page.kind==="denied"){res.status(404).json({error:"not_found"});return;}
+ res.json(page.data);
 }));
 app.post("/v1/organisations/:id/invitations", limiter, guard(), wrap(async (req,res)=>{
   const org=z.string().uuid().safeParse(req.params.id);
@@ -1019,45 +1263,27 @@ app.post("/v1/service-credentials/introspect",limiter,wrap(async(req,res)=>{
 // are issued; the output deliberately omits provider factor and session tokens.
 // Reviewers need the same metadata to attest independently. Access requires a
 // current global admin/owner role and freshly verified MFA, not tenant roles.
-app.get("/admin/mfa-recovery/requests",guard("admin"),wrap(async(req,res)=>{ const parsed=recoveryQueueQuery.safeParse(req.query);
- if(!parsed.success){res.status(400).json({error:"invalid_recovery_queue_query"});return;}
- const {after,limit}=parsed.data;
- let query=admin.from("identity_mfa_recovery_cases")
-   .select("case_id,user_id,case_version,requested_role,created_at")
-   .eq("status","pending")
-   .order("case_id",{ascending:true})
-   .limit(limit+1);
- if(after)query=query.gt("case_id",after);
- const {data,error}=await query;
- if(error||!Array.isArray(data)){
-   res.status(503).json({error:"recovery_queue_unavailable"});return;
- }
- const valid=data.every(row=>typeof row.case_id==="string" && typeof row.user_id==="string" && Number.isSafeInteger(row.case_version) && row.case_version>=1
-   && ["customer","admin","owner"].includes(row.requested_role)
-   && typeof row.created_at==="string");
- if(!valid){res.status(503).json({error:"recovery_queue_invalid"});return;}
- res.json(recoveryQueuePage(data as RecoveryQueueCase[],limit));
-}));
-app.get("/owner/mfa-recovery/requests",guard("owner"),wrap(async(req,res)=>{
+const loadRecoveryQueue = wrap(async(req,res)=>{
  const parsed=recoveryQueueQuery.safeParse(req.query);
  if(!parsed.success){res.status(400).json({error:"invalid_recovery_queue_query"});return;}
  const {after,limit}=parsed.data;
+ const signal=AbortSignal.timeout(4_000);
  let query=admin.from("identity_mfa_recovery_cases")
    .select("case_id,user_id,case_version,requested_role,created_at")
    .eq("status","pending")
    .order("case_id",{ascending:true})
    .limit(limit+1);
  if(after)query=query.gt("case_id",after);
- const {data,error}=await query;
- if(error||!Array.isArray(data)){
+ const result=await query.abortSignal(signal).then(value=>value,()=>null);
+ if(signal.aborted||!result||result.error||!Array.isArray(result.data)){
    res.status(503).json({error:"recovery_queue_unavailable"});return;
  }
- const valid=data.every(row=>typeof row.case_id==="string" && typeof row.user_id==="string" && Number.isSafeInteger(row.case_version) && row.case_version>=1
-   && ["customer","admin","owner"].includes(row.requested_role)
-   && typeof row.created_at==="string");
- if(!valid){res.status(503).json({error:"recovery_queue_invalid"});return;}
- res.json(recoveryQueuePage(data as RecoveryQueueCase[],limit));
-}));
+ const page=readRecoveryQueueRows(result.data,after,limit);
+ if(!page){res.status(503).json({error:"recovery_queue_invalid"});return;}
+ res.json(page);
+});
+app.get("/admin/mfa-recovery/requests",guard("admin"),loadRecoveryQueue);
+app.get("/owner/mfa-recovery/requests",guard("owner"),loadRecoveryQueue);
 // An attestation records a privileged reviewer's assertion about independently
 // held verification evidence. It is NOT an approval, unlock or factor reset.
 // Guard enforces AAL2 + recent TOTP; database re-checks reviewer role, active
@@ -1066,22 +1292,25 @@ app.post("/admin/mfa-recovery/requests/:caseId/reviews",limiter,guard("admin"),w
  const caseId=z.string().uuid().safeParse(req.params.caseId);
  const input=recoveryReviewInput.safeParse(req.body);
  if(!caseId.success||!input.success){res.status(400).json({error:"invalid_recovery_review"});return;}
- const {data:caseRow,error:caseError}=await admin.from("identity_mfa_recovery_cases")
-   .select("user_id,status").eq("case_id",caseId.data).maybeSingle();
- if(caseError){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const signal=AbortSignal.timeout(4_000);
+ const opened=await admin.from("identity_mfa_recovery_cases")
+   .select("user_id,status").eq("case_id",caseId.data).abortSignal(signal).maybeSingle()
+   .then(value=>value,()=>null);
+ if(signal.aborted||!opened||opened.error){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const caseRow=opened.data;
  if(!caseRow||caseRow.status!=="pending"){res.status(404).json({error:"recovery_case_not_pending"});return;}
  const p=principal(req);
  if(!mayAttestRecoveryReview({
    reviewerId:p.uid,caseUserId:caseRow.user_id,reviewerRole:p.role,
    reviewerSession:p.sessionId,aal:p.aal,recentMfaAt:p.recentMfaAt
  })){res.status(403).json({error:"recovery_review_forbidden"});return;}
- const {data,error}=await admin.rpc("identity_record_mfa_recovery_review",{
+ const result=await admin.rpc("identity_record_mfa_recovery_review",{
    p_actor:p.uid,p_session:p.sessionId,p_case:caseId.data,
    p_outcome:input.data.outcome,p_method:input.data.method,
    p_evidence_sha256:input.data.evidence_reference_sha256
- });
- if(error){res.status(503).json({error:"recovery_review_unavailable"});return;}
- if(data!==true){res.status(409).json({error:"recovery_review_rejected"});return;}
+ }).abortSignal(signal).then(value=>value,()=>null);
+ if(signal.aborted||!result||result.error){res.status(503).json({error:"recovery_review_unavailable"});return;}
+ if(result.data!==true){res.status(409).json({error:"recovery_review_rejected"});return;}
  res.status(201).json({recorded:true,authorizationGranted:false,mfaChanged:false});
 }));
 // Summarize independent review *evidence only*. This endpoint never approves
@@ -1089,28 +1318,35 @@ app.post("/admin/mfa-recovery/requests/:caseId/reviews",limiter,guard("admin"),w
 app.get("/admin/mfa-recovery/requests/:caseId/assessment",guard("admin"),wrap(async(req,res)=>{
  const caseId=assessmentCaseId.safeParse(req.params.caseId);
  if(!caseId.success){res.status(400).json({error:"invalid_recovery_case"});return;}
- const {data:caseRow,error:caseError}=await admin.from("identity_mfa_recovery_cases")
-   .select("user_id,requested_role,status").eq("case_id",caseId.data).maybeSingle();
- if(caseError){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const signal=AbortSignal.timeout(4_000);
+ const caseResult=await admin.from("identity_mfa_recovery_cases")
+   .select("user_id,requested_role,status").eq("case_id",caseId.data).abortSignal(signal)
+   .maybeSingle().then(value=>value,()=>null);
+ if(signal.aborted||!caseResult||caseResult.error){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const caseRow=caseResult.data;
  if(!caseRow||caseRow.status!=="pending"){res.status(404).json({error:"recovery_case_not_pending"});return;}
- if(!["customer","admin","owner"].includes(caseRow.requested_role)){
+ if(!z.string().uuid().safeParse(caseRow.user_id).success||!["customer","admin","owner"].includes(caseRow.requested_role)){
    res.status(503).json({error:"recovery_case_invalid"});return;
  }
  // Fetch one extra to fail closed on a truncated provider page.
- const {data:reviewRows,error:reviewError}=await admin.from("identity_mfa_recovery_case_reviews")
+ const reviewResult=await admin.from("identity_mfa_recovery_case_reviews")
    .select("reviewer_id,review_outcome").eq("case_id",caseId.data)
-   .order("reviewer_id",{ascending:true}).limit(51);
- if(reviewError||!Array.isArray(reviewRows)||reviewRows.length>50){
+   .order("reviewer_id",{ascending:true}).limit(51).abortSignal(signal).then(value=>value,()=>null);
+ const reviewRows=z.array(z.strictObject({reviewer_id:z.string().uuid(),
+   review_outcome:z.enum(["identity_evidence_sighted","insufficient_evidence"])})).max(50).safeParse(reviewResult?.data);
+ if(signal.aborted||!reviewResult||reviewResult.error||!reviewRows.success){
    res.status(503).json({error:"recovery_reviews_unavailable"});return;
  }
- const subjectAndReviewerIds=[...new Set([caseRow.user_id,...reviewRows.map(row=>row.reviewer_id)])];
- const {data:reviewerRoles,error:roleError}=await admin.from("identity_global_roles")
-   .select("user_id,role").in("user_id",subjectAndReviewerIds).limit(52);
- if(roleError||!Array.isArray(reviewerRoles)||reviewerRoles.length>51){
+ const subjectAndReviewerIds=[...new Set([caseRow.user_id,...reviewRows.data.map(row=>row.reviewer_id)])];
+ const roleResult=await admin.from("identity_global_roles")
+   .select("user_id,role").in("user_id",subjectAndReviewerIds).limit(52)
+   .abortSignal(signal).then(value=>value,()=>null);
+ const reviewerRoles=roleResult?.data;
+ if(signal.aborted||!roleResult||roleResult.error||!Array.isArray(reviewerRoles)||reviewerRoles.length>51){
    res.status(503).json({error:"recovery_roles_unavailable"});return;
  }
  try {
-   const assessment=assessRecoveryEvidence(caseRow.user_id,caseRow.requested_role,reviewRows,reviewerRoles);
+   const assessment=assessRecoveryEvidence(caseRow.user_id,caseRow.requested_role,reviewRows.data,reviewerRoles);
    res.json(assessment);
  } catch {
    res.status(503).json({error:"recovery_assessment_unavailable"});
@@ -1123,20 +1359,23 @@ app.post("/owner/mfa-recovery/requests/:caseId/reject",limiter,guard("owner"),wr
  const caseId=recoveryRejectionCaseId.safeParse(req.params.caseId);
  const input=recoveryRejectionInput.safeParse(req.body);
  if(!caseId.success||!input.success){res.status(400).json({error:"invalid_recovery_rejection"});return;}
- const {data:claimant,error:caseError}=await admin.from("identity_mfa_recovery_cases")
-   .select("user_id,status").eq("case_id",caseId.data).maybeSingle();
- if(caseError){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const signal=AbortSignal.timeout(4_000);
+ const opened=await admin.from("identity_mfa_recovery_cases")
+   .select("user_id,status").eq("case_id",caseId.data).abortSignal(signal).maybeSingle()
+   .then(value=>value,()=>null);
+ if(signal.aborted||!opened||opened.error){res.status(503).json({error:"recovery_case_unavailable"});return;}
+ const claimant=opened.data;
  if(!claimant||claimant.status!=="pending"){res.status(404).json({error:"recovery_case_not_pending"});return;}
  const p=principal(req);
  if(!mayRejectRecovery({
    actorId:p.uid,caseUserId:claimant.user_id,sessionId:p.sessionId,
    role:p.role,aal:p.aal,recentMfaAt:p.recentMfaAt,
  })){res.status(403).json({error:"recovery_rejection_forbidden"});return;}
- const {data,error}=await admin.rpc("identity_reject_mfa_recovery",{
+ const result=await admin.rpc("identity_reject_mfa_recovery",{
    p_actor:p.uid,p_session:p.sessionId,p_case:caseId.data
- });
- if(error){res.status(503).json({error:"recovery_rejection_unavailable"});return;}
- if(data!==true){res.status(409).json({error:"recovery_rejection_ineligible"});return;}
+ }).abortSignal(signal).then(value=>value,()=>null);
+ if(signal.aborted||!result||result.error){res.status(503).json({error:"recovery_rejection_unavailable"});return;}
+ if(result.data!==true){res.status(409).json({error:"recovery_rejection_ineligible"});return;}
  res.json({closed:true,decision:"rejected",authorizationGranted:false,mfaChanged:false});
 }));
 app.post("/owner/mfa-recovery/requests/:caseId/approve",limiter,guard("owner"),wrap(async(req,res)=>{
@@ -1144,11 +1383,12 @@ app.post("/owner/mfa-recovery/requests/:caseId/approve",limiter,guard("owner"),w
  const caseId=z.string().uuid().safeParse(req.params.caseId);
  if(!inputs.success||!caseId.success){res.status(400).json({error:"invalid_recovery_approval"});return;}
  const p=principal(req);
- const {data,error}=await admin.rpc("identity_approve_mfa_recovery",{
+ const signal=AbortSignal.timeout(4_000);
+ const result=await admin.rpc("identity_approve_mfa_recovery",{
    p_actor:p.uid,p_session:p.sessionId,p_case:caseId.data
- });
- if(error){res.status(503).json({error:"recovery_approval_unavailable"});return;}
- if(data!==true){res.status(409).json({error:"recovery_approval_ineligible"});return;}
+ }).abortSignal(signal).then(value=>value,()=>null);
+ if(signal.aborted||!result||result.error){res.status(503).json({error:"recovery_approval_unavailable"});return;}
+ if(result.data!==true){res.status(409).json({error:"recovery_approval_ineligible"});return;}
  res.status(201).json({decision:"approved",mfaChanged:false,unlockAuthorized:false});
 }));
 app.get("/owner/mfa-recovery/requests/:caseId/reset-preview", limiter, guard("owner"), wrap(async (req, res) => {
@@ -1158,13 +1398,15 @@ app.get("/owner/mfa-recovery/requests/:caseId/reset-preview", limiter, guard("ow
     return;
   }
   const actor = principal(req);
-  const { data: claimant, error } = await admin.rpc("identity_preview_mfa_recovery_reset", {
+  const signal = AbortSignal.timeout(4_000);
+  const result = await admin.rpc("identity_preview_mfa_recovery_reset", {
     p_actor: actor.uid, p_session: actor.sessionId, p_case: caseId.data,
-  });
-  if (error) {
+  }).abortSignal(signal).then(value => value, () => null);
+  if (signal.aborted || !result || result.error) {
     res.status(503).json({error: "recovery_reset_preview_unavailable"});
     return;
   }
+  const claimant = result.data;
   if (claimant === null) {
     res.status(409).json({error: "recovery_reset_preview_ineligible"});
     return;
@@ -1175,9 +1417,10 @@ app.get("/owner/mfa-recovery/requests/:caseId/reset-preview", limiter, guard("ow
     return;
   }
   try {
-    const inventory = await admin.auth.admin.mfa.listFactors({ userId: subject.data });
-    if (inventory.error) throw inventory.error;
-    res.json(recoveryFactorPreview(inventory.data.factors));
+    const preview = await loadRecoveryFactorPreview(
+      config.SUPABASE_URL, config.SUPABASE_SERVICE_ROLE_KEY, subject.data, signal,
+    );
+    res.json(preview);
   } catch {
     res.status(503).json({error: "recovery_reset_preview_unavailable"});
   }
@@ -1190,14 +1433,15 @@ app.post("/owner/mfa-recovery/requests/:caseId/reset", limiter, guard("owner"), 
     return;
   }
   const actor = principal(req);
-  const { data, error } = await admin.rpc("identity_execute_mfa_recovery_reset", {
+  const signal=AbortSignal.timeout(4_000);
+  const result = await admin.rpc("identity_execute_mfa_recovery_reset", {
     p_actor: actor.uid, p_session: actor.sessionId, p_case: caseId.data,
-  });
-  if (error || typeof data !== "boolean") {
+  }).abortSignal(signal).then(value=>value,()=>null);
+  if (signal.aborted || !result || result.error || typeof result.data !== "boolean") {
     res.status(503).json({ error: "recovery_reset_unconfirmed" });
     return;
   }
-  if (!data) {
+  if (!result.data) {
     res.status(409).json({ error: "recovery_reset_ineligible" });
     return;
   }
@@ -1308,7 +1552,7 @@ app.post("/owner/customers/:id/password-recovery", limiter, guard("owner"), wrap
     p_actor: actor.uid,
     p_session: actor.sessionId,
     p_subject: subject.data,
-  });
+  }).abortSignal(AbortSignal.timeout(4_000));
   const contact = email.safeParse(data);
   if (error || (data !== null && !contact.success)) {
     res.status(503).json({ error: "recovery_authorization_unavailable" });
@@ -1319,7 +1563,7 @@ app.post("/owner/customers/:id/password-recovery", limiter, guard("owner"), wrap
     return;
   }
   if (!await permitAccountAttempt(req, res, "email-delivery", contact.data)) return;
-  const { error: deliveryError } = await publicAuthClient().auth.resetPasswordForEmail(contact.data, {
+  const { error: deliveryError } = await publicAuthClient(boundedAuthProviderFetch()).auth.resetPasswordForEmail(contact.data, {
     redirectTo: new URL("/reset/assisted", config.APP_URL).href,
     captchaToken: input.data.captchaToken,
   });
@@ -1375,6 +1619,43 @@ if (config.IDENTITY_OWNER_SIGNUP_WAITLIST_REVIEW && config.IDENTITY_OWNER_SIGNUP
     if (result.data===null) { res.status(409).json({error:"waitlist_decision_not_confirmed"}); return; }
     if (result.data!==expected) { res.status(503).json({error:"waitlist_decision_unavailable"}); return; }
     res.json({decision:expected});
+  }));
+}
+if (config.IDENTITY_CUSTOMER_SUPPORT_VIEW) {
+  app.post("/account/support-view", limiter, guard(), wrap(async (req,res) => {
+    if (!z.strictObject({confirmation:z.literal("ALLOW_READ_ONLY_SUPPORT")}).safeParse(req.body).success) {
+      res.status(400).json({error:"invalid_support_consent"}); return;
+    }
+    const p = principal(req);
+    const result = await admin.rpc("identity_open_customer_support_view",{
+      p_customer:p.uid,p_session:p.sessionId,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    if (result.data === null) { res.status(404).json({error:"support_view_unavailable"}); return; }
+    const value = z.object({grant_id:z.string().uuid(),expires_at:z.iso.datetime({offset:true})}).safeParse(result.data);
+    if (!value.success) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    res.status(201).json(value.data);
+  }));
+  app.delete("/account/support-view", limiter, guard(), wrap(async (req,res) => {
+    const p = principal(req);
+    const result = await admin.rpc("identity_revoke_customer_support_view",{
+      p_customer:p.uid,p_session:p.sessionId,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error || result.data !== true) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    res.status(204).end();
+  }));
+  app.post("/owner/support-view/read", limiter, guard("owner"), wrap(async (req,res) => {
+    const input = z.strictObject({grant_id:z.string().uuid()}).safeParse(req.body);
+    if (!input.success) { res.status(400).json({error:"invalid_support_reference"}); return; }
+    const p = principal(req);
+    const result = await admin.rpc("identity_read_customer_support_view",{
+      p_owner:p.uid,p_session:p.sessionId,p_grant:input.data.grant_id,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    if (result.data === null) { res.status(404).json({error:"support_view_unavailable"}); return; }
+    const view = z.strictObject({email_verified:z.literal(true),authenticator_configured:z.boolean()}).safeParse(result.data);
+    if (!view.success) { res.status(503).json({error:"support_view_unavailable"}); return; }
+    res.json(view.data);
   }));
 }
 app.get("/owner/ping", guard("owner"), (_req, res) => res.json({ ok: true }));

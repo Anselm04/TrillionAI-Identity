@@ -12,9 +12,12 @@
     "reconcile-oauth-client": "tsx scripts/reconcile-oauth-client.ts",
     "manage-oauth-client": "tsx scripts/manage-oauth-client.ts",
     "verify-product-mapping": "tsx scripts/verify-product-mapping.ts",
+    "check-account-migration": "node --import tsx scripts/check-account-migration.ts",
     "import-product-evidence": "tsx scripts/import-product-evidence.ts",
     "start": "node dist/server.js",
-    "test:offline": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test test/*.test.mjs"
+    "test:offline": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test test/*.test.mjs",
+    "import-breach-evidence": "tsx scripts/import-breach-evidence.ts",
+    "import-guardian-evidence": "tsx scripts/import-guardian-evidence.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.57.0",

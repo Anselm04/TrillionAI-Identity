@@ -1,10 +1,12 @@
+import { IdentityStatus } from "./IdentityStatus";
+import { confirmScopedSignOut } from "./confirmed-session-sign-out";
 import { captchaFields, type RequestIdentityCaptcha } from "./captcha";
 import { validateNewPassword } from "./validation";
 import { PasswordField } from "./vendor/supabase/password-field";
 import { createIdentityAuth, createPasswordRecovery, type PasswordRecovery } from "./identity-auth-client";
 import { IdentityAuth, IdentityPasswordRecovery } from "./IdentityAuth";
 import { OAuthConsent } from "./OAuthConsent";
-import { clientSessionId, sameClientSession } from "./session-continuity";
+import { clientSessionId, presentedLoginReplaced, sameClientSession } from "./session-continuity";
 import { BrowserSignInPreference } from "./BrowserSignInPreference";
 import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { PasswordlessSignIn } from "./PasswordlessSignIn";
@@ -14,6 +16,7 @@ import { OwnerWaitlistReview } from "./OwnerWaitlistReview";
 import { ownerWaitlistPagePath } from "./owner-waitlist-page";
 import { OwnerCustomerSuspension } from "./OwnerCustomerSuspension";
 import { OwnerCustomerLookup } from "./OwnerCustomerLookup";
+import { CustomerSupportConsent, OwnerSupportView } from "./CustomerSupportView";
 import { showOwnerCustomerLookup } from "./owner-customer-lookup";
 import { ProfileEditor } from "./ProfileEditor";
 import { CommunicationPreferences } from "./CommunicationPreferences";
@@ -24,7 +27,10 @@ import { DeveloperApplications } from "./DeveloperApplications";
 import { SessionInventory } from "./SessionInventory";
 import { DeletionReadiness } from "./DeletionReadiness";
 import { BillingCheckout } from "./BillingCheckout";
+import { readAccountSubscriptions, type Subscription } from "./subscription-list-receipt";
 import { TeamAdministration } from "./TeamAdministration";
+import { DomainJoinIntake, DomainJoinReview } from "./DomainJoin";
+import { domainJoinPagePath } from "./domain-join-page";
 import { OrganisationInvitations } from "./OrganisationInvitations";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
@@ -37,6 +43,9 @@ import { readRecoveryCallback } from "./recovery-callback";
 import { createPasskeyEnrollment, passkeyBrowserEnabled } from "./passkey-context";
 import {createPasskeyInventory, type PasskeyRow} from "./passkey-inventory";
 import { AccountOperationGate } from "./account-operation-gate";
+import { readAccountAccess, type AccountAccessProfile } from "./account-access-receipt";
+import { receivedOwnAccountExport } from "./account-export-receipt";
+import { confirmedAccountMutation, confirmedSubscriptionAccess } from "./account-mutation-receipt";
 import { safeNextPath } from "./vendor/supabase/safe-next-path";
 const verificationUrl = new URL("/verified", window.location.origin).href;
 const recoveryUrl = new URL("/reset", window.location.origin).href;
@@ -55,8 +64,8 @@ if (recoveryCallback) {
 }
 let pendingRecoveryToken = recoveryCallback?.token ?? null;
 
-type Profile = { id:string; email:string; role:string; mfa_enabled:boolean };
-type Subscription = {id:string;plan:string;amountLabel:string;status:string;renewsAt:string|null;accessUntil:string|null;store:string;manageUrl?:string};
+type Profile = AccountAccessProfile;
+
 function AuthenticatorCodeInput({label,busy}:{label:string;busy:boolean}) {
   return <label>{label}<input name="authenticatorCode" type="text" inputMode="numeric"
     autoComplete="one-time-code" spellCheck={false} disabled={busy} required/></label>;
@@ -75,7 +84,10 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   const [password,setPassword]=useState("");
   const [currentPassword,setCurrentPassword]=useState("");
   const [confirm,setConfirm]=useState("");
-  const [message,setMessage]=useState("");
+  const [notice,setNotice]=useState<{text:string;tone:"error"|"warning"|"success"}>({text:"",tone:"error"});
+  function setMessage(text:string,tone:"error"|"warning"|"success"="error"){
+    setNotice({text,tone});
+  }
   const [busy,setBusy]=useState(false);
   const [recovery,setRecovery]=useState<PasswordRecovery|null>(null);
   const [mode,setMode]=useState<"normal"|"recover">("normal");
@@ -84,12 +96,24 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   const [factorIds,setFactorIds]=useState<string[]>([]);
   const [assurance,setAssurance]=useState<"aal1"|"aal2"|null>(null);
   const [mfaPending,setMfaPending]=useState(false);
+  const mfaHeading=useRef<HTMLHeadingElement>(null);
+  const [focusAfterPasswordSignIn,setFocusAfterPasswordSignIn]=useState<string|null>(null);
+  useEffect(()=>{
+    if(!mfaPending || !mfaHeading.current || !session || !connectedAccountKey ||
+      focusAfterPasswordSignIn!==session.user.id+":"+connectedAccountKey)return;
+    setFocusAfterPasswordSignIn(null);
+    // Only the originating sign-in can move lost focus. A shared session
+    // event in another tab must not move it, even if that tab reports focus.
+    if(document.hasFocus() && document.activeElement===document.body)mfaHeading.current.focus();
+  },[mfaPending,session?.user.id,connectedAccountKey,focusAfterPasswordSignIn,mode,showRecoveryLink]);
   const [enrolling,setEnrolling]=useState<{id:string;qr:string;secret:string}|null>(null);
   const [subscriptions,setSubscriptions]=useState<Subscription[]|null>(null);
   const [passkeyRows,setPasskeyRows]=useState<PasskeyRow[]|null>(null);
   const [sessionInventoryRevision,setSessionInventoryRevision]=useState(0);
   const accountReload=useRef(new RequestGeneration());
   const accountOperations=useRef(new AccountOperationGate());
+  const observedLogin=useRef<Session|null>(null);
+  const loginGeneration=useRef(0);
   const pendingPasskeyEnrollment=useRef<AbortController|null>(null);
   const subscriptionsReload=useRef(new RequestGeneration());
   useEffect(()=>{
@@ -97,8 +121,11 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       const {data:{subscription}}=supabase.auth.onAuthStateChange(listener);
       return ()=>subscription.unsubscribe();
     }, (event,current)=>{
+      const replaced=presentedLoginReplaced(observedLogin.current,current);
+      if (current && !sameClientSession(observedLogin.current,current)) loginGeneration.current++;
+      observedLogin.current=current;
       setReady(true);
-      if(event==="SIGNED_OUT" || event==="SIGNED_IN"){
+      if(replaced || event==="SIGNED_OUT" || event==="SIGNED_IN"){
         pendingPasskeyEnrollment.current?.abort();
         setPasskeyRows(null);
         accountReload.current.invalidate();
@@ -109,12 +136,15 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         setSubscriptions(null);
       }
       setSession(current);
+      if(replaced || event==="SIGNED_OUT"){
+        setRecovery(null);setFocusAfterPasswordSignIn(null);setFactor(null);setFactorIds([]);
+        setAssurance(null);setMfaPending(false);setEnrolling(null);setPassword("");
+        setCurrentPassword("");setConfirm("");setMessage("");setMode("normal");
+      }
       if(event==="PASSWORD_RECOVERY" && current){
         setRecovery(createPasswordRecovery(supabase,current));
         setMode("recover");
       }
-      if(event==="SIGNED_OUT")setRecovery(null);
-      if(event==="SIGNED_OUT"){setProfile(null);setFactor(null);setFactorIds([]);setAssurance(null);setMfaPending(false);setSubscriptions(null);setEnrolling(null);setPassword("");setCurrentPassword("");setConfirm("");setMode("normal");}
     });
     return ()=>{
       pendingPasskeyEnrollment.current?.abort();
@@ -126,26 +156,35 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   },[]);
   async function reload(){
     const ticket=accountReload.current.begin();
+    const expected=session;
+    if (!expected) return;
     setMessage("");
     const [me, aal, factors]=await Promise.all([
-      api<Profile|{mfa_required:true;mfa_factor_id:string}>("/me"),
+      api("/me","GET",undefined,expected),
       embeddedAuth.mfa.assurance(),
       embeddedAuth.mfa.listFactors()
     ]);
     if(!accountReload.current.isCurrent(ticket))return;
-    if(!me.ok){setProfile(null);setMessage(me.error);return;}
-    if(aal.error || factors.error){setProfile(null);setMessage("Account security check unavailable. Please retry.");return;}
+    if(!me.ok){setProfile(null);setMfaPending(false);setMessage(me.error);return;}
+    const access=readAccountAccess(me.data,expected.user.id);
+    if(!access){
+      setProfile(null);setMfaPending(false);setMessage("Account access could not be verified. Please retry.");return;
+    }
+    if(aal.error || factors.error){setProfile(null);setMfaPending(false);setMessage("Account security check unavailable. Please retry.");return;}
     const ids = verifiedTotpFactorIds(factors.data?.totp ?? []);
     const factorId = chooseVerifiedTotpFactor(ids, factor);
     const currentLevel = aal.data?.currentLevel === "aal2" ? "aal2" : "aal1";
     setFactorIds(ids);
     setFactor(factorId);
     setAssurance(currentLevel);
-    const pending = Boolean(factorId && currentLevel !== "aal2");
+    const pending = Boolean(factorId && (currentLevel !== "aal2" ||
+      (access.kind === "mfa" && ids.includes(access.factorId))));
     setMfaPending(pending);
     if(pending){setProfile(null);return;}
-    if("mfa_required" in me.data){setMfaPending(true);return;}
-    setProfile(me.data);
+    if(access.kind==="mfa"){
+      setProfile(null);setMessage("Account security check unavailable. Please retry.");return;
+    }
+    setProfile(access.profile);
     const next = new URLSearchParams(window.location.search).get("next");
     if(next && window.location.pathname === "/") {
       const destination = safeNextPath(next, "/", window.location.origin);
@@ -162,18 +201,46 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     catch(e){if(current())setMessage(e instanceof Error?e.message:"Request failed");}
     finally{if(accountOperations.current.finish(ticket))setBusy(false);}
   }
-  async function signOut(scope:"local"|"global"|"others"="local"){await submit(async()=>{
-    const {error}=await supabase.auth.signOut({scope});
-    if(error)throw Error(error.message);
-    if(scope==="others"){setSessionInventoryRevision(n=>n+1);setMessage("Other sessions signed out. This session remains active.");return;}
-    setProfile(null);
+  async function signOut(scope:"local"|"global"|"others"="local"){await submit(async current=>{
+    const started=session;
+    if(scope==="local"){
+      const {error}=await supabase.auth.signOut({scope});
+      if(error)throw Error(error.message);
+      if(current())setProfile(null);
+      return;
+    }
+    if(!started)return;
+    const outcome=await confirmScopedSignOut({
+      scope,isCurrent:current,
+      request:async requested=>{
+        const result=await api("/auth/logout","POST",{scope:requested},started);
+        if(!result.ok)throw Error("The requested sign-out could not be confirmed.");
+        return result.data;
+      },
+      clearLocal:async()=>{
+        const active=await supabase.auth.getSession();
+        if(!current())return;
+        if(active.error)throw active.error;
+        if(!sameClientSession(started,active.data.session))return;
+        const {error}=await supabase.auth.signOut({scope:"local"});
+        if(error)throw error;
+      },
+    });
+    if(!current())return;
+    if(outcome==="others"){
+      setSessionInventoryRevision(n=>n+1);
+      setMessage("Other sessions signed out. This session remains active.","success");
+    }else if(outcome==="local-unconfirmed"){
+      setMessage("The server ended the sessions, but this browser could not clear local sign-in.","warning");
+    }
   });}
   async function verifyMfa(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     const form=e.currentTarget,code=readAuthenticatorCode(new FormData(form));
     if(!factor||code===null)return;
-    await submit(async()=>{
+    await submit(async current=>{
       const {error}=await embeddedAuth.mfa.verifyTotp(factor, code);
+      if (!current()) return;
       if(error)throw Error(error.message);
       form.reset();setEnrolling(null);await reload();
     });
@@ -192,8 +259,9 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       const approved=await api<{ok:boolean}>("/owner/ping","GET",undefined,started);
       if(!current())return;
       if(!approved.ok)throw Error(approved.error);
-      if(approved.data?.ok!==true)throw Error("Owner verification was not confirmed.");
-      setMessage("Owner MFA verified. Server-side privileged access is active for this session.");
+      if(approved.status!==200 || approved.data?.ok!==true || Object.keys(approved.data).length!==1)
+        throw Error("Owner verification was not confirmed.");
+      setMessage("Owner MFA verified. Server-side privileged access is active for this session.","success");
     });
   }
   async function addPasskey() {
@@ -205,7 +273,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       try {
         const result = await enrollPasskey(expected, controller.signal, current);
         if (!current() || result === "session-changed") return;
-        if (result === "added") { setPasskeyRows(null); setMessage("Passkey added to this account."); }
+        if (result === "added") { setPasskeyRows(null); setMessage("Passkey added to this account.","success"); }
         else if (result === "unconfirmed") setMessage("Could not confirm whether the passkey was added.");
         else if (result === "unavailable") setMessage("Could not add a passkey. Keep using your existing sign-in methods.");
       } finally {
@@ -223,7 +291,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       if (!current() || result.status === "changed") return;
       if (result.status === "loaded" || result.status === "removed") {
         setPasskeyRows(result.rows);
-        if (result.status === "removed") setMessage("Passkey removed from this account.");
+        if (result.status === "removed") setMessage("Passkey removed from this account.","success");
       } else {
         setPasskeyRows(null);
         setMessage(result.status === "unconfirmed"
@@ -232,11 +300,12 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       }
     });
   }
-  async function setupMfa(){await submit(async()=>{
+  async function setupMfa(){await submit(async current=>{
     if(!mayEnrollBackupTotp(factorIds.length > 0, assurance)){
       throw Error("Verify an existing authenticator before enrolling a backup.");
     }
     const {data,error}=await embeddedAuth.mfa.enrollTotp(factorIds.length > 0 ? "TrillionAI backup authenticator" : "TrillionAI authenticator");
+    if (!current()) return;
     if(error)throw Error(error.message);
     if(!data.totp?.qr_code || !data.totp.secret)throw Error("Authenticator setup did not return enrollment details");
     setEnrolling({id:data.id,qr:data.totp.qr_code,secret:data.totp.secret});
@@ -245,8 +314,9 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     e.preventDefault();
     const form=e.currentTarget,code=readAuthenticatorCode(new FormData(form));
     if(!enrolling||code===null)return;
-    await submit(async()=>{
+    await submit(async current=>{
       const {error}=await embeddedAuth.mfa.verifyTotp(enrolling.id, code);
+      if (!current()) return;
       if(error)throw Error(error.message);
       form.reset();setEnrolling(null);await reload();
     });
@@ -255,11 +325,12 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
     const started = session;
     if (!started || !window.confirm("Remove this authenticator? This reduces your account protection.")) return;
     await submit(async current => {
-      const me = await api<Profile | { mfa_required: true }>("/me");
+      const me = await api("/me","GET",undefined,started);
       if (!current()) return;
       const { data, error } = await supabase.auth.getSession();
       if (!current() || !sameClientSession(started, data.session)) return;
-      if (error || !me.ok || "mfa_required" in me.data || me.data.role !== "customer" || assurance !== "aal2") {
+      const access=me.ok?readAccountAccess(me.data,started.user.id):null;
+      if (error || access?.kind !== "profile" || access.profile.role !== "customer" || assurance !== "aal2") {
         throw Error("A verified customer session is required to remove an authenticator.");
       }
       await embeddedAuth.mfa.unenrollFactor(factorId);
@@ -280,52 +351,96 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   async function updatePassword(e:FormEvent){e.preventDefault();await submit(async current=>{
     const validation=validateNewPassword(password,confirm);
     if(validation)throw Error(validation);
-    {
-      if(!currentPassword)throw Error("Enter your current password");
-      if(!session)return;
-      const proof=await captchaFields(requestCaptcha,"change-password");
-      if(!current())return;
-      const r=await api<{updated:boolean}>("/auth/change-password","POST",{
-        current_password:currentPassword,new_password:password,...proof,
-      },session);
-      if(!r.ok) {
-        if (r.error === "password_reauthentication_required") {
-          throw Error("Sign in again, complete any authenticator check, then change your password.");
-        }
-        if (r.error === "password_update_unconfirmed") {
-          throw Error("The password change couldn't be confirmed. Check which password works before trying again.");
-        }
-        if (r.error === "new_password_not_accepted") {
-          throw Error("Choose a different password that meets the account password rules.");
-        }
-        throw Error(r.error);
+    if(!currentPassword)throw Error("Enter your current password");
+    const started=session;
+    if(!started)return;
+    const generation=loginGeneration.current;
+    const clearFields=()=>{setCurrentPassword("");setMode("normal");setPassword("");setConfirm("");};
+    const proof=await captchaFields(requestCaptcha,"change-password");
+    if(!current())return;
+    const r=await api("/auth/change-password","POST",{
+      current_password:currentPassword,new_password:password,...proof,
+    },started);
+    if(!current())return;
+    if(!r.ok) {
+      if (r.error === "too_many_requests") {
+        throw Error("Too many password verification attempts. Try again later.");
       }
-      await supabase.auth.signOut({scope:"local"});
+      if (r.error === "password_proof_unavailable") {
+        throw Error("Password verification is temporarily unavailable. Your password wasn't changed.");
+      }
+      if (r.error === "password_reauthentication_required") {
+        throw Error("Sign in again, complete any authenticator check, then change your password.");
+      }
+      if (r.error === "password_changed_session_revoke_unconfirmed") {
+        clearFields();
+        setMessage("Your password changed, but signing out prior sessions could not be verified. Sign in with the new password and review active sessions.","warning");
+        return;
+      }
+      if (r.error === "password_update_unconfirmed") {
+        throw Error("The password change couldn't be confirmed. Check which password works before trying again.");
+      }
+      if (r.error === "new_password_not_accepted") {
+        throw Error("Choose a different password that meets the account password rules.");
+      }
+      throw Error(r.error);
     }
-    setCurrentPassword("");setMode("normal");setPassword("");setConfirm("");
-    setMessage("Password updated. Sign in again with the new password.");
+    if (!confirmedAccountMutation("password", r.data)) {
+      throw Error("Password change status is unknown. Check which password works before trying again.");
+    }
+    const before=await supabase.auth.getSession().catch(()=>null);
+    if (!current() || generation!==loginGeneration.current) return;
+    if (before?.data.session && !sameClientSession(started,before.data.session)) return;
+    if (before && !before.error && before.data.session) {
+      // Some SDK errors still clear local storage. Verify the resulting
+      // state, rather than treating the remote error alone as local failure.
+      await supabase.auth.signOut({scope:"local"}).catch(()=>null);
+    }
+    const after=await supabase.auth.getSession().catch(()=>null);
+    if (generation!==loginGeneration.current ||
+        (after?.data.session && !sameClientSession(started,after.data.session))) return;
+    if (!after || after.error || after.data.session) {
+      if (!current()) return;
+      clearFields();
+      setMessage("Prior sessions were signed out, but sign-out in this browser could not be verified. Sign out here, then use the new password.","warning");
+      return;
+    }
+    clearFields();
+    setMessage("Password updated. Sign in again with the new password.","success");
   });}
   async function cancelSubscription(s:Subscription){
-    await submit(async()=>{
-      const r=await api<{cancelled:boolean;accessUntil:string|null}>(`/account/subscriptions/${encodeURIComponent(s.id)}/cancel`,"POST");
+    await submit(async current=>{
+      const expected = session;
+      if (!expected || !current()) return;
+      const r=await api(`/account/subscriptions/${encodeURIComponent(s.id)}/cancel`,"POST",undefined,expected);
+      if (!current()) return;
       if(!r.ok)throw Error(r.error);
-      setMessage("Cancellation confirmed. Access until "+(r.data.accessUntil??"end of current period"));
+      const access = r.status===200?confirmedSubscriptionAccess(r.data):null;
+      if (!access) throw Error("Cancellation status is unknown. Review your subscription before trying again.");
+      setMessage("Cancellation confirmed. Access until "+(access.accessUntil??"end of current period"),"success");
       await loadSubscriptions();
     });
   }
   async function loadSubscriptions(){
+    const expected=session;
+    if(!expected)return;
     const ticket=subscriptionsReload.current.begin();
-    const r=await api<{subscriptions:Subscription[]}>("/account/subscriptions");
+    setSubscriptions(null);
+    const r=await api("/account/subscriptions","GET",undefined,expected);
     if(!subscriptionsReload.current.isCurrent(ticket))return;
-    if(r.ok && Array.isArray(r.data.subscriptions))setSubscriptions(r.data.subscriptions);
-    else setMessage(r.ok?"Invalid subscriptions response":r.error);
+    const verified=r.ok?readAccountSubscriptions(r.status,r.data):null;
+    if(verified)setSubscriptions(verified);
+    else setMessage("Subscriptions could not be verified.");
   }
   async function exportData(){await submit(async current=>{
     const expected=session;
     if(!expected || !current())return;
-    const r=await api<Record<string,unknown>>("/account/export","GET",undefined,expected);
+    const r=await api("/account/export","GET",undefined,expected);
     if(!current())return;
     if(!r.ok)throw Error(r.error);
+    if(!receivedOwnAccountExport(r.data,expected.user.id)) {
+      throw Error("Identity could not verify this export. No file was downloaded.");
+    }
     const url=URL.createObjectURL(new Blob([JSON.stringify(r.data,null,2)],{type:"application/json"}));
     const a=document.createElement("a");a.href=url;a.download="trillionai-my-data.json";a.click();
     URL.revokeObjectURL(url);
@@ -346,6 +461,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         },session);
       };
       let r=await remove();
+      if (!current()) return;
       if(!r.ok && r.status===409 && r.error==="store_subscription_needs_cancellation"){
         const detail=r.data as {manageUrls?:string[]}|undefined;
         const urls=(detail?.manageUrls??[]).filter(Boolean).join("\\n");
@@ -353,9 +469,13 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         if(!acknowledged)return;
         r=await remove(true);
       }
+      if (!current()) return;
       if(!r.ok)throw Error(r.error);
+      if (!confirmedAccountMutation("delete", r.data)) {
+        throw Error("Account deletion status is unknown. Check your account status before trying again.");
+      }
       await supabase.auth.signOut({scope:"local"});
-      setProfile(null);setMessage("Account deletion confirmed.");
+      setProfile(null);setMessage("Account deletion confirmed.","success");
     });
   }
   async function openRecoveryLink() {
@@ -395,17 +515,21 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
   return <main>
     <h1>TrillionAI Identity</h1>
     <p className="muted">Secure account registration, verification and management</p>
-    {message && <p role="status" className={message.includes("confirmed")?"good":"error"}>{message}</p>}
-    {mode==="recover" && session && recovery ? <IdentityPasswordRecovery recovery={recovery} onComplete={()=>{setMode("normal");setMessage("Password updated. Sign in again with your new password.");}}/>:
+    <IdentityStatus message={notice.text} className={notice.tone==="success"?"good":notice.tone==="warning"?"muted":"error"}/>
+    {mode==="recover" && session && recovery ? <IdentityPasswordRecovery recovery={recovery} onComplete={()=>{setMode("normal");setMessage("Password updated. Sign in again with your new password.","success");}}/>:
     !session?<IdentityAuth supabase={supabase}
       verificationUrl={verificationUrl}
       recoveryUrl={recoveryUrl}
       requestCaptcha={requestCaptcha}
+      onPasswordSignIn={signedIn=>{
+        const id=clientSessionId(signedIn.access_token);
+        if(id)setFocusAfterPasswordSignIn(signedIn.user.id+":"+id);
+      }}
       passkeyOrigin={import.meta.env.VITE_IDENTITY_PASSKEY_ORIGIN}
       browserSessionPreference={<BrowserSignInPreference/>}
       signupWaitlist={import.meta.env.VITE_IDENTITY_SIGNUP_WAITLIST === "true" ? <SignupWaitlist/> : undefined}
       passwordless={<><PasswordlessSignIn requestCaptcha={requestCaptcha}/><EmailLinkSignIn requestCaptcha={requestCaptcha}/></>}/>:
-    mfaPending?<section><h2>Two-step verification required</h2>
+    mfaPending?<section><h2 ref={mfaHeading} tabIndex={-1}>Two-step verification required</h2>
       {factorIds.length>1&&<label>Choose authenticator
         <select value={factor ?? ""} onChange={e=>setFactor(e.target.value)}>
           {factorIds.map((id,index)=><option key={id} value={id}>Authenticator {index+1}</option>)}
@@ -415,10 +539,15 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       <AuthenticatorCodeInput label="Six-digit authenticator code" busy={busy}/>
       <button disabled={busy}>Verify</button></form>
       <p className="muted">Use a backup authenticator if your primary device is unavailable. Password recovery does not disable MFA.</p>
-      <button disabled={busy} className="secondary" onClick={()=>void submit(async()=>{
-        const result=await api<{requested:boolean}>("/account/mfa/recovery-request","POST",{});
+      <button disabled={busy} className="secondary" onClick={()=>void submit(async current=>{
+        if (!session || !current()) return;
+        const result=await api("/account/mfa/recovery-request","POST",{},session);
+        if (!current()) return;
         if(!result.ok)throw Error(result.error);
-        setMessage("Lost-factor request recorded. Your account remains protected. No MFA reset has been approved.");
+        if (!confirmedAccountMutation("recovery", result.data)) {
+          throw Error("Lost-factor request status is unknown. Your account remains protected.");
+        }
+        setMessage("Lost-factor request recorded. Your account remains protected. No MFA reset has been approved.","success");
       })}>I lost access to every authenticator</button>
       <p className="muted">This records a security review request only. It cannot unlock the account or reset an owner's MFA.</p>
       <button className="secondary" onClick={()=>void signOut()}>Sign out</button></section>:
@@ -436,15 +565,21 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       </section>}
       <p>Signed in as {session.user.email}</p><button className="secondary" onClick={()=>void signOut()}>Sign out</button>
       <section id="session-management"><h2>Session management</h2>
-        <SessionInventory key={session.user.id+":"+sessionInventoryRevision}/>
+        {connectedAccountKey && <SessionInventory key={session.user.id+":"+connectedAccountKey+":"+sessionInventoryRevision} session={session}/>}
         {connectedAccountKey && <RecordedPasswordSignIns key={session.user.id+":"+connectedAccountKey} session={session}/>}
         <button disabled={busy} onClick={()=>{if(window.confirm("Sign out all other devices?"))void signOut("others");}}>Sign out other devices</button>
         <button disabled={busy} onClick={()=>{if(window.confirm("Sign out every device, including this one?"))void signOut("global");}}>Sign out all devices</button>
         <p className="muted">Revoked sessions are rejected by the Identity API. Other services may accept existing tokens until expiry.</p>
       </section>
-      <TeamAdministration key={"team:"+session.user.id}/>
-      <DeveloperApplications key={"clients:"+session.user.id}/>
-      <OrganisationInvitations key={session.user.id}/>
+      {connectedAccountKey && import.meta.env.VITE_IDENTITY_DOMAIN_JOIN_INTAKE === "true" &&
+        <DomainJoinIntake key={"domain-intake:"+session.user.id+":"+connectedAccountKey}
+          submit={() => api("/v1/domain-join-requests","POST",{},session)}/>}
+      <TeamAdministration key={"team:"+session.user.id+":"+connectedAccountKey} session={session}
+        renderDomainReview={connectedAccountKey && import.meta.env.VITE_IDENTITY_DOMAIN_JOIN_REVIEW === "true"
+          ? org => <DomainJoinReview key={org} load={after => api(domainJoinPagePath(org,after),"GET",undefined,session)}/>
+          : undefined}/>
+      {connectedAccountKey && <DeveloperApplications key={"clients:"+session.user.id+":"+connectedAccountKey} session={session}/>}
+      {connectedAccountKey && <OrganisationInvitations key={session.user.id+":"+connectedAccountKey} session={session}/>}
       <section id="account-security"><h2>Account security</h2><p>Role: {profile?.role ?? "customer"}</p>
         {passkeysAllowed && profile.role === "customer" && <>
           <button type="button" disabled={busy} onClick={() => void addPasskey()}>Add a passkey</button>
@@ -473,7 +608,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
           )}
         </>}
         <p className="muted">Only the server can assign owner permissions.</p></section>
-      {(profile?.role==="owner"||profile?.role==="admin")&&<RecoveryReview isOwner={profile.role==="owner"}/>}
+      {(profile?.role==="owner"||profile?.role==="admin")&&<RecoveryReview key={"mfa-review:"+session.user.id+":"+connectedAccountKey} isOwner={profile.role==="owner"} session={session}/>}
       {profile?.role==="owner"&&<section><h2>Private owner verification</h2>
         <p>The server requires a fresh authenticator challenge for privileged operations.</p>
         <form key={JSON.stringify(["owner",session.user.id,connectedAccountKey,factor])} onSubmit={verifyOwnerStepUp}>
@@ -481,6 +616,14 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
           <button disabled={busy}>Verify private owner access</button>
         </form>
       </section>}
+      {connectedAccountKey && profile.role === "customer" && import.meta.env.VITE_IDENTITY_CUSTOMER_SUPPORT_VIEW === "true" &&
+        <CustomerSupportConsent key={"support-consent:"+session.user.id+":"+connectedAccountKey}
+          open={()=>api("/account/support-view","POST",{confirmation:"ALLOW_READ_ONLY_SUPPORT"},session)}
+          revoke={()=>api("/account/support-view","DELETE",undefined,session)}/>}
+      {showOwnerCustomerLookup(import.meta.env.VITE_IDENTITY_CUSTOMER_SUPPORT_VIEW,
+        profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
+        <OwnerSupportView key={"support-review:"+session.user.id+":"+connectedAccountKey}
+          load={grant_id=>api("/owner/support-view/read","POST",{grant_id},session)}/>}
       {showOwnerCustomerLookup(import.meta.env.VITE_IDENTITY_OWNER_CUSTOMER_LOOKUP,
         profile?.role, assurance, profile?.id, session.user.id, connectedAccountKey) &&
         <OwnerCustomerLookup key={"lookup:" + session.user.id + ":" + connectedAccountKey} ownerId={session.user.id}
@@ -502,21 +645,21 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         <button disabled={busy} onClick={()=>void submit(async(current)=>{
           const next=window.prompt("New email");if(!next||!current())return;
           await embeddedAuth.requestEmailChange(next,session);
-          if(current())setMessage("Email change requested. Follow the provider’s verification instructions to complete it.");
+          if(current())setMessage("Email change requested. Follow the provider’s verification instructions to complete it.","success");
         })}>Change email</button></section>
       <section><h2>Change password</h2><form onSubmit={updatePassword}>
         <PasswordField label="Current password" autoComplete="current-password" required maxLength={128} value={currentPassword} onChange={event=>setCurrentPassword(event.target.value)}/>
         <PasswordField showStrength label="New password (12+ characters)" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={event=>setPassword(event.target.value)}/>
         <PasswordField label="Confirm password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirm} onChange={event=>setConfirm(event.target.value)}/>
         <button disabled={busy}>Update password</button></form></section>
-      <section><h2>Subscription management</h2><BillingCheckout key={"billing:"+session.user.id}/><button disabled={busy} onClick={()=>void loadSubscriptions()}>View subscriptions</button>
+      <section><h2>Subscription management</h2><BillingCheckout key={"billing:"+session.user.id+":"+connectedAccountKey} session={session}/><button disabled={busy} onClick={()=>void loadSubscriptions()}>View subscriptions</button>
         {subscriptions?.length===0&&<p>No subscriptions reported.</p>}
         {subscriptions?.map(s=><div key={s.id} className="box"><b>{s.plan}</b> — {s.amountLabel}<p>{s.status==="cancelled"?"Cancelled":"Renews "+(s.renewsAt??"unknown")}</p>
           {s.status!=="cancelled"&&(s.store==="direct"?<button disabled={busy} onClick={()=>void cancelSubscription(s)}>Cancel subscription</button>:<p>Manage through {s.store}: {s.manageUrl&&<a href={s.manageUrl}>Subscription settings</a>}</p>)}</div>)}</section>
       <section><h2>Your data</h2>
         <p>This export contains Identity account records and any configured additions. It does not certify a complete export from every product.</p>
         <button onClick={exportData}>Export Identity data</button></section>
-      <section><h2>Delete account</h2><DeletionReadiness key={session.user.id}/><p>Permanent deletion must first verify that connected subscriptions are cancelled and product data is removed.</p>
+      <section><h2>Delete account</h2><DeletionReadiness key={"deletion:"+session.user.id+":"+connectedAccountKey} session={session}/><p>Permanent deletion must first verify that connected subscriptions are cancelled and product data is removed.</p>
         <button className="danger" disabled={busy} onClick={()=>void deleteAccount()}>Delete my account</button></section>
     </>}
   </main>;

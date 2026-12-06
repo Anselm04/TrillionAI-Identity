@@ -1,0 +1,7 @@
+# Credential breach response (ID-080)
+
+No policy row means evidence-only. An independently authorized database operator may configure `identity_breach_response_policy` for an approved source: `review` emits an audit event for review; `revoke_customer_sessions` atomically removes existing customer sessions and emits an audit event. Owner and admin accounts always take the review path. Evidence replay does not revoke newly created sessions. No customer deletion, suspension, password changes or external notifications occur. All changes roll back if the transaction fails. The policy is not enabled by migration.
+
+Reference inspected: existing Identity `20261202000001_identity_owner_customer_session_revocation.sql` and its disposable test; Keycloak `services/src/main/java/org/keycloak/services/resources/admin/UserResource.java` (blob 30897417a4fe04ee1029a867852cdd0a595bbdb6) for subject-scoped authorization and audit; Appwrite `src/Appwrite/Platform/Modules/Users/Http/Users/Delete.php` for independent cleanup boundaries. Original SQL; no upstream copied.
+
+Production activation needs an approved independently signed real feed, verified account correlation, an authorized operator, policy approval and independent qualification. Session revocation does not by itself prevent a new login using a compromised credential; recovery and any account restrictions must follow the established procedures. Direct provider access-token expiry limitations remain. Tests are included in disposable PostgreSQL CI; do not claim live qualification.

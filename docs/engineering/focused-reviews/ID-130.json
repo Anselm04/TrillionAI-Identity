@@ -1,0 +1,278 @@
+{
+  "dependencies": [],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      ".github/workflows/identity-testlab-web-qualification.yml",
+      1,
+      44
+    ],
+    [
+      ".github/workflows/identity-validation.yml",
+      1,
+      117
+    ],
+    [
+      "flutter/test/email_sign_in_code_test.dart",
+      1,
+      46
+    ],
+    [
+      "flutter/test/identity_auth_test.dart",
+      321,
+      480
+    ],
+    [
+      "flutter/test/identity_native_passkeys_test.dart",
+      1,
+      160
+    ],
+    [
+      "flutter/test/identity_native_passkeys_test.dart",
+      161,
+      201
+    ],
+    [
+      "flutter/test/owner_step_up_context_test.dart",
+      1,
+      82
+    ],
+    [
+      "flutter/test/validation_test.dart",
+      1,
+      24
+    ],
+    [
+      "scripts/qualify-testlab-web.sh",
+      1,
+      78
+    ],
+    [
+      "scripts/test-native-auth-associations.py",
+      1,
+      88
+    ],
+    [
+      "web/scripts/passkey-browser-fixture-entry.mjs",
+      1,
+      32
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      1,
+      160
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      161,
+      320
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      321,
+      480
+    ],
+    [
+      "web/scripts/qualify-mounted-email-link.mjs",
+      481,
+      638
+    ],
+    [
+      "web/scripts/qualify-passkey-browser.mjs",
+      1,
+      159
+    ],
+    [
+      "web/test/production-web-policy.test.mjs",
+      1,
+      106
+    ]
+  ],
+  "integration": [
+    {
+      "end": 44,
+      "path": ".github/workflows/identity-testlab-web-qualification.yml",
+      "start": 19,
+      "symbol": "Read-only downstream job at fixed TestLab and explicit Identity revisions"
+    }
+  ],
+  "prior_qualification": [
+    {
+      "check_id": "web npm test",
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/production-web-policy.test.mjs"
+      ]
+    },
+    {
+      "check_id": "flutter test",
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/email_sign_in_code_test.dart",
+        "flutter/test/identity_auth_test.dart",
+        "flutter/test/identity_native_passkeys_test.dart",
+        "flutter/test/owner_step_up_context_test.dart",
+        "flutter/test/validation_test.dart"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/email_sign_in_code_test.dart",
+        "flutter/test/identity_auth_test.dart",
+        "flutter/test/identity_native_passkeys_test.dart",
+        "flutter/test/owner_step_up_context_test.dart",
+        "flutter/test/validation_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/production-web-policy.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity provides pinned Flutter widget and native-association regressions plus a separate exact-SDK downstream web gate. This is regression tooling, not signed-device or hosted product acceptance. A prior exact downstream run at 97cb1318 is retained separately in the build record, not relabeled as a new run.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "scripts/qualify-testlab-web.sh",
+    ".github/workflows/identity-testlab-web-qualification.yml",
+    "scripts/test-native-auth-associations.py",
+    "flutter/lib/**",
+    "flutter/test/**",
+    ".github/workflows/identity-validation.yml",
+    "web/test/production-web-policy.test.mjs",
+    "flutter/test/validation_test.dart",
+    "flutter/test/owner_step_up_context_test.dart",
+    "flutter/test/email_sign_in_code_test.dart",
+    "flutter/test/identity_auth_test.dart",
+    "web/scripts/passkey-browser-fixture-entry.mjs",
+    "web/scripts/qualify-passkey-browser.mjs",
+    "flutter/test/identity_native_passkeys_test.dart",
+    "web/scripts/qualify-mounted-email-link.mjs"
+  ],
+  "source": [
+    {
+      "end": 75,
+      "path": "scripts/qualify-testlab-web.sh",
+      "start": 47,
+      "symbol": "Verify dependency provenance, run analyzer/widgets and build with Identity enabled"
+    }
+  ],
+  "tests": [
+    {
+      "end": 75,
+      "path": "scripts/qualify-testlab-web.sh",
+      "start": 53,
+      "symbol": "Exact package assertion and executable Flutter checks"
+    },
+    {
+      "end": 84,
+      "path": "scripts/test-native-auth-associations.py",
+      "start": 43,
+      "symbol": "Exact callback paths, platform association metadata and malformed-link/signing denials"
+    },
+    {
+      "end": 91,
+      "path": ".github/workflows/identity-validation.yml",
+      "start": 87,
+      "symbol": "Native artifacts exercised in existing Flutter CI"
+    },
+    {
+      "end": 37,
+      "path": "web/test/production-web-policy.test.mjs",
+      "start": 11,
+      "symbol": "reference HTML production/serve boundary only"
+    },
+    {
+      "end": 22,
+      "path": "flutter/test/validation_test.dart",
+      "start": 8,
+      "symbol": "pinned Flutter signup min/max validation regression"
+    },
+    {
+      "end": 82,
+      "path": "flutter/test/owner_step_up_context_test.dart",
+      "start": 25,
+      "symbol": "pinned Flutter context regression for delayed verification"
+    },
+    {
+      "end": 46,
+      "path": "flutter/test/email_sign_in_code_test.dart",
+      "start": 6,
+      "symbol": "four pinned SDK fixture outcomes"
+    },
+    {
+      "end": 478,
+      "path": "flutter/test/identity_auth_test.dart",
+      "start": 436,
+      "symbol": "pinned Flutter SDK sign-in transport, malformed response and throttling tests"
+    },
+    {
+      "end": 32,
+      "path": "web/scripts/passkey-browser-fixture-entry.mjs",
+      "start": 1,
+      "symbol": "Virtual authenticator authenticates the same confirmed synthetic account; does not rerun device or product tests"
+    },
+    {
+      "end": 151,
+      "path": "web/scripts/qualify-passkey-browser.mjs",
+      "start": 101,
+      "symbol": "Mounted web provider/Identity flow passed. No downstream/signed-device evidence repeated."
+    },
+    {
+      "end": 201,
+      "path": "flutter/test/identity_native_passkeys_test.dart",
+      "start": 1,
+      "symbol": "Three native adapter tests with pinned SDK and synthetic platform/transport"
+    },
+    {
+      "end": 634,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 78,
+      "symbol": "Mounted browser same-account email-link login exercised; no signed or downstream retest"
+    },
+    {
+      "end": 313,
+      "path": "web/scripts/qualify-mounted-email-link.mjs",
+      "start": 106,
+      "symbol": "Mounted email link tab storage, reload and signed-out control; previous downstream evidence not rerun"
+    }
+  ]
+}

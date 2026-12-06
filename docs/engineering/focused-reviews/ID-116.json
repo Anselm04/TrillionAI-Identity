@@ -1,0 +1,222 @@
+{
+  "blockers": [
+    "Product-specific tenant data store isolation and production configuration remain installed-product acceptance; no other repository changed."
+  ],
+  "dependencies": [
+    {
+      "end": 79,
+      "path": "backend/src/guards.ts",
+      "start": 1,
+      "symbol": "Pinned provider account and active session verification"
+    },
+    {
+      "end": 675,
+      "path": "scripts/qualify-email-change-loopback.sh",
+      "start": 1,
+      "symbol": "Pinned isolated Auth and PostgREST fixture configuration"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
+  "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/server.ts",
+      801,
+      960
+    ],
+    [
+      "backend/src/server.ts",
+      961,
+      1120
+    ],
+    [
+      "backend/src/server.ts",
+      1121,
+      1280
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      1,
+      160
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      161,
+      320
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      321,
+      480
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      481,
+      640
+    ],
+    [
+      "scripts/qualify-email-change-loopback.sh",
+      641,
+      675
+    ],
+    [
+      "scripts/test-organisation-detail.sql",
+      1,
+      69
+    ],
+    [
+      "scripts/test-private-organisation-page.sql",
+      1,
+      65
+    ],
+    [
+      "supabase/migrations/20261113000001_identity_organisations.sql",
+      1,
+      75
+    ],
+    [
+      "supabase/migrations/20261206120012_identity_domain_join_owner_review.sql",
+      1,
+      52
+    ],
+    [
+      "supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql",
+      1,
+      28
+    ],
+    [
+      "supabase/migrations/20261206120020_identity_private_organisation_page.sql",
+      1,
+      27
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      1921,
+      2080
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2081,
+      2240
+    ],
+    [
+      "web/scripts/qualify-email-change-loopback.mjs",
+      2241,
+      2400
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [
+    {
+      "check_id": "disposable-postgresql",
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47588995034",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-organisation-detail.sql",
+        "scripts/test-private-organisation-page.sql"
+      ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-organisation-detail.sql",
+        "scripts/test-private-organisation-page.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity derives organisation scope from provider-verified account/session and membership. Invite and verified-domain intake do not grant access by themselves. A user does not gain access by owning the email domain.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/guards.ts",
+    "backend/src/server.ts",
+    "scripts/qualify-email-change-loopback.sh",
+    "scripts/test-organisation-detail.sql",
+    "scripts/test-private-organisation-page.sql",
+    "supabase/migrations/20261113000001_identity_organisations.sql",
+    "supabase/migrations/20261206120012_identity_domain_join_owner_review.sql",
+    "supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql",
+    "supabase/migrations/20261206120020_identity_private_organisation_page.sql",
+    "web/scripts/qualify-email-change-loopback.mjs"
+  ],
+  "source": [
+    {
+      "end": 1179,
+      "path": "backend/src/server.ts",
+      "start": 944,
+      "symbol": "Verified domain intake, scoped listing and details, independent member and invitation boundaries"
+    },
+    {
+      "end": 75,
+      "path": "supabase/migrations/20261113000001_identity_organisations.sql",
+      "start": 1,
+      "symbol": "Organisation and membership storage and policies"
+    },
+    {
+      "end": 28,
+      "path": "supabase/migrations/20261206120019_identity_scoped_organisation_detail.sql",
+      "start": 1,
+      "symbol": "Atomic caller-scoped tenant detail"
+    },
+    {
+      "end": 27,
+      "path": "supabase/migrations/20261206120020_identity_private_organisation_page.sql",
+      "start": 1,
+      "symbol": "Bounded caller membership projection"
+    },
+    {
+      "end": 52,
+      "path": "supabase/migrations/20261206120012_identity_domain_join_owner_review.sql",
+      "start": 1,
+      "symbol": "Tenant-owner review without automatic affiliation"
+    }
+  ],
+  "tests": [
+    {
+      "end": 69,
+      "path": "scripts/test-organisation-detail.sql",
+      "start": 1,
+      "symbol": "Snapshot isolation and exact caller-scoped detail"
+    },
+    {
+      "end": 65,
+      "path": "scripts/test-private-organisation-page.sql",
+      "start": 1,
+      "symbol": "Scoped cursor and session cases"
+    },
+    {
+      "end": 2306,
+      "path": "web/scripts/qualify-email-change-loopback.mjs",
+      "start": 2078,
+      "symbol": "Real disposable tenant and verified-domain request lifecycle and isolation"
+    }
+  ]
+}

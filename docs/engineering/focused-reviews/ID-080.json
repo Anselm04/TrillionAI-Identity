@@ -1,0 +1,127 @@
+{
+  "blockers": [
+    "Connect an approved source of verified credential-compromise events, exact principal matching and authorized alert/containment operations. The operator intake is available."
+  ],
+  "dependencies": [
+    {
+      "end": 15,
+      "path": "docs/engineering/password-storage-qualification.md",
+      "start": 9,
+      "symbol": "provider"
+    }
+  ],
+  "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
+  "gap": "Identity now accepts fresh operator-verified breach evidence from explicitly approved sources, deduplicates it and records the exact-account audit signal. Ongoing collection depends on an approved external feed and response contract.",
+  "historical_evidence": {
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "partial",
+  "inspected": [
+    [
+      "backend/src/server.ts",
+      161,
+      320
+    ],
+    [
+      "docs/engineering/password-storage-qualification.md",
+      1,
+      60
+    ],
+    [
+      "scripts/test-credential-breach-evidence.sql",
+      1,
+      28
+    ],
+    [
+      "supabase/migrations/20261206120028_identity_credential_breach_evidence.sql",
+      1,
+      55
+    ],
+    [
+      "web/src/identity-auth-client.ts",
+      1,
+      160
+    ]
+  ],
+  "integration": [],
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-credential-breach-evidence.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "external pending"
+    }
+  ],
+  "rationale": "Identity now accepts fresh operator-verified breach evidence from explicitly approved sources, deduplicates it and records the exact-account audit signal. Ongoing collection depends on an approved external feed and response contract.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "backend/src/server.ts",
+    "docs/engineering/password-storage-qualification.md",
+    "web/src/identity-auth-client.ts",
+    "supabase/migrations/20261206120028_identity_credential_breach_evidence.sql",
+    "scripts/test-credential-breach-evidence.sql"
+  ],
+  "searches": [
+    {
+      "expression": "breach|hibp|leaked.password|weak_password",
+      "matches": 17,
+      "paths": [
+        "backend/src",
+        "backend/scripts",
+        "sdk",
+        "web/src",
+        "flutter/lib",
+        "supabase",
+        "scripts",
+        ".github",
+        "docs"
+      ],
+      "revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08"
+    }
+  ],
+  "source": [
+    {
+      "end": 185,
+      "path": "backend/src/server.ts",
+      "start": 179,
+      "symbol": "weak_password"
+    },
+    {
+      "end": 24,
+      "path": "web/src/identity-auth-client.ts",
+      "start": 18,
+      "symbol": "registrationFeedback"
+    },
+    {
+      "end": 29,
+      "path": "supabase/migrations/20261206120028_identity_credential_breach_evidence.sql",
+      "start": 24,
+      "symbol": "create function public.identity_record_credential_breach"
+    }
+  ],
+  "source_blocker": "Connect an approved source of verified credential-compromise events, exact principal matching and authorized alert/containment operations. The operator intake is available.",
+  "tests": [
+    {
+      "end": 28,
+      "path": "scripts/test-credential-breach-evidence.sql",
+      "start": 24,
+      "symbol": "not audited exactly once"
+    }
+  ]
+}

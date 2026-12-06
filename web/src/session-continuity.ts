@@ -22,3 +22,11 @@ export function sameClientSession(
   // Tokens lacking session IDs are not considered continuous.
   return a!==null&&a===b;
 }
+
+/** A previously displayed login cannot transfer its private UI to another login. */
+export function presentedLoginReplaced(
+  before: ClientSessionSnapshot | null,
+  after: ClientSessionSnapshot | null,
+): boolean {
+  return before !== null && !sameClientSession(before, after);
+}
