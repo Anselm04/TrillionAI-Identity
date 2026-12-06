@@ -1,12 +1,14 @@
 import {createHash} from "node:crypto";
 import {z} from "zod";
+import {verifyAdministrativeFinality} from "../src/admin-erasure-finality.js";
 import {verifyErasureApproval} from "../src/admin-erasure-approval.js";
 import {readProductEvidenceFile} from "../src/product-lifecycle-evidence.js";
 const trustSchema=z.strictObject({issuer:z.url(),publicKeyPem:z.string().max(2048)});
 const expectedSchema=z.strictObject({operationId:z.uuid(),subjectId:z.uuid(),requesterId:z.uuid(),cleanupPlanSha256:z.string().regex(/^[a-f0-9]{64}$/)});
 async function main(){
  const [mode,trustPath,expectedPath,packetPath,signaturePath,...extra]=process.argv.slice(2);
- if((mode!=="--verify"&&mode!=="--apply"&&mode!=="--prepare"&&mode!=="--local-ready"&&mode!=="--abort")||!trustPath||!expectedPath||(mode==="--abort"?Boolean(packetPath||signaturePath):!packetPath||!signaturePath)||extra.length)throw Error("Invalid arguments");
+ const finality=mode==="--verify-finality";
+ if((!finality&&mode!=="--verify"&&mode!=="--apply"&&mode!=="--prepare"&&mode!=="--local-ready"&&mode!=="--abort")||!trustPath||!expectedPath||(mode==="--abort"?Boolean(packetPath||signaturePath):!packetPath||!signaturePath)||(finality?extra.length!==2:extra.length!==0))throw Error("Invalid arguments");
  const [trustBytes,expectedBytes,raw,signature]=await Promise.all([
  readProductEvidenceFile(trustPath,8192),readProductEvidenceFile(expectedPath,8192),
  mode==="--abort"?Promise.resolve(Buffer.alloc(0)):readProductEvidenceFile(packetPath!,8192),mode==="--abort"?Promise.resolve(Buffer.alloc(0)):readProductEvidenceFile(signaturePath!,64)]);
@@ -16,6 +18,14 @@ async function main(){
  if(mode==="--verify"){console.info(JSON.stringify({verified:true,recorded:false}));return;}
  if(process.env.IDENTITY_ERASURE_ISSUER!==trust.issuer||
  process.env.IDENTITY_ERASURE_PUBLIC_KEY_SHA256!==createHash("sha256").update(trust.publicKeyPem).digest("hex"))throw Error("Unenrolled authority");
+ if(finality){
+ if(!p)throw Error("Approval missing");
+ const [systems,evidence]=await Promise.all([
+   readProductEvidenceFile(extra[0]!,96_000),readProductEvidenceFile(extra[1]!,160_000)]);
+ const result=verifyAdministrativeFinality(p,systems,process.env.IDENTITY_ERASURE_FINALITY_TRUST_SHA256??"",evidence);
+ console.info(JSON.stringify({...result,localReadyChecked:false,deleted:false}));
+ return;
+ }
  const db=new URL(process.env.IDENTITY_ERASURE_DATABASE_URL??"");
  if(!["postgres:","postgresql:"].includes(db.protocol)||!db.hostname||db.search||db.hash)throw Error("Invalid operator database target");
  const {Client}=await import("pg");
