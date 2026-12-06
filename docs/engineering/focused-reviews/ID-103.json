@@ -4,9 +4,9 @@
   ],
   "dependencies": [
     {
-      "end": 43,
+      "end": 45,
       "path": "backend/src/config.ts",
-      "start": 43,
+      "start": 45,
       "symbol": "Owner lookup defaults off"
     },
     {
@@ -16,7 +16,7 @@
       "symbol": "Owner-only conditional console with session-scoped request"
     },
     {
-      "end": 75,
+      "end": 79,
       "path": "backend/src/guards.ts",
       "start": 1,
       "symbol": "Privileged guard and fresh verified MFA"
@@ -30,25 +30,25 @@
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
     [
       "backend/src/config.ts",
       1,
-      90
+      108
     ],
     [
       "backend/src/guards.ts",
       1,
-      75
+      79
     ],
     [
       "backend/src/server.ts",
-      1281,
-      1440
+      1441,
+      1600
     ],
     [
       "scripts/qualify-email-change-loopback.sh",
@@ -117,8 +117,7 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "b42bdf78df6f5f1832bed38e606b48b40f2080b3",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "disposable-postgresql",
       "command": "bash scripts/qualify-recovery-postgres.sh",
@@ -130,18 +129,32 @@
       "test_files": [
         "scripts/test-owner-customer-lookup.sql"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-owner-customer-lookup.sql"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "The approved exact-search capability is implemented for the global owner. Search by verified email or exact customer UUID returns only one customer UUID, with an audit. Broad enumeration and staff or tenant-owner directory access are not authorized by this workflow.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/config.ts",
     "backend/src/guards.ts",
@@ -157,9 +170,9 @@
   ],
   "source": [
     {
-      "end": 1396,
+      "end": 1476,
       "path": "backend/src/server.ts",
-      "start": 1372,
+      "start": 1452,
       "symbol": "Owner-only exact verified customer lookup; no directory"
     },
     {

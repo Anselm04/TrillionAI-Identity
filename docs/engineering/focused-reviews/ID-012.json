@@ -2,8 +2,8 @@
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
@@ -44,8 +44,7 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "backend npm run test:offline",
       "command": "backend npm run test:offline",
@@ -81,18 +80,54 @@
       "test_files": [
         "flutter/test/validation_test.dart"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/new-password-boundary.test.mjs"
+      ]
+    },
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/validation_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/validation.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "The email/password entry points check the email, Unicode code-point minimum and UTF-8 byte ceiling in the SDKs and at the API boundary. Additional input cases belong in qualification unless a concrete unsupported path is found.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/server.ts",
     "web/src/validation.ts",
@@ -103,15 +138,15 @@
   ],
   "source": [
     {
-      "end": 108,
+      "end": 116,
       "path": "backend/src/server.ts",
-      "start": 105,
+      "start": 111,
       "symbol": "authoritative API email and new-password validation"
     },
     {
-      "end": 165,
+      "end": 173,
       "path": "backend/src/server.ts",
-      "start": 162,
+      "start": 170,
       "symbol": "invalid input denied before provider signup"
     },
     {

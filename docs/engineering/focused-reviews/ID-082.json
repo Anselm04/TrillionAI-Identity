@@ -5,15 +5,15 @@
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
     [
       "backend/src/guards.ts",
       1,
-      75
+      79
     ],
     [
       "backend/src/server.ts",
@@ -22,8 +22,8 @@
     ],
     [
       "backend/src/server.ts",
-      161,
-      320
+      321,
+      480
     ],
     [
       "backend/test/account-http.test.mjs",
@@ -37,8 +37,7 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "backend npm run test:offline",
       "command": "backend npm run test:offline",
@@ -50,18 +49,32 @@
       "test_files": [
         "backend/test/account-http.test.mjs"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Trust boundaries use checked input schemas, bound PostgREST/RPC parameters and parsed origin/URL objects. This review covers those implementation patterns and does not claim every future extension is safe.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/guards.ts",
     "backend/src/server.ts",
@@ -88,15 +101,15 @@
   ],
   "source": [
     {
-      "end": 111,
+      "end": 119,
       "path": "backend/src/server.ts",
-      "start": 105,
+      "start": 111,
       "symbol": "const email"
     },
     {
-      "end": 308,
+      "end": 364,
       "path": "backend/src/server.ts",
-      "start": 306,
+      "start": 362,
       "symbol": "identity_session_active"
     },
     {

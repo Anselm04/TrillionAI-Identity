@@ -1,20 +1,34 @@
 {
   "blockers": [
-    "The approved phone, social, email-link and passkey modes have adapters. The username mode depends on ID-002 and ID-094."
+    "Enable approved customer username presentation and shared rate controls for the configured product."
   ],
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
-  "gap": "Username sign-in belongs to the separately held username work. Configured host and device acceptance remain pending.",
   "historical_evidence": {
-    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
-  "implementation": "partial",
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/server.ts",
       161,
       320
+    ],
+    [
+      "backend/test/optional-credential-controls.test.mjs",
+      1,
+      92
+    ],
+    [
+      "scripts/test-customer-username.sql",
+      1,
+      34
+    ],
+    [
+      "supabase/migrations/20261206120022_identity_customer_username.sql",
+      1,
+      53
     ],
     [
       "web/src/identity-auth-client.ts",
@@ -33,24 +47,49 @@
     ]
   ],
   "integration": [],
-  "owner_or_provider_contract_pending": true,
-  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "qualification": [
     {
+      "command": "backend npm run test:offline",
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/optional-credential-controls.test.mjs"
+      ]
+    },
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-customer-username.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
-  "rationale": "Phone and enabled social sign-in, magic links and passkeys are integrated with Supabase Auth.",
+  "rationale": "Verified customer usernames alias the existing provider password, bind the exact returned provider user and share login quota/CAPTCHA. Phone, social, email link and passkey paths remain.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/server.ts",
     "web/src/identity-auth-client.ts",
-    "web/src/passkey-context.ts"
+    "web/src/passkey-context.ts",
+    "supabase/migrations/20261206120022_identity_customer_username.sql",
+    "backend/test/optional-credential-controls.test.mjs",
+    "scripts/test-customer-username.sql"
   ],
   "searches": [
     {
@@ -84,9 +123,9 @@
       "symbol": "signInWithPhone:"
     },
     {
-      "end": 230,
+      "end": 238,
       "path": "backend/src/server.ts",
-      "start": 224,
+      "start": 232,
       "symbol": "app.post(\"/auth/passwordless/link\""
     },
     {
@@ -94,7 +133,32 @@
       "path": "web/src/passkey-context.ts",
       "start": 61,
       "symbol": "signInWithConfiguredPasskey"
+    },
+    {
+      "end": 297,
+      "path": "backend/src/server.ts",
+      "start": 292,
+      "symbol": "app.post(\"/auth/login/username\""
+    },
+    {
+      "end": 41,
+      "path": "supabase/migrations/20261206120022_identity_customer_username.sql",
+      "start": 36,
+      "symbol": "create function public.identity_resolve_customer_username"
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "end": 11,
+      "path": "backend/test/optional-credential-controls.test.mjs",
+      "start": 6,
+      "symbol": "username sign-in stays bound"
+    },
+    {
+      "end": 30,
+      "path": "scripts/test-customer-username.sql",
+      "start": 25,
+      "symbol": "current verified provider identity"
+    }
+  ]
 }

@@ -18,8 +18,8 @@
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "provider-delegated",
   "inspected": [
@@ -108,9 +108,7 @@
       "symbol": "Flutter binds current provider session"
     }
   ],
-  "prior_review_revision": "62f6e49747680f7908f40b449b0f22079c16ae60",
-  "provider": "Supabase Auth verified current user and provider identity list; optional provider social configuration remains off until qualified.",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "web npm test",
       "command": "web npm test",
@@ -135,18 +133,45 @@
       "test_files": [
         "flutter/test/connected_accounts_test.dart"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Supabase Auth verified current user and provider identity list; optional provider social configuration remains off until qualified.",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/connected_accounts_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/connected-account-load.test.mjs",
+        "web/test/connected-accounts.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "The reference clients use the captured session to display only fixed identity-provider labels. The bounded screen wait does not change provider transport, session or mutation behavior.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "flutter/lib/connected_accounts.dart",
     "flutter/lib/main.dart",

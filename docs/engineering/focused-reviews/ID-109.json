@@ -1,15 +1,14 @@
 {
   "blockers": [
-    "Approve which records may be restored and the product retention and erasure contract. Customer permanent deletion already enforces lifecycle and ownership."
+    "Approve soft-hold and restoration policy. Existing hard deletion needs real product erasure and billing receipts."
   ],
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
-  "gap": "No product-scoped soft-delete and restoration policy is exposed in the client or API.",
   "historical_evidence": {
-    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
-  "implementation": "partial",
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/server.ts",
@@ -17,29 +16,74 @@
       960
     ],
     [
+      "backend/src/server.ts",
+      961,
+      1120
+    ],
+    [
+      "backend/test/customer-lifecycle-holds.test.mjs",
+      1,
+      66
+    ],
+    [
+      "scripts/test-customer-account-pause.sql",
+      1,
+      47
+    ],
+    [
       "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
       1,
       56
+    ],
+    [
+      "supabase/migrations/20261206120024_identity_customer_account_pause.sql",
+      1,
+      41
     ]
   ],
   "integration": [],
-  "owner_or_provider_contract_pending": true,
-  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "qualification": [
     {
+      "command": "backend npm run test:offline",
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/customer-lifecycle-holds.test.mjs"
+      ]
+    },
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-customer-account-pause.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
-  "rationale": "Identity performs governed provider hard deletion only after lifecycle and ownership preflight.",
+  "rationale": "Opt-in soft deletion creates a reversible provider and Identity hold without erasure. Existing permanent deletion remains separately protected by ownership, billing, verified reauthentication, session revocation and product erasure.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/server.ts",
-    "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql"
+    "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
+    "supabase/migrations/20261206120024_identity_customer_account_pause.sql",
+    "backend/test/customer-lifecycle-holds.test.mjs",
+    "scripts/test-customer-account-pause.sql"
   ],
   "searches": [
     {
@@ -61,15 +105,15 @@
   ],
   "source": [
     {
-      "end": 847,
+      "end": 940,
       "path": "backend/src/server.ts",
-      "start": 841,
+      "start": 934,
       "symbol": "app.delete(\"/account\""
     },
     {
-      "end": 951,
+      "end": 1031,
       "path": "backend/src/server.ts",
-      "start": 904,
+      "start": 984,
       "symbol": "admin.auth.admin.deleteUser"
     },
     {
@@ -77,7 +121,38 @@
       "path": "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
       "start": 3,
       "symbol": "identity_product_erasure"
+    },
+    {
+      "end": 921,
+      "path": "backend/src/server.ts",
+      "start": 916,
+      "symbol": "path:\"/account/soft-delete\""
+    },
+    {
+      "end": 939,
+      "path": "backend/src/server.ts",
+      "start": 934,
+      "symbol": "app.delete(\"/account\""
+    },
+    {
+      "end": 8,
+      "path": "supabase/migrations/20261206120024_identity_customer_account_pause.sql",
+      "start": 3,
+      "symbol": "alter table public.identity_customer_suspensions"
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "end": 11,
+      "path": "backend/test/customer-lifecycle-holds.test.mjs",
+      "start": 6,
+      "symbol": "reversible soft deletion needs exact confirmation"
+    },
+    {
+      "end": 35,
+      "path": "scripts/test-customer-account-pause.sql",
+      "start": 30,
+      "symbol": "reversible deletion did not revoke"
+    }
+  ]
 }

@@ -12,15 +12,15 @@
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
     [
       "backend/src/guards.ts",
       1,
-      75
+      79
     ],
     [
       "backend/src/refresh-session-guard.ts",
@@ -29,8 +29,13 @@
     ],
     [
       "backend/src/server.ts",
-      161,
-      320
+      321,
+      480
+    ],
+    [
+      "backend/test/session-id.test.mjs",
+      1,
+      29
     ],
     [
       "scripts/qualify-email-change-loopback.sh",
@@ -69,37 +74,82 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+  "prior_qualification": [
+    {
+      "check_id": "provider-multiple-sessions",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-multiple",
+      "date": "2026-12-05",
+      "evidence": "Default policy allowed both fresh and prior sessions to renew under distinct original session IDs; unrelated account was unaffected.",
+      "exit_code": 0,
+      "record_tree": "1e9397a2f4abc827dfcfbf8ce8b4ba139d142692",
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "provider-single-session",
+      "command": "bash scripts/qualify-email-change-loopback.sh --qualify-session-single",
+      "date": "2026-12-05",
+      "evidence": "Second login received a different session. Optional provider single-session policy denied only older renewal; its already-issued in-window bearer remained bound to the old session.",
+      "exit_code": 0,
+      "record_tree": "1e9397a2f4abc827dfcfbf8ce8b4ba139d142692",
+      "revision": "c85c6c45dec00e05e782b84c1b4685e5009fd35a",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 102,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "A new disposable login receives a distinct session; renewal stays bound to its original session. [Evidence](session-expiry-qualification.md#concurrent-session-policy-43-48); browser/native storage and hosted acceptance remain open.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "current engineering fixture passed"
+  },
   "qualification": [
     {
+      "command": "backend npm run test:offline",
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/session-id.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "A fresh password login establishes a new provider session; Identity verifies a rotated bearer and never adopts an unrelated prior session.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/guards.ts",
     "backend/src/refresh-session-guard.ts",
     "backend/src/server.ts",
     "scripts/qualify-email-change-loopback.sh",
-    "web/scripts/qualify-email-change-loopback.mjs"
+    "web/scripts/qualify-email-change-loopback.mjs",
+    "backend/test/session-id.test.mjs"
   ],
   "source": [
     {
-      "end": 75,
+      "end": 79,
       "path": "backend/src/guards.ts",
       "start": 1,
       "symbol": "Provider-verified principal and checked active session"
     },
     {
-      "end": 310,
+      "end": 366,
       "path": "backend/src/server.ts",
-      "start": 277,
+      "start": 333,
       "symbol": "Refresh returns credentials only after independent principal/session validation"
     },
     {
@@ -115,6 +165,12 @@
       "path": "web/scripts/qualify-email-change-loopback.mjs",
       "start": 3006,
       "symbol": "Fresh login and original session identities under both Auth policies"
+    },
+    {
+      "end": 12,
+      "path": "backend/test/session-id.test.mjs",
+      "start": 7,
+      "symbol": "extracts session only"
     }
   ]
 }

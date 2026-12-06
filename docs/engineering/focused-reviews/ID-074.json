@@ -1,6 +1,6 @@
 {
   "blockers": [
-    "Approve threshold, scope, anti-lockout-abuse controls and safe release policy before applying account-wide lockouts."
+    "Authorize the password verification hook and configure the threshold, window and duration under approved policy."
   ],
   "dependencies": [
     {
@@ -11,12 +11,11 @@
     }
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
-  "gap": "There is no separately configured per-account lockout state or automatic unlock workflow in Identity.",
   "historical_evidence": {
-    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
-  "implementation": "partial",
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/server.ts",
@@ -32,27 +31,56 @@
       "docs/engineering/account-state-qualification.md",
       1,
       29
+    ],
+    [
+      "scripts/test-password-risk-policy.sql",
+      1,
+      54
+    ],
+    [
+      "supabase/migrations/20261206120021_identity_password_risk_policy.sql",
+      1,
+      133
+    ],
+    [
+      "supabase/migrations/20261206120026_identity_enterprise_password_expiry.sql",
+      1,
+      89
     ]
   ],
   "integration": [],
-  "owner_or_provider_contract_pending": true,
-  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "qualification": [
     {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-password-risk-policy.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
-  "rationale": "Shared source and account/source quotas throttle credential attempts, and the disposable Auth fixture verifies provider account blocking.",
+  "rationale": "Opt-in official provider verification hook atomically tracks customer/account password failures and expires lockouts without disclosing account state or revoking unrelated sessions.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/server.ts",
     "backend/src/shared-rate.ts",
-    "docs/engineering/account-state-qualification.md"
+    "docs/engineering/account-state-qualification.md",
+    "supabase/migrations/20261206120021_identity_password_risk_policy.sql",
+    "supabase/migrations/20261206120026_identity_enterprise_password_expiry.sql",
+    "scripts/test-password-risk-policy.sql"
   ],
   "searches": [
     {
@@ -74,9 +102,9 @@
   ],
   "source": [
     {
-      "end": 119,
+      "end": 127,
       "path": "backend/src/server.ts",
-      "start": 115,
+      "start": 123,
       "symbol": "async function permitAccountAttempt"
     },
     {
@@ -84,7 +112,26 @@
       "path": "backend/src/shared-rate.ts",
       "start": 58,
       "symbol": "accountRateOutcome"
+    },
+    {
+      "end": 31,
+      "path": "supabase/migrations/20261206120021_identity_password_risk_policy.sql",
+      "start": 26,
+      "symbol": "create function public.identity_password_verification_attempt"
+    },
+    {
+      "end": 59,
+      "path": "supabase/migrations/20261206120026_identity_enterprise_password_expiry.sql",
+      "start": 54,
+      "symbol": "risk := public.identity_record_password_risk"
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "end": 36,
+      "path": "scripts/test-password-risk-policy.sql",
+      "start": 31,
+      "symbol": "affected another account"
+    }
+  ]
 }

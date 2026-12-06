@@ -12,8 +12,8 @@
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "1a86e3cc1669b473dec0fed3897079a8d5a15027",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
@@ -55,7 +55,7 @@
     [
       "scripts/qualify-recovery-postgres.sh",
       1,
-      103
+      126
     ],
     [
       "supabase/migrations/20261128000003_identity_rate_windows.sql",
@@ -69,8 +69,7 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "1a86e3cc1669b473dec0fed3897079a8d5a15027",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "backend npm run test:offline",
       "command": "backend npm run test:offline",
@@ -83,18 +82,33 @@
         "backend/test/shared-rate-http.test.mjs",
         "backend/test/shared-rate.test.mjs"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/shared-rate-http.test.mjs",
+        "backend/test/shared-rate.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Application quotas use bounded local and opt-in shared PostgreSQL controls, with separate fixed and rolling admission. Shared storage uncertainty does not become a successful admission.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     ".github/workflows/identity-validation.yml",
     "backend/src/server.ts",
@@ -109,9 +123,9 @@
   ],
   "source": [
     {
-      "end": 126,
+      "end": 134,
       "path": "backend/src/server.ts",
-      "start": 77,
+      "start": 80,
       "symbol": "API local and shared defensive quotas and bounded refusal"
     },
     {

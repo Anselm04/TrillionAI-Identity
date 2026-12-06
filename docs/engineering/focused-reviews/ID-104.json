@@ -5,15 +5,15 @@
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
     [
       "backend/src/server.ts",
-      1281,
-      1440
+      1441,
+      1600
     ],
     [
       "supabase/migrations/20261206120007_identity_owner_customer_suspension.sql",
@@ -47,8 +47,7 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "1a8801f27133339d78a0a0ad70567ca006d06ddb",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "web npm test",
       "command": "web npm test",
@@ -60,18 +59,32 @@
       "test_files": [
         "web/test/owner-customer-suspension.test.mjs"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/owner-customer-suspension.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "The approved owner workflow can suspend an exact customer account after fresh privileged verification with a verified audit result. The reference browser does not treat an unrelated successful HTTP response as confirmation.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/guards.ts",
     "backend/src/server.ts",
@@ -87,9 +100,9 @@
   ],
   "source": [
     {
-      "end": 1433,
+      "end": 1513,
       "path": "backend/src/server.ts",
-      "start": 1396,
+      "start": 1476,
       "symbol": "Session and privileged owner enforced server-side"
     },
     {

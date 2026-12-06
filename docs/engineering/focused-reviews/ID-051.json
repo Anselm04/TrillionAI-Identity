@@ -12,8 +12,8 @@
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
@@ -94,8 +94,7 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "abcf1cbe5fa558c5386995ba631c6179e789bd15",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "backend npm run test:offline",
       "command": "backend npm run test:offline",
@@ -131,18 +130,54 @@
       "test_files": [
         "flutter/test/validation_test.dart"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/new-password-boundary.test.mjs"
+      ]
+    },
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/validation_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/validation.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "The Identity new-password boundary uses Unicode code points and an independent UTF-8 byte limit.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/server.ts",
     "backend/test/new-password-boundary.test.mjs",
@@ -155,21 +190,21 @@
   ],
   "source": [
     {
-      "end": 108,
+      "end": 116,
       "path": "backend/src/server.ts",
-      "start": 104,
+      "start": 107,
       "symbol": "New password server rule"
     },
     {
-      "end": 185,
+      "end": 193,
       "path": "backend/src/server.ts",
-      "start": 162,
+      "start": 170,
       "symbol": "Identity forwards only validated signup through the configured Auth service"
     },
     {
-      "end": 340,
+      "end": 413,
       "path": "backend/src/server.ts",
-      "start": 333,
+      "start": 406,
       "symbol": "Current-password change uses the same new-password rule"
     },
     {

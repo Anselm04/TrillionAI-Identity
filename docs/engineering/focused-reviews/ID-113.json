@@ -5,8 +5,8 @@
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
@@ -17,8 +17,8 @@
     ],
     [
       "backend/src/server.ts",
-      961,
-      1120
+      1121,
+      1280
     ],
     [
       "flutter/lib/invitation_receipt.dart",
@@ -87,8 +87,7 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "web npm test",
       "command": "web npm test",
@@ -112,18 +111,43 @@
       "test_files": [
         "flutter/test/organisation_invitation_receipts_test.dart"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/organisation_invitation_receipts_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/invitation-receipt.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Identity implements scoped issuance, verified recipient acceptance once, and pending revocation. The reference web and native views do not disclose a private code for an incomplete or obsolete receipt.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/authz.ts",
     "backend/src/config.ts",
@@ -159,9 +183,9 @@
   ],
   "source": [
     {
-      "end": 1100,
+      "end": 1180,
       "path": "backend/src/server.ts",
-      "start": 1057,
+      "start": 1137,
       "symbol": "Caller-scoped private invitation listing, issue, exact verified-recipient acceptance and revocation"
     },
     {

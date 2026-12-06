@@ -1,15 +1,14 @@
 {
   "blockers": [
-    "Approve a device identity, retention and recognition policy. Existing native local unlock and session inventory are separate from server trust. Continue to require privileged TOTP."
+    "Qualify protected per-installation Ed25519 key storage, enrollment UI, rotation and device loss in the installed products."
   ],
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
-  "gap": "No server-vouched remembered-device credential currently exists.",
   "historical_evidence": {
-    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
-  "implementation": "partial",
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/authz.ts",
@@ -17,29 +16,75 @@
       29
     ],
     [
+      "backend/src/trusted-device-routes.ts",
+      1,
+      96
+    ],
+    [
+      "backend/test/trusted-device-http.test.mjs",
+      1,
+      67
+    ],
+    [
       "flutter/lib/identity_native_local_unlock.dart",
       1,
       160
+    ],
+    [
+      "scripts/test-trusted-devices.sql",
+      1,
+      34
+    ],
+    [
+      "supabase/migrations/20261206120027_identity_trusted_devices.sql",
+      1,
+      133
     ]
   ],
   "integration": [],
-  "owner_or_provider_contract_pending": true,
-  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "qualification": [
     {
+      "command": "backend npm run test:offline",
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/trusted-device-http.test.mjs"
+      ]
+    },
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-trusted-devices.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
-  "rationale": "There is local device unlock for a captured session, but its result does not confer server-side trust or an MFA exception.",
+  "rationale": "Trusted devices use registered Ed25519 proof with expiring account/session/operation challenges, explicit revocation and no authority to replace provider MFA.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/authz.ts",
-    "flutter/lib/identity_native_local_unlock.dart"
+    "flutter/lib/identity_native_local_unlock.dart",
+    "backend/src/trusted-device-routes.ts",
+    "supabase/migrations/20261206120027_identity_trusted_devices.sql",
+    "backend/test/trusted-device-http.test.mjs",
+    "scripts/test-trusted-devices.sql"
   ],
   "searches": [
     {
@@ -71,7 +116,32 @@
       "path": "backend/src/authz.ts",
       "start": 12,
       "symbol": "function checkAccess"
+    },
+    {
+      "end": 25,
+      "path": "backend/src/trusted-device-routes.ts",
+      "start": 20,
+      "symbol": "function signedChallenge"
+    },
+    {
+      "end": 71,
+      "path": "supabase/migrations/20261206120027_identity_trusted_devices.sql",
+      "start": 66,
+      "symbol": "create function public.identity_complete_trusted_device"
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "end": 12,
+      "path": "backend/test/trusted-device-http.test.mjs",
+      "start": 7,
+      "symbol": "trusted-device enrollment verifies"
+    },
+    {
+      "end": 30,
+      "path": "scripts/test-trusted-devices.sql",
+      "start": 25,
+      "symbol": "proof replay"
+    }
+  ]
 }

@@ -5,8 +5,8 @@
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
@@ -29,11 +29,6 @@
       "backend/src/server.ts",
       1,
       160
-    ],
-    [
-      "backend/src/server.ts",
-      641,
-      800
     ],
     [
       "backend/src/server.ts",
@@ -88,8 +83,7 @@
   ],
   "inspection_note": "The checklist still lists the full business requirement as partial because hosted operation, product-specific data, retention and related release acceptance are separate.",
   "integration": [],
-  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "web npm test",
       "command": "web npm test",
@@ -113,18 +107,43 @@
       "test_files": [
         "flutter/test/account_export_receipt_test.dart"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/account_export_receipt_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/account-export-receipt.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Within Identity-owned scope, the API exports the verified account and scoped records, withholds incomplete collection and audits success. Both reference handoffs compare the returned subject with the captured session account. The export explicitly disclaims comprehensive host coverage.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/account-export-reader.ts",
     "backend/src/account-lifecycle.ts",
@@ -163,15 +182,15 @@
   ],
   "source": [
     {
-      "end": 49,
+      "end": 52,
       "path": "backend/src/server.ts",
-      "start": 49,
+      "start": 52,
       "symbol": "Global no-store on Identity API"
     },
     {
-      "end": 840,
+      "end": 913,
       "path": "backend/src/server.ts",
-      "start": 767,
+      "start": 840,
       "symbol": "Session-bound policy pages, authenticated export, audit and attachment response"
     },
     {

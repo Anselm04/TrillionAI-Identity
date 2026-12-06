@@ -12,8 +12,8 @@
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
@@ -76,29 +76,79 @@
       "web/src/mfa-factor-selection.ts",
       1,
       17
+    ],
+    [
+      "web/test/identity-auth-client.test.mjs",
+      1,
+      160
     ]
   ],
   "integration": [],
-  "prior_review_revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+  "prior_qualification": [
+    {
+      "check_id": "mounted-primary-authenticator",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-mounted-magic-link",
+      "date": "2026-12-05",
+      "evidence": "Mounted client enrolled primary TOTP, withheld protected UI after password-only sign-in, then verified a fresh provider code and restored the requested account.",
+      "exit_code": 0,
+      "record_tree": "9ce9a3ddcdc8d3edd7e711067eec31766587c099",
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "provider-independent-backup-authenticator",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-backup-totp",
+      "date": "2026-12-05",
+      "evidence": "Actual disposable Auth rejected AAL1 factor changes and accepted the independent backup proof; after authorized primary removal, the verified backup remained.",
+      "exit_code": 0,
+      "record_tree": "9ce9a3ddcdc8d3edd7e711067eec31766587c099",
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 128,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "Disposable Auth denied AAL1 add/remove and preserved the verified backup after AAL2 primary removal. Hosted and signed-device acceptance remain open.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "current engineering fixture passed"
+  },
   "qualification": [
     {
+      "command": "web npm test",
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/identity-auth-client.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "The pinned provider controls enrollment and removal; the disposable authorization boundary keeps the independent verified backup valid.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "scripts/qualify-email-change-loopback.sh",
     "web/scripts/qualify-email-change-loopback.mjs",
     "web/scripts/qualify-mounted-email-link.mjs",
     "web/src/App.tsx",
     "web/src/authenticator-code-form.ts",
-    "web/src/mfa-factor-selection.ts"
+    "web/src/mfa-factor-selection.ts",
+    "web/test/identity-auth-client.test.mjs"
   ],
   "source": [
     {
@@ -132,6 +182,12 @@
       "path": "web/scripts/qualify-email-change-loopback.mjs",
       "start": 691,
       "symbol": "Actual disposable provider primary and backup factor lifecycle"
+    },
+    {
+      "end": 120,
+      "path": "web/test/identity-auth-client.test.mjs",
+      "start": 115,
+      "symbol": "authenticator removal delegates"
     }
   ]
 }
