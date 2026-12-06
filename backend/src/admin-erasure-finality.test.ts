@@ -95,7 +95,7 @@ it("runs the existing operator command without database access and reports no de
       IDENTITY_ERASURE_FINALITY_TRUST_SHA256: hash(f.trust) } });
     expect(JSON.parse(out)).toEqual({
       verifiedReceipts: 2, validUntil: JSON.parse(JSON.parse(f.bundle).receipts[0].body).expiresAt,
-      localReadyChecked: false, deleted: false,
+      bundleSha256: hash(f.bundle), localReadyChecked: false, deleted: false,
     });
   } finally {
     rmSync(folder, { recursive: true, force: true });

@@ -23,7 +23,7 @@ async function main(){
  const [systems,evidence]=await Promise.all([
    readProductEvidenceFile(extra[0]!,96_000),readProductEvidenceFile(extra[1]!,160_000)]);
  const result=verifyAdministrativeFinality(p,systems,process.env.IDENTITY_ERASURE_FINALITY_TRUST_SHA256??"",evidence);
- console.info(JSON.stringify({...result,localReadyChecked:false,deleted:false}));
+ console.info(JSON.stringify({...result,bundleSha256:createHash("sha256").update(evidence).digest("hex"),localReadyChecked:false,deleted:false}));
  return;
  }
  const db=new URL(process.env.IDENTITY_ERASURE_DATABASE_URL??"");

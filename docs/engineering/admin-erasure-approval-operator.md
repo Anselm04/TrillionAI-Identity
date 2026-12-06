@@ -40,3 +40,23 @@ signatures plus exact account, operation and freeze binding, reusing the existin
 signed approval and bounded operator-file reader. No upstream source was copied.
 Destination baseline: `28f9227692c8aeca34755c472d6ddf2547799a19`. Synthetic
 coverage includes the operator entry point and requires no external credentials.
+
+## Local fence while a provider outcome is unresolved
+
+The operator-only execution reservation rechecks local readiness and stores
+the digest and validity deadline of an already-verified evidence bundle with
+one audit event. Preparation remains cancellable before reservation. Once
+reserved, the same operation cannot be replayed or cancelled and the local
+freeze stays in place. This reservation has no public runtime grants, is not
+wired to a live operator mode, and cannot delete, unfreeze, or claim external
+finality. A provider-backed finalizer and explicit reconciliation of uncertain
+outcomes are required before enabling it.
+
+Reference: [Supabase Auth `internal/api/admin.go`](https://github.com/supabase/auth/blob/de07a71a7245e11076c5cc385afd6cd55b71ef76/internal/api/admin.go#L594-L650),
+commit `de07a71a7245e11076c5cc385afd6cd55b71ef76`, MIT license. Its provider-side
+audit and mutation run in one transaction; the normal admin API has no
+Identity-operation or external fence input. The original Identity migration
+therefore serializes its own checks and state transition without wiring that
+API as a substitute. Destination baseline `38430d8cecd83449f70bcb268d6ba4ec37d9c25b`;
+the disposable PostgreSQL suite checks preservation, replay, expiry,
+cancellation and denied runtime grants. No upstream code copied.
