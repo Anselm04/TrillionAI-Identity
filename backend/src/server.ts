@@ -39,6 +39,7 @@ import { recoveryReviewInput, mayAttestRecoveryReview } from "./mfa-recovery-rev
 import { assessmentCaseId, assessRecoveryEvidence } from "./mfa-recovery-assessment.js";
 import { mayRejectRecovery, recoveryRejectionInput, recoveryRejectionCaseId } from "./mfa-recovery-rejection.js";
 import { loadRecoveryFactorPreview } from "./mfa-recovery-reset-preview.js";
+import { registerRecoveryCodeRoutes } from "./recovery-code-routes.js";
 
 class BrowserOriginDenied extends Error {}
 
@@ -102,7 +103,10 @@ function distributedLimiter(req:Request,res:Response,next:NextFunction){
  })().catch(next);
 }
 const limiter=[localLimiter,distributedLimiter];
+registerRecoveryCodeRoutes(app,limiter);
 const email = z.string().trim().email().max(254).transform(v => v.toLowerCase());
+const username = z.string().trim().regex(/^[A-Za-z][A-Za-z0-9_]{2,31}$/).transform(value => value.toLowerCase());
+const usernameMapping = z.strictObject({ user_id: z.uuid(), email });
 const captchaToken = z.string().min(1).max(8192).refine(value => !/\s/.test(value)).optional();
 // Supabase Auth bcrypt accepts no more than 72 UTF-8 bytes for a new password.
 const newPassword = z.string().min(12).refine(value => Buffer.byteLength(value,"utf8") <= 72);
@@ -253,7 +257,11 @@ app.post("/auth/login", limiter, wrap(async (req, res) => {
   const denied = { error: "invalid_credentials" };
   if (!v.success) { res.status(401).json(denied); return; }
   if(!await permitAccountAttempt(req,res,"login",v.data.email))return;
-  const { email: address, password, captchaToken: proof } = v.data;
+  await passwordSignIn(req,res,v.data);
+}));
+async function passwordSignIn(req:Request,res:Response,input:{email:string;password:string;captchaToken?:string},expectedId?:string) {
+  const denied = { error: "invalid_credentials" };
+  const { email: address, password, captchaToken: proof } = input;
   const { data, error } = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({ email: address, password,
     options: { captchaToken: proof } });
   if (error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
@@ -263,7 +271,9 @@ app.post("/auth/login", limiter, wrap(async (req, res) => {
   // Keep the public credential response uniform without weakening the provider's
   // verification gate or translating throttling and outages into bad passwords.
   if (error || !data.session || !data.user?.email_confirmed_at ||
-      !authenticatedPermanentIdentity(data.session.access_token, data.user.id, data.user.is_anonymous)) {
+      !authenticatedPermanentIdentity(data.session.access_token, data.user.id, data.user.is_anonymous) ||
+      (expectedId !== undefined && data.user.id !== expectedId)) {
+    if (expectedId && data.session) await confirmProviderLogout("local",data.session.access_token);
     res.status(401).json(denied);
     if (config.IDENTITY_LOGIN_DENIAL_SIGNAL) {
       void observePasswordDenial(config.IDENTITY_RATE_SECRET??"",ipKeyGenerator(req.ip??""),error);
@@ -273,7 +283,49 @@ app.post("/auth/login", limiter, wrap(async (req, res) => {
   await audit("login", data.user.id);
   res.json({ access_token: data.session.access_token, refresh_token: data.session.refresh_token,
     expires_at: data.session.expires_at });
-}));
+}
+if (config.IDENTITY_CUSTOMER_USERNAME) {
+  app.post("/auth/login/username", limiter, wrap(async (req,res) => {
+    const parsed = z.strictObject({ username, password:z.string().max(128), captchaToken }).safeParse(req.body);
+    if (!parsed.success) { res.status(401).json({error:"invalid_credentials"}); return; }
+    const input = parsed.data;
+    if (!await permitAccountAttempt(req,res,"login",input.username)) return;
+    const mapping = await admin.rpc("identity_resolve_customer_username",{p_username:input.username})
+      .abortSignal(AbortSignal.timeout(4000));
+    if (mapping.error) { res.status(503).json({error:"authentication_unavailable"}); return; }
+    if (mapping.data === null) { res.status(401).json({error:"invalid_credentials"}); return; }
+    const account = usernameMapping.safeParse(mapping.data);
+    if (!account.success) { res.status(503).json({error:"authentication_unavailable"}); return; }
+    if (!await permitAccountAttempt(req,res,"login",account.data.email)) return;
+    await passwordSignIn(req,res,{...input,email:account.data.email},account.data.user_id);
+  }));
+  app.put("/account/username", limiter, guard(), wrap(async (req,res) => {
+    const p = principal(req);
+    if (p.role !== "customer" || !("email" in p.contact)) { res.status(403).json({error:"username_unavailable"}); return; }
+    const parsed = z.strictObject({ username, password:z.string().min(1).max(128), captchaToken }).safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({error:"invalid_username_request"}); return; }
+    if (!await permitAccountAttempt(req,res,"login",p.contact.email)) return;
+    const proof = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithPassword({
+      email:p.contact.email,password:parsed.data.password,options:{captchaToken:parsed.data.captchaToken},
+    });
+    if (proof.error?.status === 429) { res.status(429).json({error:"too_many_requests"}); return; }
+    if (isAuthRetryableFetchError(proof.error) || (proof.error && (proof.error.status??0)>=500)) {
+      res.status(503).json({error:"authentication_unavailable"}); return;
+    }
+    if (proof.data.session && !await confirmProviderLogout("local",proof.data.session.access_token)) {
+      res.status(502).json({error:"reauthentication_cleanup_failed"}); return;
+    }
+    if (proof.error || !proof.data.session || proof.data.user?.id !== p.uid) {
+      res.status(401).json({error:"current_password_invalid"}); return;
+    }
+    const result = await admin.rpc("identity_claim_customer_username",{
+      p_user:p.uid,p_session:p.sessionId,p_username:parsed.data.username,
+    }).abortSignal(AbortSignal.timeout(4000));
+    if (result.error || typeof result.data !== "boolean") { res.status(503).json({error:"username_unavailable"}); return; }
+    if (!result.data) { res.status(409).json({error:"username_unavailable"}); return; }
+    res.json({username:parsed.data.username});
+  }));
+}
 app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   const v = z.object({ refresh_token: refreshCredentialSchema }).safeParse(req.body);
   if (!v.success) { res.status(401).json({ error: "session_expired" }); return; }
