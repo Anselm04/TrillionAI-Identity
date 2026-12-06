@@ -114,3 +114,25 @@ dependency requirement. The enabled TestLab build remains pending against
 RC2 after a separately authorized compatible consumer resolution. The
 [RC2 checkpoint](rc2-engineering-checkpoint.json) pins the exact source and
 the historical and current engineering evidence available to TestLab.
+
+### Exact build inputs
+
+The enabled TestLab web qualification now materializes both package trees
+from the verified Git commits into disposable scratch directories. Every
+ordinary Git blob is checked against its object ID before use. Untracked
+files and changes found only in a working tree never reach the build.
+Unsupported link or submodule entries fail the qualification rather than
+being followed. The generated app resolves the scratch Identity package
+and still verifies that it has not silently selected the consumer's old
+pin. Both original repositories remain untouched.
+
+This follows the explicit input-key and provenance distinction in the
+[upstream setup-node cache implementation](https://github.com/actions/setup-node/blob/49933ea5288caeca8642d1e84afbd3f7d6820020/src/cache-restore.ts)
+(MIT, blob `af12ad83c205c6a94ec01c302e2e4e7b4fd08280`), without copying
+upstream code or relying on a cache. Local fixture tests demonstrate exact
+bytes, exclusion of dirty and untracked input, and safe refusal of a link.
+The full enabled Flutter build still runs only on the restricted standard
+public runner.
+
+
+Compatibility repair: TestLab PR #124 supplies the updated consumer manifest, toolchain and protected storage. The enabled qualification is pinned to that exact candidate, not a silently overridden dependency. Merge of this Identity PR requires the enabled build to pass.

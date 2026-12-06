@@ -23,20 +23,25 @@ test "$(flutter --version --machine | jq -r .frameworkVersion)" = '3.50.1'
 test "$(flutter --version --machine | jq -r .dartSdkVersion)" = '3.14.0'
 echo "Identity revision: $IDENTITY_SOURCE_REVISION"
 echo "TestLab revision: $TESTLAB_SOURCE_REVISION"
-# Keep all generated app scaffolding and lockfiles off the two checkout trees.
+python3 "$identity_root/scripts/test-materialize-qualification-tree.py"
+# Do not consume untracked files or working-tree-only contents from either
+# project. Verified blob snapshots, generated lockfiles, and scaffolding all
+# stay off both source checkouts.
+python3 "$identity_root/scripts/materialize-qualification-tree.py" "$identity_root" "$IDENTITY_SOURCE_REVISION" flutter "$work/identity"
+python3 "$identity_root/scripts/materialize-qualification-tree.py" "$testlab_root" "$TESTLAB_SOURCE_REVISION" frontend "$work/testlab"
 flutter create --no-pub --empty --platforms=web --project-name=trillionai_testlab "$work/app"
 # Keep TestLab's own analyzer configuration, not the generator's flutter_lints
 # include from the scaffold manifest we replace below.
-if [[ -f "$testlab_root/frontend/analysis_options.yaml" ]]; then
-  cp "$testlab_root/frontend/analysis_options.yaml" "$work/app/analysis_options.yaml"
+if [[ -f "$work/testlab/analysis_options.yaml" ]]; then
+  cp "$work/testlab/analysis_options.yaml" "$work/app/analysis_options.yaml"
 else
   rm -f -- "$work/app/analysis_options.yaml"
 fi
-cp -R "$testlab_root/frontend/lib/." "$work/app/lib/"
+cp -R "$work/testlab/lib/." "$work/app/lib/"
 mkdir -p "$work/app/test"
-cp -R "$testlab_root/frontend/test/." "$work/app/test/"
-cp "$testlab_root/frontend/pubspec.yaml" "$work/app/pubspec.yaml"
-python3 - "$identity_root/flutter" "$work/app/pubspec_overrides.yaml" <<'PY'
+cp -R "$work/testlab/test/." "$work/app/test/"
+cp "$work/testlab/pubspec.yaml" "$work/app/pubspec.yaml"
+python3 - "$work/identity" "$work/app/pubspec_overrides.yaml" <<'PY'
 import json, sys
 from pathlib import Path
 Path(sys.argv[2]).write_text(
@@ -46,7 +51,7 @@ PY
 cd -- "$work/app"
 flutter pub get
 # Fail if the resolver used TestLab's old git pin rather than the nominated SDK.
-python3 - "$identity_root/flutter" <<'PY'
+python3 - "$work/identity" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -58,7 +63,7 @@ if len(matches) != 1:
 uri = urlsplit(urljoin(config.as_uri(), matches[0]["rootUri"]))
 if uri.scheme != "file" or uri.netloc or Path(unquote(uri.path)).resolve() != Path(sys.argv[1]).resolve():
     sys.exit("TestLab did not resolve the nominated Identity checkout.")
-print("Resolved Identity from the nominated read-only checkout.")
+print("Resolved Identity from the tracked snapshot of the nominated checkout.")
 print("Resolved lockfile SHA-256:", hashlib.sha256(Path("pubspec.lock").read_bytes()).hexdigest())
 PY
 flutter analyze --no-fatal-infos --no-pub
