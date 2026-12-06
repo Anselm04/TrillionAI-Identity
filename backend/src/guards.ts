@@ -57,9 +57,9 @@ export function guard(required: Role = "customer", allowMfaPending = false): Req
       }
       const latestTotp = latestVerifiedTotpTimestamp(assurance.methods);
       let aal = role === "customer" && phone ? customerSmsAssurance(assurance, Boolean(factor)) : assurance.aal;
-      if (assurance.aal === "aal2" && !latestTotp && verifiedRecoveryCode(assurance.methods)) {
+      if (role === "customer" && assurance.aal === "aal2" && !latestTotp && verifiedRecoveryCode(assurance.methods)) {
         const recoveryFactor = user.factors?.some(f => (f.factor_type as string) === "recovery_code" && f.status === "verified");
-        aal = role === "customer" && factor && recoveryFactor && config.IDENTITY_CUSTOMER_RECOVERY_CODES ? "aal2" : "aal1";
+        aal = factor && recoveryFactor && config.IDENTITY_CUSTOMER_RECOVERY_CODES ? "aal2" : "aal1";
       }
       // The AAL comes from validated Supabase Auth (not an unverified JWT decode).
       if (!allowMfaPending || required !== "customer") {
