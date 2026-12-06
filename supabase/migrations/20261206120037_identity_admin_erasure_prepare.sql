@@ -17,6 +17,11 @@ begin
   if not public.identity_start_admin_erasure_freeze(p_operation,p_subject) then
    raise exception using errcode='P1051',message='erasure preparation refused';
   end if;
+  -- The subject row remains locked by the existing freeze until commit.
+  -- Revoke provider sessions using the canonical Auth session table.
+  delete from auth.sessions where user_id=p_subject;
+  insert into public.identity_audit_log(user_id,subject_user_id,action)
+  values(p_requester,p_subject,'admin_erasure_sessions_revoked');
  exception when sqlstate 'P1051' then
   -- The subtransaction rolls back approval consumption and its audit event.
   return false;
@@ -26,4 +31,21 @@ end;
 $fn$;
 revoke all on function public.identity_prepare_admin_erasure(uuid,uuid,uuid,uuid,text)
  from public,anon,authenticated,service_role,supabase_auth_admin;
+-- Reuse the provider session-creation gate pattern already used for
+-- customer suspension. Existing sessions are revoked in the preparation
+-- transaction; new sessions cannot be inserted while the freeze exists.
+create function public.identity_admin_erasure_session_gate()
+returns trigger language plpgsql security definer set search_path='' set lock_timeout='3s'
+as $gate$
+begin
+ perform 1 from auth.users where id=new.user_id for key share;
+ if not found or exists(select 1 from public.identity_admin_erasure_freezes where subject_id=new.user_id)
+ then raise exception using errcode='42501',message='Account authentication is unavailable'; end if;
+ return new;
+end;
+$gate$;
+revoke all on function public.identity_admin_erasure_session_gate()
+ from public,anon,authenticated,service_role,supabase_auth_admin;
+create trigger identity_admin_erasure_session_gate before insert on auth.sessions
+for each row execute function public.identity_admin_erasure_session_gate();
 commit;
