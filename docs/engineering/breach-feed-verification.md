@@ -16,3 +16,7 @@ is added. The adapter is not a deployed poller or live provider integration.
 A real source, correlation policy, operator scheduler and response policy
 remain required. ID-080 remains partial until those boundaries are delivered.
 Tests are included in backend Vitest; execution must be recorded from CI.
+
+## Operator command
+
+From backend, run `npm run import-breach-evidence -- --verify trust.json packet.json signature.bin` for offline verification. The independent operator can instead use `--apply` with IDENTITY_BREACH_ISSUER and IDENTITY_BREACH_DATABASE_URL configured for the authorized target. TLS certificate validation is mandatory. The database receipt must be exactly one row with recorded=true. No new database grants are created. A real provider and authorized account correlation remain activation prerequisites. Do not send raw credential material. The trust file must be controlled by the operator independently of incoming packets.
