@@ -1,20 +1,24 @@
 {
   "blockers": [
-    "Supply an authorized source and destination mapping and provider-approved credential transfer contract. Offline mapping preflight already exists."
+    "Provide the approved source signature key, exact inventory and product mappings. Activate verified re-enrollment in the named project. Direct transfer of authenticators or existing credentials requires separately approved provider contracts."
   ],
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
-  "gap": "Offline account-mapping preflight validates supplied account mapping before a controlled rollout. It does not import user passwords or apply a cross-issuer migration.",
   "historical_evidence": {
-    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
-  "implementation": "partial",
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/scripts/check-account-migration.ts",
       1,
       20
+    ],
+    [
+      "backend/scripts/import-migration-signup-evidence.ts",
+      1,
+      40
     ],
     [
       "backend/scripts/import-product-evidence.ts",
@@ -27,14 +31,34 @@
       55
     ],
     [
+      "backend/src/migration-signup-evidence.test.ts",
+      1,
+      20
+    ],
+    [
+      "backend/src/migration-signup-evidence.ts",
+      1,
+      38
+    ],
+    [
       "backend/src/product-lifecycle-evidence.ts",
       1,
       103
     ],
     [
+      "scripts/test-migration-signup-admissions.sql",
+      1,
+      33
+    ],
+    [
       "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
       1,
       56
+    ],
+    [
+      "supabase/migrations/20261206120030_identity_migration_signup_admissions.sql",
+      1,
+      58
     ]
   ],
   "integration": [
@@ -43,28 +67,61 @@
       "path": "backend/scripts/check-account-migration.ts",
       "start": 4,
       "symbol": "async function"
+    },
+    {
+      "end": 32,
+      "path": "backend/scripts/import-migration-signup-evidence.ts",
+      "start": 27,
+      "symbol": "identity_record_migration_signup_admissions"
     }
   ],
-  "owner_or_provider_contract_pending": true,
-  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "qualification": [
     {
+      "command": "backend npm test",
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/migration-signup-evidence.test.ts"
+      ]
+    },
+    {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-migration-signup-admissions.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
-  "rationale": "Offline account-mapping preflight validates supplied account mapping before a controlled rollout. It does not import user passwords or apply a cross-issuer migration.",
+  "rationale": "An authorized source can sign a bounded batch for re-enrollment through existing signup admission. The operator checks provenance and the exact issuer, the provider verifies mailbox ownership, and admission grants no credentials, tenants or product data.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/scripts/import-product-evidence.ts",
     "backend/src/product-lifecycle-evidence.ts",
     "supabase/migrations/20261130000002_identity_product_erasure_barrier.sql",
     "backend/src/account-migration-preflight.ts",
-    "backend/scripts/check-account-migration.ts"
+    "backend/scripts/check-account-migration.ts",
+    "backend/src/migration-signup-evidence.ts",
+    "backend/scripts/import-migration-signup-evidence.ts",
+    "supabase/migrations/20261206120030_identity_migration_signup_admissions.sql",
+    "backend/src/migration-signup-evidence.test.ts",
+    "scripts/test-migration-signup-admissions.sql"
   ],
   "searches": [
     {
@@ -108,7 +165,32 @@
       "path": "backend/src/account-migration-preflight.ts",
       "start": 23,
       "symbol": "export function"
+    },
+    {
+      "end": 23,
+      "path": "backend/src/migration-signup-evidence.ts",
+      "start": 18,
+      "symbol": "export function verifyMigrationSignupEvidence"
+    },
+    {
+      "end": 22,
+      "path": "supabase/migrations/20261206120030_identity_migration_signup_admissions.sql",
+      "start": 17,
+      "symbol": "create function public.identity_record_migration_signup_admissions"
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "end": 10,
+      "path": "backend/src/migration-signup-evidence.test.ts",
+      "start": 5,
+      "symbol": "fresh signed and exact"
+    },
+    {
+      "end": 33,
+      "path": "scripts/test-migration-signup-admissions.sql",
+      "start": 29,
+      "symbol": "failed batch inserted"
+    }
+  ]
 }

@@ -24,8 +24,8 @@
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "provider-delegated",
   "inspected": [
@@ -147,7 +147,7 @@
     [
       "backend/src/guards.ts",
       1,
-      75
+      79
     ],
     [
       "backend/src/refresh-session-guard.ts",
@@ -158,6 +158,11 @@
       "backend/src/server.ts",
       161,
       320
+    ],
+    [
+      "backend/src/server.ts",
+      321,
+      480
     ],
     [
       "backend/src/session-id.ts",
@@ -290,9 +295,7 @@
       "symbol": "export function createGuestEnabledSupabaseClient"
     }
   ],
-  "prior_review_revision": "3e72075bdab92e4e70572e3f012b7eca42976b39",
-  "provider": "Pinned Supabase Auth loopback and Supabase SDK; no hosted guest enablement or embedded product guest surface claimed.",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "web npm test",
       "command": "web npm test",
@@ -316,18 +319,44 @@
       "test_files": [
         "flutter/test/identity_auth_test.dart"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Pinned Supabase Auth loopback and Supabase SDK; no hosted guest enablement or embedded product guest surface claimed.",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/identity_auth_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/guest-account.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Default-off embedded guest sign-in and mailbox-verified conversion use the pinned Supabase Auth provider. The API refuses guest credentials and refresh, and the SDK requires a same-account pending conversion.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/package-lock.json",
     "backend/src/guards.ts",
@@ -350,15 +379,15 @@
       "symbol": "Authenticated permanent session and guest claim predicate"
     },
     {
-      "end": 75,
+      "end": 79,
       "path": "backend/src/guards.ts",
       "start": 1,
       "symbol": "Provider-verified guest credentials excluded from protected routes"
     },
     {
-      "end": 317,
+      "end": 373,
       "path": "backend/src/server.ts",
-      "start": 244,
+      "start": 252,
       "symbol": "Password credential issuance and refresh require permanent identity"
     },
     {

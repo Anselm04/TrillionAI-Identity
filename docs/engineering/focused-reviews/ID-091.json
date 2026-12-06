@@ -4,7 +4,7 @@
   ],
   "dependencies": [
     {
-      "end": 75,
+      "end": 79,
       "path": "backend/src/guards.ts",
       "start": 1,
       "symbol": "Verified current account guard"
@@ -30,20 +30,20 @@
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
     [
       "backend/src/guards.ts",
       1,
-      75
+      79
     ],
     [
       "backend/src/server.ts",
-      481,
-      640
+      641,
+      800
     ],
     [
       "backend/test/account-http.test.mjs",
@@ -102,8 +102,7 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "869b452fe2b11eac3ad6d02c657671c8816e6772",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "backend npm run test:offline",
       "command": "backend npm run test:offline",
@@ -139,18 +138,54 @@
       "test_files": [
         "flutter/test/profile_editor_test.dart"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "backend npm run test:offline",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/account-http.test.mjs"
+      ]
+    },
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/profile_editor_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/profile-editor-state.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Reference clients edit the authenticated display name only. Stored absence is distinct from timeout, and a save is not confirmed until the returned value agrees.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/guards.ts",
     "backend/src/server.ts",
@@ -166,9 +201,9 @@
   ],
   "source": [
     {
-      "end": 616,
+      "end": 689,
       "path": "backend/src/server.ts",
-      "start": 586,
+      "start": 659,
       "symbol": "Bounded caller-scoped profile reads and exact save acknowledgement"
     },
     {

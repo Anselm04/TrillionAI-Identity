@@ -5,8 +5,8 @@
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "provider-delegated",
   "inspected": [
@@ -43,35 +43,128 @@
   ],
   "integration": [
     {
-      "end": 180,
+      "end": 188,
       "path": "backend/src/server.ts",
-      "start": 162,
+      "start": 170,
       "symbol": "Canonical provider signup with controlled callback"
     }
   ],
-  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "prior_qualification": [
+    {
+      "check_id": "rc-signup-email",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-06",
+      "evidence": "Disposable Auth and Mailpit proved fresh verification reaches the original customer after confirmation; no hosted email or signed device ran.",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-registration-resend",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-05",
+      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
+      "exit_code": 0,
+      "record_tree": "f84a5ed9833c72fd84665188599b5203cced0c2e",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-signup-link-lifecycle",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-link-lifecycle",
+      "date": "2026-12-05",
+      "evidence": "Unused expired confirmation did not verify; fresh confirmation redeemed once for its original signup.",
+      "exit_code": 0,
+      "record_tree": "f84a5ed9833c72fd84665188599b5203cced0c2e",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-registration-resend",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-05",
+      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
+      "exit_code": 0,
+      "record_tree": "b0323929140942f8e8e6d85393d0e00a95ae2f45",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-signup-link-lifecycle",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-link-lifecycle",
+      "date": "2026-12-05",
+      "evidence": "Unused expired confirmation did not verify; fresh confirmation redeemed once for its original signup.",
+      "exit_code": 0,
+      "record_tree": "b0323929140942f8e8e6d85393d0e00a95ae2f45",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-registration-resend",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-05",
+      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
+      "exit_code": 0,
+      "record_tree": "d7c11c13cb798f5d1f49cb3881146b3f532a0df7",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-signup-link-lifecycle",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-link-lifecycle",
+      "date": "2026-12-05",
+      "evidence": "Unused expired confirmation did not verify; fresh confirmation redeemed once for its original signup.",
+      "exit_code": 0,
+      "record_tree": "d7c11c13cb798f5d1f49cb3881146b3f532a0df7",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-confirmed-registration",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-05",
+      "evidence": "Exact disposable Identity and Auth deny an unconfirmed signup without a token, verify the same original account with fresh email, allow authenticated login after confirmation, and preserve the original principal on duplicate.",
+      "exit_code": 0,
+      "record_tree": "e6cc2e3781fc9ee9e8982437aa6074e190715179",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-signup-confirmation-life",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-signup-link-lifecycle",
+      "date": "2026-12-05",
+      "evidence": "Unused expired confirmation did not verify its account. A fresh PKCE confirmation verified only its original signup and could not be used again.",
+      "exit_code": 0,
+      "record_tree": "e6cc2e3781fc9ee9e8982437aa6074e190715179",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 75,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "Disposable API rejects sign-in until a synthetic email verification reaches the exact HTTPS landing. [Evidence](api-signup-resend-qualification.md); hosted and rendered callbacks remain open.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "prior evidence retained; provider/product rerun pending"
+  },
   "provider": "Supabase Auth",
   "qualification": [
     {
-      "status": "targeted pass",
-      "check_id": "rc-signup-email",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
-      "evidence": "Disposable Auth and Mailpit proved fresh verification reaches the original customer after confirmation; no hosted email or signed device ran.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "date": "2026-12-06",
-      "exit_code": 0
-    },
-    {
-      "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Email verification is handled by the provider; Identity binds its own callback and distinguishes awaiting verification from a confirmed account.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/auth-provider-fetch.ts",
     "backend/src/config.ts",
@@ -98,9 +191,9 @@
   ],
   "source": [
     {
-      "end": 180,
+      "end": 188,
       "path": "backend/src/server.ts",
-      "start": 162,
+      "start": 170,
       "symbol": "Bound provider registration, neutral response and validation"
     },
     {

@@ -1,20 +1,19 @@
 {
   "blockers": [
-    "Approve the suspicious-success signal and authorized telemetry/alert destination. Repeated guarded password-denial detection already exists."
+    "Authorize the provider hook and route the private audit signal to the approved recipient or monitoring consumer."
   ],
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
-  "gap": "The default-off shared-quota signal detects repeated password denials for the guarded Identity password route. It does not classify suspicious successful sign-ins or delivered alerts.",
   "historical_evidence": {
-    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
-  "implementation": "partial",
+  "implementation": "implemented",
   "inspected": [
     [
       "backend/src/config.ts",
       1,
-      90
+      108
     ],
     [
       "backend/src/server.ts",
@@ -23,8 +22,8 @@
     ],
     [
       "backend/src/server.ts",
-      321,
-      480
+      481,
+      640
     ],
     [
       "backend/src/shared-rate.ts",
@@ -32,31 +31,54 @@
       73
     ],
     [
+      "scripts/test-password-risk-policy.sql",
+      1,
+      54
+    ],
+    [
       "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
       1,
       45
+    ],
+    [
+      "supabase/migrations/20261206120021_identity_password_risk_policy.sql",
+      1,
+      133
     ]
   ],
   "integration": [],
-  "owner_or_provider_contract_pending": true,
-  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
   "qualification": [
     {
+      "command": "bash scripts/qualify-recovery-postgres.sh",
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "scripts/test-password-risk-policy.sql"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
-  "rationale": "The default-off shared-quota signal detects repeated password denials for the guarded Identity password route. It does not classify suspicious successful sign-ins or delivered alerts.",
+  "rationale": "An opt-in provider policy records an auditable signal when an actual new session succeeds after a configured number of recent failed password proofs. Existing API denial signals remain available.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/server.ts",
     "backend/src/shared-rate.ts",
     "supabase/migrations/20261204000004_identity_recorded_password_signins.sql",
-    "backend/src/config.ts"
+    "backend/src/config.ts",
+    "supabase/migrations/20261206120021_identity_password_risk_policy.sql",
+    "scripts/test-password-risk-policy.sql"
   ],
   "searches": [
     {
@@ -78,9 +100,9 @@
   ],
   "source": [
     {
-      "end": 469,
+      "end": 542,
       "path": "backend/src/server.ts",
-      "start": 463,
+      "start": 536,
       "symbol": "recorded-password-sign-ins"
     },
     {
@@ -96,17 +118,30 @@
       "symbol": "accountRateOutcome"
     },
     {
-      "end": 56,
+      "end": 63,
       "path": "backend/src/config.ts",
-      "start": 49,
+      "start": 51,
       "symbol": "IDENTITY_LOGIN_DENIAL_SIGNAL:"
     },
     {
-      "end": 276,
+      "end": 289,
       "path": "backend/src/server.ts",
-      "start": 269,
+      "start": 283,
       "symbol": "void observePasswordDenial"
+    },
+    {
+      "end": 113,
+      "path": "supabase/migrations/20261206120021_identity_password_risk_policy.sql",
+      "start": 108,
+      "symbol": "create trigger identity_observe_password_risk_session"
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "end": 41,
+      "path": "scripts/test-password-risk-policy.sql",
+      "start": 36,
+      "symbol": "risk observation duplicated"
+    }
+  ]
 }

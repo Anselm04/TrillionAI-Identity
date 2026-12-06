@@ -5,8 +5,8 @@
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "provider-delegated",
   "inspected": [
@@ -38,9 +38,9 @@
   ],
   "integration": [
     {
-      "end": 211,
+      "end": 219,
       "path": "backend/src/server.ts",
-      "start": 198,
+      "start": 206,
       "symbol": "Provider resend for configured exact callback"
     },
     {
@@ -50,29 +50,92 @@
       "symbol": "Native provider resend"
     }
   ],
-  "prior_review_revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+  "prior_qualification": [
+    {
+      "check_id": "rc-signup-resend",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-06",
+      "evidence": "Disposable provider kept cooldown neutral, delivered fresh verification after cooldown and preserved the original account.",
+      "exit_code": 0,
+      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-registration-resend",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-05",
+      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
+      "exit_code": 0,
+      "record_tree": "f84a5ed9833c72fd84665188599b5203cced0c2e",
+      "revision": "fb4a0caf1d853e529d4afc30868f0b50b1aa234f",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-registration-resend",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-05",
+      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
+      "exit_code": 0,
+      "record_tree": "b0323929140942f8e8e6d85393d0e00a95ae2f45",
+      "revision": "f6f3cd67056aec19a6670611948a95951d3c3934",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-registration-resend",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-05",
+      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
+      "exit_code": 0,
+      "record_tree": "d7c11c13cb798f5d1f49cb3881146b3f532a0df7",
+      "revision": "8e66bed68ff8394e5181b57b220db5902744df06",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-registration-resend",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-05",
+      "evidence": "Exact disposable signup and resend stayed neutral during cooldown and verified only the original account.",
+      "exit_code": 0,
+      "record_tree": "e6cc2e3781fc9ee9e8982437aa6074e190715179",
+      "revision": "74b7474e64ffa4aef32f20f2ee1ee24955d6e247",
+      "status": "targeted pass"
+    },
+    {
+      "check_id": "disposable-registration-resend",
+      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
+      "date": "2026-12-05",
+      "evidence": "Exact disposable Auth/Identity kept resend cooldown neutral, verified the fresh confirmation and preserved the original principal on duplicate signup.",
+      "exit_code": 0,
+      "record_tree": "a6561cb514c49935da7bc307cc4f7809fc169cb3",
+      "revision": "0e25e4ca4035176760eaf4e7423021c95bd2c84a",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "prior_targeted_verification_disposition": {
+    "historical_checklist": {
+      "line": 76,
+      "path": "docs/engineering/identity-closeout-checklist.md",
+      "qualification_lead": "Disposable API keeps resend cooldown neutral and verifies delivery after cooldown. [Public form receipts](password-recovery-qualification.md#neutral-account-email-receipts) keep guidance neutral. Bounded [browser](password-recovery-qualification.md#browser-recovery-and-resend-deadlines) and [Flutter](password-recovery-qualification.md#flutter-recovery-and-resend-deadlines) requests stop waiting without automatic resend. Hosted mail remains open.",
+      "revision": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+    },
+    "previous_holder": "f26f5ebfe0606a87e09c13401791a63c798ddd17",
+    "prior_execution_recorded": true,
+    "state": "prior evidence retained; provider/product rerun pending"
+  },
   "provider": "Supabase Auth",
   "qualification": [
     {
-      "status": "targeted pass",
-      "check_id": "rc-signup-resend",
-      "command": "bash scripts/qualify-email-change-loopback.sh --include-api-signup-resend",
-      "evidence": "Disposable provider kept cooldown neutral, delivered fresh verification after cooldown and preserved the original account.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
       "date": "2026-12-06",
-      "exit_code": 0
-    },
-    {
-      "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Identity delegates verification mail to Supabase with neutral cooldown handling and bounded reference clients. A fresh valid link verifies the original account.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/auth-provider-fetch.ts",
     "backend/src/config.ts",
@@ -103,9 +166,9 @@
   ],
   "source": [
     {
-      "end": 211,
+      "end": 219,
       "path": "backend/src/server.ts",
-      "start": 198,
+      "start": 206,
       "symbol": "Verification resend invokes provider, preserves public receipt privacy"
     },
     {

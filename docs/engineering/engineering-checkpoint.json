@@ -132,19 +132,19 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "c8b6c68fa3bbb3a7956516b3a241f6c69315a69e"
+      "oid": "908a6197caa4574ffa3cd0577b03a444dc939496"
     },
     "backend/.env.example": {
       "chunks": [
         [
           1,
-          71
+          75
         ]
       ],
       "kind": "blob",
-      "lines": 71,
+      "lines": 75,
       "mode": "100644",
-      "oid": "fe47e05ad0d582b79c911e3a07489982d9eaaca1"
+      "oid": "7b73ee9d33fc6882901090c2bbae6d02d5b2499d"
     },
     "backend/package-lock.json": {
       "chunks": [
@@ -262,7 +262,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "0db818956206cb80ded0e469e4b53435c951a74e"
+      "oid": "0a926fb40f82011d7eb71758873c023fdf27314a"
     },
     "backend/scripts/assign-owner.ts": {
       "chunks": [
@@ -299,6 +299,18 @@
       "lines": 14,
       "mode": "100644",
       "oid": "2957378ab2788213abe9888014bf7652903bc66c"
+    },
+    "backend/scripts/import-migration-signup-evidence.ts": {
+      "chunks": [
+        [
+          1,
+          40
+        ]
+      ],
+      "kind": "blob",
+      "lines": 40,
+      "mode": "100644",
+      "oid": "dff6387d2728ca7e8fdc69544981763f1fb3b44d"
     },
     "backend/scripts/import-product-evidence.ts": {
       "chunks": [
@@ -424,7 +436,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "8629c3182257d7f8156ae77e37cece9b7215d280"
+      "oid": "ea7ffce490689dd0b4cc80fcfa9dddb6f83563c0"
     },
     "backend/src/account-export-reader.test.ts": {
       "chunks": [
@@ -634,13 +646,13 @@
       "chunks": [
         [
           1,
-          90
+          108
         ]
       ],
       "kind": "blob",
-      "lines": 90,
+      "lines": 108,
       "mode": "100644",
-      "oid": "691e39bb5321412dd7257b4762bca457df98a291"
+      "oid": "82cdaeb511c7a00b190ccbabb02087f923f20e41"
     },
     "backend/src/deletion.test.ts": {
       "chunks": [
@@ -718,13 +730,13 @@
       "chunks": [
         [
           1,
-          75
+          79
         ]
       ],
       "kind": "blob",
-      "lines": 75,
+      "lines": 79,
       "mode": "100644",
-      "oid": "6c6d1e47fe43de4ff167a707ff5c99e0d1f44675"
+      "oid": "f053b782eb308032c5ed5115a558e17ebd82e78b"
     },
     "backend/src/hooks.ts": {
       "chunks": [
@@ -946,13 +958,37 @@
       "chunks": [
         [
           1,
-          33
+          43
         ]
       ],
       "kind": "blob",
-      "lines": 33,
+      "lines": 43,
       "mode": "100644",
-      "oid": "f613ff4c193950b3747058705d73c24d573f6407"
+      "oid": "5c73e7d9a8c44f4edb72e4d6a4469cda69bfbf69"
+    },
+    "backend/src/migration-signup-evidence.test.ts": {
+      "chunks": [
+        [
+          1,
+          20
+        ]
+      ],
+      "kind": "blob",
+      "lines": 20,
+      "mode": "100644",
+      "oid": "5bf5a20a39c286b81af4c8b3c112b12c01f7cbd9"
+    },
+    "backend/src/migration-signup-evidence.ts": {
+      "chunks": [
+        [
+          1,
+          38
+        ]
+      ],
+      "kind": "blob",
+      "lines": 38,
+      "mode": "100644",
+      "oid": "9c3ce4f3e74064e47327cbdfade195e810f5bb15"
     },
     "backend/src/oauth-client-reconciliation.test.ts": {
       "chunks": [
@@ -1230,6 +1266,30 @@
       "mode": "100644",
       "oid": "b6969d6401a5069811b547fb771bf006f450946a"
     },
+    "backend/src/recovery-code-routes.ts": {
+      "chunks": [
+        [
+          1,
+          88
+        ]
+      ],
+      "kind": "blob",
+      "lines": 88,
+      "mode": "100644",
+      "oid": "9bf20d5c027703796cf3828837809120789bc011"
+    },
+    "backend/src/recovery-contact-routes.ts": {
+      "chunks": [
+        [
+          1,
+          68
+        ]
+      ],
+      "kind": "blob",
+      "lines": 68,
+      "mode": "100644",
+      "oid": "d8909aea906d04787f9422133c0bf2100d20c807"
+    },
     "backend/src/refresh-provider-fetch.test.ts": {
       "chunks": [
         [
@@ -1342,13 +1402,17 @@
         ],
         [
           1441,
-          1595
+          1600
+        ],
+        [
+          1601,
+          1675
         ]
       ],
       "kind": "blob",
-      "lines": 1595,
+      "lines": 1675,
       "mode": "100644",
-      "oid": "a8c9c646cdcf3cbe67e3609540cd74023fb06ecc"
+      "oid": "22c664c70c19731bf3c441d12c951cfa650f62bf"
     },
     "backend/src/service-credentials.ts": {
       "chunks": [
@@ -1506,6 +1570,18 @@
       "mode": "100644",
       "oid": "c5c8d1dfc4df7be4454a26245e1a41e1136bbb99"
     },
+    "backend/src/trusted-device-routes.ts": {
+      "chunks": [
+        [
+          1,
+          96
+        ]
+      ],
+      "kind": "blob",
+      "lines": 96,
+      "mode": "100644",
+      "oid": "a8c9d677b8eb4d1315c135c037e76f106de549de"
+    },
     "backend/src/verified-contact.test.ts": {
       "chunks": [
         [
@@ -1534,7 +1610,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "9ce14c20ae6f9f04848a3f86993c8ac76bfef652"
+      "oid": "5ee12bf63bbad8eab427e55f9ab29f8e661cfe74"
     },
     "backend/test/account-http.test.mjs": {
       "chunks": [
@@ -1599,6 +1675,18 @@
       "lines": 138,
       "mode": "100644",
       "oid": "af340604f85891f442af7cac47352c5a2f7ee6c2"
+    },
+    "backend/test/customer-lifecycle-holds.test.mjs": {
+      "chunks": [
+        [
+          1,
+          66
+        ]
+      ],
+      "kind": "blob",
+      "lines": 66,
+      "mode": "100644",
+      "oid": "94f7cade32708f6e9c65ed70bab702fc741dfb3e"
     },
     "backend/test/customer-sms-mfa-http.test.mjs": {
       "chunks": [
@@ -1677,6 +1765,18 @@
       "lines": 67,
       "mode": "100644",
       "oid": "0a7db189eea5fd9270998b55094d9f35377e05b8"
+    },
+    "backend/test/optional-credential-controls.test.mjs": {
+      "chunks": [
+        [
+          1,
+          92
+        ]
+      ],
+      "kind": "blob",
+      "lines": 92,
+      "mode": "100644",
+      "oid": "573821f133e1123c9450b9bc69a522e4647dca12"
     },
     "backend/test/owner-customer-lookup.test.mjs": {
       "chunks": [
@@ -1954,6 +2054,18 @@
       "mode": "100644",
       "oid": "65f31962bf491f919b58c8323011f5bc278f8561"
     },
+    "backend/test/trusted-device-http.test.mjs": {
+      "chunks": [
+        [
+          1,
+          67
+        ]
+      ],
+      "kind": "blob",
+      "lines": 67,
+      "mode": "100644",
+      "oid": "1970bf3d5caa6d38bf885aca6674210960358a0e"
+    },
     "backend/tsconfig.json": {
       "chunks": [
         [
@@ -1970,7 +2082,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "6d52606fc3c09ec108c49ba6360bafbb7842724d"
+      "oid": "9cf6194c46d8e4c1516c9c03578ba20f567d36eb"
     },
     "docs/APPROVED-IDENTITY-UI.md": {
       "chunks": [
@@ -2096,7 +2208,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "8665595009832ee8d2c78c4d90dfd05737a65c93"
+      "oid": "5a11b073e6975078f83a8184a13593c4f311bbe9"
     },
     "docs/engineering/account-state-qualification.md": {
       "chunks": [
@@ -2450,13 +2562,13 @@
       "chunks": [
         [
           1,
-          85
+          94
         ]
       ],
       "kind": "blob",
-      "lines": 85,
+      "lines": 94,
       "mode": "100644",
-      "oid": "cd9e527662bd4a30441bfcd7f4a779774707a7f3"
+      "oid": "4f4b145608576f5d32c18e2c67ecc21a988a423e"
     },
     "docs/engineering/completion-protocol.md": {
       "chunks": [
@@ -2570,13 +2682,29 @@
         ],
         [
           2561,
-          2638
+          2720
+        ],
+        [
+          2721,
+          2776
         ]
       ],
       "kind": "blob",
-      "lines": 2638,
+      "lines": 2776,
       "mode": "100644",
-      "oid": "29f3ecfc6314bfaa2607ebac412a9a209c451834"
+      "oid": "3a5a2191ca5d177edcd4c30613398c5c65375695"
+    },
+    "docs/engineering/customer-account-governance.md": {
+      "chunks": [
+        [
+          1,
+          91
+        ]
+      ],
+      "kind": "blob",
+      "lines": 91,
+      "mode": "100644",
+      "oid": "1bfd338373cce7816b25d37b6cdec059d73f8a8c"
     },
     "docs/engineering/customer-consented-support-view.md": {
       "chunks": [
@@ -9198,13 +9326,265 @@
         ],
         [
           260481,
-          260631
+          260640
+        ],
+        [
+          260641,
+          260800
+        ],
+        [
+          260801,
+          260960
+        ],
+        [
+          260961,
+          261120
+        ],
+        [
+          261121,
+          261280
+        ],
+        [
+          261281,
+          261440
+        ],
+        [
+          261441,
+          261600
+        ],
+        [
+          261601,
+          261760
+        ],
+        [
+          261761,
+          261920
+        ],
+        [
+          261921,
+          262080
+        ],
+        [
+          262081,
+          262240
+        ],
+        [
+          262241,
+          262400
+        ],
+        [
+          262401,
+          262560
+        ],
+        [
+          262561,
+          262720
+        ],
+        [
+          262721,
+          262880
+        ],
+        [
+          262881,
+          263040
+        ],
+        [
+          263041,
+          263200
+        ],
+        [
+          263201,
+          263360
+        ],
+        [
+          263361,
+          263520
+        ],
+        [
+          263521,
+          263680
+        ],
+        [
+          263681,
+          263840
+        ],
+        [
+          263841,
+          264000
+        ],
+        [
+          264001,
+          264160
+        ],
+        [
+          264161,
+          264320
+        ],
+        [
+          264321,
+          264480
+        ],
+        [
+          264481,
+          264640
+        ],
+        [
+          264641,
+          264800
+        ],
+        [
+          264801,
+          264960
+        ],
+        [
+          264961,
+          265120
+        ],
+        [
+          265121,
+          265280
+        ],
+        [
+          265281,
+          265440
+        ],
+        [
+          265441,
+          265600
+        ],
+        [
+          265601,
+          265760
+        ],
+        [
+          265761,
+          265920
+        ],
+        [
+          265921,
+          266080
+        ],
+        [
+          266081,
+          266240
+        ],
+        [
+          266241,
+          266400
+        ],
+        [
+          266401,
+          266560
+        ],
+        [
+          266561,
+          266720
+        ],
+        [
+          266721,
+          266880
+        ],
+        [
+          266881,
+          267040
+        ],
+        [
+          267041,
+          267200
+        ],
+        [
+          267201,
+          267360
+        ],
+        [
+          267361,
+          267520
+        ],
+        [
+          267521,
+          267680
+        ],
+        [
+          267681,
+          267840
+        ],
+        [
+          267841,
+          268000
+        ],
+        [
+          268001,
+          268160
+        ],
+        [
+          268161,
+          268320
+        ],
+        [
+          268321,
+          268480
+        ],
+        [
+          268481,
+          268640
+        ],
+        [
+          268641,
+          268800
+        ],
+        [
+          268801,
+          268960
+        ],
+        [
+          268961,
+          269120
+        ],
+        [
+          269121,
+          269280
+        ],
+        [
+          269281,
+          269440
+        ],
+        [
+          269441,
+          269600
+        ],
+        [
+          269601,
+          269760
+        ],
+        [
+          269761,
+          269920
+        ],
+        [
+          269921,
+          270080
+        ],
+        [
+          270081,
+          270240
+        ],
+        [
+          270241,
+          270400
+        ],
+        [
+          270401,
+          270560
+        ],
+        [
+          270561,
+          270568
         ]
       ],
       "kind": "blob",
-      "lines": 260631,
+      "lines": 270568,
       "mode": "100644",
-      "oid": "95a155eb93ca639adbe80abad7eb0d506b8edf5a"
+      "oid": "c0357d2046d8e2deb747532e2fdea1164061cc7b"
     },
     "docs/engineering/flutter-api-https.md": {
       "chunks": [
@@ -9246,9 +9626,57 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "283e0ce84707bfd49680d1ae80d7473b7ed1a9fe"
+      "oid": "fe387d27c93e6e371b019f31f96c6ead911ef380"
     },
     "docs/engineering/focused-reviews/ID-001.json": {
+      "chunks": [
+        [
+          1,
+          134
+        ]
+      ],
+      "kind": "blob",
+      "lines": 134,
+      "mode": "100644",
+      "oid": "03b37c5969b0d8d19606df88afc0ecd75936f533"
+    },
+    "docs/engineering/focused-reviews/ID-002.json": {
+      "chunks": [
+        [
+          1,
+          88
+        ]
+      ],
+      "kind": "blob",
+      "lines": 88,
+      "mode": "100644",
+      "oid": "240ff1c5ba78d446f9ff8d48d5e312cf84595407"
+    },
+    "docs/engineering/focused-reviews/ID-003.json": {
+      "chunks": [
+        [
+          1,
+          133
+        ]
+      ],
+      "kind": "blob",
+      "lines": 133,
+      "mode": "100644",
+      "oid": "71dba60fb2d449502c501fd45f4d48fd506b1960"
+    },
+    "docs/engineering/focused-reviews/ID-004.json": {
+      "chunks": [
+        [
+          1,
+          135
+        ]
+      ],
+      "kind": "blob",
+      "lines": 135,
+      "mode": "100644",
+      "oid": "fa29370ec19314f6b74c33a9d812d832b3cc5395"
+    },
+    "docs/engineering/focused-reviews/ID-005.json": {
       "chunks": [
         [
           1,
@@ -9258,55 +9686,43 @@
       "kind": "blob",
       "lines": 112,
       "mode": "100644",
-      "oid": "69341c337c688edc9815c551580a005f2860ec65"
-    },
-    "docs/engineering/focused-reviews/ID-005.json": {
-      "chunks": [
-        [
-          1,
-          87
-        ]
-      ],
-      "kind": "blob",
-      "lines": 87,
-      "mode": "100644",
-      "oid": "ad5f2c7692a8907b179deb6100c46715d04791ef"
+      "oid": "86707d231066d82d9c176097b7cabd790c7aa519"
     },
     "docs/engineering/focused-reviews/ID-006.json": {
       "chunks": [
         [
           1,
-          126
+          133
         ]
       ],
       "kind": "blob",
-      "lines": 126,
+      "lines": 133,
       "mode": "100644",
-      "oid": "cb8f12e9aa42648242256123f5a77a1533692924"
+      "oid": "6c4ba35788ed8e8a9eb315636ca3fd2f6e92e864"
     },
     "docs/engineering/focused-reviews/ID-007.json": {
       "chunks": [
         [
           1,
-          143
+          151
         ]
       ],
       "kind": "blob",
-      "lines": 143,
+      "lines": 151,
       "mode": "100644",
-      "oid": "2e308bf8ba67784167bd0310983c9e50d3c4eaed"
+      "oid": "b26048b31f42a456c7c772af46f387e6dcdf6203"
     },
     "docs/engineering/focused-reviews/ID-008.json": {
       "chunks": [
         [
           1,
-          69
+          82
         ]
       ],
       "kind": "blob",
-      "lines": 69,
+      "lines": 82,
       "mode": "100644",
-      "oid": "18252f2d39175afbe523f33dbda32ff25194feae"
+      "oid": "93cc2aef94e327c85c82dbf27539e9fe5a778452"
     },
     "docs/engineering/focused-reviews/ID-009.json": {
       "chunks": [
@@ -9316,13 +9732,17 @@
         ],
         [
           161,
-          310
+          320
+        ],
+        [
+          321,
+          403
         ]
       ],
       "kind": "blob",
-      "lines": 310,
+      "lines": 403,
       "mode": "100644",
-      "oid": "304949a41fcbb3d578911a972e869a668bc089e0"
+      "oid": "1e0a9e0c85bdfcae3cfc3f759fb3b456ae783cfb"
     },
     "docs/engineering/focused-reviews/ID-010.json": {
       "chunks": [
@@ -9332,15 +9752,175 @@
         ],
         [
           161,
-          229
+          217
         ]
       ],
       "kind": "blob",
-      "lines": 229,
+      "lines": 217,
       "mode": "100644",
-      "oid": "e8d235ee85f2fe60b4642c3db652fe8c088c0a6a"
+      "oid": "b9f685fb024626b38d9540bfe72d1e0ffe2be7e8"
+    },
+    "docs/engineering/focused-reviews/ID-011.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          197
+        ]
+      ],
+      "kind": "blob",
+      "lines": 197,
+      "mode": "100644",
+      "oid": "a6afd732de4f706b4113858e33a61db5bed0a59c"
+    },
+    "docs/engineering/focused-reviews/ID-012.json": {
+      "chunks": [
+        [
+          1,
+          156
+        ]
+      ],
+      "kind": "blob",
+      "lines": 156,
+      "mode": "100644",
+      "oid": "840be6d5794c55a179fceface17efb07e839fb9d"
     },
     "docs/engineering/focused-reviews/ID-013.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          174
+        ]
+      ],
+      "kind": "blob",
+      "lines": 174,
+      "mode": "100644",
+      "oid": "4e30f2a24bcd8a236fd5360001e9cef7b0b49a48"
+    },
+    "docs/engineering/focused-reviews/ID-014.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1140
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1140,
+      "mode": "100644",
+      "oid": "8d2ed94b8312cc524482c8e9ca5cae985487e915"
+    },
+    "docs/engineering/focused-reviews/ID-015.json": {
+      "chunks": [
+        [
+          1,
+          130
+        ]
+      ],
+      "kind": "blob",
+      "lines": 130,
+      "mode": "100644",
+      "oid": "4a861c5aaabef81f1d7908affd19760858375218"
+    },
+    "docs/engineering/focused-reviews/ID-016.json": {
+      "chunks": [
+        [
+          1,
+          139
+        ]
+      ],
+      "kind": "blob",
+      "lines": 139,
+      "mode": "100644",
+      "oid": "17725a185298c8bfcc8b65f9260b9d0feeb3a202"
+    },
+    "docs/engineering/focused-reviews/ID-017.json": {
+      "chunks": [
+        [
+          1,
+          132
+        ]
+      ],
+      "kind": "blob",
+      "lines": 132,
+      "mode": "100644",
+      "oid": "b09abf1bbebbeebe3b322e42a0699ae1f9541c80"
+    },
+    "docs/engineering/focused-reviews/ID-018.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          188
+        ]
+      ],
+      "kind": "blob",
+      "lines": 188,
+      "mode": "100644",
+      "oid": "37886586804ec54c26aaf6a4375323773631755a"
+    },
+    "docs/engineering/focused-reviews/ID-019.json": {
+      "chunks": [
+        [
+          1,
+          120
+        ]
+      ],
+      "kind": "blob",
+      "lines": 120,
+      "mode": "100644",
+      "oid": "942d11cca64fdd8c58de593cd3ee1d7262208bb3"
+    },
+    "docs/engineering/focused-reviews/ID-020.json": {
+      "chunks": [
+        [
+          1,
+          150
+        ]
+      ],
+      "kind": "blob",
+      "lines": 150,
+      "mode": "100644",
+      "oid": "bae7f056e913ea115981795de1effc01ec6aaef2"
+    },
+    "docs/engineering/focused-reviews/ID-021.json": {
       "chunks": [
         [
           1,
@@ -9354,45 +9934,9 @@
       "kind": "blob",
       "lines": 167,
       "mode": "100644",
-      "oid": "996f23eb498eaa1c7d692433292989c7f89db715"
+      "oid": "e9981754730b602a92629537ce46034de8b8b08b"
     },
-    "docs/engineering/focused-reviews/ID-015.json": {
-      "chunks": [
-        [
-          1,
-          120
-        ]
-      ],
-      "kind": "blob",
-      "lines": 120,
-      "mode": "100644",
-      "oid": "cf89b0a290366c243238e5b42485128daac7f52c"
-    },
-    "docs/engineering/focused-reviews/ID-016.json": {
-      "chunks": [
-        [
-          1,
-          141
-        ]
-      ],
-      "kind": "blob",
-      "lines": 141,
-      "mode": "100644",
-      "oid": "bb8208c77c8060e1b3bcbe8c6035bece79178b14"
-    },
-    "docs/engineering/focused-reviews/ID-017.json": {
-      "chunks": [
-        [
-          1,
-          130
-        ]
-      ],
-      "kind": "blob",
-      "lines": 130,
-      "mode": "100644",
-      "oid": "dabf1562ee6cc81f5d1656f25dc93ff33e169f35"
-    },
-    "docs/engineering/focused-reviews/ID-018.json": {
+    "docs/engineering/focused-reviews/ID-022.json": {
       "chunks": [
         [
           1,
@@ -9400,73 +9944,85 @@
         ],
         [
           161,
-          213
+          172
         ]
       ],
       "kind": "blob",
-      "lines": 213,
+      "lines": 172,
       "mode": "100644",
-      "oid": "1e5062d49d67e73316bb7fd78abfc7c2e4b86347"
+      "oid": "16f48e40c4681cbc182a8f3643cc5b3c0c26ea7c"
     },
-    "docs/engineering/focused-reviews/ID-020.json": {
+    "docs/engineering/focused-reviews/ID-023.json": {
       "chunks": [
         [
           1,
-          131
+          76
         ]
       ],
       "kind": "blob",
-      "lines": 131,
+      "lines": 76,
       "mode": "100644",
-      "oid": "ad21ea47971649e5e5c6b677dc7bc7a6be9d97eb"
-    },
-    "docs/engineering/focused-reviews/ID-021.json": {
-      "chunks": [
-        [
-          1,
-          154
-        ]
-      ],
-      "kind": "blob",
-      "lines": 154,
-      "mode": "100644",
-      "oid": "4f06b5a791c5c66afb0ea4e79be04b23c24fc024"
+      "oid": "c0c2da47c0c4edd9b541f6557b7aaf7b05cddc21"
     },
     "docs/engineering/focused-reviews/ID-024.json": {
       "chunks": [
         [
           1,
-          70
+          80
         ]
       ],
       "kind": "blob",
-      "lines": 70,
+      "lines": 80,
       "mode": "100644",
-      "oid": "5d906029e65b896c38f4c6b9a503da4b460bf1ac"
+      "oid": "2a4196131d9d11189933c644659f1e78f61a1448"
     },
     "docs/engineering/focused-reviews/ID-025.json": {
       "chunks": [
         [
           1,
-          110
+          132
         ]
       ],
       "kind": "blob",
-      "lines": 110,
+      "lines": 132,
       "mode": "100644",
-      "oid": "a2553d7e7512f4821d9a0f2b3b2f73159d4ace6e"
+      "oid": "961466717870284a6feb4857c81560b0920dfcd4"
+    },
+    "docs/engineering/focused-reviews/ID-026.json": {
+      "chunks": [
+        [
+          1,
+          100
+        ]
+      ],
+      "kind": "blob",
+      "lines": 100,
+      "mode": "100644",
+      "oid": "8fa24cee903358647ae7529d77a20f928b521150"
     },
     "docs/engineering/focused-reviews/ID-027.json": {
       "chunks": [
         [
           1,
-          134
+          135
         ]
       ],
       "kind": "blob",
-      "lines": 134,
+      "lines": 135,
       "mode": "100644",
-      "oid": "d7a1b898c66176452e8c221761b95b2b8808debb"
+      "oid": "02d9b8452a37f9a4c60693a57f0d9405c2a67d09"
+    },
+    "docs/engineering/focused-reviews/ID-028.json": {
+      "chunks": [
+        [
+          1,
+          118
+        ]
+      ],
+      "kind": "blob",
+      "lines": 118,
+      "mode": "100644",
+      "oid": "b2f45d3bfe0e72ccbe46fd88b9f7e521a4224b6a"
     },
     "docs/engineering/focused-reviews/ID-029.json": {
       "chunks": [
@@ -9476,13 +10032,13 @@
         ],
         [
           161,
-          192
+          197
         ]
       ],
       "kind": "blob",
-      "lines": 192,
+      "lines": 197,
       "mode": "100644",
-      "oid": "6b997f4c78ad776eb86e8d763a5fd76eff46079e"
+      "oid": "9152eb564c9f314010e345d73e9bdeec8aaf8b5d"
     },
     "docs/engineering/focused-reviews/ID-030.json": {
       "chunks": [
@@ -9492,13 +10048,25 @@
         ],
         [
           161,
-          165
+          177
         ]
       ],
       "kind": "blob",
-      "lines": 165,
+      "lines": 177,
       "mode": "100644",
-      "oid": "3c6574181422c46fce407325d77b897203206675"
+      "oid": "835ff4f2218681f727e7a57a9db2139f323d804d"
+    },
+    "docs/engineering/focused-reviews/ID-031.json": {
+      "chunks": [
+        [
+          1,
+          76
+        ]
+      ],
+      "kind": "blob",
+      "lines": 76,
+      "mode": "100644",
+      "oid": "c496058104bc6f518f01bb8095cc8b0728cb53c1"
     },
     "docs/engineering/focused-reviews/ID-032.json": {
       "chunks": [
@@ -9508,109 +10076,177 @@
         ],
         [
           161,
-          264
+          280
         ]
       ],
       "kind": "blob",
-      "lines": 264,
+      "lines": 280,
       "mode": "100644",
-      "oid": "b49eeea21abba572bb83353baf386de4f381c658"
+      "oid": "c36725a4f73c80b58cba9922d8477c8e6a5e156d"
+    },
+    "docs/engineering/focused-reviews/ID-033.json": {
+      "chunks": [
+        [
+          1,
+          90
+        ]
+      ],
+      "kind": "blob",
+      "lines": 90,
+      "mode": "100644",
+      "oid": "a2bd9ea90647c12f66fb9e3f1746d7e441d75ce8"
     },
     "docs/engineering/focused-reviews/ID-034.json": {
       "chunks": [
         [
           1,
-          154
+          156
         ]
       ],
       "kind": "blob",
-      "lines": 154,
+      "lines": 156,
       "mode": "100644",
-      "oid": "125301dbcb649ef7bbe5f4cdcfb2cf6f3c181f2f"
+      "oid": "64e5b31328591c8d0af009066379ce1b31fa91f4"
+    },
+    "docs/engineering/focused-reviews/ID-035.json": {
+      "chunks": [
+        [
+          1,
+          141
+        ]
+      ],
+      "kind": "blob",
+      "lines": 141,
+      "mode": "100644",
+      "oid": "864a4d414131984b7ab9749b0235ba15397d6714"
     },
     "docs/engineering/focused-reviews/ID-036.json": {
       "chunks": [
         [
           1,
-          148
+          159
         ]
       ],
       "kind": "blob",
-      "lines": 148,
+      "lines": 159,
       "mode": "100644",
-      "oid": "139b150f105a24478d4e0fe8e363d3b2ed6d243f"
+      "oid": "24d0e5758d2e99abded4e7489963193b82c16793"
+    },
+    "docs/engineering/focused-reviews/ID-037.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          166
+        ]
+      ],
+      "kind": "blob",
+      "lines": 166,
+      "mode": "100644",
+      "oid": "a0c6fe019b32d8eb1088784c92c7cff4d39ce840"
     },
     "docs/engineering/focused-reviews/ID-038.json": {
       "chunks": [
         [
           1,
-          150
+          131
         ]
       ],
       "kind": "blob",
-      "lines": 150,
+      "lines": 131,
       "mode": "100644",
-      "oid": "2f4a261c7b968ffa1fdc4e9e93b854e6608084fc"
+      "oid": "20d337bbbce44ef3b7cec66139e808c4a6c9bbda"
+    },
+    "docs/engineering/focused-reviews/ID-039.json": {
+      "chunks": [
+        [
+          1,
+          87
+        ]
+      ],
+      "kind": "blob",
+      "lines": 87,
+      "mode": "100644",
+      "oid": "df1621cfbf06fb741de3fe09e36538721c23b095"
     },
     "docs/engineering/focused-reviews/ID-040.json": {
       "chunks": [
         [
           1,
-          148
+          160
+        ],
+        [
+          161,
+          170
         ]
       ],
       "kind": "blob",
-      "lines": 148,
+      "lines": 170,
       "mode": "100644",
-      "oid": "f030372d7a059538beb9ab892bf092a0cf52754b"
+      "oid": "3e3d1bf5afae8e1469fedcf6966379a2a7b04ebb"
     },
     "docs/engineering/focused-reviews/ID-041.json": {
       "chunks": [
         [
           1,
-          142
+          156
         ]
       ],
       "kind": "blob",
-      "lines": 142,
+      "lines": 156,
       "mode": "100644",
-      "oid": "507e9f440418b624298737b2e6abfcb9aab97650"
+      "oid": "eb2e13f2ee791ce8d4eb3e33aa28634b419eb185"
+    },
+    "docs/engineering/focused-reviews/ID-042.json": {
+      "chunks": [
+        [
+          1,
+          103
+        ]
+      ],
+      "kind": "blob",
+      "lines": 103,
+      "mode": "100644",
+      "oid": "5478eefb06cd4b234fe15cc12ec333cec29ab3f0"
     },
     "docs/engineering/focused-reviews/ID-043.json": {
       "chunks": [
         [
           1,
-          130
+          120
         ]
       ],
       "kind": "blob",
-      "lines": 130,
+      "lines": 120,
       "mode": "100644",
-      "oid": "55c699cb5593ef8a497abcdc7733948fe0fd54d7"
+      "oid": "75e83a191bab6969aa88bf91be78e846e88f7905"
     },
     "docs/engineering/focused-reviews/ID-044.json": {
       "chunks": [
         [
           1,
-          135
+          158
         ]
       ],
       "kind": "blob",
-      "lines": 135,
+      "lines": 158,
       "mode": "100644",
-      "oid": "62940ecf7113eab02bad7c7c5662956bcd2830e2"
+      "oid": "01a5db6fbaf5be2f7bcccb0840980820d484ab7e"
     },
     "docs/engineering/focused-reviews/ID-045.json": {
       "chunks": [
         [
           1,
-          135
+          158
         ]
       ],
       "kind": "blob",
-      "lines": 135,
+      "lines": 158,
       "mode": "100644",
-      "oid": "9509021d313fd37b54aeae44439fd1675d6bbed7"
+      "oid": "119e2cf2e0292da1e50ed2e58a51da5f367dcc60"
     },
     "docs/engineering/focused-reviews/ID-046.json": {
       "chunks": [
@@ -9620,49 +10256,61 @@
         ],
         [
           161,
-          267
+          262
         ]
       ],
       "kind": "blob",
-      "lines": 267,
+      "lines": 262,
       "mode": "100644",
-      "oid": "fddadb1653b74bdadb24bc671d0c0455c2aeaa6b"
+      "oid": "0589f45429dbfacb855eb6ecd11380997783adee"
+    },
+    "docs/engineering/focused-reviews/ID-047.json": {
+      "chunks": [
+        [
+          1,
+          77
+        ]
+      ],
+      "kind": "blob",
+      "lines": 77,
+      "mode": "100644",
+      "oid": "5eaa4fdf30af61807a2aedb1e2f0aa24f3d76677"
     },
     "docs/engineering/focused-reviews/ID-048.json": {
       "chunks": [
         [
           1,
-          150
+          131
         ]
       ],
       "kind": "blob",
-      "lines": 150,
+      "lines": 131,
       "mode": "100644",
-      "oid": "211bf5acb2d7066cfc4630272ef276cf4f4d3e64"
+      "oid": "a8384fbd235dce069706ca3df63470c820f5b746"
     },
     "docs/engineering/focused-reviews/ID-049.json": {
       "chunks": [
         [
           1,
-          110
+          121
         ]
       ],
       "kind": "blob",
-      "lines": 110,
+      "lines": 121,
       "mode": "100644",
-      "oid": "ffc1e362de03f0fd4d055501056342d24ddb4a80"
+      "oid": "0278b7312a041a13976b22b130ecbf893ea23ba9"
     },
     "docs/engineering/focused-reviews/ID-050.json": {
       "chunks": [
         [
           1,
-          128
+          127
         ]
       ],
       "kind": "blob",
-      "lines": 128,
+      "lines": 127,
       "mode": "100644",
-      "oid": "9a0f5a15a5a0103b9ebce829ab042751b23950ff"
+      "oid": "bf8e6df874cee2a4c50b6cf1b0c190296033ae83"
     },
     "docs/engineering/focused-reviews/ID-051.json": {
       "chunks": [
@@ -9672,13 +10320,13 @@
         ],
         [
           161,
-          206
+          214
         ]
       ],
       "kind": "blob",
-      "lines": 206,
+      "lines": 214,
       "mode": "100644",
-      "oid": "c22b34d7b40de8e409affc2022067e878b78a2e1"
+      "oid": "aa4bc8b47c0ea48c351592ab608880b6033784a1"
     },
     "docs/engineering/focused-reviews/ID-052.json": {
       "chunks": [
@@ -9712,49 +10360,49 @@
         ],
         [
           161,
-          161
+          163
         ]
       ],
       "kind": "blob",
-      "lines": 161,
+      "lines": 163,
       "mode": "100644",
-      "oid": "a84969e31545ffe4309cf71ba866909676045b0a"
+      "oid": "7e3ee1e47539e4ecf8f535b4c707ebdd5ea43c72"
     },
     "docs/engineering/focused-reviews/ID-055.json": {
       "chunks": [
         [
           1,
-          117
+          125
         ]
       ],
       "kind": "blob",
-      "lines": 117,
+      "lines": 125,
       "mode": "100644",
-      "oid": "4775dabb8320e29ebe257b7543410089b53a76f6"
+      "oid": "3a97fba7fe4a74615cfbed2cb2e81c69c6e25f72"
     },
     "docs/engineering/focused-reviews/ID-056.json": {
       "chunks": [
         [
           1,
-          117
+          125
         ]
       ],
       "kind": "blob",
-      "lines": 117,
+      "lines": 125,
       "mode": "100644",
-      "oid": "46e52c9ff1180bc6b169a86bc39767b677bd04e9"
+      "oid": "a440064272c72e6b3f2607751b93636cf305d224"
     },
     "docs/engineering/focused-reviews/ID-057.json": {
       "chunks": [
         [
           1,
-          67
+          78
         ]
       ],
       "kind": "blob",
-      "lines": 67,
+      "lines": 78,
       "mode": "100644",
-      "oid": "4b883a746c7164306bd424b6ba8d548cdc55a414"
+      "oid": "8cdf50b7cd7e877ddca232cf9b6a19237f50883a"
     },
     "docs/engineering/focused-reviews/ID-058.json": {
       "chunks": [
@@ -9764,479 +10412,27 @@
         ],
         [
           161,
-          164
+          181
         ]
       ],
       "kind": "blob",
-      "lines": 164,
+      "lines": 181,
       "mode": "100644",
-      "oid": "fd4b82e2b9437fdb9c39a7eb7d3b26a254688968"
+      "oid": "5784b6448492764b3dee673240038ccd7dcc6179"
     },
     "docs/engineering/focused-reviews/ID-059.json": {
       "chunks": [
         [
           1,
-          160
-        ],
-        [
-          161,
-          164
+          157
         ]
       ],
       "kind": "blob",
-      "lines": 164,
+      "lines": 157,
       "mode": "100644",
-      "oid": "93ef44924491bfb24137d1e19513f32d58619c4a"
+      "oid": "14699f3b79b4b4f95d0d9c30971dd224b7ef12c9"
     },
     "docs/engineering/focused-reviews/ID-060.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          165
-        ]
-      ],
-      "kind": "blob",
-      "lines": 165,
-      "mode": "100644",
-      "oid": "ece69ca24a00e3f6de559cd659baa3f75e8e8e17"
-    },
-    "docs/engineering/focused-reviews/ID-065.json": {
-      "chunks": [
-        [
-          1,
-          142
-        ]
-      ],
-      "kind": "blob",
-      "lines": 142,
-      "mode": "100644",
-      "oid": "a31bb963ef1b7b65c29cbe1ee63902d7d9b54bc6"
-    },
-    "docs/engineering/focused-reviews/ID-069.json": {
-      "chunks": [
-        [
-          1,
-          142
-        ]
-      ],
-      "kind": "blob",
-      "lines": 142,
-      "mode": "100644",
-      "oid": "58ed37bd16cda2899e015eeb274cd3cd2a57bb79"
-    },
-    "docs/engineering/focused-reviews/ID-070.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          320
-        ],
-        [
-          321,
-          390
-        ]
-      ],
-      "kind": "blob",
-      "lines": 390,
-      "mode": "100644",
-      "oid": "1c861f2e18ececbafed1bae91c5a66fc4b7f5276"
-    },
-    "docs/engineering/focused-reviews/ID-071.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          222
-        ]
-      ],
-      "kind": "blob",
-      "lines": 222,
-      "mode": "100644",
-      "oid": "0546c9c32437ae03643dea2c9bc26cb7c6efc960"
-    },
-    "docs/engineering/focused-reviews/ID-072.json": {
-      "chunks": [
-        [
-          1,
-          116
-        ]
-      ],
-      "kind": "blob",
-      "lines": 116,
-      "mode": "100644",
-      "oid": "4fc61399cd9b3bf7b80124a10696f5026fbc82a8"
-    },
-    "docs/engineering/focused-reviews/ID-073.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          165
-        ]
-      ],
-      "kind": "blob",
-      "lines": 165,
-      "mode": "100644",
-      "oid": "163bead155d1d577ae5d2e7b761b996e15e709f7"
-    },
-    "docs/engineering/focused-reviews/ID-085.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          320
-        ],
-        [
-          321,
-          379
-        ]
-      ],
-      "kind": "blob",
-      "lines": 379,
-      "mode": "100644",
-      "oid": "4760762b1c68a408892014e9faec0595a886f0ae"
-    },
-    "docs/engineering/focused-reviews/ID-086.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          320
-        ],
-        [
-          321,
-          375
-        ]
-      ],
-      "kind": "blob",
-      "lines": 375,
-      "mode": "100644",
-      "oid": "d0a4582f93e6343513a3f786ef17ff090c2e4ff1"
-    },
-    "docs/engineering/focused-reviews/ID-087.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          214
-        ]
-      ],
-      "kind": "blob",
-      "lines": 214,
-      "mode": "100644",
-      "oid": "84cbdc223d0383dcba55e2b8bfd29a434de882e2"
-    },
-    "docs/engineering/focused-reviews/ID-089.json": {
-      "chunks": [
-        [
-          1,
-          152
-        ]
-      ],
-      "kind": "blob",
-      "lines": 152,
-      "mode": "100644",
-      "oid": "54390119ebbe9e6fa7a3a8d73c66968f2c5da8df"
-    },
-    "docs/engineering/focused-reviews/ID-091.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          188
-        ]
-      ],
-      "kind": "blob",
-      "lines": 188,
-      "mode": "100644",
-      "oid": "6e09783fc148d8d6325e0302e7c28d616ce9bdcc"
-    },
-    "docs/engineering/focused-reviews/ID-092.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          176
-        ]
-      ],
-      "kind": "blob",
-      "lines": 176,
-      "mode": "100644",
-      "oid": "cc0c1c3065e8b383656fa851a33524aa9548d3e6"
-    },
-    "docs/engineering/focused-reviews/ID-093.json": {
-      "chunks": [
-        [
-          1,
-          136
-        ]
-      ],
-      "kind": "blob",
-      "lines": 136,
-      "mode": "100644",
-      "oid": "384bbb54f50c55ec6485277c0378106ed367053d"
-    },
-    "docs/engineering/focused-reviews/ID-096.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          222
-        ]
-      ],
-      "kind": "blob",
-      "lines": 222,
-      "mode": "100644",
-      "oid": "a79b83a590ee61b6287bd634df5d818a1376d745"
-    },
-    "docs/engineering/focused-reviews/ID-097.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          226
-        ]
-      ],
-      "kind": "blob",
-      "lines": 226,
-      "mode": "100644",
-      "oid": "7b8060f7c8395fdb4af13ed5beac670421ae0c3e"
-    },
-    "docs/engineering/focused-reviews/ID-099.json": {
-      "chunks": [
-        [
-          1,
-          130
-        ]
-      ],
-      "kind": "blob",
-      "lines": 130,
-      "mode": "100644",
-      "oid": "54930e8055ec5a02c9b5d712c82c67a7a4aeb879"
-    },
-    "docs/engineering/focused-reviews/ID-100.json": {
-      "chunks": [
-        [
-          1,
-          120
-        ]
-      ],
-      "kind": "blob",
-      "lines": 120,
-      "mode": "100644",
-      "oid": "2b125d0ebd7e706dd50bc91b835d0c8c9fbd96db"
-    },
-    "docs/engineering/focused-reviews/ID-101.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          294
-        ]
-      ],
-      "kind": "blob",
-      "lines": 294,
-      "mode": "100644",
-      "oid": "ab825adfadc871a2c15d93bedd2cc8d83a318ecb"
-    },
-    "docs/engineering/focused-reviews/ID-103.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          201
-        ]
-      ],
-      "kind": "blob",
-      "lines": 201,
-      "mode": "100644",
-      "oid": "e86c4ce61d6bb8b65a7f7da97bbefc6e44e18163"
-    },
-    "docs/engineering/focused-reviews/ID-104.json": {
-      "chunks": [
-        [
-          1,
-          130
-        ]
-      ],
-      "kind": "blob",
-      "lines": 130,
-      "mode": "100644",
-      "oid": "bd7a1b5b220aa4f3dcf71052110e288f0e829efb"
-    },
-    "docs/engineering/focused-reviews/ID-106.json": {
-      "chunks": [
-        [
-          1,
-          127
-        ]
-      ],
-      "kind": "blob",
-      "lines": 127,
-      "mode": "100644",
-      "oid": "de1a8f87f505a9c0e768c81d5993b23c5751e8b6"
-    },
-    "docs/engineering/focused-reviews/ID-107.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          161
-        ]
-      ],
-      "kind": "blob",
-      "lines": 161,
-      "mode": "100644",
-      "oid": "a92192ea1d593749e32cb6c5eebe922f64e9c2bf"
-    },
-    "docs/engineering/focused-reviews/ID-110.json": {
-      "chunks": [
-        [
-          1,
-          131
-        ]
-      ],
-      "kind": "blob",
-      "lines": 131,
-      "mode": "100644",
-      "oid": "929d1e3af967f5e09888948b0640daa78080f351"
-    },
-    "docs/engineering/focused-reviews/ID-111.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          219
-        ]
-      ],
-      "kind": "blob",
-      "lines": 219,
-      "mode": "100644",
-      "oid": "55621c732380f84dc4d3a6d2aedf49558e5ebc49"
-    },
-    "docs/engineering/focused-reviews/ID-112.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          189
-        ]
-      ],
-      "kind": "blob",
-      "lines": 189,
-      "mode": "100644",
-      "oid": "fd9a764891248e4fba4c662fed684f6ac9108ae5"
-    },
-    "docs/engineering/focused-reviews/ID-113.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          219
-        ]
-      ],
-      "kind": "blob",
-      "lines": 219,
-      "mode": "100644",
-      "oid": "4b54cbb907dd3ee52d7cf1feeec79b21fa25aef9"
-    },
-    "docs/engineering/focused-reviews/ID-114.json": {
-      "chunks": [
-        [
-          1,
-          152
-        ]
-      ],
-      "kind": "blob",
-      "lines": 152,
-      "mode": "100644",
-      "oid": "dc9b59bebb3d005d2a98cefd9e8050f997f61d1c"
-    },
-    "docs/engineering/focused-reviews/ID-116.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          199
-        ]
-      ],
-      "kind": "blob",
-      "lines": 199,
-      "mode": "100644",
-      "oid": "912ee2ecc5c43b36eab5a4d243f9f9481d0903cb"
-    },
-    "docs/engineering/focused-reviews/ID-117.json": {
-      "chunks": [
-        [
-          1,
-          160
-        ],
-        [
-          161,
-          202
-        ]
-      ],
-      "kind": "blob",
-      "lines": 202,
-      "mode": "100644",
-      "oid": "f876d29472c9375024f38eea70d022f62c127677"
-    },
-    "docs/engineering/focused-reviews/ID-118.json": {
       "chunks": [
         [
           1,
@@ -10250,9 +10446,9 @@
       "kind": "blob",
       "lines": 180,
       "mode": "100644",
-      "oid": "f9f521b19850e96d643cde6e1b779bdd4beadc2c"
+      "oid": "4da28f618d30c587217d561711bcda873e30aa71"
     },
-    "docs/engineering/focused-reviews/ID-121.json": {
+    "docs/engineering/focused-reviews/ID-061.json": {
       "chunks": [
         [
           1,
@@ -10260,15 +10456,783 @@
         ],
         [
           161,
-          237
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1049
         ]
       ],
       "kind": "blob",
-      "lines": 237,
+      "lines": 1049,
       "mode": "100644",
-      "oid": "e581fd2859466c3acd33df96e0bd4ae040650249"
+      "oid": "f1776298ce2c378e10d50dcae5cef5d4573d11a4"
     },
-    "docs/engineering/focused-reviews/ID-127.json": {
+    "docs/engineering/focused-reviews/ID-062.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1055
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1055,
+      "mode": "100644",
+      "oid": "2e02855b3b01fb8465886dc22d4f3f6c994ef1b1"
+    },
+    "docs/engineering/focused-reviews/ID-063.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          204
+        ]
+      ],
+      "kind": "blob",
+      "lines": 204,
+      "mode": "100644",
+      "oid": "fa7565bf1d3b5a9509a53d3d632b88c8f9a02fbc"
+    },
+    "docs/engineering/focused-reviews/ID-064.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1154
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1154,
+      "mode": "100644",
+      "oid": "9f0a08449acefe48622f69c1c0bbb4d38c2275c8"
+    },
+    "docs/engineering/focused-reviews/ID-065.json": {
+      "chunks": [
+        [
+          1,
+          137
+        ]
+      ],
+      "kind": "blob",
+      "lines": 137,
+      "mode": "100644",
+      "oid": "9be1e4fb701398326117a00c51b4d6f009523acf"
+    },
+    "docs/engineering/focused-reviews/ID-066.json": {
+      "chunks": [
+        [
+          1,
+          76
+        ]
+      ],
+      "kind": "blob",
+      "lines": 76,
+      "mode": "100644",
+      "oid": "1a0e6b1fd483c78516dc4b87b9fc9edfbfce3877"
+    },
+    "docs/engineering/focused-reviews/ID-067.json": {
+      "chunks": [
+        [
+          1,
+          77
+        ]
+      ],
+      "kind": "blob",
+      "lines": 77,
+      "mode": "100644",
+      "oid": "8ffacc0e8ddba56813296b16e3c093aec0107b42"
+    },
+    "docs/engineering/focused-reviews/ID-068.json": {
+      "chunks": [
+        [
+          1,
+          95
+        ]
+      ],
+      "kind": "blob",
+      "lines": 95,
+      "mode": "100644",
+      "oid": "a91dfa7a26fcbdde4040b8351483b8064177ac4d"
+    },
+    "docs/engineering/focused-reviews/ID-069.json": {
+      "chunks": [
+        [
+          1,
+          137
+        ]
+      ],
+      "kind": "blob",
+      "lines": 137,
+      "mode": "100644",
+      "oid": "eb4ee47f1102f553f55e7e59ad8ebbbf41cd12e4"
+    },
+    "docs/engineering/focused-reviews/ID-070.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          397
+        ]
+      ],
+      "kind": "blob",
+      "lines": 397,
+      "mode": "100644",
+      "oid": "14cbf4821d6e3e038a748933972b6007e526c8d7"
+    },
+    "docs/engineering/focused-reviews/ID-071.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          226
+        ]
+      ],
+      "kind": "blob",
+      "lines": 226,
+      "mode": "100644",
+      "oid": "4bb7e1cdb79e83d1828980c53a0fcaeda75412a4"
+    },
+    "docs/engineering/focused-reviews/ID-072.json": {
+      "chunks": [
+        [
+          1,
+          115
+        ]
+      ],
+      "kind": "blob",
+      "lines": 115,
+      "mode": "100644",
+      "oid": "8109c2c2de4b46fbd516183b42f004fac3b0a2e7"
+    },
+    "docs/engineering/focused-reviews/ID-073.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          168
+        ]
+      ],
+      "kind": "blob",
+      "lines": 168,
+      "mode": "100644",
+      "oid": "f4f2608b644952be54ef0a5c804a69bf56c99f95"
+    },
+    "docs/engineering/focused-reviews/ID-074.json": {
+      "chunks": [
+        [
+          1,
+          90
+        ]
+      ],
+      "kind": "blob",
+      "lines": 90,
+      "mode": "100644",
+      "oid": "3df1fd64e5b593b96deb7c4a9dd2dca65a64433c"
+    },
+    "docs/engineering/focused-reviews/ID-075.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          194
+        ]
+      ],
+      "kind": "blob",
+      "lines": 194,
+      "mode": "100644",
+      "oid": "f70f6070bf5f63a7ecff2cd8a92b7d0f93fbeaa8"
+    },
+    "docs/engineering/focused-reviews/ID-076.json": {
+      "chunks": [
+        [
+          1,
+          106
+        ]
+      ],
+      "kind": "blob",
+      "lines": 106,
+      "mode": "100644",
+      "oid": "fcec5ab6ccfca38c8484cf955edc839f191f2209"
+    },
+    "docs/engineering/focused-reviews/ID-077.json": {
+      "chunks": [
+        [
+          1,
+          112
+        ]
+      ],
+      "kind": "blob",
+      "lines": 112,
+      "mode": "100644",
+      "oid": "4525708190aa89bcd5a4ab17bde771e7f80915c7"
+    },
+    "docs/engineering/focused-reviews/ID-078.json": {
+      "chunks": [
+        [
+          1,
+          136
+        ]
+      ],
+      "kind": "blob",
+      "lines": 136,
+      "mode": "100644",
+      "oid": "54f7211bcfb7ae449d1220ac720dc3a378d18478"
+    },
+    "docs/engineering/focused-reviews/ID-079.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          168
+        ]
+      ],
+      "kind": "blob",
+      "lines": 168,
+      "mode": "100644",
+      "oid": "09ed1cb72c6cd671f359729054d07424cc9132d6"
+    },
+    "docs/engineering/focused-reviews/ID-080.json": {
+      "chunks": [
+        [
+          1,
+          90
+        ]
+      ],
+      "kind": "blob",
+      "lines": 90,
+      "mode": "100644",
+      "oid": "72f0ffdc44d80978baa8e10776652bec005e9234"
+    },
+    "docs/engineering/focused-reviews/ID-081.json": {
+      "chunks": [
+        [
+          1,
+          144
+        ]
+      ],
+      "kind": "blob",
+      "lines": 144,
+      "mode": "100644",
+      "oid": "ab28b5ecd60ca5d766d8b4ef17d9f73cb1413e39"
+    },
+    "docs/engineering/focused-reviews/ID-082.json": {
+      "chunks": [
+        [
+          1,
+          123
+        ]
+      ],
+      "kind": "blob",
+      "lines": 123,
+      "mode": "100644",
+      "oid": "21fdce298e80fd321655ded15842f5f4cc6e2297"
+    },
+    "docs/engineering/focused-reviews/ID-083.json": {
+      "chunks": [
+        [
+          1,
+          106
+        ]
+      ],
+      "kind": "blob",
+      "lines": 106,
+      "mode": "100644",
+      "oid": "5a13a56c0c07b9fafaf88f308e1d637eb2a7ff7d"
+    },
+    "docs/engineering/focused-reviews/ID-084.json": {
+      "chunks": [
+        [
+          1,
+          72
+        ]
+      ],
+      "kind": "blob",
+      "lines": 72,
+      "mode": "100644",
+      "oid": "ed0ec6ff33cd0c19feb47c9e9c9cec230e0fe19c"
+    },
+    "docs/engineering/focused-reviews/ID-085.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          360
+        ]
+      ],
+      "kind": "blob",
+      "lines": 360,
+      "mode": "100644",
+      "oid": "778aa69722fc2c652cca3ab4bf38760cc169c840"
+    },
+    "docs/engineering/focused-reviews/ID-086.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          391
+        ]
+      ],
+      "kind": "blob",
+      "lines": 391,
+      "mode": "100644",
+      "oid": "013dd818968156bd9bb85bd2101153e22a3aefcb"
+    },
+    "docs/engineering/focused-reviews/ID-087.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          211
+        ]
+      ],
+      "kind": "blob",
+      "lines": 211,
+      "mode": "100644",
+      "oid": "0ac234cc5d15a1427dcae40cfe435f26dbdda8b3"
+    },
+    "docs/engineering/focused-reviews/ID-088.json": {
+      "chunks": [
+        [
+          1,
+          75
+        ]
+      ],
+      "kind": "blob",
+      "lines": 75,
+      "mode": "100644",
+      "oid": "13a0dc6cb9bec5fffcea88a0609a38516fb78445"
+    },
+    "docs/engineering/focused-reviews/ID-089.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          161
+        ]
+      ],
+      "kind": "blob",
+      "lines": 161,
+      "mode": "100644",
+      "oid": "4e30901fca8d41447cb022988e3655ba362b9cdb"
+    },
+    "docs/engineering/focused-reviews/ID-090.json": {
+      "chunks": [
+        [
+          1,
+          120
+        ]
+      ],
+      "kind": "blob",
+      "lines": 120,
+      "mode": "100644",
+      "oid": "ef1a6938c9a30cd91c826d5792740051fd1c39aa"
+    },
+    "docs/engineering/focused-reviews/ID-091.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          213
+        ]
+      ],
+      "kind": "blob",
+      "lines": 213,
+      "mode": "100644",
+      "oid": "c9631c950cf64ac5598123406994ab9ade0c31ba"
+    },
+    "docs/engineering/focused-reviews/ID-092.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          196
+        ]
+      ],
+      "kind": "blob",
+      "lines": 196,
+      "mode": "100644",
+      "oid": "784d4711e8611169b3c913bc0fa394629b121f20"
+    },
+    "docs/engineering/focused-reviews/ID-093.json": {
+      "chunks": [
+        [
+          1,
+          155
+        ]
+      ],
+      "kind": "blob",
+      "lines": 155,
+      "mode": "100644",
+      "oid": "18507d40ba87281a54cfbf71e4efe0516a650c60"
+    },
+    "docs/engineering/focused-reviews/ID-094.json": {
+      "chunks": [
+        [
+          1,
+          76
+        ]
+      ],
+      "kind": "blob",
+      "lines": 76,
+      "mode": "100644",
+      "oid": "61092f24440f1531bac869fa27c65faae03ca59a"
+    },
+    "docs/engineering/focused-reviews/ID-095.json": {
+      "chunks": [
+        [
+          1,
+          83
+        ]
+      ],
+      "kind": "blob",
+      "lines": 83,
+      "mode": "100644",
+      "oid": "afe6d96be0e6e1fecd497c2f466adcd8cb32ba25"
+    },
+    "docs/engineering/focused-reviews/ID-096.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          223
+        ]
+      ],
+      "kind": "blob",
+      "lines": 223,
+      "mode": "100644",
+      "oid": "5af8d666571f486b5ea6d577452f9372cca8029f"
+    },
+    "docs/engineering/focused-reviews/ID-097.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          242
+        ]
+      ],
+      "kind": "blob",
+      "lines": 242,
+      "mode": "100644",
+      "oid": "903acd50782fbe23310129571532928e52257f3a"
+    },
+    "docs/engineering/focused-reviews/ID-098.json": {
+      "chunks": [
+        [
+          1,
+          101
+        ]
+      ],
+      "kind": "blob",
+      "lines": 101,
+      "mode": "100644",
+      "oid": "cd8416585c50b36c085eb277d74593d1d4d52bc8"
+    },
+    "docs/engineering/focused-reviews/ID-099.json": {
+      "chunks": [
+        [
+          1,
+          134
+        ]
+      ],
+      "kind": "blob",
+      "lines": 134,
+      "mode": "100644",
+      "oid": "6d3d17afb45326f61972c660b17c8603e0619467"
+    },
+    "docs/engineering/focused-reviews/ID-100.json": {
+      "chunks": [
+        [
+          1,
+          124
+        ]
+      ],
+      "kind": "blob",
+      "lines": 124,
+      "mode": "100644",
+      "oid": "eecf619118a7de2b5837b6ce52091dd08fdd870b"
+    },
+    "docs/engineering/focused-reviews/ID-101.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          297
+        ]
+      ],
+      "kind": "blob",
+      "lines": 297,
+      "mode": "100644",
+      "oid": "9a0ea58641290d39db27fdfa580f5bd0fdee20f5"
+    },
+    "docs/engineering/focused-reviews/ID-102.json": {
+      "chunks": [
+        [
+          1,
+          128
+        ]
+      ],
+      "kind": "blob",
+      "lines": 128,
+      "mode": "100644",
+      "oid": "917d2f4695522bc3eb9e78a683690a767cf4517c"
+    },
+    "docs/engineering/focused-reviews/ID-103.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          204
+        ]
+      ],
+      "kind": "blob",
+      "lines": 204,
+      "mode": "100644",
+      "oid": "02bbe0511849aff9508f45a5edab52126ba86721"
+    },
+    "docs/engineering/focused-reviews/ID-104.json": {
+      "chunks": [
+        [
+          1,
+          134
+        ]
+      ],
+      "kind": "blob",
+      "lines": 134,
+      "mode": "100644",
+      "oid": "38a6600722b050d9afd7870e3a8c3fcda19e940b"
+    },
+    "docs/engineering/focused-reviews/ID-105.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1056
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1056,
+      "mode": "100644",
+      "oid": "decfbb36e7ff116918f3e51abed42fe957091b64"
+    },
+    "docs/engineering/focused-reviews/ID-106.json": {
+      "chunks": [
+        [
+          1,
+          117
+        ]
+      ],
+      "kind": "blob",
+      "lines": 117,
+      "mode": "100644",
+      "oid": "cb13cff2e6fd8b2dc82ae73fec38eefa9e203c44"
+    },
+    "docs/engineering/focused-reviews/ID-107.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          166
+        ]
+      ],
+      "kind": "blob",
+      "lines": 166,
+      "mode": "100644",
+      "oid": "e07274bde368ea3eb9d03cbfa93e5117ee089d63"
+    },
+    "docs/engineering/focused-reviews/ID-108.json": {
+      "chunks": [
+        [
+          1,
+          114
+        ]
+      ],
+      "kind": "blob",
+      "lines": 114,
+      "mode": "100644",
+      "oid": "e636a85cec8c0bef76590742e37ce98614b71f44"
+    },
+    "docs/engineering/focused-reviews/ID-109.json": {
+      "chunks": [
+        [
+          1,
+          83
+        ]
+      ],
+      "kind": "blob",
+      "lines": 83,
+      "mode": "100644",
+      "oid": "50e43ee47429ac37aa58aa18ba002f85fb9a53fb"
+    },
+    "docs/engineering/focused-reviews/ID-110.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          165
+        ]
+      ],
+      "kind": "blob",
+      "lines": 165,
+      "mode": "100644",
+      "oid": "3fd3da0466fc20e73f5991a0c020770dc8c598e4"
+    },
+    "docs/engineering/focused-reviews/ID-111.json": {
       "chunks": [
         [
           1,
@@ -10282,31 +11246,339 @@
       "kind": "blob",
       "lines": 218,
       "mode": "100644",
-      "oid": "c7d862f7e379cad07b4f2d52c4c9467084e034b0"
+      "oid": "4a0457adb27f25216980fd897ecb57f59cbaef9b"
+    },
+    "docs/engineering/focused-reviews/ID-112.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          209
+        ]
+      ],
+      "kind": "blob",
+      "lines": 209,
+      "mode": "100644",
+      "oid": "787783daec27216fb772b3f3e5dfdc0160025e94"
+    },
+    "docs/engineering/focused-reviews/ID-113.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          242
+        ]
+      ],
+      "kind": "blob",
+      "lines": 242,
+      "mode": "100644",
+      "oid": "77d2cc78d871b5a2be15806dd964a2acec45e4e5"
+    },
+    "docs/engineering/focused-reviews/ID-114.json": {
+      "chunks": [
+        [
+          1,
+          157
+        ]
+      ],
+      "kind": "blob",
+      "lines": 157,
+      "mode": "100644",
+      "oid": "0ef5e53533877bae01c750ce954c49fc5f7aa245"
+    },
+    "docs/engineering/focused-reviews/ID-115.json": {
+      "chunks": [
+        [
+          1,
+          76
+        ]
+      ],
+      "kind": "blob",
+      "lines": 76,
+      "mode": "100644",
+      "oid": "ed0ace40929dcc85a6299538d52c5d3ec27c1f77"
+    },
+    "docs/engineering/focused-reviews/ID-116.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          203
+        ]
+      ],
+      "kind": "blob",
+      "lines": 203,
+      "mode": "100644",
+      "oid": "79610083aad77ce1c3a2f3236c0ff19f36a9bb6a"
+    },
+    "docs/engineering/focused-reviews/ID-117.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          215
+        ]
+      ],
+      "kind": "blob",
+      "lines": 215,
+      "mode": "100644",
+      "oid": "faede4d100843f532f974a41597e337a65ba89b5"
+    },
+    "docs/engineering/focused-reviews/ID-118.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          192
+        ]
+      ],
+      "kind": "blob",
+      "lines": 192,
+      "mode": "100644",
+      "oid": "038bb271191734b71e44c528af9e2e1c0ea95d11"
+    },
+    "docs/engineering/focused-reviews/ID-119.json": {
+      "chunks": [
+        [
+          1,
+          145
+        ]
+      ],
+      "kind": "blob",
+      "lines": 145,
+      "mode": "100644",
+      "oid": "d6cfcc0de7e3fcbf2b4a0efbc3194d7c18d750d4"
+    },
+    "docs/engineering/focused-reviews/ID-120.json": {
+      "chunks": [
+        [
+          1,
+          87
+        ]
+      ],
+      "kind": "blob",
+      "lines": 87,
+      "mode": "100644",
+      "oid": "bfc35bca651c1d4cc937330c0d03c448f0f585fb"
+    },
+    "docs/engineering/focused-reviews/ID-121.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          246
+        ]
+      ],
+      "kind": "blob",
+      "lines": 246,
+      "mode": "100644",
+      "oid": "6db56ce8696b96c35326728f5b6e040f3b9c2ebc"
+    },
+    "docs/engineering/focused-reviews/ID-122.json": {
+      "chunks": [
+        [
+          1,
+          118
+        ]
+      ],
+      "kind": "blob",
+      "lines": 118,
+      "mode": "100644",
+      "oid": "d9197691f2554d6a34caf7b0e67a818a43637248"
+    },
+    "docs/engineering/focused-reviews/ID-123.json": {
+      "chunks": [
+        [
+          1,
+          102
+        ]
+      ],
+      "kind": "blob",
+      "lines": 102,
+      "mode": "100644",
+      "oid": "3320a14deaecafff782814f290be2fa5f9f8cd8c"
+    },
+    "docs/engineering/focused-reviews/ID-124.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1165
+        ]
+      ],
+      "kind": "blob",
+      "lines": 1165,
+      "mode": "100644",
+      "oid": "8676bcdca9d524556feed1e578881374539b105d"
+    },
+    "docs/engineering/focused-reviews/ID-125.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          195
+        ]
+      ],
+      "kind": "blob",
+      "lines": 195,
+      "mode": "100644",
+      "oid": "63fa977b09604c90b97dd7149750ff4ce06d1519"
+    },
+    "docs/engineering/focused-reviews/ID-126.json": {
+      "chunks": [
+        [
+          1,
+          78
+        ]
+      ],
+      "kind": "blob",
+      "lines": 78,
+      "mode": "100644",
+      "oid": "03275bb45b2394889f1917049fed89697b846155"
+    },
+    "docs/engineering/focused-reviews/ID-127.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          234
+        ]
+      ],
+      "kind": "blob",
+      "lines": 234,
+      "mode": "100644",
+      "oid": "5b90adf95c04c77133e8044f2fbb4e937fdcc382"
+    },
+    "docs/engineering/focused-reviews/ID-128.json": {
+      "chunks": [
+        [
+          1,
+          82
+        ]
+      ],
+      "kind": "blob",
+      "lines": 82,
+      "mode": "100644",
+      "oid": "1d35c507af8de9614f7cffab19351c39cc1822b4"
+    },
+    "docs/engineering/focused-reviews/ID-129.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          240
+        ]
+      ],
+      "kind": "blob",
+      "lines": 240,
+      "mode": "100644",
+      "oid": "7e401b73cecbc4ae65acc478ff354194f1775fba"
+    },
+    "docs/engineering/focused-reviews/ID-130.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          250
+        ]
+      ],
+      "kind": "blob",
+      "lines": 250,
+      "mode": "100644",
+      "oid": "76e80b65ff0c63b5c3ccf9cace4db2c8ac4fc20b"
     },
     "docs/engineering/focused-reviews/ID-131.json": {
       "chunks": [
         [
           1,
-          116
+          126
         ]
       ],
       "kind": "blob",
-      "lines": 116,
+      "lines": 126,
       "mode": "100644",
-      "oid": "3d955d6d96e72cb327c40ee71f570d03124a0520"
+      "oid": "c7b1ac247bdd3e536233e5c3d767e10ec86b69d0"
+    },
+    "docs/engineering/focused-reviews/ID-132.json": {
+      "chunks": [
+        [
+          1,
+          111
+        ]
+      ],
+      "kind": "blob",
+      "lines": 111,
+      "mode": "100644",
+      "oid": "f9cb36b84a22150c34b30f745e54904f01f1a72b"
     },
     "docs/engineering/focused-reviews/ID-133.json": {
       "chunks": [
         [
           1,
-          134
+          139
         ]
       ],
       "kind": "blob",
-      "lines": 134,
+      "lines": 139,
       "mode": "100644",
-      "oid": "06c0f521033288e4bd07e12eadd4ede6c98a0ce7"
+      "oid": "ba0be15126824c1a28f6f91ad82d8e26de858bea"
     },
     "docs/engineering/focused-reviews/ID-134.json": {
       "chunks": [
@@ -10316,13 +11588,13 @@
         ],
         [
           161,
-          310
+          299
         ]
       ],
       "kind": "blob",
-      "lines": 310,
+      "lines": 299,
       "mode": "100644",
-      "oid": "18508815d3340603885174fb1c204d80a0771b99"
+      "oid": "2f0287101eb1d0981f7e4d7877591ce3cd70baed"
     },
     "docs/engineering/focused-reviews/ID-135.json": {
       "chunks": [
@@ -10332,13 +11604,13 @@
         ],
         [
           161,
-          163
+          179
         ]
       ],
       "kind": "blob",
-      "lines": 163,
+      "lines": 179,
       "mode": "100644",
-      "oid": "69bd54f2ddbcf4f223ae6d63e623097852f60d03"
+      "oid": "5f15b9abf606bcc6ebc7f331b279eca7c039aca1"
     },
     "docs/engineering/gate-01-citation-depth-2026-11-25.md": {
       "chunks": [
@@ -10812,13 +12084,25 @@
       "chunks": [
         [
           1,
-          29
+          61
         ]
       ],
       "kind": "blob",
-      "lines": 29,
+      "lines": 61,
       "mode": "100644",
-      "oid": "410e5d1bd54cc654fa84cd7b115270ff317d26a4"
+      "oid": "52dc562522f42fa240c6dd879adbc219e49b2a83"
+    },
+    "docs/engineering/optional-credential-controls.md": {
+      "chunks": [
+        [
+          1,
+          83
+        ]
+      ],
+      "kind": "blob",
+      "lines": 83,
+      "mode": "100644",
+      "oid": "0af7e56d1d822f4371e2bd4d751dc740080d098a"
     },
     "docs/engineering/organisation-domain-join-flutter.md": {
       "chunks": [
@@ -11456,13 +12740,121 @@
       "chunks": [
         [
           1,
-          93
+          110
         ]
       ],
       "kind": "blob",
-      "lines": 93,
+      "lines": 110,
       "mode": "100644",
-      "oid": "355a68e2fc49784d8a9bb5163a82e0fee66e8cda"
+      "oid": "92b834f4f69d2ec87af414f9f33f70033be7730d"
+    },
+    "docs/engineering/testlab-qualification-backlog.json": {
+      "chunks": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ],
+        [
+          321,
+          480
+        ],
+        [
+          481,
+          640
+        ],
+        [
+          641,
+          800
+        ],
+        [
+          801,
+          960
+        ],
+        [
+          961,
+          1120
+        ],
+        [
+          1121,
+          1280
+        ],
+        [
+          1281,
+          1440
+        ],
+        [
+          1441,
+          1600
+        ],
+        [
+          1601,
+          1760
+        ],
+        [
+          1761,
+          1920
+        ],
+        [
+          1921,
+          2080
+        ],
+        [
+          2081,
+          2240
+        ],
+        [
+          2241,
+          2400
+        ],
+        [
+          2401,
+          2560
+        ],
+        [
+          2561,
+          2720
+        ],
+        [
+          2721,
+          2880
+        ],
+        [
+          2881,
+          3040
+        ],
+        [
+          3041,
+          3200
+        ],
+        [
+          3201,
+          3360
+        ],
+        [
+          3361,
+          3386
+        ]
+      ],
+      "kind": "blob",
+      "lines": 3386,
+      "mode": "100644",
+      "oid": "000dbe0c61b930370272ee31c220c12d9e716de3"
+    },
+    "docs/engineering/trusted-devices-and-breach-evidence.md": {
+      "chunks": [
+        [
+          1,
+          82
+        ]
+      ],
+      "kind": "blob",
+      "lines": 82,
+      "mode": "100644",
+      "oid": "ec674e334f2c4bc1fb208ea2b1ea09c60914f305"
     },
     "docs/engineering/usb-security-key-qualification.md": {
       "chunks": [
@@ -13136,7 +14528,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "3ce1432d7cd97ce2528b0ba53876f6f9a6ae2757"
+      "oid": "0025dc244f8bc58bf4781a77c8f3d291d851b380"
     },
     "scripts/engineering-evidence.py": {
       "chunks": [
@@ -13266,13 +14658,13 @@
       "chunks": [
         [
           1,
-          103
+          126
         ]
       ],
       "kind": "blob",
-      "lines": 103,
+      "lines": 126,
       "mode": "100644",
-      "oid": "1f402818b40f196374330178a4086266a33b89a9"
+      "oid": "69c988a550a970f13d71bff3e7e90382da3352fc"
     },
     "scripts/qualify-stripe-fk-histories.sh": {
       "chunks": [
@@ -13310,6 +14702,18 @@
       "mode": "100644",
       "oid": "67a30a8f0ac21147075f095899c052940375ad75"
     },
+    "scripts/test-account-eligibility.sql": {
+      "chunks": [
+        [
+          1,
+          54
+        ]
+      ],
+      "kind": "blob",
+      "lines": 54,
+      "mode": "100644",
+      "oid": "e06ceadff982303b3680dc3145109327b0b85a30"
+    },
     "scripts/test-communication-preferences.sql": {
       "chunks": [
         [
@@ -13334,6 +14738,54 @@
       "mode": "100644",
       "oid": "6b2d87ecde7f53d1ce896fe1a8e779472318ae5f"
     },
+    "scripts/test-credential-breach-evidence.sql": {
+      "chunks": [
+        [
+          1,
+          28
+        ]
+      ],
+      "kind": "blob",
+      "lines": 28,
+      "mode": "100644",
+      "oid": "391339c4a5299376cc5915f9a1b78d264e238472"
+    },
+    "scripts/test-customer-account-pause.sql": {
+      "chunks": [
+        [
+          1,
+          47
+        ]
+      ],
+      "kind": "blob",
+      "lines": 47,
+      "mode": "100644",
+      "oid": "d759aa5c53ea5818d9e3dffa5f32bbdaa1566bf1"
+    },
+    "scripts/test-customer-recovery-contact.sql": {
+      "chunks": [
+        [
+          1,
+          48
+        ]
+      ],
+      "kind": "blob",
+      "lines": 48,
+      "mode": "100644",
+      "oid": "4c846912d93067b01062ae259716fb08d37afcf1"
+    },
+    "scripts/test-customer-username.sql": {
+      "chunks": [
+        [
+          1,
+          34
+        ]
+      ],
+      "kind": "blob",
+      "lines": 34,
+      "mode": "100644",
+      "oid": "a6aaff08bba61e1c91e974ac885538bf370c6a43"
+    },
     "scripts/test-engineering-evidence.py": {
       "chunks": [
         [
@@ -13353,6 +14805,18 @@
       "lines": 383,
       "mode": "100644",
       "oid": "0c5fe3ee217271a864bf52c0230ca9494882922b"
+    },
+    "scripts/test-enterprise-password-expiry.sql": {
+      "chunks": [
+        [
+          1,
+          31
+        ]
+      ],
+      "kind": "blob",
+      "lines": 31,
+      "mode": "100644",
+      "oid": "bca612e33bc7c3258033aaa62f42e578ac9413d6"
     },
     "scripts/test-erasure-operator-boundary.sql": {
       "chunks": [
@@ -13425,6 +14889,18 @@
       "lines": 100,
       "mode": "100644",
       "oid": "e07f5df61a183159654b73f981ad42be1516c735"
+    },
+    "scripts/test-migration-signup-admissions.sql": {
+      "chunks": [
+        [
+          1,
+          33
+        ]
+      ],
+      "kind": "blob",
+      "lines": 33,
+      "mode": "100644",
+      "oid": "eeca55d9ef60a37385d357109ad9d3cef6e0c186"
     },
     "scripts/test-native-auth-associations.py": {
       "chunks": [
@@ -13545,6 +15021,18 @@
       "lines": 19,
       "mode": "100644",
       "oid": "706ff61c0727272707c03ad5cdc62d3b58ded92e"
+    },
+    "scripts/test-password-risk-policy.sql": {
+      "chunks": [
+        [
+          1,
+          54
+        ]
+      ],
+      "kind": "blob",
+      "lines": 54,
+      "mode": "100644",
+      "oid": "aed25d2f5157dcee6c3c170ebcb42dd7fbdd40b4"
     },
     "scripts/test-password-storage.sql": {
       "chunks": [
@@ -13786,6 +15274,30 @@
       "mode": "100644",
       "oid": "61e976d26df29a3619abaa528a1bcdbcc03dd7de"
     },
+    "scripts/test-transient-retention.sql": {
+      "chunks": [
+        [
+          1,
+          30
+        ]
+      ],
+      "kind": "blob",
+      "lines": 30,
+      "mode": "100644",
+      "oid": "344fe5bacfc5d6969c2f4d8cf52138548371864a"
+    },
+    "scripts/test-trusted-devices.sql": {
+      "chunks": [
+        [
+          1,
+          34
+        ]
+      ],
+      "kind": "blob",
+      "lines": 34,
+      "mode": "100644",
+      "oid": "58b135ff5367cdb02a731afb39a9894167430c52"
+    },
     "scripts/test-user-database-restore-check.sql": {
       "chunks": [
         [
@@ -13904,7 +15416,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "a7be7b6f139bc4814c0e61afaf0fb71a153fb448"
+      "oid": "80c0fc4b47c68f2d905bb81efa14f8b51122de76"
     },
     "supabase/account-ownership.sql": {
       "chunks": [
@@ -13934,7 +15446,7 @@
       "excluded": "directory; descendants indexed separately",
       "kind": "tree",
       "mode": "040000",
-      "oid": "f69ad3f7af7ba72270e077e8a30344a1e5abf12d"
+      "oid": "c7757b27ddae43c0ea49b7facbaf9d6cc217048b"
     },
     "supabase/migrations/20261113000000_identity_core.sql": {
       "chunks": [
@@ -14607,6 +16119,126 @@
       "lines": 27,
       "mode": "100644",
       "oid": "74b45fb13ead9018fa4fa3217931ae86505a72b9"
+    },
+    "supabase/migrations/20261206120021_identity_password_risk_policy.sql": {
+      "chunks": [
+        [
+          1,
+          133
+        ]
+      ],
+      "kind": "blob",
+      "lines": 133,
+      "mode": "100644",
+      "oid": "10a24a2257e0b56b5ae79efeb8bce4d3f05fa949"
+    },
+    "supabase/migrations/20261206120022_identity_customer_username.sql": {
+      "chunks": [
+        [
+          1,
+          53
+        ]
+      ],
+      "kind": "blob",
+      "lines": 53,
+      "mode": "100644",
+      "oid": "30db592d8f3dcd8021b4153d930de813496bf931"
+    },
+    "supabase/migrations/20261206120023_identity_account_eligibility.sql": {
+      "chunks": [
+        [
+          1,
+          135
+        ]
+      ],
+      "kind": "blob",
+      "lines": 135,
+      "mode": "100644",
+      "oid": "405769b4c3e03735ed0e1bb50329e2cb2ad13446"
+    },
+    "supabase/migrations/20261206120024_identity_customer_account_pause.sql": {
+      "chunks": [
+        [
+          1,
+          41
+        ]
+      ],
+      "kind": "blob",
+      "lines": 41,
+      "mode": "100644",
+      "oid": "a8254b65d5f48c473f54e72ede4895889d4419d8"
+    },
+    "supabase/migrations/20261206120025_identity_transient_retention.sql": {
+      "chunks": [
+        [
+          1,
+          61
+        ]
+      ],
+      "kind": "blob",
+      "lines": 61,
+      "mode": "100644",
+      "oid": "eec58a7b4b429f34ed12953226e91934c4dc7522"
+    },
+    "supabase/migrations/20261206120026_identity_enterprise_password_expiry.sql": {
+      "chunks": [
+        [
+          1,
+          89
+        ]
+      ],
+      "kind": "blob",
+      "lines": 89,
+      "mode": "100644",
+      "oid": "37bd472dadbdfcbcd4b461514e05eab35183902d"
+    },
+    "supabase/migrations/20261206120027_identity_trusted_devices.sql": {
+      "chunks": [
+        [
+          1,
+          133
+        ]
+      ],
+      "kind": "blob",
+      "lines": 133,
+      "mode": "100644",
+      "oid": "07e3402c2849861265b86331bb52900a3eb2f25a"
+    },
+    "supabase/migrations/20261206120028_identity_credential_breach_evidence.sql": {
+      "chunks": [
+        [
+          1,
+          55
+        ]
+      ],
+      "kind": "blob",
+      "lines": 55,
+      "mode": "100644",
+      "oid": "2183c5ccce175f24a4f8e25c4708495ccca6e782"
+    },
+    "supabase/migrations/20261206120029_identity_customer_recovery_contact.sql": {
+      "chunks": [
+        [
+          1,
+          107
+        ]
+      ],
+      "kind": "blob",
+      "lines": 107,
+      "mode": "100644",
+      "oid": "328ee2e9adbcd9c09e5190245a080d8a47de981e"
+    },
+    "supabase/migrations/20261206120030_identity_migration_signup_admissions.sql": {
+      "chunks": [
+        [
+          1,
+          58
+        ]
+      ],
+      "kind": "blob",
+      "lines": 58,
+      "mode": "100644",
+      "oid": "45440c3e9c17550d034cdb774a55f255c839696b"
     },
     "supabase/organisation-invitations.sql": {
       "chunks": [
@@ -270563,6 +272195,6 @@
     }
   ],
   "reviews": {},
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "version": 1
 }

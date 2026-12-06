@@ -1,6 +1,6 @@
 {
   "blockers": [
-    "Approve an ordinary-account code policy and pinned Web/Flutter provider parity. Keep independently governed owner factor recovery and privileged TOTP intact."
+    "Enable and qualify supported Auth recovery-code operations on the approved project and opt in the owning customer UI. Keep independent owner recovery and privileged TOTP."
   ],
   "dependencies": [
     {
@@ -11,13 +11,27 @@
     }
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
-  "gap": "Identity has no enabled backup-code issuance, management or recovery interface. The locked Flutter client has no matching method.",
   "historical_evidence": {
-    "reviewed_source_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
-  "implementation": "partial",
+  "implementation": "provider-delegated",
   "inspected": [
+    [
+      "backend/src/guards.ts",
+      1,
+      79
+    ],
+    [
+      "backend/src/recovery-code-routes.ts",
+      1,
+      88
+    ],
+    [
+      "backend/test/optional-credential-controls.test.mjs",
+      1,
+      92
+    ],
     [
       "docs/MFA_BACKUP_RECOVERY.md",
       1,
@@ -39,25 +53,47 @@
       549
     ]
   ],
-  "integration": [],
-  "owner_or_provider_contract_pending": true,
-  "prior_review_revision": "77ddbd8b1fae856b4158efb8852f89fb798ede08",
+  "integration": [
+    {
+      "end": 50,
+      "path": "backend/src/recovery-code-routes.ts",
+      "start": 45,
+      "symbol": "/auth/v1/factors/recovery-codes"
+    }
+  ],
+  "prior_qualification": [],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Supabase Auth",
   "qualification": [
     {
+      "command": "backend npm run test:offline",
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/test/optional-credential-controls.test.mjs"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
-  "rationale": "Existing backup TOTP and the independent owner ceremony are distinct from printable recovery codes. The web SDK dependency contains an experimental recovery-code API.",
+  "rationale": "The pinned Auth provider owns creation, hashing, revocation and single-use redemption. Identity exposes a default-off customer workflow, verifies resulting session and AMR, and preserves fresh privileged TOTP.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "docs/MFA_BACKUP_RECOVERY.md",
     "flutter/lib/trillionai_identity.dart",
-    "web/src/identity-auth-client.ts"
+    "web/src/identity-auth-client.ts",
+    "backend/src/recovery-code-routes.ts",
+    "backend/src/guards.ts",
+    "backend/test/optional-credential-controls.test.mjs"
   ],
   "searches": [
     {
@@ -89,7 +125,26 @@
       "path": "flutter/lib/trillionai_identity.dart",
       "start": 640,
       "symbol": "enrollTotp"
+    },
+    {
+      "end": 25,
+      "path": "backend/src/recovery-code-routes.ts",
+      "start": 20,
+      "symbol": "export function registerRecoveryCodeRoutes"
+    },
+    {
+      "end": 65,
+      "path": "backend/src/guards.ts",
+      "start": 60,
+      "symbol": "verifiedRecoveryCode(assurance.methods)"
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "end": 11,
+      "path": "backend/test/optional-credential-controls.test.mjs",
+      "start": 6,
+      "symbol": "recovery codes cannot authorize"
+    }
+  ]
 }

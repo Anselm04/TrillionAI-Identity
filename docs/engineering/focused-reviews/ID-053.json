@@ -1,45 +1,13 @@
 {
-  "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
-  "reviewer": "Echo",
-  "reviewed_at": "2026-12-05",
-  "implementation": "implemented",
-  "rationale": "Password is masked by default. Explicit Show/Hide affects only the intended entry and clearing a revealed value masks the next entry.",
-  "scope": [
-    "flutter/lib/password_field.dart",
-    "flutter/test/password_field_test.dart",
-    "web/scripts/qualify-password-field.mjs",
-    "web/src/vendor/supabase/password-field.tsx"
-  ],
-  "source": [
-    {
-      "path": "web/src/vendor/supabase/password-field.tsx",
-      "start": 1,
-      "end": 50,
-      "symbol": "Browser field masks values and exposes explicit keyboard visibility and estimated strength"
-    },
-    {
-      "path": "flutter/lib/password_field.dart",
-      "start": 1,
-      "end": 100,
-      "symbol": "Native field masks credentials and exposes optional local feedback"
-    }
-  ],
-  "tests": [
-    {
-      "path": "web/scripts/qualify-password-field.mjs",
-      "start": 1,
-      "end": 112,
-      "symbol": "Mounted keyboard controls, remask and locally estimated strength"
-    },
-    {
-      "path": "flutter/test/password_field_test.dart",
-      "start": 1,
-      "end": 84,
-      "symbol": "Flutter widget visibility, clear/replacement and strength checks"
-    }
+  "blockers": [
+    "Hosted forms, installed products and real signed-device input remain unverified."
   ],
   "dependencies": [],
-  "integration": [],
+  "historical_evidence": {
+    "reviewed_source_revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
+  },
+  "implementation": "implemented",
   "inspected": [
     [
       "flutter/lib/password_field.dart",
@@ -62,31 +30,83 @@
       50
     ]
   ],
-  "qualification": [
+  "integration": [],
+  "prior_qualification": [
     {
-      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
-      "status": "targeted pass",
       "check_id": "mounted-password-visibility",
       "command": "node web/scripts/qualify-password-field.mjs",
-      "evidence": "Space and Enter toggle the intended input without submitting or altering its value; clearing remasked the next entry.",
       "date": "2026-12-05",
-      "exit_code": 0
+      "evidence": "Space and Enter toggle the intended input without submitting or altering its value; clearing remasked the next entry.",
+      "exit_code": 0,
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass"
     },
     {
-      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
-      "status": "targeted pass",
       "check_id": "flutter-password-visibility",
       "command": "flutter test",
-      "evidence": "Pinned Flutter CI 47569032558 passed visibility, clearing and controller replacement widget tests.",
       "date": "2026-12-05",
-      "exit_code": 0
+      "evidence": "Pinned Flutter CI 47569032558 passed visibility, clearing and controller replacement widget tests.",
+      "exit_code": 0,
+      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "status": "targeted pass"
+    }
+  ],
+  "prior_review_revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/password_field_test.dart"
+      ]
     },
     {
-      "revision": "39579e63e28cc8d2667fe16c9000b4b0ac1caa0d",
+      "date": "2026-12-06",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
-  "blockers": [
-    "Hosted forms, installed products and real signed-device input remain unverified."
+  "rationale": "Password is masked by default. Explicit Show/Hide affects only the intended entry and clearing a revealed value masks the next entry.",
+  "reviewed_at": "2026-12-06",
+  "reviewer": "Codex",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+  "scope": [
+    "flutter/lib/password_field.dart",
+    "flutter/test/password_field_test.dart",
+    "web/scripts/qualify-password-field.mjs",
+    "web/src/vendor/supabase/password-field.tsx"
+  ],
+  "source": [
+    {
+      "end": 50,
+      "path": "web/src/vendor/supabase/password-field.tsx",
+      "start": 1,
+      "symbol": "Browser field masks values and exposes explicit keyboard visibility and estimated strength"
+    },
+    {
+      "end": 100,
+      "path": "flutter/lib/password_field.dart",
+      "start": 1,
+      "symbol": "Native field masks credentials and exposes optional local feedback"
+    }
+  ],
+  "tests": [
+    {
+      "end": 112,
+      "path": "web/scripts/qualify-password-field.mjs",
+      "start": 1,
+      "symbol": "Mounted keyboard controls, remask and locally estimated strength"
+    },
+    {
+      "end": 84,
+      "path": "flutter/test/password_field_test.dart",
+      "start": 1,
+      "symbol": "Flutter widget visibility, clear/replacement and strength checks"
+    }
   ]
 }

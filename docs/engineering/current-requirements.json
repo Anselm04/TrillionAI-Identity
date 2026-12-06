@@ -1,7 +1,8 @@
 {
   "independent_qualification_backlog": "docs/engineering/testlab-qualification-backlog.json",
   "owner_direction": "https://github.com/Anselm04/TrillionAI-Identity/issues/124",
-  "reconciled_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "rc2_engineering_checkpoint": "docs/engineering/rc2-engineering-checkpoint.json",
+  "reconciled_source_revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "requirements": [
     {
       "acceptance": "Email/password signup",

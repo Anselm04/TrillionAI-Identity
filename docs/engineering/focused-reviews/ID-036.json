@@ -18,8 +18,8 @@
   ],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "provider-delegated",
   "inspected": [
@@ -31,7 +31,7 @@
     [
       "backend/src/guards.ts",
       1,
-      75
+      79
     ],
     [
       "backend/src/refresh-session-guard.test.ts",
@@ -45,8 +45,8 @@
     ],
     [
       "backend/src/server.ts",
-      161,
-      320
+      321,
+      480
     ],
     [
       "scripts/qualify-email-change-loopback.sh",
@@ -81,15 +81,13 @@
   ],
   "integration": [
     {
-      "end": 307,
+      "end": 363,
       "path": "backend/src/server.ts",
-      "start": 277,
+      "start": 333,
       "symbol": "Identity performs refresh and the same provider re-verifies the new bearer"
     }
   ],
-  "prior_review_revision": "8a6c5e44e678927cafc9dd99f575d192d0a2826f",
-  "provider": "Pinned Supabase Auth and SDK are the sole token source.",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "backend npm test",
       "command": "backend npm test",
@@ -101,18 +99,33 @@
       "test_files": [
         "backend/src/refresh-session-guard.test.ts"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "provider": "Pinned Supabase Auth and SDK are the sole token source.",
+  "qualification": [
+    {
+      "command": "backend npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "backend/src/refresh-session-guard.test.ts"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Supabase Auth owns token issuance and renewal; Identity verifies the resulting principal and active session before returning a rotated credential.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/checked-session-inventory.ts",
     "backend/src/guards.ts",
@@ -124,9 +137,9 @@
   ],
   "source": [
     {
-      "end": 310,
+      "end": 366,
       "path": "backend/src/server.ts",
-      "start": 277,
+      "start": 333,
       "symbol": "Bounded refresh, independently verified returned user and active session"
     },
     {
@@ -136,7 +149,7 @@
       "symbol": "Active and optional access-window check for the exact session"
     },
     {
-      "end": 75,
+      "end": 79,
       "path": "backend/src/guards.ts",
       "start": 1,
       "symbol": "Provider-verified protected route and active session check"

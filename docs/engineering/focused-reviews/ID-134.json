@@ -5,8 +5,8 @@
   "dependencies": [],
   "dependency_review": "Compared the cited symbols and affected path inventory with the candidate. Historical executions remain pinned to their original source.",
   "historical_evidence": {
-    "reviewed_source_revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
-    "tree": "e35c9b44f815316b138fc38bad71dc5669f42b10"
+    "reviewed_source_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+    "tree": "f26f5ebfe0606a87e09c13401791a63c798ddd17"
   },
   "implementation": "implemented",
   "inspected": [
@@ -107,8 +107,7 @@
     ]
   ],
   "integration": [],
-  "prior_review_revision": "8713d89afbdb17fc27843d67e4749467bef4212b",
-  "qualification": [
+  "prior_qualification": [
     {
       "check_id": "web npm test",
       "command": "web npm test",
@@ -134,18 +133,45 @@
         "flutter/test/service_credential_inventory_receipt_test.dart",
         "flutter/test/service_key_receipt_test.dart"
       ]
+    }
+  ],
+  "prior_review_revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "qualification": [
+    {
+      "command": "flutter test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "flutter/test/developer_client_receipt_test.dart",
+        "flutter/test/service_credential_inventory_receipt_test.dart",
+        "flutter/test/service_key_receipt_test.dart"
+      ]
+    },
+    {
+      "command": "web npm test",
+      "date": "2026-12-06",
+      "evidence": "https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47592918286",
+      "exit_code": 0,
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
+      "status": "targeted pass",
+      "test_files": [
+        "web/test/service-key-receipt.test.mjs"
+      ]
     },
     {
       "date": "2026-12-06",
-      "evidence": "Independent TestLab backlog; historical checks are retained against their original revisions.",
-      "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+      "evidence": "See the independent TestLab qualification backlog and pinned prior evidence.",
+      "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
       "status": "external pending"
     }
   ],
   "rationale": "Identity supports opaque scoped confidential service keys, one-time issuance, verified overlap during rotation, retirement and parent revocation. These are not provider project secrets or product-authority tokens.",
   "reviewed_at": "2026-12-06",
   "reviewer": "Codex",
-  "revision": "e35c9b44f815316b138fc38bad71dc5669f42b10",
+  "revision": "0b0008236fd6b63997ad8a14aee310932d091f52",
   "scope": [
     "backend/src/authz.ts",
     "backend/src/config.ts",
@@ -186,9 +212,9 @@
   ],
   "source": [
     {
-      "end": 1184,
+      "end": 1264,
       "path": "backend/src/server.ts",
-      "start": 1127,
+      "start": 1207,
       "symbol": "Scoped service-key issue, list, revoke and active introspection contract"
     },
     {

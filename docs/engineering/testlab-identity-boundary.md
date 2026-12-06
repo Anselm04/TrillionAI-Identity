@@ -108,3 +108,9 @@ enabled web build against the exact Identity candidate. Retain both source
 SHAs, the resolved lock digest, build output and test outcomes. Then exercise
 the browser, backend and signed-device scenarios in the
 [qualification backlog](testlab-qualification-backlog.json).
+
+The RC2 source tag adds opt-in Identity capabilities and retains the same
+dependency requirement. The enabled TestLab build remains pending against
+RC2 after a separately authorized compatible consumer resolution. The
+[RC2 checkpoint](rc2-engineering-checkpoint.json) pins the exact source and
+the historical and current engineering evidence available to TestLab.
