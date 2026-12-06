@@ -6,7 +6,58 @@ import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trillionai_identity/trillionai_identity.dart';
 
+import 'password_grant_http_client_test.dart' show FixturePkceStore;
+
 void main() {
+  test('guest signup is opt-in and conversion remains pending for the same account', () async {
+    const callback = 'https://product.example/verified';
+    const password = 'a valid guest password';
+    final calls = <String>[];
+    final guest = {
+      'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aud': 'authenticated',
+      'created_at': '2026-12-05T12:00:00Z', 'is_anonymous': true,
+      'app_metadata': <String, dynamic>{}, 'user_metadata': <String, dynamic>{},
+    };
+    final claims = base64Url.encode(utf8.encode(jsonEncode({
+      'session_id': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
+    }))).replaceAll('=', '');
+    final bearer = 'e30.$claims.fixture';
+    final provider = SupabaseClient('https://identity.example', 'fixture-public-key',
+      authOptions: AuthClientOptions(authFlowType: AuthFlowType.pkce,
+        pkceAsyncStorage: FixturePkceStore(), autoRefreshToken: false),
+      httpClient: MockClient((request) async {
+        calls.add('${request.method} ${request.url.path}');
+        Object response = guest;
+        if (request.url.path == '/auth/v1/signup') {
+          expect(jsonDecode(request.body)['gotrue_meta_security']['captcha_token'], 'host-proof');
+          response = {'access_token': bearer, 'token_type': 'bearer', 'refresh_token': 'fixture', 'user': guest};
+        } else {
+          expect(request.headers['authorization'], 'Bearer $bearer');
+          if (request.method == 'PUT') {
+            expect(request.url.queryParameters['redirect_to'], callback);
+            expect(jsonDecode(request.body)['email'], 'guest@example.com');
+            expect(jsonDecode(request.body)['password'], password);
+            expect(jsonDecode(request.body)['code_challenge_method'], 's256');
+          }
+        }
+        return http.Response(jsonEncode(response), 200, headers: {'content-type': 'application/json'});
+      }));
+    addTearDown(provider.dispose);
+    await expectLater(IdentityAuth(supabase: provider).signInAsGuest(), throwsStateError);
+    expect(calls, isEmpty);
+    final identity = IdentityAuth(supabase: provider, enableGuestAccounts: true,
+      verificationUrl: callback, requestCaptcha: (action) async {
+        expect(action, IdentityCaptchaAction.signUp);
+        return 'host-proof';
+      });
+    final session = await identity.signInAsGuest();
+    expect(session.user.isAnonymous, isTrue);
+    await expectLater(identity.signInAsGuest(), throwsStateError);
+    await identity.requestGuestConversion(session, ' guest@example.com ', password, password);
+    expect(calls, ['POST /auth/v1/signup', 'GET /auth/v1/user', 'PUT /auth/v1/user']);
+  });
+
   test('manual linking is opt-in and uses the selected AAL2 account and callback', () async {
     const providerUrl = 'https://identity.example';
     const linkCallback = 'https://product.example/link';
