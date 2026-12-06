@@ -50,6 +50,9 @@ approved enrollment and an authorized incident rehearsal.
 
 ## Verification and TestLab
 
+See the [exact-candidate disposable Auth reruns](rc2-disposable-auth-evidence.md)
+for targeted evidence recorded after the initial RC2 checkpoint.
+
 The candidate ran the five mandatory engineering jobs on its exact Git
 revision. The backend checks cover typed API boundaries and synthetic
 account, recovery and device fixtures. PostgreSQL runs the real opt-in
