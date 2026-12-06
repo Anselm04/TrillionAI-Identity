@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pollBreachFeed } from "../src/breach-feed-poll.js";
 import { processBreachBatch } from "../src/breach-feed-batch.js";
 import { ingestBreachPacket, verifyBreachPacket } from "../src/breach-feed.js";
 import { readProductEvidenceFile } from "../src/product-lifecycle-evidence.js";
@@ -9,16 +10,17 @@ const trustSchema=z.strictObject({
 });
 async function main(){
   const [mode,trustPath,packetPath,signaturePath,...extra]=process.argv.slice(2);
+  const poll=mode==="--poll";
   const batch=mode==="--apply-batch" || mode==="--verify-batch";
   const verifyOnly=mode==="--verify" || mode==="--verify-batch";
-  if ((!batch && mode!=="--verify" && mode!=="--apply") || !trustPath || !packetPath || (batch ? !!signaturePath : !signaturePath) || extra.length)
+  if ((!poll && !batch && mode!=="--verify" && mode!=="--apply") || !trustPath || (poll ? !!packetPath || !!signaturePath : !packetPath || (batch ? !!signaturePath : !signaturePath)) || extra.length)
     throw Error("Invalid arguments");
   const [trustBytes,raw,signature]=await Promise.all([
-    readProductEvidenceFile(trustPath,4096),readProductEvidenceFile(packetPath,batch?1_120_000:8192),
-    batch?Promise.resolve(Buffer.alloc(0)):readProductEvidenceFile(signaturePath!,64),
+    readProductEvidenceFile(trustPath,4096),poll?Promise.resolve(Buffer.alloc(0)):readProductEvidenceFile(packetPath!,batch?1_120_000:8192),
+    (batch||poll)?Promise.resolve(Buffer.alloc(0)):readProductEvidenceFile(signaturePath!,64),
   ]);
   const trust=trustSchema.parse(JSON.parse(trustBytes.toString("utf8")));
-  if(!batch) verifyBreachPacket(raw,signature,trust);
+  if(!batch&&!poll) verifyBreachPacket(raw,signature,trust);
   if(verifyOnly){
     if(batch) await processBreachBatch(raw,trust,async()=>true);
     console.info(JSON.stringify({verified:true,recorded:false}));
@@ -37,7 +39,8 @@ async function main(){
       const result=await client.query("select public.identity_record_credential_breach($1::uuid,$2::text,$3::text,$4::timestamptz) as recorded",[userId,source,digest,observedAt]);
       return result.rows.length===1 && result.rows[0]?.recorded===true;
     };
-    if(batch) await processBreachBatch(raw,trust,record);
+    if(poll) await pollBreachFeed(process.env.IDENTITY_BREACH_FEED_URL??"",trust,record);
+    else if(batch) await processBreachBatch(raw,trust,record);
     else await ingestBreachPacket(raw,signature,trust,record);
   }finally{await client.end();}
   console.info(JSON.stringify({verified:true,recorded:true}));
