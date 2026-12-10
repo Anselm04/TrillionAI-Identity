@@ -5,6 +5,7 @@ import { verifiedContact } from "./verified-contact.js";
 import { authHealthReceipt, createReadinessCheck } from "./readiness.js";
 import { createReadinessTransitions } from "./readiness-events.js";
 import { boundedAuthProviderFetch, refreshProviderDeadline } from "./auth-provider-fetch.js";
+import { createRefreshSingleFlight } from "./refresh-single-flight.js";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { passwordlessRequestOptions, passwordRecoveryRequestIsNeutral, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
 import { deliverEmailSignInLink } from "./email-link-delivery.js";
@@ -330,13 +331,17 @@ if (config.IDENTITY_CUSTOMER_USERNAME) {
     res.json({username:parsed.data.username});
   }));
 }
+const refreshSingleFlight = createRefreshSingleFlight();
 app.post("/auth/refresh", limiter, wrap(async (req, res) => {
   const v = z.object({ refresh_token: refreshCredentialSchema }).safeParse(req.body);
   if (!v.success) { res.status(401).json({ error: "session_expired" }); return; }
-  const deadline = refreshProviderDeadline();
-  const { data, error } = await publicAuthClient(deadline.request).auth.refreshSession({ refresh_token: v.data.refresh_token });
+  const { data, error, deadlineElapsed } = await refreshSingleFlight(v.data.refresh_token, async () => {
+    const deadline = refreshProviderDeadline();
+    const result = await publicAuthClient(deadline.request).auth.refreshSession({ refresh_token: v.data.refresh_token });
+    return { ...result, deadlineElapsed: deadline.signal.aborted };
+  });
   if (error?.status === 429) { res.status(429).json({ error: "too_many_requests" }); return; }
-  if (deadline.signal.aborted || error?.status === 408 ||
+  if (deadlineElapsed || error?.status === 408 ||
       isAuthRetryableFetchError(error) || (error && (error.status ?? 0) >= 500)) {
     res.status(503).json({ error: "authentication_unavailable" }); return;
   }
