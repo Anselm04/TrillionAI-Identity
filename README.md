@@ -130,3 +130,10 @@ For current engineering evidence, external activation dependencies and the
 TestLab preflight, see the [engineering handover](docs/engineering/completion-handover.md).
 
 Original code copyright © 2026 TrillionAI Tech. Third-party code retains its applicable license.
+
+
+## Workload authorization qualification
+
+Machine and agent access must be individually attributable, scoped and revocable where supported. These requirements reduce the impact of shared credentials. Evaluate emerging workload authorization specifications for maturity and compatibility before adoption; independently test negative access cases. This is a qualification requirement, not a claim of current support.
+
+Qualification is tracked through the [TestLab independent testing requirements](https://github.com/Anselm04/TrillionAI-TestLab/blob/main/docs/TECHNOLOGY_INTELLIGENCE_QUALIFICATION.md). Existing implementation and test evidence must be reconciled before claiming completion.
