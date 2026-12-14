@@ -24,3 +24,32 @@ Status: LOCKED REQUIREMENTS / SOURCE RECONCILIATION REQUIRED. This is a public-s
 - Research leads (further review required): https://www.kry10.com/ ; https://cymanii.org/ ; https://www.youtube.com/@UCIqVY1XFPOPIZ1z2A9TrmMA ; seL4 Munich 2022 and Minneapolis 2023 summit talks; DARPA HACMS and UNSW research. Do not claim complete transcript coverage of these collections.
 - EU CRA: https://eur-lex.europa.eu/eli/reg/2024/2847/oj ; EU PLD: https://eur-lex.europa.eu/eli/dir/2024/2853/oj ; EU AI Act: https://eur-lex.europa.eu/eli/reg/2024/1689/oj (check amendments and national transposition).
 - NZ legislation: https://www.legislation.govt.nz/ ; NIST SSDF: https://csrc.nist.gov/pubs/sp/800/218/final
+
+## Regulatory foresight and emerging research — owner-directed 2026-12-14
+
+LOCKED acceptance refinements SSA-49–78; not new standalone subsystems or verified gaps. Reconcile against existing IDs and actual code before implementing. Enacted/applicable, enacted/future, proposal, guidance and research must be separately classified. Legal applicability and official versions require product-specific review. No malware, live deployment, spending or automatic legal certification authorized. Existing engineering order and tester-only boundary preserved.
+
+- SSA-69 (refines SSA-34–37): Human/device/agent/workload identity with delegation chain, audience/scope/expiry, revocation, proof of possession where appropriate, independent approval and nontransferable authority; evaluate NIST agent standards as published.
+- SSA-70 (refines SSA-35,37): Crypto agility and PQC migration for identity and signing interfaces; safe key lifecycle, credential interoperability and recovery; verify against Security/TestLab.
+- SSA-71 (refines SSA-36): Indirect personal data provenance and notice/exception evidence (NZ IPP3A), consent and rights interfaces, age-appropriate access only when applicable, data minimization and privacy-preserving audit; avoid universal identity collection.
+
+### Supplement ownership
+- TrillionAI-Audit: SSA-49–56 — https://github.com/Anselm04/TrillionAI-Audit/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-TestLab: SSA-57–64 — https://github.com/Anselm04/TrillionAI-TestLab/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionOS-Security: SSA-65–68 — https://github.com/Anselm04/TrillionOS-Security/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Identity: SSA-69–71 — https://github.com/Anselm04/TrillionAI-Identity/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Observability: SSA-72–74 — https://github.com/Anselm04/TrillionAI-Observability/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Ecosystem-Core: SSA-75–78 — https://github.com/Anselm04/TrillionAI-Ecosystem-Core/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+
+## Source snapshot — 2026-12-14
+- EU CRA (enacted; reporting 2026-09-11; main obligations 2027-12-11): https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act
+- EU Cybersecurity Act 2 COM(2026)11 (proposal): https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex:52026PC0011
+- EU AI Omnibus enacted amendment: https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng
+- EU Quantum Act (November 2026 proposal) and PQC roadmap (guidance): https://digital-strategy.ec.europa.eu/en/library/proposal-quantum-act ; https://digital-strategy.ec.europa.eu/en/policies/post-quantum-cryptography
+- EU DORA: https://finance.ec.europa.eu/regulation-and-supervision/financial-services-legislation/implementing-and-delegated-acts/digital-operational-resilience-regulation_en
+- NZ IPP3A: https://www.privacy.org.nz/privacy-principles/3a/ ; NZ infrastructure consultation: https://www.dpmc.govt.nz/our-programmes/national-security/critical-infrastructure
+- UK bill (pending status check before reliance): https://bills.parliament.uk/Bills/4035 ; UK PSTI: https://www.gov.uk/government/publications/the-uk-product-security-and-telecommunications-infrastructure-product-security-regime ; UK guidance: https://www.gov.uk/government/collections/cyber-security-codes-of-practice
+- Australia smart-device rules: https://www.homeaffairs.gov.au/about-us/our-portfolios/cyber-security/security-standards-for-smart-devices
+- DARPA formal methods: https://www.darpa.mil/research/research-spotlights/formal-methods ; PROVERS: https://www.darpa.mil/research/programs/pipelined-reasoning-of-verifiers-enabling-robust-systems ; CyPhER Forge: https://www.darpa.mil/events/2026/cypher-forge ; AIxCC results (2025): https://www.darpa.mil/news/2025/aixcc-results
+- ENISA threat landscape 2026 (2025 observation period): https://www.enisa.europa.eu/publications/enisa-threat-landscape-2026
+- NIST agent standards initiative: https://www.nist.gov/news-events/news/2026/02/announcing-ai-agent-standards-initiative-interoperable-and-secure ; OWASP agentic guidance: https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/ ; Canadian guidance: https://www.cyber.gc.ca/en/guidance/careful-adoption-agentic-ai
