@@ -11,11 +11,14 @@ Identity source engineering for the locked Generation 1.0 acceptance scope is fr
 - Last functional merge: [#457](https://github.com/Anselm04/TrillionAI-Identity/pull/457) at `f9eca98686faade5863647035797caddfa8d3da8`, CI [run 48480159945](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/48480159945).
 - Acceptance authority: `docs/GEN1_GENERATED_PRODUCT_ASSURANCE.md` (AF-SA-16) and `docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md` (SSA-34–37, SSA-69–71, SSA-95–96).
 - Historical 135-ID register: `docs/engineering/current-requirements.json`, still pinned to `0b0008236fd6b63997ad8a14aee310932d091f52`. Do not treat that pin as this freeze.
-- Freeze commit and its CI are recorded below after merge. Until that line is filled, the freeze commit is the commit that added this file.
+- Freeze commit and its CI are recorded below. Do not start new Generation 1.0 feature work.
 
 ## Freeze commit evidence
 
-- Freeze commit: pending the merge that adds this handover. Update this line with that full SHA and the successful main CI run. Do not start new feature work while it is pending.
+- Source freeze: merge of [#458](https://github.com/Anselm04/TrillionAI-Identity/pull/458), `8fc97a8c0a442d13dc30190bd63010b96243f6eb`.
+- Pull-request head `b9def122d9e2b3cb48da87fdfc7f491a7fd2a0c6` CI: [run 49503203989](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49503203989) succeeded for `backend`, `web`, `oauth-sdk`, `flutter`, and `postgres-recovery`.
+- Main CI on the freeze merge: [run 49503549523](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49503549523) succeeded for the same five jobs.
+- A later commit may record this paragraph. It is not a new source revision and does not reopen Generation 1.0 engineering.
 
 ## What source engineering already contains
 
