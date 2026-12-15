@@ -11,3 +11,22 @@ Owner-directed 2026-12-14. LOCKED acceptance requirements, not implementation or
 - SSA-01–102 in the existing responsible repositories; AF-SA items refine particularly SSA-14, 19–26, 31–37, 42–48, 55–64, 66–77, 85–90, 100–102.
 - AppForge source authority: `docs/SOURCE_OF_TRUTH.md` in the actual repository `Anselm04/AppForge.` (trailing period).
 - Cross-product qualification: https://github.com/Anselm04/TrillionAI-TestLab/blob/main/docs/TECHNOLOGY_INTELLIGENCE_QUALIFICATION.md
+
+## Engineering freeze — Generation 1.0 source scope
+
+Frozen after scoped source reconciliation of `5486afbb6a4fe7d6020c20ac84d8172e733c2017`. This freezes further Generation 1.0 feature engineering. It is not legal certification, mathematical verification, multi-tenant capacity qualification, or production acceptance. Identity stays a reusable authentication component. It is not integrated into AppForge. The security repository name is TrillionOS-Security.
+
+No runtime behavior is added by this freeze. The 135-ID register, focused reviews, and `docs/engineering/current-requirements.json` stay historical evidence pinned to their reviewed revisions. They are not rewritten. `docs/engineering/focused-reviews/ID-105.json` still says `confirmed missing`; that statement is superseded for local authorization, finality, freeze, and reservation by merged pull requests #448 and #450–#456. Do not reimplement those paths.
+
+Reconciled against source, not reopened:
+
+- AF-SA-16 is the existing embeddable web, TypeScript, and Flutter clients (`web/src/IdentityAuth.tsx`, `web/src/identity-auth-client.ts`, `flutter/lib/trillionai_identity.dart`) plus server session, tenant, and revocation checks. Public routes are not forced through authentication. No second identity provider was added.
+- SSA-34, SSA-35, SSA-36, SSA-37, and SSA-95 are covered by existing session, service-credential, TOTP, owner-recovery, tenant, audit, customer-deletion, and passkey modules. SSA-69 delegation chains and SSA-70 post-quantum migration are not present and are not added: service credentials already refuse any scope other than `identity:service:read`, and signing verifiers accept only Ed25519.
+- SSA-71 and SSA-96 are covered where they refine existing consent, eligibility, export, deletion, and fail-closed provider checks. A live statutory-notice program and a hosted offline identity mode are not invented here.
+- ID-033 SAML initiation exists. LDAP remains external. ID-061 has current-password denial and enterprise expiry, not a parallel password-history store. ID-064 email OTP stays first-factor only. ID-080 signed intake exists and defaults to evidence-only. ID-105 local preparation exists; `finalizeUnderFence` has no installed adapter. ID-124 eligibility evidence and `identity_product_eligibility_allowed` exist and are not seeded as a legal policy.
+- Last functional source change is #457, `f9eca98686faade5863647035797caddfa8d3da8`. Later commits through `5486afbb6a4fe7d6020c20ac84d8172e733c2017` are acceptance text only.
+- Identity offline validation on `5486afbb6a4fe7d6020c20ac84d8172e733c2017` succeeded: [run 49268191777](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49268191777). Jobs `backend`, `web`, `oauth-sdk`, `flutter`, and `postgres-recovery` all completed successfully. That run is evidence for the reviewed source, not for this freeze commit. The freeze commit's own run is recorded in `docs/GEN1_TESTLAB_QUALIFICATION_HANDOVER.md` after it exists.
+
+### Outside source engineering
+
+Independent mathematical verification, multi-tenant capacity qualification, and production qualification are TestLab work. Handover: `docs/GEN1_TESTLAB_QUALIFICATION_HANDOVER.md`. No paid infrastructure and no production deployment.

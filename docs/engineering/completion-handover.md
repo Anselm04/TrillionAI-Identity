@@ -1,5 +1,8 @@
 # Identity engineering and TestLab handover
 
+Historical record. The pin below is not the Generation 1.0 source freeze. Use
+[`docs/GEN1_TESTLAB_QUALIFICATION_HANDOVER.md`](../GEN1_TESTLAB_QUALIFICATION_HANDOVER.md).
+
 The pinned source candidate is
 [`0b0008236fd6b63997ad8a14aee310932d091f52`](https://github.com/Anselm04/TrillionAI-Identity/commit/0b0008236fd6b63997ad8a14aee310932d091f52).
 The [requirement register](current-requirements.json) links all 135 baseline
