@@ -127,7 +127,8 @@ Identity reuses the password-authentication implementations from the [Supabase r
 The repository includes a qualification and integration harness. Run `bash scripts/qualify-local.sh` with the [pinned toolchain](docs/LOCAL_QUALIFICATION.md). Configured email delivery and native callbacks require environment-specific acceptance. Products that need cross-domain OAuth can separately use the [PKCE integration](sdk/typescript/README.md).
 
 For current engineering evidence, external activation dependencies and the
-TestLab preflight, see the [engineering handover](docs/engineering/completion-handover.md).
+TestLab preflight, see the [Generation 1.0 handover](docs/GEN1_TESTLAB_QUALIFICATION_HANDOVER.md).
+The [earlier engineering handover](docs/engineering/completion-handover.md) remains historical.
 
 Original code copyright © 2026 TrillionAI Tech. Third-party code retains its applicable license.
 
