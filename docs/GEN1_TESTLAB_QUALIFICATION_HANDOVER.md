@@ -48,3 +48,16 @@ Use the existing modules. Do not rebuild them inside TestLab or AppForge.
 - No AppForge integration and no change to other product repositories.
 - Issue #124 remains the historical owner-direction issue. It is not a new implementation queue.
 - ComplxAI and Kaseya Datto capability comparison stays deferred.
+
+## Passwordless email registration — not a TestLab result
+
+Source engineering can request a provider email code for a new customer without a password or mobile number. That is not a live qualification.
+
+| Check | Result |
+| --- | --- |
+| Live transactional email delivery | NOT_EXECUTED |
+| Delivery latency | NOT_EXECUTED |
+| Large-scale concurrent registration | NOT_EXECUTED |
+
+No mailbox was sent a code. No latency or concurrency figure is recorded because none was measured. Do not invent those results.
+

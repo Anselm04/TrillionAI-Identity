@@ -7,7 +7,7 @@
 set -euo pipefail
 root="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 revision="$(git -C "$root" rev-parse --verify "${1:-HEAD}^{commit}")"
-image='postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d'
+image='public.ecr.aws/docker/library/postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d'
 command -v docker >/dev/null
 # Refuse remote Docker endpoints, including contexts selected through the environment.
 endpoint="$(docker context inspect --format '{{.Endpoints.docker.Host}}' "$(docker context show)")"

@@ -11,11 +11,12 @@ by merging this repository.
 | Reset password | [Standard password recovery](../../supabase/templates/standard-password-recovery.html) |
 | Change email address | [Confirm email address change](../../supabase/templates/email-address-change.html) |
 | Magic Link (used by Identity for numeric sign-in only) | [Numeric email sign-in](../../supabase/templates/numeric-email-sign-in.html) |
+| Passwordless registration (not installed; operator-selected) | [Passwordless registration](../../supabase/templates/passwordless-registration.html) |
 
 The first three use the provider's `ConfirmationURL`; neither these templates
 nor the recipient choose a redirect. Keep the provider's exact callback allowlist
 and secure two-address email change enabled where required. Numeric sign-in uses
-`Token` with no clickable link, tracking assets, or external resources. Do not
+`Token` with no clickable link, tracking assets, or external resources. The passwordless registration body includes both `Token` and `ConfirmationURL` and must not be substituted for this link-free sign-in body. Signup confirmation also includes `Token` beside the existing confirmation link, marked `signup-otp`, so this fixture does not treat that message as the link-free OTP. Do not
 substitute this mode for a separate magic-link sign-in flow. Do not apply the
 standard password reset body over a project recovery template used by
 owner-assisted recovery; that mode has a separate callback and is not part of this

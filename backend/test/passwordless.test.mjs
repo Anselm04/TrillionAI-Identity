@@ -1,13 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { boundedAuthProviderFetch } from "../src/auth-provider-fetch.ts";
-import { passwordlessRequestOptions, verificationResendIsNeutral } from "../src/passwordless.ts";
+import { passwordlessRegistrationClaimsRejected, passwordlessRegistrationOptions, passwordlessRequestOptions, verificationResendIsNeutral } from "../src/passwordless.ts";
 
 test("passwordless initiation never auto-registers an unknown email", () => {
   assert.deepEqual(passwordlessRequestOptions("https://identity.example/verified"), {
     shouldCreateUser: false,
     emailRedirectTo: "https://identity.example/verified",
   });
+  assert.deepEqual(passwordlessRegistrationOptions("https://identity.example/verified"), {
+    shouldCreateUser: true,
+    emailRedirectTo: "https://identity.example/verified",
+  });
+  assert.equal(passwordlessRegistrationClaimsRejected({ email: "person@example.test", role: "owner" }), true);
+  assert.equal(passwordlessRegistrationClaimsRejected({ email: "person@example.test" }), false);
 });
 test("passwordless callbacks reject unsafe redirects and credential-bearing URLs", () => {
   for (const url of [

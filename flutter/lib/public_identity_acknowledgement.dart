@@ -5,7 +5,7 @@ bool confirmedPublicIdentityAcknowledgement(
   Map<String, dynamic> data,
 ) {
   final expected = switch (path) {
-    '/auth/passwordless/email' =>
+    '/auth/passwordless/email' || '/auth/passwordless/register' =>
       'If this address is eligible, an email has been requested.',
     '/auth/waitlist' => 'If eligible, your waitlist request may be reviewed.',
     _ => null,

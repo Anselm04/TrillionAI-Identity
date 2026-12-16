@@ -156,6 +156,9 @@ class _IdentityScreenState extends State<IdentityScreen> {
   List<Map<String,dynamic>>? accountSessions;
   final passwordlessCode=TextEditingController();
   String? passwordlessEmail;
+  final registrationCodeController=TextEditingController();
+  bool registrationCode=false;
+  String? registrationEmailSent;
 
   @override
   void initState() {
@@ -774,7 +777,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
       throw StateError('Enter a valid email code.');
     }
     final result = await verifyEmailSignInCode(() =>
-      supabase.auth.verifyOTP(email: address, token: value, type: OtpType.email));
+      supabase.auth.verifyOTP(email: address, token: value, type: OtpType.email),
+      email: address);
     if (!mounted) return;
 
     final latest = supabase.auth.currentSession;
@@ -797,27 +801,117 @@ class _IdentityScreenState extends State<IdentityScreen> {
     await checkMfa();
   });
 
+  Future<void> requestRegistrationCode({required bool resend}) => perform(() async {
+    final ticket = operationTicket!;
+    final address = email.text.trim().toLowerCase();
+    if (!address.contains('@') || address.length > 254) {
+      throw StateError('Enter a valid email.');
+    }
+    if (supabase.auth.currentSession != null) throw StateError('Sign out first.');
+    var deliveryUnconfirmed = false;
+    try {
+      final proof = await identityCaptchaToken(widget.requestCaptcha, IdentityCaptchaAction.signUp);
+      if (!mounted || !accountOperations.isCurrent(ticket) ||
+          supabase.auth.currentSession != null) return;
+      await api.publicPost('/auth/passwordless/register', {
+        'email': address, if (proof != null) 'captchaToken': proof,
+      });
+    } on IdentityRequestException catch (e) {
+      if (e.status == 429) throw StateError('Too many requests. Try again later.');
+      if (e.status != 0) throw StateError('Email delivery unavailable. Try again later.');
+      deliveryUnconfirmed = true;
+    }
+    if (!mounted || !accountOperations.isCurrent(ticket) ||
+        supabase.auth.currentSession != null || email.text.trim().toLowerCase() != address) return;
+    setState(() {
+      registrationEmailSent = address;
+      if (!resend) registrationCodeController.clear();
+      message = deliveryUnconfirmed
+        ? 'Email delivery could not be confirmed. If a code arrives, enter it below.'
+        : 'If eligible, check your email for a registration code.';
+    });
+  });
+
+  Future<void> verifyRegistrationCode() => perform(() async {
+    final ticket = operationTicket!;
+    final address = registrationEmailSent;
+    if (address == null || address != email.text.trim().toLowerCase()) {
+      throw StateError('Request a code for this address first.');
+    }
+    final value = registrationCodeController.text.trim();
+    if (!emailSignInCodeShape(value)) throw StateError('Enter a valid email code.');
+    final result = await verifyEmailSignInCode(() =>
+      supabase.auth.verifyOTP(email: address, token: value, type: OtpType.email),
+      email: address);
+    if (!mounted) return;
+    final latest = supabase.auth.currentSession;
+    final sameForm = registrationEmailSent == address &&
+        email.text.trim().toLowerCase() == address &&
+        registrationCodeController.text.trim() == value;
+    final verified = result.session;
+    if (verified == null) {
+      if (accountOperations.isCurrent(ticket) && sameForm && latest == null) {
+        setState(() => message = result.message ?? 'Verification is temporarily unavailable.');
+      }
+      return;
+    }
+    if (!sameIdentitySession(verified.accessToken, verified.user.id,
+        latest?.accessToken, latest?.user.id)) return;
+    if (sameForm) {
+      registrationCodeController.clear();
+      setState(() => registrationEmailSent = null);
+    }
+    await checkMfa();
+  });
+
   void selectAuthPage(String next) {
     if (next == page || busy) return;
     entryPassword.clear();
     entryConfirmation.clear();
-    setState(() => page = next);
+    registrationCodeController.clear();
+    setState(() {
+      page = next;
+      registrationEmailSent = null;
+      if (next != 'signup') registrationCode = false;
+    });
   }
 
   Widget authForm() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Text(page == 'signup' ? 'Create account' : page == 'forgot'
       ? 'Forgot password' : page == 'resend' ? 'Resend verification' : 'Sign in',
       style: Theme.of(context).textTheme.headlineSmall),
-    if (page == 'signin' || page == 'signup')
+    if (page == 'signin' || (page == 'signup' && !registrationCode))
       IdentityCredentialFields(
         key: ValueKey(page), email: email, password: entryPassword,
         confirmation: entryConfirmation, registration: page == 'signup',
       )
-    else field('Email', email),
-    FilledButton(onPressed: busy ? null : page == 'signup' ? register :
-      page == 'forgot' ? forgot : page == 'resend' ? resend : signin,
-      child: Text(page == 'signup' ? 'Create account' : page == 'forgot'
-        ? 'Send recovery email' : page == 'resend' ? 'Resend email' : 'Sign in')),
+    else if (page != 'signup') field('Email', email),
+    if (!(page == 'signup' && registrationCode))
+      FilledButton(onPressed: busy ? null : page == 'signup' ? register :
+        page == 'forgot' ? forgot : page == 'resend' ? resend : signin,
+        child: Text(page == 'signup' ? 'Create account' : page == 'forgot'
+          ? 'Send recovery email' : page == 'resend' ? 'Resend email' : 'Sign in')),
+    if (page == 'signup') ...[
+      TextButton(onPressed: busy ? null : () => setState(() {
+        registrationCode = !registrationCode;
+        registrationEmailSent = null;
+        registrationCodeController.clear();
+        entryPassword.clear();
+        entryConfirmation.clear();
+      }), child: Text(registrationCode ? 'Use a password instead' : 'Register with an email code')),
+      if (registrationCode) ...[
+        field('Email', email),
+        FilledButton(onPressed: busy ? null : () => requestRegistrationCode(resend: false),
+          child: const Text('Email me a registration code')),
+        if (registrationEmailSent != null) ...[
+          field('Registration code', registrationCodeController),
+          OutlinedButton(onPressed: busy ? null : verifyRegistrationCode,
+            child: const Text('Verify registration code')),
+          OutlinedButton(onPressed: busy ? null : () => requestRegistrationCode(resend: true),
+            child: const Text('Resend registration code')),
+        ],
+      ],
+    ],
     if(page=='signin') ...[
       OutlinedButton(onPressed:busy?null:requestPasswordless,child:const Text('Send passwordless sign-in email')),
       if(passwordlessEmail!=null)...[
@@ -1235,6 +1329,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
     operationTicket = null;
     changes.cancel();
     passwordlessCode.dispose();
+    registrationCodeController.dispose();
     for (final c in [email, entryPassword, entryConfirmation, password, currentPassword, confirm, code, newEmail, deletePassword, deleteConfirmation]) {
       c.dispose();
     }

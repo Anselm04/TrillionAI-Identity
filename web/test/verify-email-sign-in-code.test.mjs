@@ -58,3 +58,42 @@ test("only a successful verification with a provider session clears the form", a
   }));
   assert.equal(await verifyEmailSignInCode(session, email, " "+code+" "), null);
 });
+
+test("a malformed code is rejected before the provider is called", async () => {
+  let calls = 0;
+  const auth = { verifyOtp: async () => { calls += 1; return { data: {}, error: null }; } };
+  assert.equal(await verifyEmailSignInCode(auth, email, "12"), "Invalid or expired code. Request another email.");
+  assert.equal(await verifyEmailSignInCode(auth, email, "abcdef"), "Invalid or expired code. Request another email.");
+  assert.equal(calls, 0);
+});
+
+test("a reused code does not replace the session accepted first", async () => {
+  const first = { access_token: "first-session" };
+  let calls = 0;
+  const auth = { verifyOtp: async () => {
+    calls += 1;
+    if (calls === 1) return { data: { session: first }, error: null };
+    return { data: { session: { access_token: "replacement" } }, error: { status: 403, code: "otp_expired", message: "private" } };
+  } };
+  assert.equal(await verifyEmailSignInCode(auth, email, code), null);
+  assert.equal(await verifyEmailSignInCode(auth, email, code), "Invalid or expired code. Request another email.");
+  assert.equal(first.access_token, "first-session");
+});
+
+test("overlapping verification for one address does not start a second provider call", async () => {
+  let calls = 0;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const auth = { verifyOtp: async () => {
+    calls += 1;
+    await gate;
+    return { data: { session: { access_token: "held" } }, error: null };
+  } };
+  const first = verifyEmailSignInCode(auth, email, code);
+  const second = await verifyEmailSignInCode(auth, email, code);
+  assert.equal(second, "Email code verification is already in progress.");
+  assert.equal(calls, 1);
+  release();
+  assert.equal(await first, null);
+});
+

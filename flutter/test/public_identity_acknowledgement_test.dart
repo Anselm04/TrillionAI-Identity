@@ -11,6 +11,14 @@ void main() {
     };
     expect(
       confirmedPublicIdentityAcknowledgement(
+        '/auth/passwordless/register',
+        202,
+        email,
+      ),
+      isTrue,
+    );
+    expect(
+      confirmedPublicIdentityAcknowledgement(
         '/auth/passwordless/email',
         202,
         email,
