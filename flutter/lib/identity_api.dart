@@ -89,7 +89,7 @@ class IdentityApi {
 
   /// Unauthenticated endpoints only; never attaches an existing session token.
   Future<Map<String, dynamic>> publicPost(String path, Object body) async {
-    const allowedPaths = {'/auth/passwordless/email', '/auth/waitlist'};
+    const allowedPaths = {'/auth/passwordless/email', '/auth/passwordless/register', '/auth/waitlist'};
     if (!allowedPaths.contains(path)) throw ArgumentError('Unsupported public API path');
     final target = resolveIdentityApiTarget(apiUrl, path, debugBuild: kDebugMode);
     final response = await readIdentityHttpResponse('POST', (abortTrigger) {

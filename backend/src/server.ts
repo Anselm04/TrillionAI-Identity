@@ -7,7 +7,7 @@ import { createReadinessTransitions } from "./readiness-events.js";
 import { boundedAuthProviderFetch, refreshProviderDeadline } from "./auth-provider-fetch.js";
 import { createRefreshSingleFlight } from "./refresh-single-flight.js";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
-import { passwordlessRequestOptions, passwordRecoveryRequestIsNeutral, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
+import { passwordlessRegistrationClaimsRejected, passwordlessRegistrationOptions, passwordlessRegistrationReplyIsNeutral, passwordlessRequestOptions, passwordRecoveryRequestIsNeutral, registrationReplyIsNeutral, verificationResendIsNeutral } from "./passwordless.js";
 import { deliverEmailSignInLink } from "./email-link-delivery.js";
 import { requireAudit, AuditUnavailableError } from "./required-audit.js";
 import { credentialIssueInput, issueServiceKey, digestServiceKey } from "./service-credentials.js";
@@ -228,6 +228,38 @@ app.post("/auth/passwordless/email", limiter, wrap(async (req, res) => {
     await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithOtp({ email: parsed.data.email,
       options: { ...options, captchaToken: parsed.data.captchaToken } });
   } catch { /* Do not expose account-dependent delivery errors. */ }
+  res.status(202).json(neutral);
+}));
+// New customers only need an email. The provider issues the code and may create
+// the account. This route does not accept a password, phone, or privilege claim.
+// Requesting it again is the resend. Existing-account sign-in stays on
+// /auth/passwordless/email with shouldCreateUser false.
+app.post("/auth/passwordless/register", limiter, wrap(async (req, res) => {
+  if (passwordlessRegistrationClaimsRejected(req.body)) {
+    res.status(400).json({ error: "registration_privilege_rejected" });
+    return;
+  }
+  const parsed = z.object({ email, captchaToken }).strict().safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "Valid email required" }); return; }
+  if (!await permitAccountAttempt(req, res, "email-delivery", parsed.data.email)) return;
+  const options = passwordlessRegistrationOptions(new URL("/verified", config.APP_URL).href);
+  let error: { status?: number; code?: string } | null = null;
+  try {
+    const result = await publicAuthClient(boundedAuthProviderFetch()).auth.signInWithOtp({
+      email: parsed.data.email,
+      options: { ...options, captchaToken: parsed.data.captchaToken },
+    });
+    error = result.error;
+  } catch {
+    res.status(503).json({ error: "registration_unavailable" });
+    return;
+  }
+  if (error && !passwordlessRegistrationReplyIsNeutral(error.code)) {
+    res.status(error.status === 429 ? 429 : 503).json({
+      error: error.status === 429 ? "too_many_requests" : "registration_unavailable",
+    });
+    return;
+  }
   res.status(202).json(neutral);
 }));
 app.post("/auth/passwordless/link", limiter, wrap(async (req, res) => {

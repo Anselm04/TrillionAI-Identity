@@ -17,8 +17,9 @@ export function acceptedSignupWaitlistReceipt(status:number,data:unknown):boolea
   return confirmedReceipt(status,data,neutralWaitlistReceipt);
 }
 
-export function passwordlessEmailRequestFeedback(result: ApiResult): { allowCode: boolean; message: string } {
-  if (result.ok) return {allowCode:true,message:"If eligible, check your email for the sign-in code."};
+export function passwordlessEmailRequestFeedback(result: ApiResult, purpose: "sign-in" | "registration" = "sign-in"): { allowCode: boolean; message: string } {
+  const noun = purpose === "registration" ? "registration code" : "sign-in code";
+  if (result.ok) return {allowCode:true,message:`If eligible, check your email for the ${noun}.`};
   if (result.status === 429) return {allowCode:false,message:"Too many requests. Try again later."};
   if (result.status === 0 && result.timedOut) {
     return {allowCode:true,message:"Email delivery could not be confirmed. If a code arrives, enter it below."};

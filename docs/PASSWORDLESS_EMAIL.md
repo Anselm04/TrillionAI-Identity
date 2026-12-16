@@ -61,3 +61,30 @@ Targeted tests call the exact SDK with synthetic response fixtures. They
 cover ordinary rejection, throttling, offline or failed verification,
 sessionless responses and successful verification. These are not a hosted
 provider or rendered-browser acceptance test.
+
+## Passwordless customer registration (17 December 2026)
+
+POST /auth/passwordless/register accepts an email and an optional CAPTCHA proof. It does not require a password or a mobile number. The existing local limiter and `permitAccountAttempt` email-delivery gate still apply. The server calls Supabase Auth `signInWithOtp` with `shouldCreateUser: true` and the server-owned `/verified` callback. POST /auth/passwordless/email is unchanged and still uses `shouldCreateUser: false`.
+
+Duplicate provider outcomes `user_already_exists`, `email_exists`, `user_already_registered`, and `over_email_send_rate_limit` stay the same HTTP 202 acknowledgement and do not include a user id. Other provider failures stay 429 or 503. Bodies that include `role`, `isOwner`, `is_owner`, `app_metadata`, `aal`, `owner`, `user_metadata`, or `data` are rejected with `registration_privilege_rejected` and are not forwarded. Password registration on POST /auth/register is unchanged. Domain hooks, invite admission, and owner MFA stay on their existing provider and owner paths; this route does not assign a role.
+
+Requesting the same endpoint again is the resend. Web (`EmailCodeRegistration`) and Flutter (signup “Register with an email code”) then redeem with the existing `verifyOtp` / `verifyOTP` type `email`. A non-numeric code is rejected locally. A second verification for the same address does not start while the first is in progress. Expired and reused codes stay a generic rejection and do not replace a session already accepted. The provider still owns issuance, expiry, and replay.
+
+Tracked mail bodies, not installed configuration:
+
+- `supabase/templates/signup-confirmation.html` keeps `{{ .ConfirmationURL }}` and also includes `{{ .Token }}`.
+- `supabase/templates/passwordless-registration.html` includes both `{{ .Token }}` and `{{ .ConfirmationURL }}` for an operator who selects it.
+- `supabase/templates/numeric-email-sign-in.html` stays the link-free numeric sign-in body. Do not replace it with the registration body unless that qualification is repeated. The existing numeric sign-in check requires a code and no links.
+
+### SPF, DKIM, and DMARC
+
+These records are configuration for the sending domain. This repository does not publish DNS and this change did not verify live mail authentication.
+
+1. Choose the SMTP domain Supabase Auth will use. Do not point Identity at a shared product domain without the operator who controls that DNS.
+2. SPF: publish one TXT record on that domain that authorizes only the SMTP hosts the operator actually uses. Do not add a second SPF record.
+3. DKIM: enable the provider’s DKIM selector and publish the exact public key they display. Do not invent a selector or key.
+4. DMARC: publish `_dmarc` for that domain, starting at `p=none` with a mailbox the operator reads, and tighten only after alignment is observed.
+5. Apply the tracked templates in the matching Supabase Auth slots only after the current hosted templates are saved. Confirm both the numeric code and the existing confirmation link render before customers use them.
+
+Live transactional delivery, delivery latency, and large-scale concurrent registration were not executed. See `docs/GEN1_TESTLAB_QUALIFICATION_HANDOVER.md`.
+

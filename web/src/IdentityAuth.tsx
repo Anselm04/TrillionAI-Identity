@@ -8,6 +8,7 @@ import { createIdentityAuth } from "./identity-auth-client";
 import { LoginForm } from "./vendor/supabase/login-form";
 import { SignUpForm } from "./vendor/supabase/sign-up-form";
 import { RecoveryEmailForm } from "./vendor/supabase/forgot-password-form";
+import { EmailCodeRegistration } from "./EmailCodeRegistration";
 export { UpdatePasswordForm as IdentityPasswordRecovery } from "./vendor/supabase/update-password-form";
 
 const labels = {
@@ -90,6 +91,7 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
       {passwordless}
     </> : page === "signup" ?
       <><SignUpForm auth={auth} headingRef={heading} onSignIn={() => selectPage("login", true)}/>
+        <EmailCodeRegistration requestCaptcha={requestCaptcha}/>
         {signupWaitlist}</> :
       <RecoveryEmailForm key={page} mode={page} auth={auth} headingRef={heading}/>}
   </LoginIntentContext.Provider>;

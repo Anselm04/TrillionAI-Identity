@@ -22,4 +22,5 @@ test("an uncertain timeout permits code entry without claiming delivery", () => 
   assert.equal(passwordlessEmailRequestFeedback({ok:false,status:403,error:"private"}).allowCode,false);
   assert.equal(passwordlessEmailRequestFeedback({ok:false,status:429,error:"private"}).allowCode,false);
   assert.equal(passwordlessEmailRequestFeedback({ok:true,data:{}}).allowCode,true);
+  assert.match(passwordlessEmailRequestFeedback({ok:true,data:{}}, "registration").message, /registration code/);
 });

@@ -43,7 +43,7 @@ export async function api<T=unknown>(path: string, method="GET", body?: unknown,
   }
 }
 export async function publicPost(path:string, body:unknown):Promise<ApiResult> {
-  const emailCode = path === "/auth/passwordless/email";
+  const emailCode = path === "/auth/passwordless/email" || path === "/auth/passwordless/register";
   const waitlist = path === "/auth/waitlist";
   if (!emailCode && !waitlist) return {ok:false,status:400,error:"Unsupported public API path"};
   try {

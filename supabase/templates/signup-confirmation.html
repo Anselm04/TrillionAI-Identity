@@ -1,4 +1,5 @@
-<h1>Confirm your email</h1>
+<h1>Confirm your TrillionAI Identity email</h1>
 <p>Finish setting up your account by confirming this email address.</p>
-<p><a data-identity-template="signup" href="{{ .ConfirmationURL }}">Confirm email address</a></p>
-<p>If you didn’t start this registration, you can ignore this email.</p>
+<p data-identity-template="signup"><a href="{{ .ConfirmationURL }}">Confirm email address</a></p>
+<p data-identity-template="signup-otp">Or enter this code: <strong>{{ .Token }}</strong></p>
+<p>Don’t share this code. If you didn’t start this registration, you can ignore this email.</p>
