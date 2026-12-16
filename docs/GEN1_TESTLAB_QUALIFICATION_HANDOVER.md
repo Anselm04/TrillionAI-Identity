@@ -6,18 +6,20 @@ Identity source engineering for the locked Generation 1.0 acceptance scope is fr
 
 - Repository: `Anselm04/TrillionAI-Identity`.
 - Security repository name: `TrillionOS-Security`. Do not integrate Identity into AppForge. Do not rename the security repository.
-- Reviewed implementation revision: `5486afbb6a4fe7d6020c20ac84d8172e733c2017`.
-- Reviewed CI: [Identity offline validation run 49268191777](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49268191777) succeeded for `backend`, `web`, `oauth-sdk`, `flutter`, and `postgres-recovery`.
-- Last functional merge: [#457](https://github.com/Anselm04/TrillionAI-Identity/pull/457) at `f9eca98686faade5863647035797caddfa8d3da8`, CI [run 48480159945](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/48480159945).
+- Reviewed implementation revision: `3ba2ca10abb95aecb7b3164b58cb3a642f089fcf`. The earlier reconciliation pin `5486afbb6a4fe7d6020c20ac84d8172e733c2017` stays historical.
+- Reviewed CI: [Identity offline validation run 49905919145](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49905919145) succeeded for `backend`, `web`, `oauth-sdk`, `flutter`, and `postgres-recovery`. Earlier run [49268191777](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49268191777) remains the historical reconciliation run.
+- Last functional merge: [#460](https://github.com/Anselm04/TrillionAI-Identity/pull/460) at `3ba2ca10abb95aecb7b3164b58cb3a642f089fcf`. Earlier functional merge [#457](https://github.com/Anselm04/TrillionAI-Identity/pull/457) at `f9eca98686faade5863647035797caddfa8d3da8` stays historical.
 - Acceptance authority: `docs/GEN1_GENERATED_PRODUCT_ASSURANCE.md` (AF-SA-16) and `docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md` (SSA-34–37, SSA-69–71, SSA-95–96).
 - Historical 135-ID register: `docs/engineering/current-requirements.json`, still pinned to `0b0008236fd6b63997ad8a14aee310932d091f52`. Do not treat that pin as this freeze.
 - Freeze commit and its CI are recorded below. Do not start new Generation 1.0 feature work.
 
 ## Freeze commit evidence
 
-- Source freeze: merge of [#458](https://github.com/Anselm04/TrillionAI-Identity/pull/458), `8fc97a8c0a442d13dc30190bd63010b96243f6eb`.
+- Restored freeze pin: merge of [#460](https://github.com/Anselm04/TrillionAI-Identity/pull/460), `3ba2ca10abb95aecb7b3164b58cb3a642f089fcf`.
+- Main CI on that revision: [run 49905919145](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49905919145) succeeded for `backend`, `web`, `oauth-sdk`, `flutter`, and `postgres-recovery`.
+- Earlier source freeze: merge of [#458](https://github.com/Anselm04/TrillionAI-Identity/pull/458), `8fc97a8c0a442d13dc30190bd63010b96243f6eb`.
 - Pull-request head `b9def122d9e2b3cb48da87fdfc7f491a7fd2a0c6` CI: [run 49503203989](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49503203989) succeeded for `backend`, `web`, `oauth-sdk`, `flutter`, and `postgres-recovery`.
-- Main CI on the freeze merge: [run 49503549523](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49503549523) succeeded for the same five jobs.
+- Main CI on the earlier freeze merge: [run 49503549523](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49503549523) succeeded for the same five jobs.
 - A later commit may record this paragraph. It is not a new source revision and does not reopen Generation 1.0 engineering.
 
 ## What source engineering already contains
