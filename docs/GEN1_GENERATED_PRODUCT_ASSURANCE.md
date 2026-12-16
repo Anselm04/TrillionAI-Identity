@@ -14,7 +14,11 @@ Owner-directed 2026-12-14. LOCKED acceptance requirements, not implementation or
 
 ## Engineering freeze — Generation 1.0 source scope
 
-Frozen after scoped source reconciliation of `5486afbb6a4fe7d6020c20ac84d8172e733c2017`. This freezes further Generation 1.0 feature engineering. It is not legal certification, mathematical verification, multi-tenant capacity qualification, or production acceptance. Identity stays a reusable authentication component. It is not integrated into AppForge. The security repository name is TrillionOS-Security.
+Restored on 17 December 2026 after owner-directed passwordless email registration. The current freeze pin is merge [#460](https://github.com/Anselm04/TrillionAI-Identity/pull/460), `3ba2ca10abb95aecb7b3164b58cb3a642f089fcf`. Main CI [run 49905919145](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49905919145) succeeded for `backend`, `web`, `oauth-sdk`, `flutter`, and `postgres-recovery`. This freezes further Generation 1.0 feature engineering. It is not legal certification, mathematical verification, multi-tenant capacity qualification, or production acceptance. Identity stays a reusable authentication component. It is not integrated into AppForge. The security repository name is TrillionOS-Security.
+
+Passwordless registration uses the existing Supabase Auth provider. It does not add a second identity store. Password signup, existing-account sign-in, admission limits, CAPTCHA forwarding, and owner MFA remain. Live mail delivery, delivery latency, and large-scale concurrent registration stay `NOT_EXECUTED`. This restoration adds no runtime behavior.
+
+The earlier pin remains historical: frozen after scoped source reconciliation of `5486afbb6a4fe7d6020c20ac84d8172e733c2017`.
 
 No runtime behavior is added by this freeze. The 135-ID register, focused reviews, and `docs/engineering/current-requirements.json` stay historical evidence pinned to their reviewed revisions. They are not rewritten. `docs/engineering/focused-reviews/ID-105.json` still says `confirmed missing`; that statement is superseded for local authorization, finality, freeze, and reservation by merged pull requests #448 and #450–#456. Do not reimplement those paths.
 
