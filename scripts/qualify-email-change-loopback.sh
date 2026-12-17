@@ -4,6 +4,15 @@ set -euo pipefail
 umask 077
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NODE_USE_ENV_PROXY
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+# The outer namespace configures loopback. The inner user namespace gives
+# PostgreSQL a non-root effective UID without inheriting the host network.
+if [[ "${1:-}" = --isolated-network ]]; then
+  shift
+  exec unshare --user --map-root-user --net bash -c '
+    ip link set lo up || exit
+    exec unshare --user bash "$@"
+  ' identity-loopback "$root/scripts/qualify-email-change-loopback.sh" "$@"
+fi
 otp_mode=false
 provider_captcha_mode=false
 api_denial_signal_mode=false
@@ -383,11 +392,13 @@ createServer((req, res) => {
 }).listen(38020, '127.0.0.1');
 JS
   template_pid=$!
-  if "$otp_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/numeric-email-otp); fi
+  if "$otp_mode"; then
+    template_config+=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/numeric-email-otp
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://127.0.0.1:38020/confirmation)
+  fi
   if "$magic_link_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/passwordless-routing); fi
   if "$email_templates_mode"; then
-    template_config+=(GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://127.0.0.1:38020/confirmation
-      GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/recovery
+    template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/recovery
       GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE=http://127.0.0.1:38020/email-change)
   fi
   if "$api_assisted_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/owner-assisted); fi

@@ -531,48 +531,64 @@ async function qualifyEmailOtp() {
       auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
     });
     const registered = makeClient();
-    const flow = createIdentityAuth({ supabase: registered, verificationUrl: callback, recoveryUrl: base + '/reset' });
     const email = `otp-${randomUUID()}@identity.invalid`;
     const unknown = `absent-${randomUUID()}@identity.invalid`;
-    step = 'register and confirm a synthetic account';
-    const signup = await flow.signUp(email,randomUUID() + 'R5!');
-    assertState(!signup.error && signup.data.user?.id, 'synthetic registration succeeds');
-    const mail = await localMail([email], 'signup');
-    const verify = await follow(mail.get(email));
-    const confirmation = await flow.exchangeCallbackCode(verify.searchParams.get('code') ?? '');
-    assertState(!confirmation.error && confirmation.data.user?.id === signup.data.user.id, 'synthetic registration is confirmed');
-    step = 'send OTP through the actual Identity API';
-    const send = address => get(apiUrl+'/auth/passwordless/email', {
+    const requestEmail = (endpoint, address) => get(apiUrl + endpoint, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: address }),
     });
+    const readCode = async (marker, excluded = new Set()) => {
+      for (let i = 0; i < 30; i++) {
+        const inbox = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+        assertState(!inbox.messages.some(msg => msg.To?.some(to => to.Address === unknown)), 'unknown account receives no mail');
+        for (const msg of inbox.messages.filter(row => !excluded.has(row.ID) && row.To?.some(to => to.Address === email))) {
+          const detail = await (await get(`http://127.0.0.1:38025/api/v1/message/${encodeURIComponent(msg.ID)}`)).json();
+          const html = detail.HTML ?? '';
+          const code = marker.exec(html)?.[1];
+          if (code) return { code, html, id: msg.ID };
+        }
+        await sleep(200);
+      }
+      assert.fail('Expected numeric email did not arrive');
+    };
+    const signupMarker = /<p data-identity-template="signup-otp">Or enter this code: <strong>([0-9]{6,10})<\/strong><\/p>/;
+    const loginMarker = /<p data-identity-template="email-otp"><strong>([0-9]{6,10})<\/strong><\/p>/;
+    const verify = (client, token) => client.auth.verifyOtp({ email, token, type: 'email' });
+    step = 'request numeric registration through the actual Identity API';
+    const registration = await requestEmail('/auth/passwordless/register', email);
+    assertState(registration.status === 202, 'passwordless registration receives a neutral response');
+    assertState(!(await registered.auth.getSession()).data.session, 'registration request did not issue a session');
+    const signup = await readCode(signupMarker);
+    step = 'redeem the numeric signup code';
+    const confirmed = await verify(registered, signup.code);
+    const principal = confirmed.data.user?.id;
+    assertState(!confirmed.error && principal && confirmed.data.session && confirmed.data.user.email_confirmed_at,
+      'numeric signup confirms the email and issues a session');
+    assertState((await verify(makeClient(), signup.code)).error, 'the signup code cannot be replayed');
+    step = 'send OTP through the actual Identity API';
+    const send = address => requestEmail('/auth/passwordless/email', address);
     const existingReply = await send(email);
     const absentReply = await send(unknown);
     assertState(existingReply.status === 202 && absentReply.status === 202, 'both responses are neutral 202');
     assertState(await existingReply.text() === await absentReply.text(), 'responses do not disclose account presence');
     step = 'capture the numeric OTP only for the existing account';
-    let numeric;
-    for (let i=0; i<30 && !numeric; i++) {
-      const inbox = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
-      assertState(!inbox.messages.some(msg => msg.To?.some(to => to.Address === unknown)), 'unknown account receives no mail');
-      for (const msg of inbox.messages.filter(row => row.To?.some(to => to.Address === email))) {
-        const detail = await (await get(`http://127.0.0.1:38025/api/v1/message/${encodeURIComponent(msg.ID)}`)).json();
-        const html = detail.HTML ?? '';
-        const code = /<p data-identity-template="email-otp"><strong>([0-9]{6,10})<\/strong><\/p>/.exec(html)?.[1];
-        if (code) {
-          assertState(!/<a(?:\s|>)/i.test(html) && !/https?:\/\//i.test(html),
-            'tracked numeric sign-in messages contain a code and no links');
-          numeric ??= code;
-        }
-      }
-      if (!numeric) await sleep(200);
-    }
-    assertState(numeric, 'local existing account receives a numeric OTP');
+    const signIn = await readCode(loginMarker);
+    assertState(!/<a(?:\s|>)/i.test(signIn.html) && !/https?:\/\//i.test(signIn.html),
+      'tracked numeric sign-in messages contain a code and no links');
     step = 'redeem via the same provider SDK contract as the existing UI';
     const signedOut = makeClient();
     assertState(!(await signedOut.auth.getSession()).data.session, 'request alone did not create a session in the browser client');
-    const result = await signedOut.auth.verifyOtp({ email, token: numeric, type: 'email' });
-    assertState(!result.error && result.data.session && result.data.user?.id === signup.data.user.id, 'numeric OTP signs in the same verified account');
-    console.log('PASS numeric email OTP via actual Identity API and provider: neutral for unregistered address, mail only for existing account, same principal signed in');
+    const result = await verify(signedOut, signIn.code);
+    assertState(!result.error && result.data.session && result.data.user?.id === principal, 'numeric OTP signs in the same verified account');
+    assertState((await verify(makeClient(), signIn.code)).error, 'the sign-in code cannot be replayed');
+
+    step = 'repeat registration for the same email';
+    const repeat = await requestEmail('/auth/passwordless/register', email);
+    assertState(repeat.status === 202, 'existing email receives the same registration status');
+    const repeatCode = await readCode(loginMarker, new Set([signIn.id]));
+    const existing = await verify(makeClient(), repeatCode.code);
+    assertState(!existing.error && existing.data.session && existing.data.user?.id === principal,
+      'registration for a verified email retains the original principal');
+    console.log('PASS numeric registration and sign-in via Identity API, GoTrue and Mailpit: confirmed email, session issuance, replay denial, stable principal and neutral unknown sign-in');
   } catch (error) {
     console.error(`FAIL numeric email OTP at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
