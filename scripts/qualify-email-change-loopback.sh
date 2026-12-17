@@ -4,7 +4,23 @@ set -euo pipefail
 umask 077
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NODE_USE_ENV_PROXY
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+# The outer namespace configures loopback. The inner user namespace gives
+# PostgreSQL a non-root effective UID without inheriting the host network.
+if [[ "${1:-}" = --isolated-network ]]; then
+  shift
+  exec unshare --user --map-root-user --net bash -c '
+    ip link set lo up || exit
+    exec unshare --user bash "$@"
+  ' identity-loopback "$root/scripts/qualify-email-change-loopback.sh" "$@"
+fi
+# Apply only to the disposable GoTrue connection, with the same assertions.
+auth_db_settings=""
+if [[ "${1:-}" = --auth-repeatable-read ]]; then
+  auth_db_settings='&default_transaction_isolation=repeatable%20read'
+  shift
+fi
 otp_mode=false
+numeric_lifecycle_mode=false
 provider_captcha_mode=false
 api_denial_signal_mode=false
 api_guest_boundary_mode=false
@@ -70,7 +86,7 @@ for option in "$@"; do
     --qualify-api-guest-boundary) api_session_mode=true; api_guest_boundary_mode=true ;;
     --qualify-api-password-denial-signal) api_session_mode=true; api_denial_signal_mode=true ;;
     --qualify-provider-captcha-required) provider_captcha_mode=true ;;
-    --include-email-otp) otp_mode=true ;;
+    --include-email-otp) otp_mode=true; numeric_lifecycle_mode=true ;;
     --include-browser-passkey) browser_passkey_mode=true; api_session_mode=true ;;
     --include-browser-security-key) browser_passkey_mode=true; browser_passkey_transport=usb; api_session_mode=true ;;
     --include-backup-totp) totp_mode=true ;;
@@ -383,11 +399,13 @@ createServer((req, res) => {
 }).listen(38020, '127.0.0.1');
 JS
   template_pid=$!
-  if "$otp_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/numeric-email-otp); fi
+  if "$otp_mode"; then
+    template_config+=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/numeric-email-otp
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://127.0.0.1:38020/confirmation)
+  fi
   if "$magic_link_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/passwordless-routing); fi
   if "$email_templates_mode"; then
-    template_config+=(GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://127.0.0.1:38020/confirmation
-      GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/recovery
+    template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/recovery
       GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE=http://127.0.0.1:38020/email-change)
   fi
   if "$api_assisted_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/owner-assisted); fi
@@ -427,6 +445,10 @@ if "$registration_password_policy_mode"; then
 fi
 smtp_frequency=0s
 if "$signup_resend_mode"; then smtp_frequency=4s; fi
+if "$numeric_lifecycle_mode"; then
+  smtp_frequency=4s
+  if [[ "$email_link_ttl" = 0 ]]; then email_link_ttl=12; fi
+fi
 auth_secret="$(openssl rand -hex 32)"
 jwt_fixture=()
 if "$testlab_mode"; then jwt_fixture=(GOTRUE_JWT_ISSUER=https://127.0.0.1:38444/auth/v1 GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated); fi
@@ -452,7 +474,7 @@ if "$provider_captcha_mode"; then
     GOTRUE_SECURITY_CAPTCHA_SECRET=only-a-disposable-placeholder)
 fi
 env -i PATH="$PATH" HOME="$run" "${captcha_config[@]}" GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED="$api_guest_boundary_mode" GOTRUE_SECURITY_MANUAL_LINKING_ENABLED="$api_social_unlink_mode" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
-  DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic" \
+  DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic${auth_db_settings}" \
   API_EXTERNAL_URL=https://127.0.0.1:38444/auth/v1 GOTRUE_SITE_URL=https://127.0.0.1:38444 \
   GOTRUE_URI_ALLOW_LIST="$allow_redirects" GOTRUE_JWT_SECRET="$auth_secret" GOTRUE_JWT_ADMIN_ROLES=service_role \
   GOTRUE_JWT_AUD=authenticated GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_DISABLE_SIGNUP=false \
@@ -606,7 +628,7 @@ if "$user_database_restore_mode"; then
   restore_account_env=(LOCAL_RESTORE_ACCOUNT_FILE="$run/restore-account.json"
     LOCAL_RESTORE_FIXTURE_PASSWORD="$restore_fixture_password")
 fi
-env -i PATH="$PATH" HOME="$run" "${restore_account_env[@]}" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_LOGOUT_SCOPES="$api_logout_scopes_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_SESSION_METADATA="$api_session_metadata_mode" LOCAL_API_ACCESS_WINDOWS="$api_access_windows_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_PRIVILEGED_NETWORKS="$api_privileged_network_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_SUPPORT_VIEW="$api_support_view_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_DOMAIN_JOIN="$api_domain_join_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_READINESS_EVENTS="$api_readiness_events_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_API_SOCIAL_UNLINK="$api_social_unlink_mode" LOCAL_PROVIDER_CAPTCHA_REQUIRED="$provider_captcha_mode" LOCAL_API_DENIAL_SIGNAL="$api_denial_signal_mode" LOCAL_API_GUEST_BOUNDARY="$api_guest_boundary_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" "${restore_account_env[@]}" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_NUMERIC_OTP_LIFECYCLE="$numeric_lifecycle_mode" LOCAL_NUMERIC_OTP_TTL="$email_link_ttl" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_LOGOUT_SCOPES="$api_logout_scopes_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_SESSION_METADATA="$api_session_metadata_mode" LOCAL_API_ACCESS_WINDOWS="$api_access_windows_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_PRIVILEGED_NETWORKS="$api_privileged_network_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_SUPPORT_VIEW="$api_support_view_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_DOMAIN_JOIN="$api_domain_join_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_READINESS_EVENTS="$api_readiness_events_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_API_SOCIAL_UNLINK="$api_social_unlink_mode" LOCAL_PROVIDER_CAPTCHA_REQUIRED="$provider_captcha_mode" LOCAL_API_DENIAL_SIGNAL="$api_denial_signal_mode" LOCAL_API_GUEST_BOUNDARY="$api_guest_boundary_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_REGISTRATION_PASSWORD_POLICY="$registration_password_policy_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MOUNTED_OWNER_STEPUP="$mounted_owner_stepup_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
   LOCAL_API_OWNER_REPLACEMENT="$api_owner_replacement_mode" LOCAL_API_OWNER_SUSPENSION="$api_owner_suspension_mode" LOCAL_API_OWNER_WAITLIST="$api_owner_waitlist_mode" LOCAL_WAITLIST_PSQL="${PSQL_BIN:-}" LOCAL_EVIDENCE_PSQL="${PSQL_BIN:-}" \
   "${recovery_audit_env[@]}" timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"
@@ -657,7 +679,7 @@ if "$user_database_restore_mode"; then
   wait "$auth_pid" 2>/dev/null || :
   auth_pid=''
   env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
-    DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/identity_restore_fixture?sslmode=disable&search_path=auth%2Cpublic" \
+    DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/identity_restore_fixture?sslmode=disable&search_path=auth%2Cpublic${auth_db_settings}" \
     API_EXTERNAL_URL=http://127.0.0.1:38881 GOTRUE_SITE_URL=http://127.0.0.1:38881 \
     GOTRUE_JWT_SECRET="$(openssl rand -hex 32)" GOTRUE_JWT_AUD=authenticated \
     GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_DISABLE_SIGNUP=true \
