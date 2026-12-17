@@ -13,9 +13,14 @@ if [[ "${1:-}" = --isolated-network ]]; then
     exec unshare --user bash "$@"
   ' identity-loopback "$root/scripts/qualify-email-change-loopback.sh" "$@"
 fi
+# Apply only to the disposable GoTrue connection, with the same assertions.
+auth_db_settings=""
+if [[ "${1:-}" = --auth-repeatable-read ]]; then
+  auth_db_settings='&default_transaction_isolation=repeatable%20read'
+  shift
+fi
 otp_mode=false
 numeric_lifecycle_mode=false
-auth_db_settings=""
 provider_captcha_mode=false
 api_denial_signal_mode=false
 api_guest_boundary_mode=false
@@ -81,8 +86,6 @@ for option in "$@"; do
     --qualify-api-guest-boundary) api_session_mode=true; api_guest_boundary_mode=true ;;
     --qualify-api-password-denial-signal) api_session_mode=true; api_denial_signal_mode=true ;;
     --qualify-provider-captcha-required) provider_captcha_mode=true ;;
-    # Apply only to the disposable GoTrue connection, with the same assertions.
-    --auth-repeatable-read) auth_db_settings='&default_transaction_isolation=repeatable%20read' ;;
     --include-email-otp) otp_mode=true; numeric_lifecycle_mode=true ;;
     --include-browser-passkey) browser_passkey_mode=true; api_session_mode=true ;;
     --include-browser-security-key) browser_passkey_mode=true; browser_passkey_transport=usb; api_session_mode=true ;;
