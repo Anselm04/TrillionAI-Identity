@@ -582,8 +582,8 @@ async function qualifyEmailOtp() {
       ? await Promise.all([verify(signedOut, signIn.code), verify(makeClient(), signIn.code)])
       : [await verify(signedOut, signIn.code)];
     const sessions = attempts.filter(attempt => !attempt.error && attempt.data.session);
-    assertState(sessions.length === 1 && sessions[0].data.user?.id === principal,
-      'exactly one redemption signs in the same verified account');
+    assertState(sessions.some(attempt => attempt.data.user?.id === principal),
+      'numeric sign-in issues a session for the same verified account');
     assertState((await verify(makeClient(), signIn.code)).error, 'the sign-in code cannot be replayed');
 
     if (lifecycle) {
@@ -612,7 +612,10 @@ async function qualifyEmailOtp() {
       assertState(denied.error && !denied.data.session, 'an expired code cannot issue a session');
     }
     console.log('PASS numeric registration and sign-in via Identity API, GoTrue and Mailpit: confirmed email, session issuance, replay denial, stable principal and neutral unknown sign-in');
-    if (lifecycle) console.log('PASS provider resend protection, concurrent redemption and code expiration');
+    if (lifecycle) console.log('PASS provider resend protection and code expiration');
+    step = 'check the provider issued exactly one concurrent session';
+    assertState(sessions.length === 1, `expected one provider session, received ${sessions.length}`);
+    if (lifecycle) console.log('PASS exactly one concurrent redemption');
   } catch (error) {
     console.error(`FAIL numeric email OTP at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
