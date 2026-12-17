@@ -63,3 +63,11 @@ Source engineering can request a provider email code for a new customer without 
 
 No mailbox was sent a code. No latency or concurrency figure is recorded because none was measured. Do not invent those results.
 
+
+## Investigation on 17 December 2026
+
+Identity main `962dfff99a6f98033107bb53a7853a6b64e9f780` (merge of pull request #461) passed Identity offline validation [run 49906798333](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/49906798333). No Identity compilation, test or passwordless source defect was reproduced in this pass.
+
+The 10:10 NZDT `Build failed` notification is not an Identity workflow result. Its original command, repository and revision were not present in Identity logs or in the later workspace log that starts at `2026-12-17T00:28:28Z`. That notification stays unresolved. It is not reclassified as a pass because Identity CI passed.
+
+Live email delivery, latency and large-scale registration remain `NOT_EXECUTED`.
