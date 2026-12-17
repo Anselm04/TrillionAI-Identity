@@ -577,18 +577,42 @@ async function qualifyEmailOtp() {
     step = 'redeem via the same provider SDK contract as the existing UI';
     const signedOut = makeClient();
     assertState(!(await signedOut.auth.getSession()).data.session, 'request alone did not create a session in the browser client');
-    const result = await verify(signedOut, signIn.code);
-    assertState(!result.error && result.data.session && result.data.user?.id === principal, 'numeric OTP signs in the same verified account');
+    const lifecycle = process.env.LOCAL_NUMERIC_OTP_LIFECYCLE === 'true';
+    const attempts = lifecycle
+      ? await Promise.all([verify(signedOut, signIn.code), verify(makeClient(), signIn.code)])
+      : [await verify(signedOut, signIn.code)];
+    const sessions = attempts.filter(attempt => !attempt.error && attempt.data.session);
+    assertState(sessions.length === 1 && sessions[0].data.user?.id === principal,
+      'exactly one redemption signs in the same verified account');
     assertState((await verify(makeClient(), signIn.code)).error, 'the sign-in code cannot be replayed');
 
-    step = 'repeat registration for the same email';
-    const repeat = await requestEmail('/auth/passwordless/register', email);
-    assertState(repeat.status === 202, 'existing email receives the same registration status');
-    const repeatCode = await readCode(loginMarker, new Set([signIn.id]));
-    const existing = await verify(makeClient(), repeatCode.code);
-    assertState(!existing.error && existing.data.session && existing.data.user?.id === principal,
-      'registration for a verified email retains the original principal');
+    if (lifecycle) {
+      step = 'verify resend throttling and principal continuity';
+      const repeat = await requestEmail('/auth/passwordless/register', email);
+      assertState(repeat.status === 202, 'throttled repeat uses the same registration status');
+      const inbox = await (await get('http://127.0.0.1:38025/api/v1/messages')).json();
+      assertState(inbox.messages.filter(row => row.To?.some(to => to.Address === email)).length === 2,
+        'no additional email is issued during the resend interval');
+      await sleep(4_100);
+      assertState((await requestEmail('/auth/passwordless/register', email)).status === 202,
+        'registration is available after the resend interval');
+      const repeatCode = await readCode(loginMarker, new Set([signIn.id]));
+      const existing = await verify(makeClient(), repeatCode.code);
+      assertState(!existing.error && existing.data.session && existing.data.user?.id === principal,
+        'registration for a verified email retains the original principal');
+
+      step = 'let a newly issued code expire';
+      await sleep(4_100);
+      assertState((await send(email)).status === 202, 'expiration fixture gets a fresh code');
+      const expired = await readCode(loginMarker, new Set([signIn.id, repeatCode.id]));
+      const ttl = Number(process.env.LOCAL_NUMERIC_OTP_TTL);
+      assertState(Number.isSafeInteger(ttl) && ttl > 0, 'provider OTP expiration is explicitly configured');
+      await sleep(ttl * 1_000 + 100);
+      const denied = await verify(makeClient(), expired.code);
+      assertState(denied.error && !denied.data.session, 'an expired code cannot issue a session');
+    }
     console.log('PASS numeric registration and sign-in via Identity API, GoTrue and Mailpit: confirmed email, session issuance, replay denial, stable principal and neutral unknown sign-in');
+    if (lifecycle) console.log('PASS provider resend protection, concurrent redemption and code expiration');
   } catch (error) {
     console.error(`FAIL numeric email OTP at ${step}: ${error instanceof assert.AssertionError ? error.message : 'request failed'}`);
     process.exitCode = 1;
