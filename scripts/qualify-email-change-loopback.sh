@@ -15,6 +15,7 @@ if [[ "${1:-}" = --isolated-network ]]; then
 fi
 otp_mode=false
 numeric_lifecycle_mode=false
+auth_db_settings=""
 provider_captcha_mode=false
 api_denial_signal_mode=false
 api_guest_boundary_mode=false
@@ -80,6 +81,8 @@ for option in "$@"; do
     --qualify-api-guest-boundary) api_session_mode=true; api_guest_boundary_mode=true ;;
     --qualify-api-password-denial-signal) api_session_mode=true; api_denial_signal_mode=true ;;
     --qualify-provider-captcha-required) provider_captcha_mode=true ;;
+    # Apply only to the disposable GoTrue connection, with the same assertions.
+    --auth-repeatable-read) auth_db_settings='&default_transaction_isolation=repeatable%20read' ;;
     --include-email-otp) otp_mode=true; numeric_lifecycle_mode=true ;;
     --include-browser-passkey) browser_passkey_mode=true; api_session_mode=true ;;
     --include-browser-security-key) browser_passkey_mode=true; browser_passkey_transport=usb; api_session_mode=true ;;
@@ -468,7 +471,7 @@ if "$provider_captcha_mode"; then
     GOTRUE_SECURITY_CAPTCHA_SECRET=only-a-disposable-placeholder)
 fi
 env -i PATH="$PATH" HOME="$run" "${captcha_config[@]}" GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED="$api_guest_boundary_mode" GOTRUE_SECURITY_MANUAL_LINKING_ENABLED="$api_social_unlink_mode" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
-  DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic" \
+  DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/postgres?sslmode=disable&search_path=auth%2Cpublic${auth_db_settings}" \
   API_EXTERNAL_URL=https://127.0.0.1:38444/auth/v1 GOTRUE_SITE_URL=https://127.0.0.1:38444 \
   GOTRUE_URI_ALLOW_LIST="$allow_redirects" GOTRUE_JWT_SECRET="$auth_secret" GOTRUE_JWT_ADMIN_ROLES=service_role \
   GOTRUE_JWT_AUD=authenticated GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_DISABLE_SIGNUP=false \
@@ -673,7 +676,7 @@ if "$user_database_restore_mode"; then
   wait "$auth_pid" 2>/dev/null || :
   auth_pid=''
   env -i PATH="$PATH" HOME="$run" GOTRUE_API_HOST=127.0.0.1 PORT=38881 DB_NAMESPACE=auth GOTRUE_DB_DRIVER=postgres \
-    DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/identity_restore_fixture?sslmode=disable&search_path=auth%2Cpublic" \
+    DATABASE_URL="postgres://postgres:$(cat "$run/pg-password")@127.0.0.1:38432/identity_restore_fixture?sslmode=disable&search_path=auth%2Cpublic${auth_db_settings}" \
     API_EXTERNAL_URL=http://127.0.0.1:38881 GOTRUE_SITE_URL=http://127.0.0.1:38881 \
     GOTRUE_JWT_SECRET="$(openssl rand -hex 32)" GOTRUE_JWT_AUD=authenticated \
     GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_DISABLE_SIGNUP=true \
