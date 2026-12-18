@@ -30,7 +30,9 @@ The CI receipt applies to its exact tested revision, not subsequent documentatio
 
 Main `988af7ad1c56c8f6a34feac8b9a88729f8769c21` contains PR #453, whose final head `a3db16c3b6d6db7b8eb68d2712c0cf457652e6c9` passed CI run 47617864775. Main CI run [47618424869](https://github.com/Anselm04/TrillionAI-Identity/actions/runs/47618424869) succeeded on that exact main revision. Existing evidence for the four unresolved IDs was reconciled against the current main tree and source. No change to acceptance scope or assertion that unsupported capabilities are complete. No repeat implementation of the merged preparation, cancellation, MFA, password change or SAML pathways.
 
-## Generation 1.0 source freeze — 15 December 2026
+## Historical Generation 1.0 checkpoint — 15 December 2026
+
+The owner has since lifted the engineering freeze. See the [current review status](../GEN1_GENERATED_PRODUCT_ASSURANCE.md#generation-10-engineering-review-reopened).
 
 Scoped source audit of main `5486afbb6a4fe7d6020c20ac84d8172e733c2017` found no further in-scope source defect. Pull requests #454, #455, #456, and #457 are on this revision. #454–#456 complete the local administrative-erasure contract through reservation and signed finality verification. `finalizeUnderFence` still has no installed provider adapter. #457 coalesces one in-process refresh for the same credential and does not return another caller's tokens.
 
