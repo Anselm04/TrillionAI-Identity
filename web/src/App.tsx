@@ -36,7 +36,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { observeBrowserSession } from "./observe-browser-session";
-import { api } from "./api";
+import { api, publicPost } from "./api";
 import { RequestGeneration } from "./request-generation";
 import { RecordedPasswordSignIns } from "./RecordedPasswordSignIns";
 import { readRecoveryCallback } from "./recovery-callback";
@@ -521,6 +521,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
       verificationUrl={verificationUrl}
       recoveryUrl={recoveryUrl}
       requestCaptcha={requestCaptcha}
+      requestEmailRegistrationCode={input=>publicPost("/auth/passwordless/register", input)}
       onPasswordSignIn={signedIn=>{
         const id=clientSessionId(signedIn.access_token);
         if(id)setFocusAfterPasswordSignIn(signedIn.user.id+":"+id);
@@ -660,6 +661,7 @@ export default function App({requestCaptcha}: {requestCaptcha?: RequestIdentityC
         <p>This export contains Identity account records and any configured additions. It does not certify a complete export from every product.</p>
         <button onClick={exportData}>Export Identity data</button></section>
       <section><h2>Delete account</h2><DeletionReadiness key={"deletion:"+session.user.id+":"+connectedAccountKey} session={session}/><p>Permanent deletion must first verify that connected subscriptions are cancelled and product data is removed.</p>
+        <p>If you signed up with an email code and have never set a password, sign out and use “Forgot your password?” first.</p>
         <button className="danger" disabled={busy} onClick={()=>void deleteAccount()}>Delete my account</button></section>
     </>}
   </main>;

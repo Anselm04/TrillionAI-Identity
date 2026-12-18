@@ -61,6 +61,7 @@ managed_oauth_mode=false
 oauth_consent_mode=false
 oidc_claims_mode=false
 api_deletion_mode=false
+passwordless_deletion_readiness_mode=false
 testlab_mode=false
 signup_resend_mode=false
 registration_neutral_mode=false
@@ -134,6 +135,8 @@ for option in "$@"; do
     --include-oidc-claims) api_session_mode=true; managed_oauth_mode=true; oauth_consent_mode=true; oidc_claims_mode=true ;;
     --qualify-user-database-restore) api_session_mode=true; user_database_restore_mode=true ;;
     --include-api-deletion) api_session_mode=true; api_deletion_mode=true ;;
+    --include-passwordless-deletion-readiness)
+      otp_mode=true; numeric_lifecycle_mode=true; api_session_mode=true; passwordless_deletion_readiness_mode=true ;;
     --include-testlab-boundary) testlab_mode=true ;;
     --include-password-storage) password_storage_mode=true ;;
     --include-service-credentials) api_session_mode=true; service_credentials_mode=true ;;
@@ -404,9 +407,11 @@ JS
       GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://127.0.0.1:38020/confirmation)
   fi
   if "$magic_link_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:38020/passwordless-routing); fi
+  if "$email_templates_mode" || "$numeric_lifecycle_mode"; then
+    template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/recovery)
+  fi
   if "$email_templates_mode"; then
-    template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/recovery
-      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE=http://127.0.0.1:38020/email-change)
+    template_config+=(GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE=http://127.0.0.1:38020/email-change)
   fi
   if "$api_assisted_mode"; then template_config+=(GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:38020/owner-assisted); fi
   if "$security_notification_mode"; then
@@ -498,7 +503,7 @@ if "$api_session_mode"; then
   # These credentials and roles are created only in this temporary database.
   rest_password="$(openssl rand -hex 32)"
   rest_secret="$(openssl rand -hex 32)"
-  if "$api_password_mode" || "$managed_oauth_mode" || "$api_deletion_mode" || "$api_account_state_mode"; then rest_secret="$auth_secret"; fi
+  if "$api_password_mode" || "$managed_oauth_mode" || "$api_deletion_mode" || "$passwordless_deletion_readiness_mode" || "$api_account_state_mode"; then rest_secret="$auth_secret"; fi
   {
     printf "CREATE ROLE fixture_authenticator LOGIN NOINHERIT PASSWORD '%s';\n" "$rest_password"
     printf '%s\n' 'GRANT anon, service_role TO fixture_authenticator;'
@@ -563,7 +568,7 @@ SQL
     if "$api_assisted_mode"; then cat "$root/supabase/migrations/20261202000002_identity_owner_password_recovery.sql"; fi
     if "$api_password_mode"; then cat "$root/scripts/test-confirm-session-revocation.sql"; fi
     if "$security_notification_mode"; then cat "$root/scripts/test-password-reauth-session-fixture.sql"; fi
-    if "$policy_receipt_mode" || "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode" || "$api_deletion_mode" || "$service_credentials_mode"; then
+    if "$policy_receipt_mode" || "$api_export_mode" || "$api_tenant_mode" || "$managed_oauth_mode" || "$api_deletion_mode" || "$passwordless_deletion_readiness_mode" || "$service_credentials_mode"; then
       cat "$root/supabase/migrations/20261113000001_identity_organisations.sql"
     fi
     if "$service_credentials_mode"; then
@@ -574,7 +579,7 @@ SQL
       cat "$root/supabase/migrations/20261120000003_identity_developer_client_registry.sql" \
           "$root/supabase/migrations/20261130000001_identity_managed_oauth.sql"
     fi
-    if "$api_tenant_mode" || "$api_deletion_mode" || "$service_credentials_mode"; then
+    if "$api_tenant_mode" || "$api_deletion_mode" || "$passwordless_deletion_readiness_mode" || "$service_credentials_mode"; then
       cat "$root/supabase/migrations/20261120000001_identity_tenant_billing_lifecycle.sql" \
           "$root/supabase/migrations/20261128000001_identity_invitation_audit.sql"
     fi
@@ -587,7 +592,7 @@ SQL
           "$root/supabase/migrations/20261206120012_identity_domain_join_owner_review.sql" \
           "$root/supabase/migrations/20261206120013_identity_domain_join_request_lifetime.sql"
     fi
-    if "$api_deletion_mode"; then
+    if "$api_deletion_mode" || "$passwordless_deletion_readiness_mode"; then
       cat "$root/supabase/migrations/20261130000002_identity_product_erasure_barrier.sql" \
           "$root/supabase/migrations/20261130000004_identity_product_account_mapping.sql" \
           "$root/supabase/migrations/20261206120008_identity_erasure_operator_boundary.sql" \
@@ -628,7 +633,7 @@ if "$user_database_restore_mode"; then
   restore_account_env=(LOCAL_RESTORE_ACCOUNT_FILE="$run/restore-account.json"
     LOCAL_RESTORE_FIXTURE_PASSWORD="$restore_fixture_password")
 fi
-env -i PATH="$PATH" HOME="$run" "${restore_account_env[@]}" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_NUMERIC_OTP_LIFECYCLE="$numeric_lifecycle_mode" LOCAL_NUMERIC_OTP_TTL="$email_link_ttl" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_LOGOUT_SCOPES="$api_logout_scopes_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_SESSION_METADATA="$api_session_metadata_mode" LOCAL_API_ACCESS_WINDOWS="$api_access_windows_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_PRIVILEGED_NETWORKS="$api_privileged_network_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_SUPPORT_VIEW="$api_support_view_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_DOMAIN_JOIN="$api_domain_join_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_READINESS_EVENTS="$api_readiness_events_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_API_SOCIAL_UNLINK="$api_social_unlink_mode" LOCAL_PROVIDER_CAPTCHA_REQUIRED="$provider_captcha_mode" LOCAL_API_DENIAL_SIGNAL="$api_denial_signal_mode" LOCAL_API_GUEST_BOUNDARY="$api_guest_boundary_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
+env -i PATH="$PATH" HOME="$run" "${restore_account_env[@]}" LOCAL_EMAIL_OTP="$otp_mode" LOCAL_NUMERIC_OTP_LIFECYCLE="$numeric_lifecycle_mode" LOCAL_NUMERIC_OTP_TTL="$email_link_ttl" LOCAL_TRACKED_EMAIL_TEMPLATES="$email_templates_mode" LOCAL_BACKUP_TOTP="$totp_mode" LOCAL_PASSWORD_RECOVERY="$recovery_mode" LOCAL_EMAIL_LINK_TTL="$email_link_ttl" LOCAL_SIGNUP_LINK_LIFECYCLE="$signup_link_mode" LOCAL_SIGNUP_DOMAINS="$domain_mode" LOCAL_SIGNUP_ADMISSION="$admission_mode" LOCAL_SESSION_SCOPES="$scope_mode" LOCAL_API_LOGOUT_SCOPES="$api_logout_scopes_mode" LOCAL_API_SESSIONS="$api_session_mode" LOCAL_API_SESSION_METADATA="$api_session_metadata_mode" LOCAL_API_ACCESS_WINDOWS="$api_access_windows_mode" LOCAL_API_PASSWORD_CHANGE="$api_password_mode" LOCAL_API_EXPORT="$api_export_mode" LOCAL_POLICY_RECEIPTS="$policy_receipt_mode" LOCAL_API_OWNER_STEPUP="$api_owner_mode" LOCAL_API_PRIVILEGED_NETWORKS="$api_privileged_network_mode" LOCAL_API_OWNER_REVOKE="$api_owner_revoke_mode" LOCAL_API_OWNER_LOOKUP="$api_owner_lookup_mode" LOCAL_API_SUPPORT_VIEW="$api_support_view_mode" LOCAL_API_ASSISTED="$api_assisted_mode" LOCAL_SESSION_EXPIRY="$session_expiry_mode" LOCAL_API_TENANT="$api_tenant_mode" LOCAL_API_DOMAIN_JOIN="$api_domain_join_mode" LOCAL_API_READINESS="$api_readiness_mode" LOCAL_API_READINESS_EVENTS="$api_readiness_events_mode" LOCAL_API_ACCOUNT_STATE="$api_account_state_mode" LOCAL_API_SOCIAL_UNLINK="$api_social_unlink_mode" LOCAL_PROVIDER_CAPTCHA_REQUIRED="$provider_captcha_mode" LOCAL_API_DENIAL_SIGNAL="$api_denial_signal_mode" LOCAL_API_GUEST_BOUNDARY="$api_guest_boundary_mode" LOCAL_MANAGED_OAUTH="$managed_oauth_mode" LOCAL_OAUTH_CONSENT="$oauth_consent_mode" LOCAL_OIDC_CLAIMS="$oidc_claims_mode" LOCAL_API_DELETION="$api_deletion_mode" LOCAL_PASSWORDLESS_DELETION_READINESS="$passwordless_deletion_readiness_mode" LOCAL_TESTLAB_CHECKOUT="$testlab_checkout" LOCAL_API_SIGNUP_RESEND="$signup_resend_mode" LOCAL_SERVICE_CREDENTIALS="$service_credentials_mode" LOCAL_PASSWORD_STORAGE="$password_storage_mode" LOCAL_PGRST_SERVICE_KEY="$pgrst_service_key" NODE_EXTRA_CA_CERTS="$run/cert.pem" LOCAL_CERT="$run/cert.pem" LOCAL_KEY="$run/key.pem" \
   LOCAL_SECURITY_NOTIFICATIONS="$security_notification_mode" LOCAL_REGISTRATION_NEUTRAL_ERROR="$registration_neutral_mode" LOCAL_REGISTRATION_PASSWORD_POLICY="$registration_password_policy_mode" LOCAL_MOUNTED_EMAIL_LINK="$mounted_magic_link_mode" LOCAL_MOUNTED_OWNER_STEPUP="$mounted_owner_stepup_mode" LOCAL_MAGIC_LINK="$magic_link_mode" LOCAL_BROWSER_PASSKEY="$browser_passkey_mode" LOCAL_BROWSER_PASSKEY_TRANSPORT="$browser_passkey_transport" PLAYWRIGHT_CORE_DIR="${PLAYWRIGHT_CORE_DIR:-}" CHROME_BIN="${CHROME_BIN:-}" \
   LOCAL_API_OWNER_REPLACEMENT="$api_owner_replacement_mode" LOCAL_API_OWNER_SUSPENSION="$api_owner_suspension_mode" LOCAL_API_OWNER_WAITLIST="$api_owner_waitlist_mode" LOCAL_WAITLIST_PSQL="${PSQL_BIN:-}" LOCAL_EVIDENCE_PSQL="${PSQL_BIN:-}" \
   "${recovery_audit_env[@]}" timeout 90s node "$root/web/scripts/qualify-email-change-loopback.mjs"

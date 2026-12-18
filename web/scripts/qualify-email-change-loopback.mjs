@@ -610,6 +610,54 @@ async function qualifyEmailOtp() {
       await sleep(ttl * 1_000 + 100);
       const denied = await verify(makeClient(), expired.code);
       assertState(denied.error && !denied.data.session, 'an expired code cannot issue a session');
+
+      step = 'establish a first password through verified recovery';
+      const recoveryProvider = makeClient();
+      const recoveryUrl = base + '/reset';
+      const recovery = createIdentityAuth({ supabase: recoveryProvider, verificationUrl: callback, recoveryUrl });
+      const password = randomUUID() + 'L9!';
+      const passwordClient = makeClient();
+      const before = await passwordClient.auth.signInWithPassword({ email, password });
+      assertState(before.error && !before.data.session, 'the password is not usable before recovery');
+      const request = await recovery.requestRecovery(email);
+      assertState(!request.error && !(await recovery.getSession()).data.session,
+        'requesting recovery does not create a session');
+      const priorMessages = new Set([signup.id, signIn.id, repeatCode.id, expired.id]);
+      const mail = await localMail([email], 'recovery', recoveryUrl, undefined, priorMessages);
+      const landing = await follow(mail.get(email), recoveryUrl);
+      const exchange = await recovery.exchangeCallbackCode(landing.searchParams.get('code') ?? '');
+      assertState(!exchange.error && exchange.data.session?.user.id === principal,
+        'recovery confirms the original passwordless principal');
+      const operation = createPasswordRecovery(recoveryProvider, exchange.data.session);
+      await operation.updatePassword(password, password);
+      await operation.revokeSessions();
+      const signInWithPassword = await passwordClient.auth.signInWithPassword({ email, password });
+      assertState(!signInWithPassword.error && signInWithPassword.data.session?.user.id === principal,
+        'the new password proves the same principal through the password grant used for deletion');
+      console.log('PASS passwordless account establishes a first password through verified recovery');
+
+      if (process.env.LOCAL_PASSWORDLESS_DELETION_READINESS === 'true') {
+        step = 'check deletion readiness for the recovered account';
+        const { hooks } = await import('../../backend/dist/hooks.js');
+        const { listSubscriptions, cancelSubscription, deleteUserData } = hooks;
+        try {
+          hooks.listSubscriptions = async uid => {
+            assertState(uid === principal, 'readiness checks the recovered principal');
+            return [];
+          };
+          hooks.cancelSubscription = hooks.deleteUserData = async () => {
+            assert.fail('readiness must not mutate billing or product data');
+          };
+          const readiness = await get(apiUrl + '/account/deletion-readiness', {
+            headers: { authorization: 'Bearer ' + signInWithPassword.data.session.access_token },
+          });
+          assertState(readiness.ok && (await readiness.json()).canRequestDeletion === true,
+            'the recovered principal can request deletion with synthetic host hooks');
+        } finally {
+          Object.assign(hooks, { listSubscriptions, cancelSubscription, deleteUserData });
+        }
+        console.log('PASS recovered passwordless account reaches read-only deletion readiness');
+      }
     }
     console.log('PASS numeric registration and sign-in via Identity API, GoTrue and Mailpit: confirmed email, session issuance, replay denial, stable principal and neutral unknown sign-in');
     if (lifecycle) console.log('PASS provider resend protection and code expiration');

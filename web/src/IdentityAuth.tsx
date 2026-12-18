@@ -8,7 +8,8 @@ import { createIdentityAuth } from "./identity-auth-client";
 import { LoginForm } from "./vendor/supabase/login-form";
 import { SignUpForm } from "./vendor/supabase/sign-up-form";
 import { RecoveryEmailForm } from "./vendor/supabase/forgot-password-form";
-import { EmailCodeRegistration } from "./EmailCodeRegistration";
+import { EmailCodeRegistration, type RequestEmailRegistrationCode } from "./EmailCodeRegistration";
+export type { RequestEmailRegistrationCode } from "./EmailCodeRegistration";
 export { UpdatePasswordForm as IdentityPasswordRecovery } from "./vendor/supabase/update-password-form";
 
 const labels = {
@@ -18,13 +19,14 @@ const labels = {
   resend: "Resend verification",
 };
 
-export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, signupWaitlist, passkeyOrigin, browserSessionPreference, requestCaptcha, onPasswordSignIn }: {
+export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordless, signupWaitlist, passkeyOrigin, browserSessionPreference, requestCaptcha, requestEmailRegistrationCode, onPasswordSignIn }: {
   supabase: SupabaseClient;
   verificationUrl: string;
   recoveryUrl: string;
   passwordless?: ReactNode;
   signupWaitlist?: ReactNode;
   requestCaptcha?: RequestIdentityCaptcha;
+  requestEmailRegistrationCode?: RequestEmailRegistrationCode;
   passkeyOrigin?: string;
   browserSessionPreference?: ReactNode;
   onPasswordSignIn?: (session: Session) => void;
@@ -91,7 +93,8 @@ export function IdentityAuth({ supabase, verificationUrl, recoveryUrl, passwordl
       {passwordless}
     </> : page === "signup" ?
       <><SignUpForm auth={auth} headingRef={heading} onSignIn={() => selectPage("login", true)}/>
-        <EmailCodeRegistration requestCaptcha={requestCaptcha}/>
+        {requestEmailRegistrationCode && <EmailCodeRegistration auth={supabase.auth}
+          requestEmailRegistrationCode={requestEmailRegistrationCode} requestCaptcha={requestCaptcha}/>}
         {signupWaitlist}</> :
       <RecoveryEmailForm key={page} mode={page} auth={auth} headingRef={heading}/>}
   </LoginIntentContext.Provider>;
