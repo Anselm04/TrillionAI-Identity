@@ -88,3 +88,30 @@ These records are configuration for the sending domain. This repository does not
 
 Live transactional delivery, delivery latency, and large-scale concurrent registration were not executed. See `docs/GEN1_TESTLAB_QUALIFICATION_HANDOVER.md`.
 
+
+## Establish a password for account deletion
+
+A customer who registered with an email code can sign out, choose **Forgot
+your password?**, and follow the verified recovery link to set a password.
+After signing in again, the customer can use that password to authorize
+a deletion request. Ownership, billing, product cleanup, and audit checks
+still apply.
+
+The disposable `--include-email-otp` runner now checks this path against the
+pinned Auth provider. It confirms that the recovery link is issued for the
+same account, establishes the first password through the existing recovery
+flow, revokes the old sessions, and verifies the new password signs in the
+original principal. Run `--include-passwordless-deletion-readiness` with the existing
+[PostgREST fixture setup](engineering/api-account-deletion-qualification.md)
+to check the recovered account's deletion readiness with synthetic host hooks.
+The readiness request performs no deletion.
+
+Reviewed Supabase Auth `de07a71a7245e11076c5cc385afd6cd55b71ef76` (MIT,
+license blob `56e5196da51c5c380aaf322bba4bc853e8b68805`).
+`internal/api/recover.go` (blob `7c967aaf009624b5479080292904650c3789806c`)
+issues the recovery flow, `internal/api/verify.go`
+(blob `90708b9efd374de55dca7c11c6e0727f8bd12afd`) verifies provider proof, and
+`internal/api/user.go` (blob `f96b174ef7fcc1df90660aed9eb7ada6858840f8`)
+owns the password update. The React form uses the host's existing SDK
+client for OTP verification. The host's Identity API remains responsible for
+code requests. No upstream source was copied.

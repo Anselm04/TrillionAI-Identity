@@ -24,6 +24,16 @@ import { IdentityAuth } from "@trillionai/identity-web/auth";
 />;
 ```
 
+To offer passwordless email registration, pass `requestEmailRegistrationCode`
+to `IdentityAuth`. The callback receives `{ email, captchaToken? }` and submits
+it to the host's configured Identity API at `POST /auth/passwordless/register`.
+After validating the API's neutral acknowledgement, return `{ ok: true }`. For
+failures, return `{ ok: false, status }`. For a delivery timeout, return
+`{ ok: false, status: 0, timedOut: true }` so a code that arrives can still be
+entered. The form verifies the code with the supplied Supabase client, so the
+host's auth subscription observes the resulting session. Omitting the
+callback leaves email-code registration out of the form.
+
 Subscribe to the supplied Supabase client's auth events in the host application. After the SDK reports `PASSWORD_RECOVERY`, pass its session to `createPasswordRecovery(supabase, session)` from the headless client. Keep that recovery object for the flow and pass it to `IdentityPasswordRecovery` as the `recovery` prop. Custom recovery screens can call its `updatePassword` and `revokeSessions` methods in sequence and retry revocation if it fails. The headless TypeScript client exposes the same sign-in, registration, email and session operations for custom forms.
 
 ### Flutter

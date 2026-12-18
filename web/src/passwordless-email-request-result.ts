@@ -1,4 +1,6 @@
-import type { ApiResult } from "./api";
+export type PasswordlessEmailRequestResult =
+  | { ok: true }
+  | { ok: false; status: number; timedOut?: true };
 
 const neutralEmailReceipt="If this address is eligible, an email has been requested.";
 const neutralWaitlistReceipt="If eligible, your waitlist request may be reviewed.";
@@ -17,7 +19,7 @@ export function acceptedSignupWaitlistReceipt(status:number,data:unknown):boolea
   return confirmedReceipt(status,data,neutralWaitlistReceipt);
 }
 
-export function passwordlessEmailRequestFeedback(result: ApiResult, purpose: "sign-in" | "registration" = "sign-in"): { allowCode: boolean; message: string } {
+export function passwordlessEmailRequestFeedback(result: PasswordlessEmailRequestResult, purpose: "sign-in" | "registration" = "sign-in"): { allowCode: boolean; message: string } {
   const noun = purpose === "registration" ? "registration code" : "sign-in code";
   if (result.ok) return {allowCode:true,message:`If eligible, check your email for the ${noun}.`};
   if (result.status === 429) return {allowCode:false,message:"Too many requests. Try again later."};

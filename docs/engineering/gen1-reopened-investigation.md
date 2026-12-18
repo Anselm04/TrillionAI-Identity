@@ -36,3 +36,9 @@ I ran [the dedicated qualification script](../../scripts/qualify-testlab-web.sh)
 
 - Resolved lockfile SHA-256 `0b85c347f5a9f55525c56e49e9ce687aee5dc52eff13b1117e3b431094d4bacd`
 - Release JavaScript SHA-256 `6ea32d53fc4d905ad2469e3f362696ad05a47fba588e0e831c8cb0d1bc4ae099`
+
+## Focused repair batch
+
+- **AF-SA-16.** The React entry point accepts an optional host email-code request callback and verifies through the supplied Supabase client. The reference app supplies its existing Identity API transport. The public import regression was verified to fail on the review baseline and pass with the repair. A mounted synthetic consumer exercised code issuance and verification through the injected dependencies and password sign-in without email registration configured.
+- **ID-006, ID-100 and ID-122.** The web reference app now points passwordless customers to verified recovery before deletion. The disposable provider test established a first password for the original principal and the real Identity API returned read-only deletion readiness with synthetic host hooks. The recovered flow uses the existing password grant and deletion safeguards.
+- **Pending release evidence.** Keep the engineering review open for review of this batch. Hosted delivery and concurrency remain qualification items. The npm distribution contract and embedded Flutter feature parity remain scope decisions.

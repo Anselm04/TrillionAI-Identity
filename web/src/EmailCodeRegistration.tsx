@@ -2,13 +2,20 @@ import { IdentityStatus } from "./IdentityStatus";
 import { captchaFields, type RequestIdentityCaptcha } from "./captcha";
 import { useRef, useState } from "react";
 import { useLoginIntent } from "./login-intent";
-import { supabase } from "./supabase";
-import { publicPost } from "./api";
-import { passwordlessEmailRequestFeedback } from "./passwordless-email-request-result";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { passwordlessEmailRequestFeedback, type PasswordlessEmailRequestResult } from "./passwordless-email-request-result";
 import { verifyEmailSignInCode } from "./verify-email-sign-in-code";
 
-/** Email, then the provider's code, then a session. Password and phone stay optional elsewhere. */
-export function EmailCodeRegistration({ requestCaptcha }: { requestCaptcha?: RequestIdentityCaptcha } = {}) {
+export type RequestEmailRegistrationCode = (input: {
+  email: string;
+  captchaToken?: string;
+}) => Promise<PasswordlessEmailRequestResult>;
+
+export function EmailCodeRegistration({ auth, requestEmailRegistrationCode, requestCaptcha }: {
+  auth: SupabaseClient["auth"];
+  requestEmailRegistrationCode: RequestEmailRegistrationCode;
+  requestCaptcha?: RequestIdentityCaptcha;
+}) {
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [sent, setSent] = useState<string | null>(null);
@@ -25,7 +32,7 @@ export function EmailCodeRegistration({ requestCaptcha }: { requestCaptcha?: Req
     setMessage("");
     const address = email.trim().toLowerCase();
     try {
-      const result = await publicPost("/auth/passwordless/register", {
+      const result = await requestEmailRegistrationCode({
         email: address,
         ...await captchaFields(requestCaptcha, "sign-up"),
       });
@@ -52,7 +59,7 @@ export function EmailCodeRegistration({ requestCaptcha }: { requestCaptcha?: Req
     setBusy(true);
     setMessage("");
     try {
-      const failure = await verifyEmailSignInCode(supabase.auth, address, token);
+      const failure = await verifyEmailSignInCode(auth, address, token);
       if (failure) { setMessage(failure); return; }
       setToken("");
       setSent(null);
